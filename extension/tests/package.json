@@ -1,0 +1,7 @@
+{
+  "name": "talentpilot-extension-e2e",
+  "private": true,
+  "description": "End-to-end tests: real Chromium + the TalentPilot extension against local replicas of employer forms.",
+  "scripts": { "e2e": "node e2e.js" },
+  "devDependencies": { "playwright": "1.65.0" }
+}

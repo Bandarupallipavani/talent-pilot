@@ -1,0 +1,15 @@
+.env
+node_modules/
+.next/
+backend/.venv/
+backend/.run/
+backend/.cache/
+backend/storage/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+frontend/tsconfig.tsbuildinfo
+deploy/backups/
+deploy/.previous-tag
+design/_backup/

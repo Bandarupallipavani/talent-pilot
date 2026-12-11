@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>TalentPilot Apply Assistant</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header><span class="logo">TP</span> TalentPilot Apply Assistant</header>
+
+  <section id="pair" hidden>
+    <p class="muted">In TalentPilot open <b>Settings → Browser extension</b>, create a pairing code and enter it here.</p>
+    <label>TalentPilot address<input id="apiBase" type="url" placeholder="http://localhost:3491" /></label>
+    <label>Pairing code<input id="code" autocomplete="off" placeholder="ABCD-2345" maxlength="12" /></label>
+    <button id="connect" class="primary">Connect</button>
+  </section>
+
+  <section id="main" hidden>
+    <p class="muted">Signed in as <b id="who"></b></p>
+    <h2>Approved, ready to submit</h2>
+    <ul id="apps"></ul>
+    <div id="thisTab" hidden>
+      <h2>This tab</h2>
+      <label>Fill this page for<select id="tabApp"></select></label>
+      <button id="fillTab">Fill this page</button>
+    </div>
+    <p class="note">The assistant fills the employer's form and attaches your tailored resume. You check every field, complete any CAPTCHA and click <b>Submit</b> yourself.</p>
+    <button id="disconnect" class="link">Disconnect</button>
+  </section>
+
+  <p id="msg" role="status"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

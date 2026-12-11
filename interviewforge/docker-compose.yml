@@ -1,0 +1,34 @@
+# Local infrastructure for InterviewForge.
+# Postgres (with pgvector for duplicate detection) and Redis (caching + rate limits).
+# Host ports are deliberately non-standard so they don't collide with other services on this machine.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: interviewforge-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: interviewforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-interviewforge_dev}
+      POSTGRES_DB: interviewforge
+    ports:
+      - "127.0.0.1:55440:5432"
+    volumes:
+      - if_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interviewforge"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:alpine
+    container_name: interviewforge-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:63800:6379"
+    volumes:
+      - if_redis:/data
+
+volumes:
+  if_pgdata:
+  if_redis:

@@ -1,0 +1,43 @@
+# TalentPilot edge proxy.
+# SITE_ADDRESS is a domain (e.g. app.example.com) in production, so Caddy obtains and renews a TLS certificate
+# automatically; ":80" serves plain HTTP (local runs and the CI smoke test).
+# Only Caddy is published. It sets X-Forwarded-For to the real client address itself (it ignores X-Forwarded-*
+# headers sent by clients), and the API uses that address for rate limiting and audit logs.
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Resumes are capped at MAX_UPLOAD_MB (8 MB) by the API; refuse anything far larger at the edge.
+	request_body {
+		max_size 16MB
+	}
+
+	# The browser only talks to this origin. /api/* (REST and the realtime websocket) goes straight to the API;
+	# everything else is the Next.js app.
+	@api path /api/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+	# InterviewForge (interview practice area). It is built for /forge/ and sees paths without the prefix.
+	redir /forge /forge/ 308
+	handle_path /forge/* {
+		reverse_proxy forge:4600
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+
+	# Removing a header (-Server) makes Caddy apply this block after upstream headers, so these replace (not duplicate)
+	# the same headers the API and Next.js already send.
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

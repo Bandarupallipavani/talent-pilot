@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TalentPilot Focus</string>
+    <string name="practice">Today\'s prep</string>
+    <string name="allowed_apps">Allowed apps</string>
+    <string name="a11y_description">Pauses apps you haven\'t allowed during the prep hours you set in TalentPilot, until today\'s prep is done. It only sees which app is open, never what is on the screen or what you type. Emergency unlock is always available.</string>
+</resources>

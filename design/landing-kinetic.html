@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalentPilot — Kinetic Landing</title>
+<meta name="claude:search" content="An interactive single-page landing concept for TalentPilot, a recruitment and career automation platform. Visitors can drag a match-threshold slider, switch portal tabs, flip consent toggles, tilt feature cards in 3D and change the accent colour and light/dark theme live. Styled as a warm-paper operations ledger with spring-physics buttons, a floating glass navbar and scroll-triggered stagger animations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>document.documentElement.classList.add('js');</script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: {
+      bg:'var(--bg)', surface:'var(--surface)', surface2:'var(--surface-2)',
+      line:'var(--line)', lineStrong:'var(--line-strong)',
+      ink:'var(--ink)', ink2:'var(--ink-2)', ink3:'var(--ink-3)',
+      accent:'var(--accent)', accentHover:'var(--accent-hover)',
+      accentInk:'var(--accent-ink)', accentSoft:'var(--accent-soft)',
+      ok:'var(--ok)', okSoft:'var(--ok-soft)', warn:'var(--warn)', warnSoft:'var(--warn-soft)',
+      bad:'var(--bad)', badSoft:'var(--bad-soft)', info:'var(--info)', infoSoft:'var(--info-soft)'
+    },
+    fontFamily: { sans:['Inter','ui-sans-serif','system-ui','sans-serif'], display:['"Plus Jakarta Sans"','Inter','sans-serif'] },
+    borderRadius: { '2xl':'1rem', '3xl':'1.5rem' }
+  }}
+}
+</script>
+<style>
+/* ---- TalentPilot tokens: warm paper by day, warm lamplight by night ---- */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --surface-2:#f1efe9;
+  --line:#e2dfd6; --line-strong:#cfcbc0;
+  --ink:#1b1e1d; --ink-2:#4a4f4c; --ink-3:#676a67;
+  --accent-h:174; --accent-s:76%;
+  --accent:hsl(var(--accent-h) var(--accent-s) 24%);
+  --accent-hover:hsl(var(--accent-h) var(--accent-s) 19%);
+  --accent-ink:#ffffff;
+  --accent-soft:hsl(var(--accent-h) 34% 92%);
+  --ok:#1d7446; --ok-soft:#e4f2e9; --warn:#9a5800; --warn-soft:#fbf0db;
+  --bad:#b42318; --bad-soft:#fbe8e5; --info:#2f5f98; --info-soft:#e6eef8;
+  --dot:rgb(27 30 29 / .07);
+  --shadow-card:0 1px 2px rgb(27 30 29/.05), 0 10px 30px -14px rgb(27 30 29/.16);
+  --shadow-lift:0 2px 6px rgb(27 30 29/.07), 0 22px 50px -18px rgb(27 30 29/.26);
+  --spot:rgb(255 255 255 / .9);
+  color-scheme:light;
+}
+.dark{
+  --bg:#12100d; --surface:#1f1c18; --surface-2:#2a2621;
+  --line:#36322d; --line-strong:#4e4a43;
+  --ink:#efece8; --ink-2:#bab7b2; --ink-3:#8a8782;
+  --accent:hsl(var(--accent-h) 46% 57%);
+  --accent-hover:hsl(var(--accent-h) 52% 67%);
+  --accent-ink:#06130f;
+  --accent-soft:hsl(var(--accent-h) 34% 13%);
+  --ok:#82cb92; --ok-soft:#182b1c; --warn:#f2b966; --warn-soft:#302212;
+  --bad:#e98079; --bad-soft:#3b1d1b; --info:#7eb6e5; --info-soft:#14293b;
+  --dot:rgb(239 236 232 / .07);
+  --shadow-card:0 1px 2px rgb(0 0 0/.5), 0 12px 34px -16px rgb(0 0 0/.7);
+  --shadow-lift:0 2px 8px rgb(0 0 0/.55), 0 26px 60px -20px rgb(0 0 0/.8);
+  --spot:rgb(255 255 255 / .07);
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.font-display{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em}
+.num{font-variant-numeric:tabular-nums}
+
+/* dot grid */
+.dotgrid{background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px}
+
+/* ---- spring physics ---- */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+.btn{transition:transform .38s var(--spring),background-color .2s ease,border-color .2s ease,box-shadow .28s ease;will-change:transform}
+.btn:hover{transform:scale(1.05)}
+.btn:active{transform:scale(.92);transition-duration:.09s}
+.btn-magnet{will-change:transform}
+.chip{transition:transform .38s var(--spring),background-color .2s ease}
+.chip:hover{transform:scale(1.07) rotate(-1.5deg)}
+.chip:active{transform:scale(.93)}
+.badge-pop{transition:transform .45s var(--spring)}
+.group\/card:hover .badge-pop{transform:scale(1.14) rotate(-6deg)}
+
+/* focus */
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* reveal — only hidden once JS confirms it can bring them back */
+.js .reveal{opacity:0;transform:translateY(30px)}
+.js .reveal.shown{opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .75s var(--spring)}
+
+/* 3D tilt card + cursor spotlight */
+.tilt{transform-style:preserve-3d;transition:transform .5s var(--spring),box-shadow .35s ease;will-change:transform}
+.tilt .tilt-in{transform:translateZ(26px);transition:transform .5s var(--spring)}
+.spot{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),var(--spot),transparent 62%)}
+.tilt:hover .spot{opacity:1}
+
+/* nav pill */
+#navpill{transition:transform .5s var(--spring),width .5s var(--spring),opacity .25s ease}
+#nav{transition:padding .35s ease,background-color .35s ease,border-color .35s ease,box-shadow .35s ease,backdrop-filter .35s ease}
+
+/* toggle */
+.sw{transition:background-color .3s ease}
+.sw-dot{transition:transform .45s var(--spring)}
+
+/* toast */
+#toast{transition:transform .55s var(--spring),opacity .3s ease}
+
+/* bars */
+.bar-fill{transition:width .9s var(--spring)}
+
+/* tab panels */
+.panel{animation:panelIn .5s var(--spring) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .js .reveal,.reveal{opacity:1!important;transform:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body class="font-sans text-[15px] leading-relaxed">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accentInk">Skip to content</a>
+
+<!-- ======================= NAVBAR ======================= -->
+<header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+  <nav id="nav" class="mx-auto flex max-w-6xl items-center gap-3 rounded-2xl border border-transparent px-3 py-3 sm:px-4">
+    <a href="#main" class="btn flex shrink-0 items-center gap-2.5 rounded-lg">
+      <span class="grid h-8 w-8 place-items-center rounded-lg bg-accent font-display text-[13px] font-extrabold text-accentInk">TP</span>
+      <span class="font-display text-[15px] font-extrabold tracking-tight">TalentPilot</span>
+    </a>
+
+    <div id="navlinks" class="relative mx-auto hidden items-center gap-1 md:flex">
+      <span id="navpill" class="pointer-events-none absolute left-0 top-1/2 h-9 -translate-y-1/2 rounded-full bg-surface2 opacity-0"></span>
+      <a class="navlink relative z-10 rounded-full px-3.5 py-2 text-[13.5px] font-medium text-ink2 hover:text-ink" href="#how">How it works</a>
+      <a class="navlink relative z-10 rounded-full px-3.5 py-2 text-[13.5px] font-medium text-ink2 hover:text-ink" href="#features">Features</a>
+      <a class="navlink relative z-10 rounded-full px-3.5 py-2 text-[13.5px] font-medium text-ink2 hover:text-ink" href="#portals">Portals</a>
+      <a class="navlink relative z-10 rounded-full px-3.5 py-2 text-[13.5px] font-medium text-ink2 hover:text-ink" href="#safeguards">Safeguards</a>
+    </div>
+
+    <div class="ml-auto flex items-center gap-2">
+      <button id="themeBtn" type="button" aria-label="Toggle dark mode" class="btn grid h-9 w-9 place-items-center rounded-lg border border-line bg-surface text-ink2 hover:text-ink">
+        <i data-lucide="sun" class="h-4 w-4 dark:hidden"></i><i data-lucide="moon" class="hidden h-4 w-4 dark:block"></i>
+      </button>
+      <button type="button" data-toast="Account creation is a demo in this concept page." class="btn hidden rounded-lg bg-accent px-4 py-2.5 text-[13.5px] font-semibold text-accentInk hover:bg-accentHover sm:block btn-magnet">Create account</button>
+      <button id="burger" type="button" aria-label="Open menu" aria-expanded="false" class="btn grid h-9 w-9 place-items-center rounded-lg border border-line bg-surface md:hidden">
+        <i data-lucide="menu" class="h-4 w-4"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobileMenu" class="mx-auto mt-2 hidden max-w-6xl overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-card)] md:!hidden">
+    <a class="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink2 hover:bg-surface2 hover:text-ink" href="#how">How it works</a>
+    <a class="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink2 hover:bg-surface2 hover:text-ink" href="#features">Features</a>
+    <a class="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink2 hover:bg-surface2 hover:text-ink" href="#portals">Portals</a>
+    <a class="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink2 hover:bg-surface2 hover:text-ink" href="#safeguards">Safeguards</a>
+    <button type="button" data-toast="Account creation is a demo in this concept page." class="btn mt-1 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accentInk">Create account</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ======================= HERO ======================= -->
+<section class="dotgrid relative overflow-hidden px-5 pb-16 pt-28 sm:pt-36">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full opacity-[.18]" style="background:radial-gradient(closest-side,var(--accent),transparent)"></div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.08fr_1fr]">
+    <div>
+      <p class="reveal mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-accent">
+        <span class="relative flex h-1.5 w-1.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70"></span><span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent"></span></span>
+        Recruitment &amp; career automation
+      </p>
+      <h1 class="reveal max-w-xl font-display text-[2.6rem] font-extrabold leading-[1.05] sm:text-6xl">
+        Placement work, automated — with a person signing off every step that matters.
+      </h1>
+      <p class="reveal mt-6 max-w-lg text-[16.5px] text-ink2">
+        Twelve cooperating agents discover jobs, read requirements, rank candidates and draft communication.
+        You see <em class="not-italic font-semibold text-ink">why</em>, and you decide what goes out.
+      </p>
+      <div class="reveal mt-9 flex flex-wrap items-center gap-3">
+        <button type="button" data-toast="Demo only — this concept page doesn't create real accounts." class="btn btn-magnet rounded-xl bg-accent px-6 py-3.5 text-[15px] font-semibold text-accentInk shadow-[var(--shadow-card)] hover:bg-accentHover">
+          Create a free account
+        </button>
+        <a href="#how" class="btn rounded-xl border border-lineStrong bg-surface px-6 py-3.5 text-[15px] font-semibold hover:bg-surface2">See how it works</a>
+      </div>
+      <p class="reveal mt-5 flex items-center gap-2 text-[13px] text-ink3">
+        <i data-lucide="shield-check" class="h-4 w-4 text-ok"></i> Nothing is submitted, shared or sent without an explicit human decision.
+      </p>
+    </div>
+
+    <!-- interactive preview widget -->
+    <div class="reveal">
+      <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-lift)]">
+        <div class="flex items-center gap-2 border-b border-line bg-surface2 px-4 py-3">
+          <span class="h-2.5 w-2.5 rounded-full bg-bad/70"></span><span class="h-2.5 w-2.5 rounded-full bg-warn/70"></span><span class="h-2.5 w-2.5 rounded-full bg-ok/70"></span>
+          <span class="ml-2 text-[12px] font-semibold text-ink3">Student workspace — live preview</span>
+        </div>
+
+        <div role="tablist" aria-label="Preview" class="relative flex gap-1 border-b border-line px-3 pt-3">
+          <span id="hpill" class="pointer-events-none absolute bottom-0 left-0 h-[2px] bg-accent" style="transition:transform .5s var(--spring),width .5s var(--spring)"></span>
+          <button role="tab" aria-selected="true" aria-controls="hp-match" class="htab rounded-t-lg px-3.5 py-2.5 text-[13px] font-semibold text-ink" data-p="hp-match">Match</button>
+          <button role="tab" aria-selected="false" aria-controls="hp-resume" class="htab rounded-t-lg px-3.5 py-2.5 text-[13px] font-semibold text-ink3 hover:text-ink2" data-p="hp-resume">Resume</button>
+          <button role="tab" aria-selected="false" aria-controls="hp-approve" class="htab rounded-t-lg px-3.5 py-2.5 text-[13px] font-semibold text-ink3 hover:text-ink2" data-p="hp-approve">Approval</button>
+        </div>
+
+        <div class="p-4">
+          <!-- MATCH -->
+          <div id="hp-match" role="tabpanel" class="panel">
+            <div class="mb-3 flex items-baseline justify-between">
+              <label for="thr" class="text-[13px] font-semibold text-ink2">Minimum match score</label>
+              <span class="num text-[13px] font-bold text-accent"><span id="thrVal">78</span>%</span>
+            </div>
+            <input id="thr" type="range" min="40" max="98" value="78" class="h-1.5 w-full cursor-grab appearance-none rounded-full bg-surface2 accent-[var(--accent)] active:cursor-grabbing" style="accent-color:var(--accent)">
+            <p class="mt-2 text-[12.5px] text-ink3"><span class="num font-semibold text-ink2" id="jobCount">3</span> of 5 tracked roles clear this bar. Drag to filter.</p>
+            <ul id="jobList" class="mt-4 space-y-2"></ul>
+          </div>
+
+          <!-- RESUME -->
+          <div id="hp-resume" role="tabpanel" class="panel hidden">
+            <p class="text-[13px] font-semibold text-ink2">ATS readiness</p>
+            <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface2"><div id="atsBar" class="bar-fill h-full rounded-full bg-accent" style="width:0%"></div></div>
+            <p class="mt-2 text-[12.5px] text-ink3"><span class="num font-bold text-ink" id="atsVal">0</span>/100 · 26 skills with evidence</p>
+            <div class="mt-4 space-y-2 text-[12.5px]">
+              <div class="flex items-start gap-2 rounded-lg bg-okSoft px-3 py-2 text-ok"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Reordered 9 bullet points to lead with measurable outcomes.</span></div>
+              <div class="flex items-start gap-2 rounded-lg bg-infoSoft px-3 py-2 text-info"><i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Kubernetes <strong>not added</strong> — not supported by your resume.</span></div>
+            </div>
+          </div>
+
+          <!-- APPROVE -->
+          <div id="hp-approve" role="tabpanel" class="panel hidden">
+            <div class="flex items-start gap-3 rounded-xl border-l-4 border-l-warn bg-warnSoft p-3.5">
+              <i data-lucide="hand" class="mt-0.5 h-4 w-4 shrink-0 text-warn"></i>
+              <div><p class="text-[13.5px] font-semibold text-ink">Waiting for you</p>
+              <p class="mt-0.5 text-[12.5px] text-ink2">Approve the prepared application before anything is submitted.</p></div>
+            </div>
+            <div class="mt-4 flex items-center justify-between rounded-xl border border-line px-3.5 py-3">
+              <div><p class="text-[13px] font-semibold">Send without approval</p><p class="text-[12px] text-ink3">Try it.</p></div>
+              <button id="bypass" type="button" role="switch" aria-checked="false" class="sw relative h-6 w-11 shrink-0 rounded-full bg-lineStrong">
+                <span class="sw-dot absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow"></span>
+              </button>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <button type="button" data-toast="Application approved and queued for submission." class="btn flex-1 rounded-lg bg-accent px-3 py-2.5 text-[13px] font-semibold text-accentInk hover:bg-accentHover">Approve</button>
+              <button type="button" data-toast="Held. Nothing was sent." class="btn rounded-lg border border-lineStrong bg-surface px-3 py-2.5 text-[13px] font-semibold hover:bg-surface2">Hold</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= METRICS ======================= -->
+<section class="border-y border-line bg-surface px-5 py-9">
+  <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 sm:grid-cols-4">
+    <div class="reveal text-center sm:text-left"><p class="num font-display text-3xl font-extrabold text-ink" data-count="5133">0</p><p class="mt-1 text-[12.5px] text-ink3">Roles tracked</p></div>
+    <div class="reveal text-center sm:text-left"><p class="num font-display text-3xl font-extrabold text-ink" data-count="7904">0</p><p class="mt-1 text-[12.5px] text-ink3">Agent runs completed</p></div>
+    <div class="reveal text-center sm:text-left"><p class="num font-display text-3xl font-extrabold text-ink" data-count="12">0</p><p class="mt-1 text-[12.5px] text-ink3">Cooperating agents</p></div>
+    <div class="reveal text-center sm:text-left"><p class="num font-display text-3xl font-extrabold text-accent" data-count="100" data-suffix="%">0</p><p class="mt-1 text-[12.5px] text-ink3">Outbound actions gated</p></div>
+  </div>
+</section>
+
+<!-- ======================= BENTO ======================= -->
+<section id="features" class="px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <div class="reveal mb-10 max-w-2xl">
+      <p class="mb-2 text-[12.5px] font-bold uppercase tracking-[.14em] text-accent">Features</p>
+      <h2 class="font-display text-3xl font-extrabold sm:text-4xl">An operations ledger, not a black box.</h2>
+      <p class="mt-3 text-ink2">Every card below is live. Tilt them, toggle them, change the theme — the same primitives the product is built from.</p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-6">
+      <!-- 1 -->
+      <article class="tilt group/card relative col-span-6 overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] md:col-span-4">
+        <span class="spot"></span>
+        <div class="tilt-in relative">
+          <span class="badge-pop mb-4 grid h-10 w-10 place-items-center rounded-xl bg-accentSoft text-accent"><i data-lucide="git-branch" class="h-5 w-5"></i></span>
+          <h3 class="font-display text-lg font-bold">Scores show their working</h3>
+          <p class="mt-1.5 max-w-md text-[14px] text-ink2">Every match breaks into four components. Mandatory gaps block eligibility outright — no single opaque number.</p>
+          <div class="mt-5 space-y-2.5" id="scoreBars"></div>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="tilt group/card relative col-span-6 overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] md:col-span-2">
+        <span class="spot"></span>
+        <div class="tilt-in relative">
+          <span class="badge-pop mb-4 grid h-10 w-10 place-items-center rounded-xl bg-okSoft text-ok"><i data-lucide="activity" class="h-5 w-5"></i></span>
+          <h3 class="font-display text-lg font-bold">Always working</h3>
+          <p class="mt-1.5 text-[14px] text-ink2">Agent runs since this instance came up.</p>
+          <p class="num mt-4 font-display text-4xl font-extrabold text-ok" id="liveCounter">7904</p>
+          <p class="mt-1 text-[12px] text-ink3">ticking live</p>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="tilt group/card relative col-span-6 overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] md:col-span-2">
+        <span class="spot"></span>
+        <div class="tilt-in relative">
+          <span class="badge-pop mb-4 grid h-10 w-10 place-items-center rounded-xl bg-infoSoft text-info"><i data-lucide="file-check-2" class="h-5 w-5"></i></span>
+          <h3 class="font-display text-lg font-bold">Evidence, not invention</h3>
+          <p class="mt-1.5 text-[14px] text-ink2">Optimization reorders and rephrases what you can substantiate. Missing skills get reported, never added.</p>
+        </div>
+      </article>
+
+      <!-- 4 consent -->
+      <article class="tilt group/card relative col-span-6 overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] md:col-span-2">
+        <span class="spot"></span>
+        <div class="tilt-in relative">
+          <span class="badge-pop mb-4 grid h-10 w-10 place-items-center rounded-xl bg-warnSoft text-warn"><i data-lucide="lock-keyhole" class="h-5 w-5"></i></span>
+          <h3 class="font-display text-lg font-bold">Consent is revocable</h3>
+          <p class="mt-1.5 text-[14px] text-ink2">Granted per employer and role — and withdrawable.</p>
+          <div class="mt-4 flex items-center justify-between rounded-xl bg-surface2 px-3.5 py-3">
+            <span class="text-[13px] font-semibold" id="consentLabel">Shared with Acme</span>
+            <button id="consent" type="button" role="switch" aria-checked="true" class="sw relative h-6 w-11 shrink-0 rounded-full bg-accent">
+              <span class="sw-dot absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow" style="transform:translateX(20px)"></span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5 theme + accent -->
+      <article class="tilt group/card relative col-span-6 overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] md:col-span-2">
+        <span class="spot"></span>
+        <div class="tilt-in relative">
+          <span class="badge-pop mb-4 grid h-10 w-10 place-items-center rounded-xl bg-accentSoft text-accent"><i data-lucide="palette" class="h-5 w-5"></i></span>
+          <h3 class="font-display text-lg font-bold">Themeable to the token</h3>
+          <p class="mt-1.5 text-[14px] text-ink2">One accent hue drives the whole surface system.</p>
+          <div class="mt-4 flex flex-wrap items-center gap-2" id="swatches"></div>
+          <button id="themeBtn2" type="button" class="btn mt-3 w-full rounded-lg border border-lineStrong bg-surface px-3 py-2 text-[13px] font-semibold hover:bg-surface2">
+            Switch to <span class="dark:hidden">dark</span><span class="hidden dark:inline">light</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 6 sources -->
+      <article class="tilt group/card relative col-span-6 overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] md:col-span-4">
+        <span class="spot"></span>
+        <div class="tilt-in relative">
+          <span class="badge-pop mb-4 grid h-10 w-10 place-items-center rounded-xl bg-accentSoft text-accent"><i data-lucide="rss" class="h-5 w-5"></i></span>
+          <h3 class="font-display text-lg font-bold">Official boards only</h3>
+          <p class="mt-1.5 max-w-md text-[14px] text-ink2">Roles are pulled from employers' own posting APIs — not scraped aggregators — so the listing you apply to is the real one.</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <span class="chip cursor-default rounded-full border border-line bg-surface2 px-3 py-1.5 text-[12.5px] font-semibold">Greenhouse</span>
+            <span class="chip cursor-default rounded-full border border-line bg-surface2 px-3 py-1.5 text-[12.5px] font-semibold">Lever</span>
+            <span class="chip cursor-default rounded-full border border-line bg-surface2 px-3 py-1.5 text-[12.5px] font-semibold">Company boards</span>
+            <span class="chip cursor-default rounded-full border border-line bg-accentSoft px-3 py-1.5 text-[12.5px] font-semibold text-accent">+ semantic re-ranking</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= HOW IT WORKS / PORTALS ======================= -->
+<section id="how" class="border-y border-line bg-surface px-5 py-20">
+  <div class="mx-auto max-w-6xl" id="portals">
+    <div class="reveal mb-9 max-w-2xl">
+      <p class="mb-2 text-[12.5px] font-bold uppercase tracking-[.14em] text-accent">How it works</p>
+      <h2 class="font-display text-3xl font-extrabold sm:text-4xl">Four portals, one audited pipeline.</h2>
+    </div>
+
+    <div role="tablist" aria-label="Portals" class="reveal relative inline-flex flex-wrap gap-1 rounded-xl border border-line bg-bg p-1.5">
+      <span id="ppill" class="pointer-events-none absolute left-0 top-1.5 rounded-lg bg-surface shadow-[var(--shadow-card)]" style="transition:transform .55s var(--spring),width .55s var(--spring);height:calc(100% - .75rem)"></span>
+      <button role="tab" aria-selected="true" class="ptab relative z-10 rounded-lg px-4 py-2.5 text-[13.5px] font-semibold" data-i="0">Students</button>
+      <button role="tab" aria-selected="false" class="ptab relative z-10 rounded-lg px-4 py-2.5 text-[13.5px] font-semibold text-ink3" data-i="1">Placement agencies</button>
+      <button role="tab" aria-selected="false" class="ptab relative z-10 rounded-lg px-4 py-2.5 text-[13.5px] font-semibold text-ink3" data-i="2">Employers &amp; HR</button>
+    </div>
+
+    <div id="portalPanel" class="mt-7 grid gap-6 lg:grid-cols-[1.25fr_1fr]"></div>
+  </div>
+</section>
+
+<!-- ======================= SAFEGUARDS ======================= -->
+<section id="safeguards" class="px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <div class="reveal mb-9 max-w-2xl">
+      <p class="mb-2 text-[12.5px] font-bold uppercase tracking-[.14em] text-accent">Ground rules</p>
+      <h2 class="font-display text-3xl font-extrabold sm:text-4xl">The rules the agents follow.</h2>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="reveal rounded-2xl border border-line bg-surface p-5"><h3 class="font-display font-bold">Nothing leaves without approval</h3><p class="mt-1.5 text-[14px] text-ink2">Applications, outreach emails and profile sharing each wait for an explicit human decision.</p></div>
+      <div class="reveal rounded-2xl border border-line bg-surface p-5"><h3 class="font-display font-bold">Evidence, not invention</h3><p class="mt-1.5 text-[14px] text-ink2">Resume optimization reorders and rephrases what you can substantiate. Missing skills are reported, never added.</p></div>
+      <div class="reveal rounded-2xl border border-line bg-surface p-5"><h3 class="font-display font-bold">Scores show their working</h3><p class="mt-1.5 text-[14px] text-ink2">Skills, experience, education and similarity are shown separately, and mandatory gaps block eligibility.</p></div>
+      <div class="reveal rounded-2xl border border-line bg-surface p-5"><h3 class="font-display font-bold">Consent is revocable</h3><p class="mt-1.5 text-[14px] text-ink2">Students grant sharing per employer and role, and can revoke it — hiding them from the employer immediately.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TESTIMONIALS ======================= -->
+<section class="border-y border-line bg-surface px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <div class="reveal mb-8 flex flex-wrap items-end justify-between gap-3">
+      <h2 class="font-display text-3xl font-extrabold sm:text-4xl">What people would say</h2>
+      <span class="rounded-full border border-warn/40 bg-warnSoft px-3 py-1.5 text-[12px] font-bold text-warn">Placeholder copy — not real quotes</span>
+    </div>
+    <div class="grid gap-4 md:grid-cols-3">
+      <figure class="reveal rounded-2xl border border-line bg-bg p-6">
+        <i data-lucide="quote" class="h-5 w-5 text-ink3"></i>
+        <blockquote class="mt-3 text-[14.5px] text-ink2">Sample quote. Replace with a real one before this page goes anywhere public.</blockquote>
+        <figcaption class="mt-5 flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-full bg-accentSoft text-[12px] font-bold text-accent">PO</span><span><span class="block text-[13.5px] font-semibold">Placement officer</span><span class="block text-[12px] text-ink3">Sample attribution</span></span></figcaption>
+      </figure>
+      <figure class="reveal rounded-2xl border border-line bg-bg p-6">
+        <i data-lucide="quote" class="h-5 w-5 text-ink3"></i>
+        <blockquote class="mt-3 text-[14.5px] text-ink2">Sample quote. Replace with a real one before this page goes anywhere public.</blockquote>
+        <figcaption class="mt-5 flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-full bg-okSoft text-[12px] font-bold text-ok">ST</span><span><span class="block text-[13.5px] font-semibold">Final-year student</span><span class="block text-[12px] text-ink3">Sample attribution</span></span></figcaption>
+      </figure>
+      <figure class="reveal rounded-2xl border border-line bg-bg p-6">
+        <i data-lucide="quote" class="h-5 w-5 text-ink3"></i>
+        <blockquote class="mt-3 text-[14.5px] text-ink2">Sample quote. Replace with a real one before this page goes anywhere public.</blockquote>
+        <figcaption class="mt-5 flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-full bg-infoSoft text-[12px] font-bold text-info">HR</span><span><span class="block text-[13.5px] font-semibold">Hiring manager</span><span class="block text-[12px] text-ink3">Sample attribution</span></span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FINAL CTA ======================= -->
+<section class="px-5 py-20">
+  <div class="reveal dotgrid relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-line bg-surface p-10 text-center shadow-[var(--shadow-lift)] sm:p-16">
+    <div class="pointer-events-none absolute -bottom-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-[.16]" style="background:radial-gradient(closest-side,var(--accent),transparent)"></div>
+    <div class="relative">
+      <h2 class="mx-auto max-w-2xl font-display text-3xl font-extrabold sm:text-[2.6rem] sm:leading-[1.1]">Put a human in the loop — without doing the work by hand.</h2>
+      <p class="mx-auto mt-4 max-w-lg text-ink2">Agents prepare. People decide. Every action leaves an audit trail.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <button type="button" data-toast="Demo only — no account was created." class="btn btn-magnet rounded-xl bg-accent px-7 py-3.5 text-[15px] font-semibold text-accentInk hover:bg-accentHover">Create a free account</button>
+        <a href="#features" class="btn rounded-xl border border-lineStrong bg-surface px-7 py-3.5 text-[15px] font-semibold hover:bg-surface2">Explore features</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ======================= FOOTER ======================= -->
+<footer class="border-t border-line bg-surface px-5 py-14">
+  <div class="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-accent font-display text-[13px] font-extrabold text-accentInk">TP</span>
+        <span class="font-display font-extrabold">TalentPilot</span>
+      </div>
+      <p class="mt-3 max-w-[30ch] text-[13.5px] text-ink2">Agentic recruitment and career automation with a person signing off every step that matters.</p>
+      <div class="mt-4 flex gap-2">
+        <a href="#main" aria-label="Source code" class="btn grid h-9 w-9 place-items-center rounded-lg border border-line text-ink2 hover:text-ink"><i data-lucide="code-xml" class="h-4 w-4"></i></a>
+        <a href="#main" aria-label="Documentation" class="btn grid h-9 w-9 place-items-center rounded-lg border border-line text-ink2 hover:text-ink"><i data-lucide="book-open" class="h-4 w-4"></i></a>
+        <a href="#main" aria-label="Mail" class="btn grid h-9 w-9 place-items-center rounded-lg border border-line text-ink2 hover:text-ink"><i data-lucide="mail" class="h-4 w-4"></i></a>
+      </div>
+    </div>
+    <div><h4 class="font-display text-[13px] font-bold uppercase tracking-[.12em] text-ink3">Product</h4>
+      <ul class="mt-3 space-y-2 text-[13.5px] text-ink2">
+        <li><a class="hover:text-accent" href="#features">Features</a></li><li><a class="hover:text-accent" href="#how">How it works</a></li>
+        <li><a class="hover:text-accent" href="#portals">Portals</a></li><li><a class="hover:text-accent" href="#safeguards">Safeguards</a></li>
+      </ul></div>
+    <div><h4 class="font-display text-[13px] font-bold uppercase tracking-[.12em] text-ink3">Portals</h4>
+      <ul class="mt-3 space-y-2 text-[13.5px] text-ink2">
+        <li><a class="hover:text-accent" href="#portals">Students</a></li><li><a class="hover:text-accent" href="#portals">Placement agencies</a></li>
+        <li><a class="hover:text-accent" href="#portals">Employers &amp; HR</a></li><li><a class="hover:text-accent" href="#portals">Super admin</a></li>
+      </ul></div>
+    <div><h4 class="font-display text-[13px] font-bold uppercase tracking-[.12em] text-ink3">Trust</h4>
+      <ul class="mt-3 space-y-2 text-[13.5px] text-ink2">
+        <li><a class="hover:text-accent" href="#safeguards">Human approval</a></li><li><a class="hover:text-accent" href="#safeguards">Consent &amp; revocation</a></li>
+        <li><a class="hover:text-accent" href="#safeguards">Audit trail</a></li><li><a class="hover:text-accent" href="#safeguards">Tenant isolation</a></li>
+      </ul></div>
+  </div>
+  <div class="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-[12.5px] text-ink3">
+    <p>© <span id="yr">2026</span> TalentPilot. Concept landing page.</p>
+    <p>Built as a single-file prototype — interactions are local to this page.</p>
+  </div>
+</footer>
+
+<!-- toast -->
+<div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-[70] flex max-w-[340px] translate-y-32 items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 opacity-0 shadow-[var(--shadow-lift)]">
+  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accentSoft text-accent"><i data-lucide="bell" class="h-3.5 w-3.5"></i></span>
+  <p id="toastMsg" class="text-[13.5px] font-medium text-ink"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@10.18.0/dist/motion.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+(function(){
+'use strict';
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const M  = window.Motion || null;
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+
+/* ---------- icons ---------- */
+function icons(){ try{ if(window.lucide&&window.lucide.createIcons) window.lucide.createIcons(); }catch(e){} }
+icons();
+$('#yr').textContent = new Date().getFullYear();
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+function setTheme(dark, save){
+  root.classList.toggle('dark', dark);
+  if(save){ try{ localStorage.setItem('tp-theme', dark?'dark':'light'); }catch(e){} }
+  icons();
+}
+let stored=null; try{ stored = localStorage.getItem('tp-theme'); }catch(e){}
+setTheme(stored ? stored==='dark' : window.matchMedia('(prefers-color-scheme: dark)').matches, false);
+function toggleTheme(){ setTheme(!root.classList.contains('dark'), true); }
+$('#themeBtn').addEventListener('click', toggleTheme);
+$('#themeBtn2').addEventListener('click', toggleTheme);
+
+/* ---------- accent swatches (brand default + the indigo from the brief) ---------- */
+const ACCENTS = [
+  {name:'Teal (brand)', h:174, s:'76%'},
+  {name:'Indigo',       h:243, s:'75%'},
+  {name:'Amber',        h:32,  s:'85%'},
+  {name:'Rose',         h:347, s:'72%'}
+];
+const swWrap = $('#swatches');
+ACCENTS.forEach((a,i)=>{
+  const b=document.createElement('button');
+  b.type='button'; b.title=a.name; b.setAttribute('aria-label','Accent: '+a.name);
+  b.className='btn h-7 w-7 rounded-full border-2 border-line';
+  b.style.background = 'hsl('+a.h+' '+a.s+' 42%)';
+  b.addEventListener('click', ()=>{
+    root.style.setProperty('--accent-h', a.h);
+    root.style.setProperty('--accent-s', a.s);
+    $$('#swatches button').forEach(x=>x.style.borderColor='var(--line)');
+    b.style.borderColor='var(--ink)';
+    toast('Accent set to '+a.name+'.');
+  });
+  if(i===0) b.style.borderColor='var(--ink)';
+  swWrap.appendChild(b);
+});
+
+/* ---------- toast ---------- */
+const toastEl=$('#toast'), toastMsg=$('#toastMsg'); let toastT=null;
+function toast(msg){
+  toastMsg.textContent=msg;
+  toastEl.style.opacity='1';
+  if(M && spring && !RM){
+    try{ M.animate(toastEl, {transform:['translateY(8rem)','translateY(0px)']}, {easing:spring}); }
+    catch(e){ toastEl.style.transform='translateY(0)'; }
+    toastEl.style.transform='translateY(0)';
+  } else { toastEl.style.transform='translateY(0)'; }
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{ toastEl.style.opacity='0'; toastEl.style.transform='translateY(8rem)'; }, 2600);
+}
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-toast]');
+  if(t) toast(t.getAttribute('data-toast'));
+});
+
+/* ---------- navbar: shrink + blur, sliding pill ---------- */
+const nav=$('#nav'), pill=$('#navpill'), links=$$('.navlink');
+function navScroll(){
+  const s=window.scrollY>12;
+  nav.style.paddingTop = s? '.5rem':'.75rem';
+  nav.style.paddingBottom = s? '.5rem':'.75rem';
+  nav.style.background = s? 'color-mix(in srgb, var(--surface) 78%, transparent)':'transparent';
+  nav.style.backdropFilter = s? 'saturate(180%) blur(14px)':'none';
+  nav.style.borderColor = s? 'var(--line)':'transparent';
+  nav.style.boxShadow = s? 'var(--shadow-card)':'none';
+}
+navScroll(); window.addEventListener('scroll', navScroll, {passive:true});
+
+function movePill(el){
+  if(!el){ pill.style.opacity='0'; return; }
+  const p=el.parentElement.getBoundingClientRect(), r=el.getBoundingClientRect();
+  pill.style.width=r.width+'px';
+  pill.style.transform='translate('+(r.left-p.left)+'px,-50%)';
+  pill.style.opacity='1';
+}
+let activeLink=null;
+links.forEach(l=>{
+  l.addEventListener('mouseenter', ()=>movePill(l));
+  l.addEventListener('focus', ()=>movePill(l));
+  l.addEventListener('click', ()=>{ activeLink=l; });
+});
+$('#navlinks').addEventListener('mouseleave', ()=>movePill(activeLink));
+
+/* section spy */
+const spy=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    const m=links.find(l=>l.getAttribute('href')==='#'+e.target.id);
+    if(m){ activeLink=m; movePill(m); }
+  }});
+},{rootMargin:'-45% 0px -50% 0px'});
+['how','features','portals','safeguards'].forEach(id=>{ const el=document.getElementById(id); if(el) spy.observe(el); });
+
+/* mobile menu */
+const burger=$('#burger'), mm=$('#mobileMenu');
+burger.addEventListener('click', ()=>{
+  const open=mm.classList.toggle('hidden')===false;
+  burger.setAttribute('aria-expanded', String(open));
+  if(open && M && !RM) M.animate(mm, {opacity:[0,1], transform:['translateY(-10px)','translateY(0)']}, {duration:.35});
+});
+$$('#mobileMenu a, #mobileMenu button').forEach(a=>a.addEventListener('click',()=>{
+  mm.classList.add('hidden'); burger.setAttribute('aria-expanded','false');
+}));
+
+/* ---------- magnetic CTA ---------- */
+$$('.btn-magnet').forEach(btn=>{
+  let raf=null, cx=0, cy=0, tx=0, ty=0;
+  function loop(){
+    cx += (tx-cx)*.18; cy += (ty-cy)*.18;
+    btn.style.transform = 'translate('+cx.toFixed(2)+'px,'+cy.toFixed(2)+'px)';
+    if(Math.abs(tx-cx)>.1 || Math.abs(ty-cy)>.1){ raf=requestAnimationFrame(loop); } else { raf=null; btn.style.transform=''; }
+  }
+  if(RM) return;
+  btn.addEventListener('mousemove', e=>{
+    const r=btn.getBoundingClientRect();
+    tx=(e.clientX-(r.left+r.width/2))*.3; ty=(e.clientY-(r.top+r.height/2))*.45;
+    if(!raf) raf=requestAnimationFrame(loop);
+  });
+  btn.addEventListener('mouseleave', ()=>{ tx=0; ty=0; if(!raf) raf=requestAnimationFrame(loop); });
+});
+
+/* ---------- 3D tilt + spotlight ---------- */
+$$('.tilt').forEach(card=>{
+  if(RM) return;
+  card.addEventListener('mousemove', e=>{
+    const r=card.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+    card.style.setProperty('--mx',(px*100)+'%');
+    card.style.setProperty('--my',(py*100)+'%');
+    card.style.transform='perspective(900px) rotateY('+((px-.5)*7).toFixed(2)+'deg) rotateX('+((.5-py)*7).toFixed(2)+'deg) translateY(-3px)';
+    card.style.boxShadow='var(--shadow-lift)';
+  });
+  card.addEventListener('mouseleave', ()=>{ card.style.transform=''; card.style.boxShadow=''; });
+});
+
+/* ---------- scroll reveal (IntersectionObserver + spring) ---------- */
+const spring = (M && M.spring) ? M.spring({stiffness:170, damping:15}) : null;
+// Content visibility is CSS-driven on purpose: the spring curve below overshoots
+// like a physical spring, and nothing stays hidden if a library or frame stalls.
+function show(el, delayMs){ setTimeout(()=>el.classList.add('shown'), delayMs); }
+const io=new IntersectionObserver(entries=>{
+  const batch=entries.filter(e=>e.isIntersecting).map(e=>e.target);
+  if(!batch.length) return;
+  batch.forEach((el,i)=>{ io.unobserve(el); show(el, Math.min(i,6)*65); });
+},{threshold:.1, rootMargin:'0px 0px -6% 0px'});
+$$('.reveal').forEach(el=>io.observe(el));
+// failsafe: nothing stays invisible, whatever happens above
+setTimeout(()=>$$('.reveal').forEach(el=>{
+  if(!el.classList.contains('shown')){ el.classList.add('shown'); el.style.opacity=''; el.style.transform=''; }
+}), 2500);
+
+/* ---------- count up ---------- */
+function countUp(el){
+  const target=parseFloat(el.getAttribute('data-count'));
+  const suffix=el.getAttribute('data-suffix')||'';
+  if(RM){ el.textContent=target.toLocaleString()+suffix; return; }
+  const dur=1400, t0=performance.now();
+  (function step(now){
+    const p=Math.min(1,(now-t0)/dur);
+    const e=1-Math.pow(2,-10*p);
+    el.textContent=Math.round(target*e).toLocaleString()+suffix;
+    if(p<1) requestAnimationFrame(step); else el.textContent=target.toLocaleString()+suffix;
+  })(t0);
+}
+const cio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ countUp(e.target); cio.unobserve(e.target);} }),{threshold:.5});
+$$('[data-count]').forEach(el=>cio.observe(el));
+
+/* ---------- hero: match slider ---------- */
+const JOBS=[
+  {t:'Backend Engineer, Platform', c:'Elastic',  s:96},
+  {t:'Data Engineer',              c:'GitLab',   s:88},
+  {t:'Full-stack Developer',       c:'Coinbase', s:79},
+  {t:'ML Engineer, Ranking',       c:'Cred',     s:68},
+  {t:'Associate Product Analyst',  c:'Paytm',    s:54}
+];
+const list=$('#jobList'), thr=$('#thr'), thrVal=$('#thrVal'), jobCount=$('#jobCount');
+function renderJobs(){
+  const v=+thr.value; thrVal.textContent=v;
+  const pass=JOBS.filter(j=>j.s>=v);
+  jobCount.textContent=pass.length;
+  list.innerHTML='';
+  JOBS.forEach(j=>{
+    const ok=j.s>=v;
+    const li=document.createElement('li');
+    li.className='flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5 transition-all duration-300'+(ok?'':' opacity-35');
+    li.innerHTML='<span class="min-w-0"><span class="block truncate text-[13px] font-semibold">'+j.t+'</span>'+
+                 '<span class="block text-[11.5px] text-ink3">'+j.c+'</span></span>'+
+                 '<span class="num shrink-0 rounded-md px-2 py-1 text-[12px] font-bold '+(ok?'bg-okSoft text-ok':'bg-surface2 text-ink3')+'">'+j.s+'</span>';
+    list.appendChild(li);
+  });
+}
+thr.addEventListener('input', renderJobs);
+renderJobs();
+
+/* hero tabs */
+const hpill=$('#hpill');
+function moveHPill(btn){
+  const p=btn.parentElement.getBoundingClientRect(), r=btn.getBoundingClientRect();
+  hpill.style.width=r.width+'px';
+  hpill.style.transform='translateX('+(r.left-p.left)+'px)';
+}
+$$('.htab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    $$('.htab').forEach(b=>{
+      const on = b===btn;
+      b.setAttribute('aria-selected', String(on));
+      b.classList.toggle('text-ink', on); b.classList.toggle('text-ink3', !on);
+      const pane=document.getElementById(b.getAttribute('data-p'));
+      pane.classList.toggle('hidden', !on);
+      if(on){ pane.classList.remove('panel'); void pane.offsetWidth; pane.classList.add('panel'); }
+    });
+    moveHPill(btn);
+    if(btn.getAttribute('data-p')==='hp-resume') runATS();
+    icons();
+  });
+});
+function runATS(){
+  const bar=$('#atsBar'), val=$('#atsVal'), target=92;
+  bar.style.width='0%'; 
+  requestAnimationFrame(()=>{ bar.style.width=target+'%'; });
+  if(RM){ val.textContent=target; return; }
+  const t0=performance.now();
+  (function step(now){
+    const p=Math.min(1,(now-t0)/900); val.textContent=Math.round(target*(1-Math.pow(2,-10*p)));
+    if(p<1) requestAnimationFrame(step); else val.textContent=target;
+  })(t0);
+}
+window.addEventListener('load', ()=>moveHPill($('.htab')));
+moveHPill($('.htab'));
+
+/* bypass switch — springs back, because the product does not allow it */
+const bypass=$('#bypass');
+bypass.addEventListener('click', ()=>{
+  const dot=bypass.firstElementChild;
+  bypass.classList.remove('bg-lineStrong'); bypass.classList.add('bg-bad');
+  dot.style.transform='translateX(20px)';
+  bypass.setAttribute('aria-checked','true');
+  setTimeout(()=>{
+    dot.style.transform='translateX(0)';
+    bypass.classList.remove('bg-bad'); bypass.classList.add('bg-lineStrong');
+    bypass.setAttribute('aria-checked','false');
+    toast('Blocked — every submission needs a human sign-off.');
+  }, 520);
+});
+
+/* consent switch */
+const consent=$('#consent'), consentLabel=$('#consentLabel');
+consent.addEventListener('click', ()=>{
+  const on = consent.getAttribute('aria-checked')!=='true';
+  consent.setAttribute('aria-checked', String(on));
+  consent.firstElementChild.style.transform = on? 'translateX(20px)':'translateX(0)';
+  consent.classList.toggle('bg-accent', on);
+  consent.classList.toggle('bg-lineStrong', !on);
+  consentLabel.textContent = on? 'Shared with Acme':'Hidden from Acme';
+  consentLabel.classList.toggle('text-bad', !on);
+  toast(on? 'Consent granted — Acme can see this profile.':'Consent revoked — hidden from Acme immediately.');
+});
+
+/* ---------- score bars ---------- */
+const SCORES=[['Skills',96],['Experience',100],['Education',100],['Similarity',76]];
+const sb=$('#scoreBars');
+SCORES.forEach(([k,v])=>{
+  const row=document.createElement('div');
+  row.innerHTML='<div class="mb-1 flex justify-between text-[12px]"><span class="font-semibold text-ink2">'+k+'</span><span class="num font-bold text-ink">'+v+'</span></div>'+
+                '<div class="h-1.5 overflow-hidden rounded-full bg-surface2"><div class="bar-fill h-full rounded-full bg-accent" style="width:0%"></div></div>';
+  sb.appendChild(row);
+});
+const sio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){
+    $$('#scoreBars .bar-fill').forEach((b,i)=> setTimeout(()=> b.style.width=SCORES[i][1]+'%', i*110));
+    sio.disconnect();
+  }
+}),{threshold:.4});
+sio.observe(sb);
+
+/* ---------- live counter ---------- */
+const lc=$('#liveCounter'); let lcN=7904;
+setInterval(()=>{ lcN += Math.floor(Math.random()*3); lc.textContent=lcN.toLocaleString(); }, 2600);
+
+/* ---------- portal tabs ---------- */
+const PORTALS=[
+  {steps:[['Upload a resume once','26 skills parsed with evidence attached to each claim.'],
+          ['Matched roles arrive','From official employer boards, scored and explained.'],
+          ['You approve, then it sends','A tailored resume per role — nothing invented.']],
+   stats:[['Roles tracked',5133],['Skills parsed',26]]},
+  {steps:[['Turn requirements into shortlists','Ranked, explainable, and filtered by mandatory gaps.'],
+          ['Request student consent','Per employer and per role — revocable at any time.'],
+          ['Outreach waits for a human','Every email is drafted, then held for approval.']],
+   stats:[['Candidates ranked',412],['Consent gates',100]]},
+  {steps:[['Post roles and requirements','Share them with the agencies you work with.'],
+          ['Review consented candidates only','No profile reaches you without permission.'],
+          ['Structured feedback and scheduling','Decisions recorded against the audit trail.']],
+   stats:[['Consented profiles',88],['Avg. response (hrs)',6]]}
+];
+const ppill=$('#ppill'), ptabs=$$('.ptab'), ppanel=$('#portalPanel');
+function movePPill(btn){
+  const p=btn.parentElement.getBoundingClientRect(), r=btn.getBoundingClientRect();
+  ppill.style.width=r.width+'px';
+  ppill.style.transform='translateX('+(r.left-p.left)+'px)';
+}
+function renderPortal(i){
+  const d=PORTALS[i];
+  ppanel.innerHTML=
+   '<ol class="panel space-y-3">'+ d.steps.map((s,n)=>
+     '<li class="flex gap-4 rounded-2xl border border-line bg-bg p-5">'+
+     '<span class="num grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accentSoft text-[13px] font-extrabold text-accent">'+(n+1)+'</span>'+
+     '<span><span class="block font-display font-bold">'+s[0]+'</span>'+
+     '<span class="mt-1 block text-[14px] text-ink2">'+s[1]+'</span></span></li>').join('') +'</ol>'+
+   '<div class="panel grid gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:content-start">'+ d.stats.map(s=>
+     '<div class="rounded-2xl border border-line bg-bg p-5"><p class="num font-display text-3xl font-extrabold text-ink" data-pc="'+s[1]+'">0</p>'+
+     '<p class="mt-1 text-[12.5px] text-ink3">'+s[0]+'</p></div>').join('') +'</div>';
+  $$('#portalPanel [data-pc]').forEach(el=>{
+    const target=+el.getAttribute('data-pc');
+    if(RM){ el.textContent=target.toLocaleString(); return; }
+    const t0=performance.now();
+    (function step(now){
+      const p=Math.min(1,(now-t0)/1000);
+      el.textContent=Math.round(target*(1-Math.pow(2,-10*p))).toLocaleString();
+      if(p<1) requestAnimationFrame(step); else el.textContent=target.toLocaleString();
+    })(t0);
+  });
+}
+ptabs.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    ptabs.forEach(x=>{ const on=x===b; x.setAttribute('aria-selected',String(on)); x.classList.toggle('text-ink3',!on); });
+    movePPill(b); renderPortal(+b.getAttribute('data-i'));
+  });
+});
+renderPortal(0);
+window.addEventListener('load', ()=>{ movePPill(ptabs[0]); moveHPill($('.htab')); });
+movePPill(ptabs[0]);
+window.addEventListener('resize', ()=>{ movePPill($$('.ptab').find(b=>b.getAttribute('aria-selected')==='true')||ptabs[0]);
+  moveHPill($$('.htab').find(b=>b.getAttribute('aria-selected')==='true')||$('.htab'));
+  movePill(activeLink); });
+
+icons();
+})();
+</script>
+</body>
+</html>

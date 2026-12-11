@@ -1,0 +1,137 @@
+name: talentpilot
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: talentpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-talentpilot_dev}
+      POSTGRES_DB: talentpilot
+    ports: ["127.0.0.1:55491:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U talentpilot"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:63891:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://talentpilot:${POSTGRES_PASSWORD:-talentpilot_dev}@db:5432/talentpilot
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_DIR: /data/storage
+      FORGE_URL: http://forge:4600
+    # Migrations + seed, then the image's default command (uvicorn trusting X-Forwarded-For from the proxy).
+    command: ["sh", "-c", "python -m app.migrate && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"]
+    ports: ["127.0.0.1:8491:8000"]
+    volumes: [storage:/data/storage]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    profiles: ["app"]
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://talentpilot:${POSTGRES_PASSWORD:-talentpilot_dev}@db:5432/talentpilot
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_DIR: /data/storage
+    command: ["python", "-m", "app.worker"]
+    volumes: [storage:/data/storage]
+    # The image's default healthcheck probes the HTTP API; the worker instead proves liveness via its Redis heartbeat.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys, redis; sys.exit(0 if redis.Redis.from_url(os.environ['REDIS_URL']).exists('worker:heartbeat') else 1)"]
+      interval: 60s
+      start_period: 90s
+      retries: 3
+    depends_on:
+      api: {condition: service_healthy}
+    profiles: ["app"]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Server-side address of the API; the browser only ever talks to the web origin (/api/* is proxied).
+        BACKEND_URL: http://api:8000
+    depends_on:
+      api: {condition: service_healthy}
+    profiles: ["app"]
+    restart: unless-stopped
+
+  # InterviewForge (interview practice area) at /forge, with single sign-on from TalentPilot (FORGE_SSO_SECRET in .env).
+  # Development mode: plain-HTTP cookies and local-only dev secrets. The server-side code runner is off (it needs the
+  # Docker socket); DSA practice runs in the browser.
+  forge:
+    build:
+      context: ./interviewforge
+      args: {VITE_BASE: /forge/, WITH_DOCKER_CLI: "0"}
+    environment:
+      NODE_ENV: development
+      PORT: "4600"
+      APP_ORIGIN: http://localhost:3491/forge
+      COOKIE_PATH: /forge
+      DATABASE_URL: postgres://interviewforge:interviewforge_dev@forge-db:5432/interviewforge
+      REDIS_URL: redis://redis:6379/1
+      JWT_SECRET: local-dev-only-interviewforge-jwt-secret-000000
+      DATA_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      TALENTPILOT_SSO_SECRET: ${FORGE_SSO_SECRET:-}
+      RUNNER: disabled
+    # Unprivileged; the code runner (which would need the Docker socket) is disabled.
+    user: node
+    volumes: [forgemodels:/app/server/node_modules/@huggingface/transformers/.cache]
+    depends_on:
+      forge-db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    profiles: ["app"]
+    restart: unless-stopped
+
+  forge-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: interviewforge
+      POSTGRES_PASSWORD: interviewforge_dev
+      POSTGRES_DB: interviewforge
+    volumes: [forgedata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interviewforge"]
+      interval: 5s
+      retries: 10
+    profiles: ["app"]
+    restart: unless-stopped
+
+  # Same edge proxy as production (deploy/Caddyfile), on plain HTTP: /api/* (and the websocket) -> api, rest -> web.
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ":80"
+    ports: ["127.0.0.1:3491:80"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on:
+      web: {condition: service_healthy}
+      forge: {condition: service_healthy}
+    profiles: ["app"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  forgedata:
+  forgemodels:
+  redisdata:
+  storage:

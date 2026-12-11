@@ -1,0 +1,186 @@
+# TalentPilot production stack. Runs pre-built images from the registry; nothing is built on the server.
+#
+#   cp .env.production.example .env   # fill in, chmod 600
+#   ./deploy.sh <image tag>           # pull, back up, migrate, start, health-check (rolls back on failure)
+#
+# Only Caddy is published (80/443). Postgres and Redis sit on an internal network with no route to the internet
+# and are reachable only by the API, the worker and the migration job.
+name: talentpilot
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+
+x-backend: &backend
+  image: ${IMAGE_PREFIX:?set IMAGE_PREFIX in .env}/talentpilot-api:${TAG:?run ./deploy.sh <tag>}
+  env_file: [.env]
+  environment:
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql+asyncpg://talentpilot:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/talentpilot
+    REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@redis:6379/0
+    STORAGE_DIR: /data/storage
+    FORGE_URL: http://forge:4600
+  volumes: [storage:/data/storage]
+  logging: *logging
+  restart: unless-stopped
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env (your domain, or :80 for plain HTTP)}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on:
+      web: {condition: service_healthy}
+      api: {condition: service_healthy}
+      forge: {condition: service_healthy}
+    logging: *logging
+    restart: unless-stopped
+
+  web:
+    image: ${IMAGE_PREFIX}/talentpilot-web:${TAG}
+    networks: [edge]
+    depends_on:
+      api: {condition: service_healthy}
+    logging: *logging
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    # The image's default command: uvicorn with proxy headers trusted (only Caddy can reach it).
+    networks: [edge, data]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    # Agents call job sources, SMTP and the LLM API, so the worker needs the edge network for outbound traffic.
+    networks: [edge, data]
+    # The image's healthcheck probes HTTP; the worker proves liveness through its Redis heartbeat instead.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys, redis; sys.exit(0 if redis.Redis.from_url(os.environ['REDIS_URL']).exists('worker:heartbeat') else 1)"]
+      interval: 60s
+      start_period: 90s
+      retries: 3
+    # Finish in-flight workflows on shutdown (the worker drains on SIGTERM).
+    stop_grace_period: 120s
+    depends_on:
+      api: {condition: service_healthy}
+
+  # One-shot: schema migrations + idempotent seed, run before the API starts on every deploy (app/migrate.py; it
+  # skips migrations after a rollback, when the schema is newer than the image).
+  migrate:
+    <<: *backend
+    command: ["python", "-m", "app.migrate"]
+    networks: [data]
+    healthcheck: {disable: true}
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  # InterviewForge, the interview practice area, served on this origin at /forge (Caddy strips the prefix). Its own
+  # database; Redis is shared through a separate logical DB (index 1). Students sign in with single sign-on from
+  # TalentPilot (FORGE_SSO_SECRET). It runs its own migrations on start.
+  forge:
+    image: ${IMAGE_PREFIX}/interviewforge:${TAG}
+    environment:
+      NODE_ENV: production
+      PORT: "4600"
+      APP_ORIGIN: ${FRONTEND_URL:?set FRONTEND_URL in .env}/forge
+      COOKIE_PATH: /forge
+      DATABASE_URL: postgres://interviewforge:${FORGE_DB_PASSWORD:?set FORGE_DB_PASSWORD in .env}@forge-db:5432/interviewforge
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/1
+      JWT_SECRET: ${FORGE_JWT_SECRET:?set FORGE_JWT_SECRET in .env}
+      DATA_ENCRYPTION_KEY: ${FORGE_DATA_ENCRYPTION_KEY:?set FORGE_DATA_ENCRYPTION_KEY in .env (64 hex chars)}
+      TALENTPILOT_SSO_SECRET: ${FORGE_SSO_SECRET:?set FORGE_SSO_SECRET in .env}
+      ANTHROPIC_API_KEY: ${FORGE_ANTHROPIC_API_KEY:-}
+      # Same AI provider as the API (a local model via Ollama / an OpenAI-compatible server, or Claude).
+      AI_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LOCAL_LLM_URL: ${LOCAL_LLM_URL:-}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-}
+      LOCAL_LLM_API_KEY: ${LOCAL_LLM_API_KEY:-}
+      LOCAL_LLM_CONTEXT: ${LOCAL_LLM_CONTEXT:-}
+      # The server-side code runner starts sibling containers through the Docker socket; mounting that socket into an
+      # internet-facing container would hand it root on the host, so it stays off. DSA practice runs in the browser.
+      RUNNER: disabled
+    # Unprivileged; the code runner (which would need the Docker socket) is disabled.
+    user: node
+    volumes: [forgemodels:/app/server/node_modules/@huggingface/transformers/.cache]
+    # Outbound for the AI API and the embedding model download; data for its database and Redis.
+    networks: [edge, data]
+    depends_on:
+      forge-db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    logging: *logging
+    restart: unless-stopped
+
+  forge-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: interviewforge
+      POSTGRES_PASSWORD: ${FORGE_DB_PASSWORD}
+      POSTGRES_DB: interviewforge
+    volumes: [forgedata:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interviewforge"]
+      interval: 5s
+      retries: 10
+    logging: *logging
+    restart: unless-stopped
+
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: talentpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: talentpilot
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U talentpilot"]
+      interval: 5s
+      retries: 10
+    shm_size: 256mb
+    logging: *logging
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes: [redisdata:/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 10
+    logging: *logging
+    restart: unless-stopped
+
+networks:
+  edge: {}
+  # No outbound internet and not reachable from Caddy or the web container.
+  data: {internal: true}
+
+volumes:
+  pgdata:
+  forgedata:
+  forgemodels:
+  redisdata:
+  storage:
+  caddy_data:
+  caddy_config:

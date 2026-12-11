@@ -1,0 +1,43 @@
+# Weekly update PRs. Each one goes through CI (including the extension e2e test and the production stack smoke test)
+# before it can merge. Minor and patch updates are grouped per ecosystem to keep the PR count low.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: {interval: weekly, day: monday}
+    groups:
+      python:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly, day: monday}
+    groups:
+      web:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directories: [/interviewforge/server, /interviewforge/web]
+    schedule: {interval: weekly, day: monday}
+    groups:
+      interviewforge:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /extension/tests
+    schedule: {interval: monthly}
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend, /interviewforge]
+    schedule: {interval: weekly, day: monday}
+
+  - package-ecosystem: docker-compose
+    directories: [/, /deploy]
+    schedule: {interval: monthly}
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly, day: monday}
+    groups:
+      actions:
+        patterns: ["*"]
