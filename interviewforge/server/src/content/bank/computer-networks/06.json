@@ -1,0 +1,979 @@
+[
+  {
+    "id": "computer-networks-0206",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which TCP mechanism stops a fast sender from overflowing a slow receiver's buffer?",
+    "options": [
+      "Flow control using the advertised receive window",
+      "Congestion control using the congestion window",
+      "Fast retransmit after duplicate ACKs",
+      "The three-way handshake's sequence numbers"
+    ],
+    "concept": "Flow control protects the receiver; congestion control protects the network.",
+    "why": "The receiver advertises rwnd, the free space in its buffer, and the sender keeps unacknowledged data within it. The congestion window reacts to network congestion, not the receiver's buffer. Fast retransmit recovers a lost segment, and the handshake only synchronises sequence numbers.",
+    "tip": "Say it in one line: rwnd is set by the receiver, cwnd is estimated by the sender.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0207",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "During TCP slow start with no losses, how does the congestion window grow?",
+    "options": [
+      "It roughly doubles every round-trip time",
+      "It grows by one MSS every round-trip time",
+      "It stays fixed until a timeout occurs",
+      "It halves after every acknowledgement"
+    ],
+    "concept": "Slow start adds one MSS per ACK, which doubles cwnd each RTT.",
+    "why": "Each ACK adds one MSS, and a full window of ACKs arrives each RTT, so cwnd doubles: exponential growth despite the name. Growing by one MSS per RTT is congestion avoidance, which begins at ssthresh. cwnd does not stay fixed or halve without a loss signal.",
+    "mistakes": [
+      "Taking the name 'slow start' to mean linear growth."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0208",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In TCP congestion control, what does AIMD stand for?",
+    "options": [
+      "Additive increase, multiplicative decrease",
+      "Adaptive increase, minimum decrease",
+      "Acknowledged increase, managed delay",
+      "Automatic interval, maximum delay"
+    ],
+    "concept": "AIMD is the rule TCP uses in congestion avoidance.",
+    "why": "In congestion avoidance cwnd increases additively (about 1 MSS per RTT) and, on a loss, decreases multiplicatively (it is halved). This produces the sawtooth pattern. The other expansions are invented and describe no TCP rule.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0209",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A TCP sender has cwnd = 12 KB and the receiver advertises rwnd = 8 KB. How much unacknowledged data can the sender have in flight?",
+    "options": [
+      "8 KB",
+      "12 KB",
+      "20 KB",
+      "4 KB"
+    ],
+    "concept": "The sender's effective window is min(cwnd, rwnd).",
+    "why": "The sender must respect both the network limit (cwnd) and the receiver limit (rwnd), so it uses the smaller, 8 KB. 12 KB ignores the receiver, 20 KB adds the two windows, and 4 KB is their difference, which has no meaning.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0210",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "TCP slow start begins with cwnd = 1 MSS and ssthresh = 8 MSS, and no segment is lost. In which transmission round (RTT) is cwnd 12 MSS for the first time? Round 1 uses cwnd = 1.",
+    "options": [
+      "Round 8",
+      "Round 7",
+      "Round 5",
+      "Round 12"
+    ],
+    "concept": "Exponential growth up to ssthresh, then linear growth of 1 MSS per round.",
+    "why": "The rounds use cwnd = 1, 2, 4, 8 (rounds 1 to 4), then congestion avoidance adds 1: 9, 10, 11, 12 in rounds 5 to 8. Round 7 is an off-by-one that counts the first round as round 0, round 5 assumes cwnd jumps straight past 8 by doubling, and round 12 treats the whole climb as linear.",
+    "mistakes": [
+      "Continuing to double after cwnd reaches ssthresh."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0211",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A TCP Tahoe/Reno sender has cwnd = 32 MSS when its retransmission timer expires. Assuming no further losses, what are its cwnd values for the next six rounds?",
+    "options": [
+      "1, 2, 4, 8, 16, 17",
+      "16, 17, 18, 19, 20, 21",
+      "1, 2, 4, 8, 16, 32",
+      "1, 2, 3, 4, 5, 6"
+    ],
+    "concept": "A timeout sets ssthresh = cwnd / 2 and restarts slow start from 1 MSS.",
+    "why": "ssthresh becomes 16 and cwnd becomes 1. Slow start doubles to 16, then congestion avoidance adds 1, giving 17. The sequence starting at 16 is Reno's reaction to three duplicate ACKs, not to a timeout. Doubling to 32 ignores the new ssthresh, and growing by 1 from the start ignores slow start.",
+    "follow": [
+      "How would the answer change if the loss were signalled by three duplicate ACKs in Reno?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0212",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A TCP Reno sender with cwnd = 20 MSS receives three duplicate ACKs. Ignoring the temporary 3-MSS inflation during fast recovery, what are ssthresh and cwnd once recovery completes?",
+    "options": [
+      "ssthresh = 10, cwnd = 10",
+      "ssthresh = 10, cwnd = 1",
+      "ssthresh = 20, cwnd = 10",
+      "ssthresh = 19, cwnd = 19"
+    ],
+    "concept": "Reno treats triple duplicate ACKs as mild congestion: halve and continue linearly.",
+    "why": "Reno sets ssthresh = cwnd / 2 = 10 and, after fast recovery, continues in congestion avoidance from cwnd = 10. cwnd = 1 is the timeout response (and Tahoe's response to duplicate ACKs). Keeping ssthresh at 20 or subtracting one MSS does not match any standard TCP variant.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0213",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "How do TCP Tahoe and TCP Reno differ when three duplicate ACKs arrive?",
+    "options": [
+      "Both retransmit at once; Tahoe resets cwnd to 1 MSS, Reno halves it",
+      "Only Reno retransmits at once; Tahoe waits for the timer to expire",
+      "Tahoe halves cwnd; Reno resets cwnd to 1 MSS and enters slow start",
+      "Both halve cwnd; only Tahoe also halves the advertised receive window"
+    ],
+    "concept": "Fast retransmit is in both; fast recovery is what Reno added.",
+    "why": "Tahoe introduced fast retransmit, so it resends the missing segment immediately, but then drops cwnd to 1 MSS and slow-starts. Reno adds fast recovery and continues from half the old window. The receive window is set by the receiver and is not changed by the sender's congestion control.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0214",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why does TCP wait for three duplicate ACKs, rather than one, before fast-retransmitting a segment?",
+    "options": [
+      "One or two duplicates are often caused by packet reordering, not loss",
+      "The receiver sends duplicate ACKs only after three segments are lost",
+      "Two duplicate ACKs are needed just to rebuild the receive window",
+      "Retransmitting earlier would break the cumulative ACK numbering"
+    ],
+    "concept": "Triple duplicate ACKs are a reasonably reliable loss signal.",
+    "why": "A segment arriving slightly out of order produces one or two duplicate ACKs, so reacting to them would cause needless retransmissions. Three duplicates make loss much more likely. Duplicate ACKs come one per out-of-order segment, not after three losses, and the threshold has nothing to do with the receive window or ACK numbering.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0215",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "A TCP connection without the window scale option has a 65,535-byte receive window and a 20 ms round-trip time over a 1 Gbps path. Roughly what is its maximum throughput?",
+    "options": [
+      "About 26 Mbps",
+      "About 1 Gbps",
+      "About 3.3 Mbps",
+      "About 262 Mbps"
+    ],
+    "concept": "One connection can send at most one window per RTT, so throughput is at most window / RTT.",
+    "why": "65,535 x 8 bits / 0.020 s is about 26.2 Mbps, far below the link speed, because the sender must stop and wait for ACKs once a window is outstanding. 1 Gbps ignores the window limit, 3.3 Mbps forgets to convert bytes to bits, and 262 Mbps is off by a factor of ten in the RTT.",
+    "follow": [
+      "What window would be needed to fill the 1 Gbps link?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0216",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "To keep a 1 Gbps path with an 80 ms RTT full, a TCP receiver needs a window of about 10 MB. What is the smallest window scale shift that allows this?",
+    "options": [
+      "8",
+      "7",
+      "4",
+      "14"
+    ],
+    "concept": "The scaled window is the 16-bit window field multiplied by 2 to the power of the shift.",
+    "why": "The bandwidth-delay product is 1e9 x 0.08 / 8 = 10,000,000 bytes. 65,535 x 2^7 is about 8.4 MB, which is too small, while 65,535 x 2^8 is about 16.8 MB, which is enough, so the shift is 8. A shift of 4 gives only about 1 MB, and 14 is the maximum shift TCP allows, not the minimum needed.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0217",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A TCP sender's smoothed estimate is EstimatedRTT = 200 ms with DevRTT = 25 ms. Using the standard formula, what retransmission timeout does it set?",
+    "options": [
+      "300 ms",
+      "225 ms",
+      "400 ms",
+      "250 ms"
+    ],
+    "concept": "RTO = EstimatedRTT + 4 x DevRTT.",
+    "why": "200 + 4 x 25 = 300 ms. The safety margin of four deviations keeps spurious timeouts rare when RTT varies. 225 ms adds only one deviation, 400 ms simply doubles the RTT, and 250 ms uses two deviations.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0218",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A TCP sender has EstimatedRTT = 100 ms and measures a new SampleRTT of 120 ms. With the usual weight alpha = 0.125, what is the new EstimatedRTT?",
+    "options": [
+      "102.5 ms",
+      "110 ms",
+      "117.5 ms",
+      "120 ms"
+    ],
+    "concept": "EstimatedRTT is an exponentially weighted moving average of RTT samples.",
+    "why": "New = 0.875 x 100 + 0.125 x 120 = 87.5 + 15 = 102.5 ms, so one sample moves the estimate only a little. 110 ms is a plain average, 117.5 ms swaps the weights, and 120 ms throws away the history.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0219",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does Karn's algorithm tell a TCP sender to do?",
+    "options": [
+      "Ignore RTT samples from retransmitted segments and back off the timeout",
+      "Retransmit a segment as soon as one duplicate ACK arrives",
+      "Halve the congestion window whenever the RTT increases",
+      "Delay ACKs until two full-sized segments have arrived"
+    ],
+    "concept": "An ACK for a retransmitted segment is ambiguous for RTT measurement.",
+    "why": "When a segment was sent twice, the sender cannot tell which copy the ACK answers, so the RTT sample may be wrong; Karn's algorithm discards it and doubles the RTO after each timeout. Fast retransmit needs three duplicates, TCP does not halve cwnd on rising RTT, and delaying ACKs is the delayed-ACK mechanism.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0220",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A TCP receiver's application stops reading, its buffer fills, and it advertises a window of 0. What does the sender do?",
+    "options": [
+      "Stops sending data and sends small window probes on a persist timer",
+      "Closes the connection with RST because the receiver has failed",
+      "Halves cwnd and keeps sending until a timeout occurs",
+      "Keeps sending at full speed because rwnd only affects ACKs"
+    ],
+    "concept": "A zero window pauses the sender; window probes stop a deadlock if the window update is lost.",
+    "why": "The sender must not exceed the advertised window, so it pauses. It periodically sends a one-byte probe so that it learns when the window reopens, even if the update segment is lost. A full buffer is normal flow control, not a failure, and it is not a congestion signal, so neither RST nor a cwnd cut is right.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0221",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A multiplayer game sends many tiny messages over TCP and players notice delays of tens of milliseconds even on a fast LAN. Which change addresses the most likely cause?",
+    "options": [
+      "Set TCP_NODELAY to disable Nagle's algorithm",
+      "Increase the receive buffer to enlarge rwnd",
+      "Switch the congestion control algorithm to CUBIC",
+      "Turn on the TCP window scale option"
+    ],
+    "concept": "Nagle's algorithm holds back small segments while earlier data is unacknowledged.",
+    "why": "Nagle's algorithm coalesces small writes until an ACK arrives, and combined with the receiver's delayed ACKs this can add tens of milliseconds. TCP_NODELAY turns it off for latency-sensitive traffic. A bigger buffer, a different congestion control algorithm or window scaling help bulk throughput, not tiny messages.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0222",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which TCP congestion control algorithm estimates the bottleneck bandwidth and round-trip time instead of treating packet loss as the main congestion signal?",
+    "options": [
+      "BBR",
+      "Reno",
+      "Tahoe",
+      "CUBIC"
+    ],
+    "concept": "Most classic algorithms are loss-based; BBR is model-based.",
+    "why": "BBR builds a model of the path's bottleneck bandwidth and minimum RTT and paces sending to match it. Tahoe, Reno and CUBIC all reduce their window when they detect loss. CUBIC is the Linux default and changes how cwnd grows, but it is still loss-based.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0223",
+    "subtopic": "TCP Flow & Congestion Control",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Slow start begins at cwnd = 1 MSS with ssthresh = 16 MSS, and the receiver window never limits the sender. If no segment is lost, how many segments in total are sent in the first seven rounds?",
+    "options": [
+      "66",
+      "127",
+      "63",
+      "18"
+    ],
+    "concept": "Add the window used in each round: exponential up to ssthresh, then linear.",
+    "why": "The windows are 1, 2, 4, 8, 16, 17, 18, which sum to 66. 127 keeps doubling (to 64) past ssthresh, 63 stops the count after six rounds of doubling, and 18 is only the window in round 7, not the total sent.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0224",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which DNS record type maps a hostname to an IPv6 address?",
+    "options": [
+      "AAAA",
+      "A",
+      "PTR",
+      "CNAME"
+    ],
+    "concept": "A holds IPv4 addresses and AAAA holds IPv6 addresses.",
+    "why": "AAAA (quad-A) records hold 128-bit IPv6 addresses. A records hold 32-bit IPv4 addresses, PTR maps an address back to a name, and CNAME makes one name an alias for another.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0225",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which DNS record tells other mail servers where to deliver email for a domain?",
+    "options": [
+      "MX",
+      "NS",
+      "TXT",
+      "SOA"
+    ],
+    "concept": "MX records list a domain's mail servers with priorities.",
+    "why": "Sending servers look up the MX records of the recipient's domain and try the host with the lowest preference value first. NS names the domain's authoritative DNS servers, TXT holds free text such as SPF policies, and SOA holds zone administration data.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0226",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A laptop looks up www.example.com and its local resolver has nothing cached. Which description of the queries is correct?",
+    "options": [
+      "Laptop to resolver is recursive; resolver to root, TLD and authoritative is iterative",
+      "Laptop to resolver is iterative; resolver to root, TLD and authoritative is recursive",
+      "Every query is recursive, so the root server fetches the final answer itself",
+      "The laptop queries root, TLD and authoritative servers itself, one after another"
+    ],
+    "concept": "Stub clients ask resolvers for a final answer; resolvers walk the hierarchy by referrals.",
+    "why": "The laptop's stub resolver sends a recursive query and expects a complete answer. The resolver then asks the root, which refers it to the .com TLD servers, which refer it to example.com's authoritative servers: each step is an iterative query. Root servers do not perform recursion, and end hosts normally do not walk the hierarchy themselves.",
+    "tip": "Draw the chain: stub to resolver (recursive), resolver to root, TLD, authoritative (iterative), then cache for the TTL.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0227",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "DNS normally uses UDP port 53. In which situation does it use TCP port 53 instead?",
+    "options": [
+      "Zone transfers between servers and responses too large for UDP",
+      "Every query for an MX record, because mail needs reliability",
+      "Any lookup made by a browser over HTTPS",
+      "Reverse lookups that use PTR records"
+    ],
+    "concept": "TCP is the fallback for large or bulk DNS transfers.",
+    "why": "Zone transfers (AXFR/IXFR) copy whole zones and run over TCP. A response too big for UDP is marked truncated, and the client retries over TCP. MX and PTR queries are ordinary small queries over UDP, and a browser's use of HTTPS for the page has nothing to do with the DNS transport.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0228",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Before a computer sends a DNS query to its configured recursive resolver, which places does it typically check first?",
+    "options": [
+      "The browser's DNS cache, then the OS cache and the hosts file",
+      "The root servers, then the TLD servers for the domain",
+      "The ARP cache, then the DHCP server's lease table",
+      "The authoritative server's zone file for the domain"
+    ],
+    "concept": "Local caches answer most lookups without any network traffic.",
+    "why": "Browsers keep their own DNS cache, and the operating system has a resolver cache and the hosts file; only on a miss is the resolver asked. Root and TLD servers are queried by the resolver, not first by the host. The ARP cache maps IP to MAC addresses, and zone files live on authoritative servers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0229",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A team moves its website to a new server and updates the A record, but many users keep reaching the old IP address for several hours. What is the most likely reason?",
+    "options": [
+      "Resolvers cached the old record and keep it until its TTL expires",
+      "The root servers must approve each A-record change before use",
+      "Browsers keep using the old IP until the domain is renewed",
+      "The MX record still points at the old server's address"
+    ],
+    "concept": "DNS answers are cached for the record's TTL at every resolver.",
+    "why": "Recursive resolvers and clients may reuse the old answer until its TTL runs out, so a TTL of hours means hours of stale answers. Teams lower the TTL in advance of a planned move. Root servers know only TLD delegations, renewal is unrelated, and the MX record only affects email.",
+    "tip": "Mention lowering the TTL a day before a migration; interviewers like the practical fix.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0230",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Why can't you normally put a CNAME record on a zone apex such as example.com itself?",
+    "options": [
+      "The apex must hold SOA and NS records, and a CNAME cannot coexist with other records",
+      "A CNAME may only point to an IPv6 address, while the apex needs an IPv4 address",
+      "Root servers refuse to resolve any CNAME that sits at the apex of a zone",
+      "A CNAME at the apex would make the zone's MX records resolve recursively"
+    ],
+    "concept": "A name that has a CNAME may have no other record types.",
+    "why": "A CNAME says 'this name is really another name', so DNS forbids other data at that name. The apex must carry the zone's SOA and NS records, which makes an apex CNAME invalid; DNS providers offer ALIAS/ANAME-style records instead. A CNAME points to a name, not an address, and root servers play no part in this rule.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0231",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which DNS record type is used for a reverse lookup, finding the hostname for an IP address?",
+    "options": [
+      "PTR",
+      "CNAME",
+      "SRV",
+      "NS"
+    ],
+    "concept": "Reverse DNS uses PTR records under in-addr.arpa (IPv4) and ip6.arpa (IPv6).",
+    "why": "To look up 203.0.113.5, the resolver asks for the PTR record of 5.113.0.203.in-addr.arpa. CNAME creates an alias, SRV gives the host and port of a service, and NS delegates a zone to name servers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0232",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An email provider publishes its SPF policy, which lists the servers allowed to send mail for its domain. Which DNS record type holds it?",
+    "options": [
+      "TXT",
+      "MX",
+      "PTR",
+      "SOA"
+    ],
+    "concept": "SPF, DKIM keys and domain-verification tokens are published as TXT records.",
+    "why": "Receiving servers read the SPF policy from a TXT record such as 'v=spf1 include:... -all'. MX records say where to deliver incoming mail, not who may send it. PTR is for reverse lookups, and SOA holds zone metadata.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0233",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "People say there are '13 root DNS servers'. What is actually true?",
+    "options": [
+      "There are 13 root server identities, each run on many anycast machines",
+      "There are exactly 13 physical machines, all located in the United States",
+      "There are 13 servers, one for each of the most common top-level domains",
+      "Each of the 13 servers stores every domain's address records"
+    ],
+    "concept": "Root server identities are replicated worldwide with anycast.",
+    "why": "The root zone is served under 13 names (a to m.root-servers.net), and each is operated as hundreds of instances around the world sharing one anycast address. They are not 13 machines in one country, they are not split by TLD, and they hold only referrals to TLD servers, not every domain's records.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0234",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A recursive resolver with an empty cache resolves www.example.in. At minimum, how many different DNS servers must it query?",
+    "options": [
+      "3: a root server, a .in TLD server and example.in's authoritative server",
+      "1: the root server, which returns the final address",
+      "2: a root server and example.in's authoritative server",
+      "4: root, .in TLD, example.in and a separate www server"
+    ],
+    "concept": "Each level of the hierarchy refers the resolver one step down.",
+    "why": "The root refers the resolver to the .in servers, which refer it to example.in's authoritative servers, which return the record for www. Root servers never return final addresses, the TLD step cannot be skipped, and www.example.in is normally just a record inside example.in's zone rather than a separately delegated zone.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0235",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which protocol transfers email from one mail server to another?",
+    "options": [
+      "SMTP",
+      "IMAP",
+      "POP3",
+      "HTTP"
+    ],
+    "concept": "SMTP pushes mail; POP3 and IMAP let users retrieve it.",
+    "why": "Mail servers relay messages to each other with SMTP (port 25). IMAP and POP3 are used by mail clients to read mail stored on their own server. HTTP is used by webmail between the browser and the provider, but servers still exchange the mail with SMTP.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0236",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A user reads email on a phone, a laptop and a tablet and wants read status and folders to stay in sync on all three. Which retrieval protocol fits?",
+    "options": [
+      "IMAP",
+      "POP3",
+      "SMTP",
+      "FTP"
+    ],
+    "concept": "IMAP keeps mail and its state on the server.",
+    "why": "IMAP stores messages and folders on the server and syncs flags such as read and deleted across every client. POP3 usually downloads mail to one device and removes it from the server, so other devices miss it. SMTP sends mail rather than retrieving it, and FTP transfers files.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0237",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Why is SSH preferred over Telnet for logging in to a remote server?",
+    "options": [
+      "SSH encrypts the session, while Telnet sends everything in plain text",
+      "SSH runs over UDP, which makes it faster than Telnet over TCP",
+      "Telnet can only connect to hosts on the same local network",
+      "SSH needs no authentication, so it is quicker to connect"
+    ],
+    "concept": "Telnet (port 23) has no encryption; SSH (port 22) encrypts and authenticates.",
+    "why": "Anyone sniffing a Telnet session can read the password and commands, while SSH encrypts everything and can use public-key authentication. SSH runs over TCP, Telnet works across the Internet, and SSH certainly requires authentication.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0238",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "FTP is described as sending its control information 'out of band'. What does that mean?",
+    "options": [
+      "Commands use a separate control connection from the file data",
+      "Commands are sent over UDP while the files travel over TCP",
+      "Control messages are encrypted but file data is sent in clear",
+      "Commands are carried in the TCP urgent-pointer field"
+    ],
+    "concept": "FTP keeps one long-lived control connection and opens data connections as needed.",
+    "why": "The client sends commands such as USER, LIST and RETR on the control connection to port 21, and each file or listing moves over a separate data connection. Both connections use TCP, plain FTP encrypts neither of them, and the urgent pointer is not how FTP separates control from data.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0239",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A client behind a home NAT router can log in to an FTP server but cannot list directories in active mode. Why does passive mode usually fix this?",
+    "options": [
+      "In passive mode the client opens the data connection, so no inbound connection is needed",
+      "Passive mode moves the data connection onto the same TCP connection as the commands",
+      "Passive mode switches the data channel to UDP, which NAT routers let through",
+      "Passive mode makes the server encrypt the data so the router stops blocking it"
+    ],
+    "concept": "Active FTP needs the server to connect back to the client; passive FTP does not.",
+    "why": "In active mode the server opens the data connection from port 20 to the client, and the NAT router has no mapping for that unsolicited inbound connection. In passive mode the server announces a port and the client connects out to it, which NAT handles normally. Passive mode still uses a separate TCP data connection and adds no encryption.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0240",
+    "subtopic": "DNS & Application Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which service and well-known port pairing is correct?",
+    "options": [
+      "SMTP: 25",
+      "IMAP: 110",
+      "SSH: 23",
+      "DNS: 80"
+    ],
+    "concept": "Common ports: SMTP 25, POP3 110, IMAP 143, SSH 22, Telnet 23, DNS 53, HTTP 80.",
+    "why": "SMTP uses port 25 between mail servers. Port 110 belongs to POP3 (IMAP is 143), 23 is Telnet (SSH is 22), and 80 is HTTP (DNS is 53).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0241",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which range does IANA set aside for dynamic (ephemeral) ports that clients use for outgoing connections?",
+    "options": [
+      "49152 to 65535",
+      "0 to 1023",
+      "1024 to 49151",
+      "32768 to 49151"
+    ],
+    "concept": "Ports are split into well-known, registered and dynamic ranges.",
+    "why": "IANA's dynamic range is 49152 to 65535. 0 to 1023 are well-known ports for standard services, and 1024 to 49151 are registered ports. Operating systems may configure a different local range (Linux defaults to 32768 to 60999), but 32768 to 49151 is not the IANA range.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0242",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In the Berkeley sockets API, which socket type does a program create to use TCP?",
+    "options": [
+      "SOCK_STREAM",
+      "SOCK_DGRAM",
+      "SOCK_RAW",
+      "SOCK_SEQPACKET"
+    ],
+    "concept": "The socket type names the service: a reliable byte stream or datagrams.",
+    "why": "socket(AF_INET, SOCK_STREAM, 0) gives a TCP socket, a reliable ordered byte stream. SOCK_DGRAM gives UDP datagrams, SOCK_RAW lets a program build its own IP packets (as ping does), and SOCK_SEQPACKET is a record-oriented type used by protocols such as SCTP, not TCP.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0243",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A TCP client calls send() twice, with 100 bytes each time. The server then calls recv(4096) once. What can that call return?",
+    "options": [
+      "Any amount from 1 to 200 bytes, because TCP keeps no message boundaries",
+      "Exactly 100 bytes, because each send() becomes one message",
+      "Exactly 200 bytes, because TCP always merges small writes",
+      "An error, because the buffer is larger than one message"
+    ],
+    "concept": "TCP is a byte stream; applications must add their own framing.",
+    "why": "TCP may combine or split writes into segments as it likes, so recv() returns whatever bytes have arrived: part of the first write, both writes together, or something in between. That is why protocols use length prefixes or delimiters. Message boundaries are kept by UDP, not TCP, and a large buffer is never an error.",
+    "mistakes": [
+      "Assuming one send() maps to one recv() on a TCP socket."
+    ],
+    "follow": [
+      "How would you frame messages on top of TCP?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0244",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "How does the UDP checksum differ between IPv4 and IPv6?",
+    "options": [
+      "It is optional over IPv4 but mandatory over IPv6",
+      "It is mandatory over IPv4 but removed from IPv6",
+      "It covers only the header over IPv4 but also the data over IPv6",
+      "It is replaced over IPv6 by a CRC in the IPv6 header"
+    ],
+    "concept": "IPv6 dropped the IP header checksum, so UDP's checksum became mandatory.",
+    "why": "Over IPv4 a sender may put 0 in the UDP checksum field to mean 'no checksum'. IPv6 has no header checksum at all, so UDP over IPv6 must compute one (apart from special tunnelling cases). The UDP checksum covers the header, the data and a pseudo-header in both versions, and IPv6 has no CRC field.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0245",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In a normal TCP connection close where each side sends its own FIN, how many segments are exchanged?",
+    "options": [
+      "4",
+      "3",
+      "2",
+      "6"
+    ],
+    "concept": "Each direction is shut down separately with a FIN and its ACK.",
+    "why": "One side sends FIN and gets an ACK; later the other side sends FIN and gets an ACK, for four segments. It can drop to three when the second FIN is sent together with the ACK, but the standard answer is four. Two would close only one direction, and six has no basis.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0246",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A client tries to open a TCP connection to port 8080 on a reachable server where nothing is listening and no firewall interferes. What does the client see?",
+    "options": [
+      "The server replies with RST and the client reports 'connection refused'",
+      "The SYN is silently dropped and the client waits until it times out",
+      "The server completes the handshake and then closes with FIN",
+      "The server sends an ICMP Time Exceeded message back to the client"
+    ],
+    "concept": "A host answers a SYN to a closed TCP port with a reset.",
+    "why": "With no listening socket, the server's TCP stack replies RST, and the client's connect() fails immediately with 'connection refused'. A silent drop and timeout usually means a firewall discarded the SYN. No handshake can complete without a listener, and Time Exceeded is sent by routers when a TTL hits zero.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0247",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In which order does a TCP server normally call the sockets API?",
+    "options": [
+      "socket(), bind(), listen(), accept()",
+      "socket(), connect(), listen(), accept()",
+      "bind(), socket(), accept(), listen()",
+      "socket(), listen(), connect(), bind()"
+    ],
+    "concept": "A server creates a socket, binds it to an address, marks it listening and then accepts clients.",
+    "why": "socket() creates the endpoint, bind() attaches it to an IP and port, listen() makes it a passive socket with a backlog queue, and accept() returns each new client connection. connect() is the client's call, and a socket must exist before it can be bound.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0248",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which sequence of calls is typical for a simple UDP server?",
+    "options": [
+      "socket(), bind(), then recvfrom() and sendto() in a loop",
+      "socket(), bind(), listen(), accept(), then recv()",
+      "socket(), connect(), listen(), then sendto()",
+      "socket(), listen(), accept(), then recvfrom()"
+    ],
+    "concept": "UDP has no connections, so there is no listen() or accept().",
+    "why": "A UDP server binds to a port and then reads datagrams with recvfrom(), which also reports the sender's address so it can reply with sendto(). listen() and accept() exist only for connection-oriented sockets such as TCP, and a server does not call connect() before listening.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0249",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A developer stops a TCP server and restarts it immediately, but bind() fails with 'Address already in use'. What is the usual cause and fix?",
+    "options": [
+      "Old connections on that port are in TIME_WAIT; set SO_REUSEADDR before bind()",
+      "Another server still holds the port; pick a random port with bind(0)",
+      "The listen() backlog is full; increase it before calling bind()",
+      "The OS blocks ports for an hour after use; wait or reboot the machine"
+    ],
+    "concept": "Connections closed by the server sit in TIME_WAIT and can block rebinding the port.",
+    "why": "Because the server closed the connections first, they remain in TIME_WAIT for 2 x MSL, and the OS refuses a new bind to that port unless SO_REUSEADDR is set. A random port would change the server's address, the backlog has nothing to do with bind(), and the delay is a couple of minutes at most, not an hour.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0250",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A client whose current sequence number is 5000 sends a FIN segment carrying no data. What acknowledgement number does the server send in reply?",
+    "options": [
+      "5001",
+      "5000",
+      "5002",
+      "0"
+    ],
+    "concept": "FIN, like SYN, consumes one sequence number.",
+    "why": "Even without data, the FIN takes up sequence number 5000, so the server acknowledges 5001, the next number it expects. Acknowledging 5000 would mean the FIN was not received, 5002 counts the FIN twice, and ACK numbers are never reset to 0.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0251",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A host on standard Ethernet (MTU 1500) uses IPv4 and TCP with no header options. What maximum segment size (MSS) does it advertise?",
+    "options": [
+      "1460 bytes",
+      "1500 bytes",
+      "1480 bytes",
+      "1518 bytes"
+    ],
+    "concept": "MSS is the TCP payload: MTU minus the IP and TCP headers.",
+    "why": "1500 - 20 (IPv4 header) - 20 (TCP header) = 1460 bytes. 1500 is the MTU itself, 1480 subtracts only the IP header, and 1518 is the maximum Ethernet frame size including the Ethernet header and FCS.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0252",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A client machine opens connections to one server at 203.0.113.10:443. If it uses only the IANA dynamic port range for its source ports, how many simultaneous connections can it hold to that one server address and port?",
+    "options": [
+      "16,384",
+      "65,536",
+      "64,512",
+      "49,152"
+    ],
+    "concept": "With the other three values fixed, only the source port varies in the 4-tuple.",
+    "why": "The client IP, server IP and server port are fixed, so each connection needs a distinct source port from 49152 to 65535, which is 65,535 - 49,152 + 1 = 16,384 ports. 65,536 counts every port number, 64,512 counts all ports above 1023, and 49,152 is the number of ports below the dynamic range.",
+    "follow": [
+      "How can a load balancer get past this limit when talking to backends?"
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0253",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "TCP sequence numbers are 32 bits and count bytes. On a 10 Gbps link, roughly how quickly can they wrap around, and what protects against confusing old and new segments?",
+    "options": [
+      "About 3.4 seconds; timestamps with PAWS",
+      "About 57 minutes; the TIME_WAIT state",
+      "About 0.4 seconds; the checksum",
+      "About 34 seconds; the window scale option"
+    ],
+    "concept": "Fast links can reuse sequence numbers within one segment lifetime.",
+    "why": "2^32 bytes x 8 / 10^10 bits per second is about 3.4 s, much shorter than the maximum segment lifetime, so an old delayed segment could look valid. TCP timestamps with PAWS (Protection Against Wrapped Sequences) reject such segments. 0.4 s forgets the byte-to-bit conversion, TIME_WAIT protects new connections rather than wraparound, and window scaling only enlarges the window.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0254",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What did HTTP/1.1 change about connections compared with HTTP/1.0?",
+    "options": [
+      "Persistent connections became the default",
+      "Every request had to open a new connection",
+      "Requests were multiplexed as binary streams",
+      "It switched the transport protocol to UDP"
+    ],
+    "concept": "HTTP/1.1 keeps the TCP connection open for further requests by default.",
+    "why": "HTTP/1.0 closed the connection after each response unless keep-alive was negotiated; HTTP/1.1 made reuse the default, saving a handshake per request. Binary multiplexed streams arrived with HTTP/2, and UDP transport (via QUIC) with HTTP/3.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0255",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the main performance feature HTTP/2 adds over HTTP/1.1?",
+    "options": [
+      "Many requests and responses multiplexed over one TCP connection",
+      "A new set of methods and status codes for faster replies",
+      "Running over UDP so that lost packets are never resent",
+      "Removing headers entirely to shrink every request"
+    ],
+    "concept": "HTTP/2 keeps HTTP semantics but changes the framing.",
+    "why": "HTTP/2 splits messages into binary frames on independent streams, so many requests share one connection without waiting for each other at the HTTP level; it also compresses headers with HPACK. Methods and status codes are unchanged, HTTP/2 still runs over TCP, and headers are compressed, not removed.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0256",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which transport does HTTP/3 run on?",
+    "options": [
+      "QUIC, which runs over UDP",
+      "TCP with TLS 1.3 on top",
+      "SCTP, with one stream per request",
+      "Raw IP with its own transport"
+    ],
+    "concept": "HTTP/3 maps HTTP onto QUIC streams.",
+    "why": "QUIC is carried in UDP datagrams and provides reliable, encrypted, multiplexed streams with TLS 1.3 built in. HTTP/1.1 and HTTP/2 use TCP plus TLS. SCTP is a different transport protocol that browsers do not use for the web, and HTTP/3 does not bypass UDP.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0257",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "HTTP/2 multiplexes many streams, yet on a lossy mobile network one lost packet can still stall every stream. Why, and how does HTTP/3 fix it?",
+    "options": [
+      "TCP delivers bytes in order, so a gap blocks all streams; QUIC recovers loss per stream",
+      "HTTP/2 sends streams one at a time; HTTP/3 sends them in parallel",
+      "HTTP/2 headers are uncompressed; HTTP/3 compresses them to cut losses",
+      "HTTP/2 lacks retransmission; HTTP/3 adds it with UDP checksums"
+    ],
+    "concept": "Head-of-line blocking moved from the HTTP layer to the TCP layer in HTTP/2.",
+    "why": "All HTTP/2 streams share one TCP byte stream, and TCP will not hand later bytes to the application until the missing segment is retransmitted. QUIC knows about streams, so a loss only delays the stream it belongs to. HTTP/2 does interleave streams, already compresses headers with HPACK, and relies on TCP's retransmission.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]

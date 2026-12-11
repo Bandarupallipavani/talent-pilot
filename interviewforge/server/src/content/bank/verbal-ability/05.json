@@ -1,0 +1,964 @@
+[
+  {
+    "id": "verbal-ability-0226",
+    "subtopic": "Synonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to ENORMOUS.",
+    "options": [
+      "Huge",
+      "Ordinary",
+      "Narrow",
+      "Distant"
+    ],
+    "concept": "Enormous means very large in size or amount.",
+    "why": "An enormous building or bill is a huge one. 'Ordinary' means usual, 'narrow' is about small width, and 'distant' is about being far away; none of them means very large.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0227",
+    "subtopic": "Synonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to RAPID.",
+    "options": [
+      "Quick",
+      "Steady",
+      "Gentle",
+      "Late"
+    ],
+    "concept": "Rapid means happening or moving at great speed.",
+    "why": "Rapid growth or a rapid response is quick. 'Steady' means even and regular, which can be slow. 'Gentle' means mild, and 'late' means after the expected time; neither is about speed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0228",
+    "subtopic": "Synonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to RELUCTANT.",
+    "options": [
+      "Unwilling",
+      "Eager",
+      "Unable",
+      "Unaware"
+    ],
+    "concept": "Reluctant means unwilling and hesitant to do something.",
+    "why": "A reluctant volunteer does not really want to help, so 'unwilling' is the match. 'Eager' is the opposite. 'Unable' means lacking the ability, and 'unaware' means not knowing; a reluctant person may be fully able and fully aware but still not want to act.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0229",
+    "subtopic": "Synonyms",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the word closest in meaning to ALLEVIATE.",
+    "options": [
+      "Relieve",
+      "Aggravate",
+      "Elevate",
+      "Eliminate"
+    ],
+    "concept": "Alleviate means to make pain, a problem or suffering less severe.",
+    "why": "A painkiller alleviates a headache: it relieves it. 'Aggravate' means make worse, the opposite. 'Elevate' only looks similar and means raise. 'Eliminate' means remove completely, which is stronger than alleviate; alleviating a problem reduces it without necessarily ending it.",
+    "mistakes": [
+      "Choosing 'eliminate' because both words are about dealing with a problem; alleviate only lessens it."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0230",
+    "subtopic": "Synonyms",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the word closest in meaning to PERFUNCTORY.",
+    "options": [
+      "Cursory",
+      "Thorough",
+      "Punctual",
+      "Courteous"
+    ],
+    "concept": "Perfunctory describes something done quickly, as a routine duty, with little care or interest.",
+    "why": "A perfunctory check or nod is done only for form's sake, which is what 'cursory' (hasty and superficial) means. 'Thorough' is the opposite. 'Punctual' is about being on time, and 'courteous' is about politeness; a perfunctory greeting is usually neither warm nor careful.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0231",
+    "subtopic": "Antonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to GENEROUS.",
+    "options": [
+      "Stingy",
+      "Kind",
+      "Wealthy",
+      "Humble"
+    ],
+    "concept": "Generous means willing to give more money, time or help than is expected.",
+    "why": "The opposite of a generous person is a stingy one, who is unwilling to give or spend. 'Kind' is close in meaning to generous, not opposite. A wealthy person may or may not be generous, and 'humble' is about modesty, not giving.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0232",
+    "subtopic": "Antonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to VICTORY.",
+    "options": [
+      "Defeat",
+      "Triumph",
+      "Battle",
+      "Honour"
+    ],
+    "concept": "Victory means winning a contest, match or war.",
+    "why": "The opposite of winning is losing, so 'defeat' is the answer. 'Triumph' is a synonym of victory. A 'battle' is the contest itself, and 'honour' is respect; neither is the opposite of winning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0233",
+    "subtopic": "Antonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to TEMPORARY.",
+    "options": [
+      "Permanent",
+      "Brief",
+      "Occasional",
+      "Recent"
+    ],
+    "concept": "Temporary means lasting for only a limited time.",
+    "why": "A temporary job ends after a while; a permanent one is meant to last indefinitely, so 'permanent' is the opposite. 'Brief' is close to temporary in meaning. 'Occasional' means happening now and then, and 'recent' means happening not long ago; neither is about lasting for ever.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0234",
+    "subtopic": "Antonyms",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to ADVERSITY.",
+    "options": [
+      "Prosperity",
+      "Hardship",
+      "Misfortune",
+      "Diversity"
+    ],
+    "concept": "Adversity means a difficult or unlucky situation, a period of trouble.",
+    "why": "The opposite of a time of trouble is a time of success and good fortune, which is 'prosperity'. 'Hardship' and 'misfortune' are synonyms of adversity, not opposites. 'Diversity' only sounds similar and means variety.",
+    "mistakes": [
+      "Picking a word that rhymes or looks alike ('diversity') instead of checking the meaning."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0235",
+    "subtopic": "Antonyms",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to ABSTRUSE.",
+    "options": [
+      "Lucid",
+      "Obscure",
+      "Recondite",
+      "Absurd"
+    ],
+    "concept": "Abstruse means difficult to understand because it is obscure or highly specialised.",
+    "why": "An abstruse theory is hard to follow; a lucid explanation is clear and easy to understand, so 'lucid' is the opposite. 'Obscure' and 'recondite' are near synonyms of abstruse. 'Absurd' means ridiculous; it starts with the same letters but is unrelated in meaning.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0236",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the correctly spelt word meaning \"to make someone feel awkward or ashamed\".",
+    "options": [
+      "Embarrass",
+      "Embarass",
+      "Embarras",
+      "Emberrass"
+    ],
+    "concept": "Embarrass is spelt with a double r and a double s.",
+    "why": "The standard spelling is e-m-b-a-r-r-a-s-s. 'Embarass' drops one r, 'Embarras' drops one s (it is a French word used only in the phrase 'embarras de richesses'), and 'Emberrass' changes the first a to e.",
+    "mistakes": [
+      "Doubling only one of the two consonants; remember 'two r's and two s's'."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0237",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In which sentence is ITS or IT'S used correctly?",
+    "options": [
+      "The dog wagged its tail when it saw me.",
+      "It's colour faded after a single wash.",
+      "Its going to rain later this evening.",
+      "The team lost it's first match of the season."
+    ],
+    "concept": "'Its' is the possessive form of 'it'; 'it's' is short for 'it is' or 'it has'.",
+    "why": "The tail belongs to the dog, so the possessive 'its' is right. 'It's colour' and 'lost it's first match' need the possessive 'its', since 'it is colour' makes no sense. 'Its going to rain' needs 'It's' (it is) going to rain.",
+    "mistakes": [
+      "Adding an apostrophe to show possession; possessive pronouns (its, his, hers, theirs) never take one."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0238",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the correct word for the blank:\n\"Before signing the contract, the college sought legal ____ from a senior advocate.\"",
+    "options": [
+      "counsel",
+      "council",
+      "consul",
+      "consult"
+    ],
+    "concept": "Counsel means advice (especially legal advice) or a lawyer; council is a body of people that governs or advises.",
+    "why": "Advice from an advocate is legal 'counsel'. A 'council' is a group such as a municipal council, which is not something you seek from one advocate. A 'consul' is a government official posted in a foreign city, and 'consult' is a verb, so it cannot follow 'legal' here.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0239",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the correct word for the blank:\n\"With dark clouds gathering overhead, a heavy downpour seemed ____.\"",
+    "options": [
+      "imminent",
+      "eminent",
+      "immanent",
+      "emanant"
+    ],
+    "concept": "Imminent means about to happen; eminent means famous and respected.",
+    "why": "Rain that is about to fall is 'imminent'. 'Eminent' describes distinguished people, as in 'an eminent scientist'. 'Immanent' means existing within something (a philosophical term), and 'emanant' means flowing out from a source; neither describes an approaching event.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0240",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the correct word for the blank:\n\"The survey responses were sorted into five ____ categories that did not overlap.\"",
+    "options": [
+      "discrete",
+      "discreet",
+      "discreat",
+      "descrete"
+    ],
+    "concept": "Discrete means separate and distinct; discreet means careful not to attract attention or reveal secrets.",
+    "why": "Categories that do not overlap are separate, so 'discrete' is right. 'Discreet' is a real word but describes behaviour, as in 'a discreet enquiry'. 'Discreat' and 'descrete' are misspellings.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0241",
+    "subtopic": "One-word substitution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "One word for: \"a list of items to be discussed at a meeting\".",
+    "options": [
+      "Agenda",
+      "Minutes",
+      "Syllabus",
+      "Catalogue"
+    ],
+    "concept": "An agenda lists the matters to be taken up at a meeting, in order.",
+    "why": "The list prepared before a meeting is the 'agenda'. 'Minutes' are the written record of what was said and decided after the meeting. A 'syllabus' lists topics in a course of study, and a 'catalogue' lists goods or books.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0242",
+    "subtopic": "One-word substitution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "One word for: \"the story of a person's life written by that person\".",
+    "options": [
+      "Autobiography",
+      "Biography",
+      "Anthology",
+      "Monograph"
+    ],
+    "concept": "Auto- means self: an autobiography is a life story written by its subject.",
+    "why": "A life story written by the person himself or herself is an 'autobiography'. A 'biography' is written by someone else. An 'anthology' is a collection of poems or stories by various writers, and a 'monograph' is a detailed study of a single subject.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0243",
+    "subtopic": "One-word substitution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "One word for: \"a medicine taken to counteract a poison\".",
+    "options": [
+      "Antidote",
+      "Antibiotic",
+      "Antiseptic",
+      "Anaesthetic"
+    ],
+    "concept": "An antidote is a substance that counteracts the effect of a poison.",
+    "why": "The remedy for a poison is an 'antidote'. An 'antibiotic' kills or stops bacteria, an 'antiseptic' prevents infection on skin or wounds, and an 'anaesthetic' causes loss of feeling before surgery.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0244",
+    "subtopic": "One-word substitution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "One word for: \"that which cannot be avoided\".",
+    "options": [
+      "Inevitable",
+      "Invincible",
+      "Indelible",
+      "Inaudible"
+    ],
+    "concept": "Inevitable means certain to happen and impossible to avoid.",
+    "why": "An event that cannot be avoided is 'inevitable'. 'Invincible' means that cannot be defeated, 'indelible' means that cannot be erased (as in indelible ink), and 'inaudible' means that cannot be heard.",
+    "mistakes": [
+      "Confusing the many 'in-...-ible' words; tie each to its root: vincere (conquer), delere (erase), audire (hear)."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0245",
+    "subtopic": "One-word substitution",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "One word for: \"one who is present everywhere at the same time\".",
+    "options": [
+      "Omnipresent",
+      "Omnipotent",
+      "Omniscient",
+      "Omnivorous"
+    ],
+    "concept": "Omni- means all: omnipresent (present everywhere), omnipotent (all-powerful), omniscient (all-knowing).",
+    "why": "Being present everywhere is 'omnipresent'. 'Omnipotent' means having unlimited power, 'omniscient' means knowing everything, and 'omnivorous' means eating both plants and animals.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0246",
+    "subtopic": "One-word substitution",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "One word for: \"a person who walks while asleep\".",
+    "options": [
+      "Somnambulist",
+      "Somniloquist",
+      "Insomniac",
+      "Hypnotist"
+    ],
+    "concept": "Somnus means sleep; ambulare means to walk, so a somnambulist is a sleepwalker.",
+    "why": "A sleepwalker is a 'somnambulist'. A 'somniloquist' talks in his or her sleep, an 'insomniac' cannot sleep properly, and a 'hypnotist' puts others into a trance.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0247",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the idiom \"to break the ice\" mean?",
+    "options": [
+      "To ease the first awkwardness between people",
+      "To start a quarrel with a stranger",
+      "To reveal a secret too early",
+      "To cancel a plan at the last minute"
+    ],
+    "concept": "To break the ice is to say or do something that makes people who have just met feel more relaxed.",
+    "why": "At a new job, a joke or a simple question can break the ice by ending the awkward silence. The idiom has nothing to do with quarrels, secrets or cancelling plans; those options take 'break' too literally.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0248",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the idiom \"under the weather\" mean?",
+    "options": [
+      "Slightly unwell",
+      "Very angry",
+      "Caught in the rain",
+      "Under heavy pressure"
+    ],
+    "concept": "Feeling under the weather means feeling slightly ill or low.",
+    "why": "'I'm a bit under the weather today' means the speaker is not feeling well. 'Caught in the rain' is the literal trap. Anger and pressure are different ideas; the idiom is about mild illness.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0249",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "\"Ravi landed in hot water after he missed the client presentation without informing anyone.\" What does \"landed in hot water\" mean here?",
+    "options": [
+      "Got into trouble",
+      "Became very famous",
+      "Felt deeply ashamed",
+      "Was given extra work"
+    ],
+    "concept": "To be in hot water means to be in trouble, usually with someone in authority.",
+    "why": "Missing a presentation without notice would get an employee into trouble with the manager, which is the idiom's meaning. He might feel ashamed or be given extra work as a result, but the phrase itself means being in trouble. 'Became famous' does not fit at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0250",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "\"I don't trust his review of the new phone; he has an axe to grind.\" What does \"has an axe to grind\" mean here?",
+    "options": [
+      "Has a private motive for his opinion",
+      "Is angry about a past quarrel",
+      "Is an expert on the subject",
+      "Has done the work very carefully"
+    ],
+    "concept": "To have an axe to grind is to have a personal, often selfish, reason for supporting a view.",
+    "why": "The speaker distrusts the review because the reviewer has a hidden interest, for example a link to a rival brand. 'Angry about a quarrel' is a near-miss; the idiom is about self-interest, not anger. Expertise and carefulness would make the review more trustworthy, not less.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0251",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does the idiom \"to show the white feather\" mean?",
+    "options": [
+      "To behave like a coward",
+      "To surrender formally",
+      "To prove one's innocence",
+      "To offer peace to an enemy"
+    ],
+    "concept": "To show the white feather is to show fear or cowardice.",
+    "why": "The idiom refers to cowardice: a person who backs away from danger at the critical moment shows the white feather. 'Surrender formally' and 'offer peace' are traps from the white flag, which is a different symbol. Innocence is unrelated.",
+    "mistakes": [
+      "Mixing up the white feather (cowardice) with the white flag (surrender or truce)."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0252",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"Everybody in the hostel ____ the new warden.\"",
+    "options": [
+      "likes",
+      "like",
+      "are liking",
+      "have liked"
+    ],
+    "concept": "Indefinite pronouns such as everybody, everyone, somebody and nobody take a singular verb.",
+    "why": "'Everybody' is singular, so it takes 'likes'. 'Like' and 'have liked' are plural forms. 'Are liking' is plural and also uses 'like' in the continuous form, which is avoided for this stative verb.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0253",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"My scissors ____ on the table next to the printer.\"",
+    "options": [
+      "are",
+      "is",
+      "was",
+      "has been"
+    ],
+    "concept": "Nouns that name a single object made of two parts (scissors, trousers, spectacles) are plural and take a plural verb.",
+    "why": "'Scissors' is grammatically plural, so the verb is 'are'. 'Is', 'was' and 'has been' are singular. With 'a pair of scissors' the verb would become singular because 'pair' is the subject.",
+    "mistakes": [
+      "Treating scissors as singular because it is one object; only 'a pair of scissors' takes a singular verb."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0254",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"A number of students ____ absent because of the bus strike.\"",
+    "options": [
+      "were",
+      "was",
+      "has been",
+      "is"
+    ],
+    "concept": "'A number of' means several and takes a plural verb; 'the number of' refers to one figure and takes a singular verb.",
+    "why": "'A number of students' means many students, so the verb is plural: 'were'. 'Was', 'is' and 'has been' would be right only for 'The number of students', which refers to a single count.",
+    "mistakes": [
+      "Treating 'a number of' like 'the number of'."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0255",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"The cattle ____ grazing peacefully in the field.\"",
+    "options": [
+      "are",
+      "is",
+      "was",
+      "has been"
+    ],
+    "concept": "Some collective nouns, such as cattle, police, people and poultry, are always plural.",
+    "why": "'Cattle' has no singular form and always takes a plural verb, so 'are' is right. 'Is', 'was' and 'has been' treat it as singular, which is a common error in placement tests.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0256",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fill in the blank: \"The secretary and treasurer of the club, Mr Rao, ____ present at the meeting.\"",
+    "options": [
+      "was",
+      "were",
+      "are",
+      "have been"
+    ],
+    "concept": "When two titles joined by 'and' refer to the same person (the article is used once), the verb is singular.",
+    "why": "The appositive 'Mr Rao' shows that one man holds both posts, so the subject is singular and takes 'was'. 'Were', 'are' and 'have been' would be right only for two different people, written 'The secretary and the treasurer were present'.",
+    "mistakes": [
+      "Seeing 'and' and automatically choosing a plural verb."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0257",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"My little brother is afraid ____ dogs.\"",
+    "options": [
+      "of",
+      "from",
+      "with",
+      "by"
+    ],
+    "concept": "'Afraid' is followed by the preposition 'of'.",
+    "why": "The fixed pattern is 'afraid of something'. 'Afraid from' and 'afraid with' are errors often carried over from other languages, and 'afraid by' is not used.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0258",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"Every morning she travels to college ____ bus.\"",
+    "options": [
+      "by",
+      "in",
+      "on",
+      "with"
+    ],
+    "concept": "Means of transport take 'by' with no article: by bus, by train, by car, by air.",
+    "why": "'By bus' names the means of travel. 'In' and 'on' are used with an article, as in 'on the bus' or 'in a taxi', to describe being inside a particular vehicle. 'With bus' is never used.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0259",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blanks: \"____ sun rises in ____ east.\"",
+    "options": [
+      "The, the",
+      "A, the",
+      "The, an",
+      "A, an"
+    ],
+    "concept": "'The' is used with unique things (the sun, the moon) and with directions in phrases like 'in the east'.",
+    "why": "There is only one sun, so it takes 'the', and the compass direction in 'rises in the east' also takes 'the'. 'A sun' suggests one of many, and 'an east' is never used.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0260",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fill in the blanks: \"He was accused ____ theft and later charged ____ fraud.\"",
+    "options": [
+      "of, with",
+      "with, of",
+      "for, with",
+      "of, for"
+    ],
+    "concept": "Fixed prepositions: accused of a crime, charged with a crime.",
+    "why": "Standard usage is 'accused of theft' and 'charged with fraud'. Swapping them ('accused with', 'charged of') is the classic error. 'Accused for' and 'charged for a crime' are also wrong; 'charged for' is used for money, as in 'charged for the extra luggage'.",
+    "mistakes": [
+      "Using 'charged for' with a crime; 'charged for' is about price."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0261",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Fill in the blank: \"I would rather you ____ me the truth now than later.\"",
+    "options": [
+      "told",
+      "tell",
+      "will tell",
+      "have told"
+    ],
+    "concept": "When 'would rather' is followed by a different subject, the verb after it goes into the past tense even though the meaning is present or future.",
+    "why": "'I would rather you told me' uses the past form to express a present preference about someone else's action, just like 'It's time you left'. 'Tell' is heard in informal American speech but is not accepted in standard British usage. 'Will tell' and 'have told' are wrong after 'would rather + subject'.",
+    "mistakes": [
+      "Using the present tense after 'would rather + another subject'."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0262",
+    "subtopic": "Error spotting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"My uncle gave me / a very good advice / before my interview. / No error\"",
+    "options": [
+      "a very good advice",
+      "My uncle gave me",
+      "before my interview.",
+      "No error"
+    ],
+    "concept": "'Advice' is an uncountable noun, so it cannot take 'a' or a plural ending.",
+    "why": "The correct phrase is 'some very good advice' or 'a very good piece of advice'. The other parts are correct, so 'No error' is wrong.",
+    "mistakes": [
+      "Using 'a' or '-s' with uncountable nouns: advice, information, luggage, furniture, equipment."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0263",
+    "subtopic": "Error spotting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"She has been working / in this bank / since five years. / No error\"",
+    "options": [
+      "since five years.",
+      "She has been working",
+      "in this bank",
+      "No error"
+    ],
+    "concept": "'Since' marks a point in time; 'for' marks a length of time.",
+    "why": "'Five years' is a period, so the sentence needs 'for five years'. 'Since' would need a starting point, such as 'since 2021'. The present perfect continuous 'has been working' is correct for an action that began in the past and continues.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0264",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"If he will come / to the office tomorrow, / we will discuss / the new plan.\"",
+    "options": [
+      "If he will come",
+      "to the office tomorrow,",
+      "we will discuss",
+      "the new plan."
+    ],
+    "concept": "In a first conditional, the 'if' clause uses the simple present, even when the meaning is future.",
+    "why": "The correct form is 'If he comes to the office tomorrow, we will discuss the new plan.' The future 'will' belongs only in the main clause, so 'we will discuss' is correct. The other parts contain no error.",
+    "mistakes": [
+      "Putting 'will' in both halves of a conditional sentence."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0265",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"The student / who's laptop was stolen / complained to / the hostel warden.\"",
+    "options": [
+      "who's laptop was stolen",
+      "The student",
+      "complained to",
+      "the hostel warden."
+    ],
+    "concept": "'Whose' is the possessive relative pronoun; 'who's' is short for 'who is' or 'who has'.",
+    "why": "The laptop belongs to the student, so the sentence needs 'whose laptop was stolen'. 'Who's laptop' would mean 'who is laptop', which makes no sense. 'Complained to the hostel warden' is the correct verb and preposition.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0266",
+    "subtopic": "Error spotting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"After moving to Hyderabad, / he quickly got used to / work late at night / with his new team.\"",
+    "options": [
+      "work late at night",
+      "After moving to Hyderabad,",
+      "he quickly got used to",
+      "with his new team."
+    ],
+    "concept": "In 'be used to' or 'get used to', 'to' is a preposition and is followed by a noun or an -ing form.",
+    "why": "The correct phrase is 'got used to working late at night'. 'Used to + base verb' (as in 'he used to work late') describes a past habit, which is a different structure. The other parts are correct.",
+    "mistakes": [
+      "Confusing 'used to do' (past habit) with 'be/get used to doing' (become accustomed)."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0267",
+    "subtopic": "Error spotting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Which part of the sentence contains an error?\n\"Seldom / I have seen / such a beautiful sunset / over the hills.\"",
+    "options": [
+      "I have seen",
+      "Seldom",
+      "such a beautiful sunset",
+      "over the hills."
+    ],
+    "concept": "When a negative or restrictive adverb such as seldom, rarely, never or hardly begins a sentence, the subject and auxiliary are inverted.",
+    "why": "With 'Seldom' at the start, the sentence must read 'Seldom have I seen such a beautiful sunset'. The adverb itself is fine at the start, and 'such a beautiful sunset' and 'over the hills' are correct.",
+    "mistakes": [
+      "Keeping normal word order after a fronted negative adverb."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0268",
+    "subtopic": "Sentence improvement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"Priya is [more taller] than her elder sister.\"",
+    "options": [
+      "taller",
+      "most tall",
+      "much more taller",
+      "tallest"
+    ],
+    "concept": "Short adjectives form the comparative with -er alone; adding 'more' as well creates a double comparative.",
+    "why": "'Taller' is already comparative, so 'more taller' and 'much more taller' are double comparatives. 'Tallest' and 'most tall' are superlatives, which cannot be used with 'than' to compare two people.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0269",
+    "subtopic": "Sentence improvement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"Despite the heavy rain, he insisted [to go] to the office.\"",
+    "options": [
+      "on going",
+      "for going",
+      "to going",
+      "in going"
+    ],
+    "concept": "'Insist' is followed by 'on' and an -ing form (or by a that-clause).",
+    "why": "The correct pattern is 'insisted on going'. 'Insisted to go', 'for going', 'to going' and 'in going' are all non-standard. The alternative 'insisted that he go' would also be correct, but it is not among the options.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0270",
+    "subtopic": "Sentence improvement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"In her free time she enjoys reading, cooking and [to paint].\"",
+    "options": [
+      "painting",
+      "she paints",
+      "to painting",
+      "paint"
+    ],
+    "concept": "Items in a list joined by 'and' should have the same grammatical form (parallel structure).",
+    "why": "'Reading' and 'cooking' are -ing forms after 'enjoys', so the third item must be 'painting'. 'Enjoy' is never followed by a to-infinitive, and 'she paints', 'to painting' and 'paint' all break the pattern.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0271",
+    "subtopic": "Sentence improvement",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"If he had worked harder last term, [he would pass] the exam.\"",
+    "options": [
+      "he would have passed",
+      "he will pass",
+      "he had passed",
+      "he would be passing"
+    ],
+    "concept": "The third conditional describes an unreal past: if + past perfect, would have + past participle.",
+    "why": "'Had worked ... last term' sets up an imaginary past, so the result must be 'he would have passed'. 'Would pass' fits only a second conditional ('If he worked harder, he would pass'). 'Will pass' is a first conditional, and 'had passed' and 'would be passing' do not express an unreal past result.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0272",
+    "subtopic": "Sentence improvement",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"Not until he lost his job [he realised] the value of saving money.\"",
+    "options": [
+      "did he realise",
+      "he did realise",
+      "had realised he",
+      "he had realised"
+    ],
+    "concept": "When 'Not until ...' begins a sentence, the main clause uses question order: auxiliary + subject + verb.",
+    "why": "The correct sentence is 'Not until he lost his job did he realise the value of saving money.' 'He did realise' and 'he had realised' keep normal word order, which is wrong after a fronted 'Not until' clause. 'Had realised he' puts the subject in the wrong place.",
+    "mistakes": [
+      "Inverting the verb inside the 'Not until' clause instead of in the main clause."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0273",
+    "subtopic": "Sentence completion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"Please switch ____ the fans and lights before you leave the classroom.\"",
+    "options": [
+      "off",
+      "out",
+      "away",
+      "down"
+    ],
+    "concept": "Phrasal verbs: switch on and switch off are used for electrical devices.",
+    "why": "To stop a fan or light working, you 'switch it off'. 'Switch out' and 'switch away' are not used this way, and 'switch down' is not a standard phrasal verb for turning something off.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0274",
+    "subtopic": "Sentence completion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"He ran as fast as he could, ____ he still missed the bus.\"",
+    "options": [
+      "but",
+      "so",
+      "because",
+      "unless"
+    ],
+    "concept": "Choose the conjunction that matches the logical link between the two clauses.",
+    "why": "Running fast and still missing the bus are in contrast, and 'still' signals that, so 'but' fits. 'So' suggests that running fast caused the miss, 'because' reverses cause and effect, and 'unless' makes a condition that does not fit the meaning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0275",
+    "subtopic": "Sentence completion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"The witness's account kept changing with every question, so the police found it too ____ to rely on.\"",
+    "options": [
+      "inconsistent",
+      "coherent",
+      "credible",
+      "detailed"
+    ],
+    "concept": "Use the clue in the sentence: an account that keeps changing is not consistent.",
+    "why": "An account that changes each time cannot be relied on because it is 'inconsistent'. 'Coherent' and 'credible' are positive qualities that would make it reliable, the opposite of the meaning. 'Detailed' does not explain why it could not be relied on.",
+    "companies": [
+      "service"
+    ]
+  }
+]

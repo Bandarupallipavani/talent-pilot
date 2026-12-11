@@ -1,0 +1,981 @@
+[
+  {
+    "id": "databases-and-sql-0001",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In the three-schema (ANSI/SPARC) architecture, which level describes how data is physically stored on disk, including files and indexes?",
+    "options": [
+      "Internal level",
+      "Conceptual level",
+      "External level",
+      "Application level"
+    ],
+    "concept": "The internal (physical) level describes storage structures; the conceptual level describes the logical schema and the external level describes user views.",
+    "why": "The internal level is about file organisation, indexes and storage. The conceptual level describes tables, columns and constraints for the whole database without storage details. The external level holds the individual user views. There is no 'application level' in the three-schema model.",
+    "mistakes": [
+      "Calling the conceptual level 'physical' because it lists all tables."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0002",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A DBA adds an index and moves a table's files to a faster disk. No table definitions, views or application queries need to change. Which property does this show?",
+    "options": [
+      "Physical data independence",
+      "Logical data independence",
+      "Referential integrity",
+      "View serializability"
+    ],
+    "concept": "Physical data independence lets the internal schema change without affecting the conceptual schema or applications.",
+    "why": "Indexes and file placement belong to the internal level, and the change did not reach the conceptual level, so this is physical data independence. Logical data independence is about changing the conceptual schema (tables, columns) without affecting views. Referential integrity concerns foreign keys and view serializability concerns concurrent schedules.",
+    "tip": "Give the index example whenever you define physical data independence; it makes the idea concrete.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0003",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A new column `alternate_phone` is added to the `customer` table, and the existing views and reports keep working without being rewritten. Which property allowed this?",
+    "options": [
+      "Logical data independence",
+      "Physical data independence",
+      "Data redundancy control",
+      "Entity integrity"
+    ],
+    "concept": "Logical data independence means the conceptual schema can change without forcing changes to external views and application programs.",
+    "why": "Adding a column changes the conceptual (logical) schema. Because the views did not need rewriting, the external level was insulated from that change: logical data independence. Physical data independence covers storage-level changes such as indexes. Redundancy control and entity integrity are unrelated to schema changes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0004",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Why is logical data independence generally harder to achieve than physical data independence?",
+    "options": [
+      "Views and programs depend directly on the tables and columns they use",
+      "Storage changes force every stored query plan to be rewritten by hand",
+      "The internal schema is visible to end users, so it changes often",
+      "Logical changes require the DBMS to copy data into a new database"
+    ],
+    "concept": "Applications are written against the logical structure, so changing that structure is more likely to break them than changing storage.",
+    "why": "Queries and views name tables and columns, so renaming, splitting or dropping them can break programs, and only some changes can be hidden with views. Storage changes are hidden by the DBMS automatically; plans are re-optimised, not rewritten by hand. The internal schema is not visible to end users, and logical changes don't require copying to a new database.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0005",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the data stored in a database at a particular moment called?",
+    "options": [
+      "Database instance",
+      "Database schema",
+      "Data dictionary",
+      "Data model"
+    ],
+    "concept": "The schema is the design of the database; the instance (or state) is the actual data at a point in time.",
+    "why": "The instance changes every time rows are inserted, updated or deleted. The schema is the structure (table definitions) and rarely changes. The data dictionary stores metadata about the schema, and a data model is the set of concepts (such as relational) used to describe a schema.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0006",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Where does a DBMS keep metadata such as table definitions, column types, constraints and user privileges?",
+    "options": [
+      "In the data dictionary (system catalog)",
+      "In the transaction log",
+      "In the buffer pool",
+      "In the undo segment"
+    ],
+    "concept": "Metadata, data about the data, is stored in the data dictionary, also called the system catalog.",
+    "why": "The data dictionary records the schema, constraints, indexes and privileges, and the DBMS consults it to check every query. The transaction log records changes for recovery, the buffer pool caches data pages in memory, and undo segments hold old row versions for rollback.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0007",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these is NOT an advantage of using a DBMS over storing data in separate application files?",
+    "options": [
+      "Lower setup cost and overhead for a tiny single-user program",
+      "Less data redundancy and inconsistency",
+      "Safe concurrent access by many users",
+      "Recovery of data after a system crash"
+    ],
+    "concept": "A DBMS solves redundancy, concurrency, integrity, security and recovery problems, but it adds cost and overhead.",
+    "why": "A DBMS needs installation, administration and runtime resources, so for a tiny single-user program plain files can be cheaper and simpler; that is a disadvantage of a DBMS, not an advantage. Reduced redundancy, controlled concurrent access and crash recovery are all classic DBMS advantages.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0008",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A customer's new address was updated in the billing file but not in the shipping file, so the two programs now disagree. Which file-system problem is this?",
+    "options": [
+      "Data inconsistency caused by redundancy",
+      "Data isolation across formats",
+      "Lack of atomicity during a crash",
+      "Poor security of file permissions"
+    ],
+    "concept": "When the same data is stored in several places, an update applied to only some copies leaves the data inconsistent.",
+    "why": "The address is stored twice (redundancy), and updating only one copy makes the copies disagree (inconsistency). Data isolation means data scattered in different formats that is hard to combine. Atomicity problems come from partial updates during a failure, and security is about who may access data; neither describes this case.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0009",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A web application has a browser front end, an application server running business logic, and a separate database server. The browser never connects to the database directly. Which architecture is this?",
+    "options": [
+      "Three-tier architecture",
+      "Two-tier architecture",
+      "Single-tier architecture",
+      "Peer-to-peer architecture"
+    ],
+    "concept": "In a three-tier architecture the client talks to an application server, which in turn talks to the database server.",
+    "why": "Presentation (browser), application logic (app server) and data (database) are three separate tiers. In a two-tier (client-server) design the client application connects to the database directly. Single-tier means everything runs on one machine, and peer-to-peer has no central database server.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0010",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which DBMS component decides whether a query should use an index or scan the whole table?",
+    "options": [
+      "Query optimizer",
+      "Buffer manager",
+      "Recovery manager",
+      "File manager"
+    ],
+    "concept": "The query optimizer, part of the query processor, chooses an execution plan by estimating the cost of alternatives.",
+    "why": "The optimizer compares plans (index seek vs full scan, join order, join algorithm) using statistics and picks the cheapest. The buffer manager caches pages in memory, the recovery manager restores data after failures, and the file manager handles disk space; none of them choose plans.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0011",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which DBMS component keeps frequently used disk pages in main memory and decides which page to evict when memory is full?",
+    "options": [
+      "Buffer manager",
+      "Query parser",
+      "Lock manager",
+      "Authorization manager"
+    ],
+    "concept": "The buffer manager caches disk pages in a buffer pool and applies a replacement policy such as LRU.",
+    "why": "Reading a page from memory is far faster than from disk, so the buffer manager keeps hot pages cached and evicts others when needed. The parser checks SQL syntax, the lock manager grants and releases locks, and the authorization manager checks privileges.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0012",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which statement about the three schema levels of a single database is correct?",
+    "options": [
+      "It can have many external schemas but one conceptual and one internal schema",
+      "It has exactly one external schema shared by all users",
+      "Each external schema stores its own copy of the data it shows",
+      "The external level describes file organisation and indexes"
+    ],
+    "concept": "Different users get different external views, all derived from one conceptual schema, which is stored by one internal schema.",
+    "why": "Each user group can have its own external schema (view), but there is only one logical description and one physical description of the database. Views do not store separate data; they are derived from the conceptual level. File organisation and indexes belong to the internal level, not the external one.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0013",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Who is primarily responsible for defining the schema, granting access rights, scheduling backups and tuning the performance of a database?",
+    "options": [
+      "Database administrator (DBA)",
+      "End user",
+      "Application programmer",
+      "Business analyst"
+    ],
+    "concept": "The DBA has central control over the database: schema, security, backup and recovery, and performance.",
+    "why": "The DBA defines and changes the schema, grants and revokes privileges, plans backups and recovery, and tunes performance. End users query the data, application programmers write programs that use it, and business analysts gather requirements; none of them hold that central control.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0014",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Physical data independence is achieved through which mapping in the three-schema architecture?",
+    "options": [
+      "Conceptual–internal mapping",
+      "External–conceptual mapping",
+      "External–internal mapping",
+      "Application–external mapping"
+    ],
+    "concept": "The conceptual/internal mapping hides storage details from the logical schema; the external/conceptual mapping hides logical changes from views.",
+    "why": "When storage changes, only the conceptual–internal mapping is updated and the conceptual schema stays the same, which gives physical data independence. The external–conceptual mapping provides logical data independence. There is no direct external–internal or application–external mapping in the model.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0015",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Hierarchical, network, relational and object-oriented are all examples of what?",
+    "options": [
+      "Data models",
+      "Normal forms",
+      "Query languages",
+      "Storage engines"
+    ],
+    "concept": "A data model is the set of concepts used to describe the structure of a database, its relationships and constraints.",
+    "why": "These are ways of organising data: trees (hierarchical), graphs of records (network), tables (relational) and objects (object-oriented). Normal forms are design quality levels, query languages are things like SQL, and storage engines are implementations such as InnoDB.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0016",
+    "subtopic": "DBMS Basics & Architecture",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A team splits `customer(id, name, city)` into `customer_base(id, name)` and `customer_city(id, city)`, then creates a view named `customer` that joins them. Existing SELECT queries keep working. What does this show, and what is most likely to still break?",
+    "options": [
+      "Logical data independence; INSERTs through the view may fail since join views are often not updatable",
+      "Physical data independence; nothing can break because the view hides every change",
+      "Logical data independence; SELECTs through the view now return duplicate customers",
+      "Physical data independence; each application must now rebuild the indexes on city"
+    ],
+    "concept": "Views can hide changes to the conceptual schema from readers, but writes through multi-table views are restricted.",
+    "why": "Splitting a table changes the conceptual schema, and the view shields existing queries: logical data independence. Many databases don't allow INSERT or UPDATE through a join view without INSTEAD OF triggers, so programs that write to `customer` can break. It is not physical independence, because tables changed, not storage. A one-to-one join on id returns no duplicates, and applications never rebuild indexes.",
+    "follow": [
+      "How could you make writes through such a view work?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0017",
+    "subtopic": "ER Model",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In an ER diagram (Chen notation), what does a double ellipse (double oval) represent?",
+    "options": [
+      "A multivalued attribute",
+      "A derived attribute",
+      "A key attribute",
+      "A composite attribute"
+    ],
+    "concept": "Attribute shapes: double oval = multivalued, dashed oval = derived, underlined name = key, an oval with sub-ovals = composite.",
+    "why": "A double ellipse marks an attribute that can hold several values for one entity, such as phone numbers. Derived attributes use a dashed ellipse, key attributes are underlined, and composite attributes are drawn as an ellipse connected to its component ellipses.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0018",
+    "subtopic": "ER Model",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "An `age` attribute is computed from `date_of_birth` rather than stored. What kind of attribute is it, and how is it drawn in an ER diagram?",
+    "options": [
+      "Derived attribute, dashed ellipse",
+      "Multivalued attribute, double ellipse",
+      "Composite attribute, nested ellipses",
+      "Key attribute, underlined ellipse"
+    ],
+    "concept": "A derived attribute's value can be calculated from other attributes; it is drawn with a dashed ellipse.",
+    "why": "Age can always be computed from the date of birth and today's date, so it is derived and drawn dashed. A multivalued attribute has several values per entity, a composite one is made of parts like first and last name, and a key attribute identifies the entity.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0019",
+    "subtopic": "ER Model",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How is a weak entity set drawn in an ER diagram?",
+    "options": [
+      "As a double rectangle",
+      "As a dashed rectangle",
+      "As a double diamond",
+      "As a rectangle with a double underline"
+    ],
+    "concept": "Weak entity sets are drawn as double rectangles; their identifying relationship is a double diamond.",
+    "why": "The double rectangle marks the weak entity set itself. The double diamond is the identifying relationship that links it to its owner, and its partial key is drawn with a dashed underline. A dashed rectangle and double underline are not standard Chen symbols for it.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0020",
+    "subtopic": "ER Model",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`Dependent(dep_name, age)` is a weak entity owned by `Employee(emp_id, name)`. Two employees can each have a dependent named Riya. What is the primary key of the Dependent table?",
+    "options": [
+      "(emp_id, dep_name)",
+      "dep_name alone",
+      "(dep_name, age)",
+      "emp_id alone"
+    ],
+    "concept": "A weak entity is identified by its owner's primary key combined with its own partial key (discriminator).",
+    "why": "dep_name is unique only within one employee, so it must be combined with the owner's key emp_id. dep_name alone repeats across employees, (dep_name, age) can still repeat, and emp_id alone fails because one employee can have several dependents.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0021",
+    "subtopic": "ER Model",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Entity sets Student and Course, each with only simple attributes, are linked by a many-to-many relationship Enrolls. What is the minimum number of tables needed?",
+    "options": [
+      "3",
+      "2",
+      "1",
+      "4"
+    ],
+    "concept": "An M:N relationship always needs its own junction table holding both foreign keys.",
+    "why": "Student and Course each need a table, and Enrolls needs a third table (roll_no, course_id) because neither side can hold a single foreign key for many partners. Two tables would force repeating groups, one table would mix both entities, and a fourth table has nothing to store.",
+    "tip": "Map relationships by cardinality: 1:1 and 1:N need no extra table, M:N always does.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0022",
+    "subtopic": "ER Model",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Department and Employee are linked by a one-to-many relationship (a department has many employees, an employee belongs to at most one department). Both have only simple attributes. What is the minimum number of tables?",
+    "options": [
+      "2",
+      "3",
+      "1",
+      "4"
+    ],
+    "concept": "A 1:N relationship is mapped by adding a foreign key to the table on the N side, so no separate relationship table is needed.",
+    "why": "Employee gets a `dept_id` foreign key, which captures the relationship, so two tables suffice. A third table is possible but not minimal. One table would repeat department data for every employee and couldn't hold departments with no employees, and four tables have no purpose.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0023",
+    "subtopic": "ER Model",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Entity sets A and B are linked by a one-to-one relationship R, with total participation on both sides. All attributes are simple. What is the minimum number of tables needed?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "concept": "With 1:1 and total participation on both sides, every A pairs with exactly one B and vice versa, so they can be merged into one table.",
+    "why": "Because no A exists without a B and no B without an A, each row of a single combined table holds one A, its B and the relationship. With partial participation on either side you would need 2 tables to avoid NULL-filled rows. Three or four tables are never the minimum for a 1:1 relationship.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0024",
+    "subtopic": "ER Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A Student entity has attributes roll_no (key), name and a multivalued attribute phone_numbers. How many tables are needed to represent Student correctly?",
+    "options": [
+      "2",
+      "1",
+      "3",
+      "1, with phone1, phone2 and phone3 columns"
+    ],
+    "concept": "A multivalued attribute becomes a separate table holding the owner's key and one value per row.",
+    "why": "Student(roll_no, name) plus Student_phone(roll_no, phone) with primary key (roll_no, phone) represents any number of phones. A single table would need a list in one column, which breaks 1NF, or a fixed set of phone columns, which is a repeating group and limits the count. There is nothing to put in a third table.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0025",
+    "subtopic": "ER Model",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In an ER model, a relationship where the same entity set takes part twice in different roles, such as an employee supervising other employees, is called what?",
+    "options": [
+      "Recursive relationship",
+      "Identifying relationship",
+      "Ternary relationship",
+      "Aggregated relationship"
+    ],
+    "concept": "A recursive (self) relationship relates entities of the same entity set in different roles.",
+    "why": "Supervisor and subordinate are both employees, so the relationship links Employee to itself; in tables it becomes a self-referencing foreign key like `manager_id`. An identifying relationship connects a weak entity to its owner, a ternary relationship involves three entity sets, and aggregation treats a relationship as an entity.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0026",
+    "subtopic": "ER Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does total participation of entity set Loan in relationship Borrows (Loan–Customer) mean?",
+    "options": [
+      "Every loan must be related to at least one customer",
+      "Every customer must have at least one loan",
+      "Each loan is related to exactly one customer",
+      "Loan is a weak entity owned by Customer"
+    ],
+    "concept": "Total participation means every entity in the set takes part in at least one instance of the relationship; it says nothing about the maximum.",
+    "why": "Total participation of Loan constrains loans, not customers, and requires at least one relationship per loan. 'Exactly one' would be a cardinality constraint. Total participation is required for weak entities but does not make an entity weak.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0027",
+    "subtopic": "ER Model",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "In the relationship Department (1) — works_in — (N) Employee, where should the foreign key go when converting to tables?",
+    "options": [
+      "In Employee, referencing Department",
+      "In Department, referencing Employee",
+      "In both tables, referencing each other",
+      "Only in a separate junction table"
+    ],
+    "concept": "For 1:N, the foreign key goes on the N (many) side so that each row stores exactly one reference.",
+    "why": "Each employee has one department, so `employee.dept_id` holds a single value. Putting the key in Department would need many employee ids per department row, which breaks 1NF. Keys in both tables duplicate information that can get out of sync, and a junction table works but isn't needed for 1:N.",
+    "mistakes": [
+      "Placing the foreign key on the 1 side because the 'one' entity feels like the parent."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0028",
+    "subtopic": "ER Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Car and Truck share attributes like reg_no and owner, so a designer creates a higher-level entity Vehicle above them. Which ER concept is this?",
+    "options": [
+      "Generalization",
+      "Specialization",
+      "Aggregation",
+      "Composition"
+    ],
+    "concept": "Generalization is bottom-up: common features of lower-level entity sets are combined into a higher-level entity set.",
+    "why": "Starting from Car and Truck and building Vehicle above them is bottom-up, which is generalization. Specialization is the reverse, top-down: splitting Vehicle into subtypes. Aggregation treats a relationship as an entity, and composition is not an ER-model term for this.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0029",
+    "subtopic": "ER Model",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "When is aggregation needed in an ER model?",
+    "options": [
+      "When a relationship must itself take part in another relationship",
+      "When an entity set has attributes derived from other attributes",
+      "When two entity sets happen to share the same key attribute",
+      "When a weak entity has no owner entity to identify it"
+    ],
+    "concept": "Aggregation treats a relationship set, with its entities, as a higher-level entity so it can participate in another relationship.",
+    "why": "Example: Employee works_on Project, and a Manager monitors each (employee, project) assignment. Monitoring relates to the works_on relationship, so works_on is aggregated. Derived attributes and shared key names have nothing to do with aggregation, and a weak entity always has an owner.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0030",
+    "subtopic": "ER Model",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which statement about participation in a weak entity's identifying relationship is correct?",
+    "options": [
+      "The weak entity set always has total participation in it",
+      "The weak entity set always has partial participation in it",
+      "The owner entity set must have total participation in it",
+      "Neither side can have a participation constraint"
+    ],
+    "concept": "A weak entity cannot exist without its owner, so every weak entity participates in the identifying relationship.",
+    "why": "Every Dependent must be linked to an Employee, so the weak side's participation is total (double line). The owner side can be partial: an employee may have no dependents. Saying neither side has a constraint ignores this existence dependency.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0031",
+    "subtopic": "ER Model",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Supplier, Part and Project are linked by one ternary many-to-many-to-many relationship Supplies, and all attributes are simple. What is the minimum number of tables?",
+    "options": [
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "concept": "A many-to-many ternary relationship needs its own table holding the keys of all three entity sets.",
+    "why": "Each entity set needs a table (3), and Supplies needs a fourth table (supplier_id, part_id, project_id) whose primary key combines all three keys. Three tables can't capture the triples, and five or six would mean breaking the ternary into binary tables, which also loses meaning.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0032",
+    "subtopic": "ER Model",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Employee(emp_id, name) has a multivalued attribute skills. Dependent(dep_name, age) is a weak entity owned by Employee. Employee and Project(proj_id, title) are linked by a many-to-many relationship Works_on. What is the minimum number of tables?",
+    "options": [
+      "5",
+      "4",
+      "6",
+      "3"
+    ],
+    "concept": "Count one table per strong entity, one per multivalued attribute, one per weak entity and one per M:N relationship; 1:N identifying relationships add no table.",
+    "why": "Tables: Employee, Employee_skill (multivalued attribute), Dependent (with emp_id in its key; the identifying relationship needs no table), Project, and Works_on (junction for M:N). That gives 5. Four forgets either the skills table or the junction table, and six wrongly adds a table for the identifying relationship.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0033",
+    "subtopic": "ER Model",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A Name attribute is split into first_name, middle_name and last_name in the ER diagram. What type of attribute is Name?",
+    "options": [
+      "Composite attribute",
+      "Multivalued attribute",
+      "Derived attribute",
+      "Key attribute"
+    ],
+    "concept": "A composite attribute can be divided into smaller meaningful parts.",
+    "why": "Name is made of components, so it is composite; when mapped to a table each component becomes its own column. A multivalued attribute has several values of the same kind (several phones), a derived attribute is calculated, and a key attribute identifies an entity.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0034",
+    "subtopic": "ER Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In an ER diagram, the relationship Department–Employee is marked 1:N. What does that say?",
+    "options": [
+      "A department can have many employees; an employee is in at most one department",
+      "A department has exactly one employee; an employee can be in many departments",
+      "Every employee must belong to many departments at the same time",
+      "Departments and employees are related in any combination without limits"
+    ],
+    "concept": "Mapping cardinality states the maximum number of entities on each side that one entity can be related to.",
+    "why": "1:N from Department to Employee means one department maps to many employees and each employee maps to at most one department. The reverse reading describes N:1 from Department's view, 'many departments at once' describes M:N, and 'any combination' is M:N, not 1:N.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0035",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a super key from which no attribute can be removed without losing uniqueness called?",
+    "options": [
+      "Candidate key",
+      "Super key",
+      "Foreign key",
+      "Composite key"
+    ],
+    "concept": "A candidate key is a minimal super key.",
+    "why": "Every super key uniquely identifies tuples, but only a minimal one, with no removable attribute, is a candidate key. 'Super key' is the broader category, a foreign key references another table, and a composite key just means a key with several attributes, minimal or not.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0036",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these columns is allowed to contain NULL values?",
+    "options": [
+      "A foreign key column",
+      "A primary key column",
+      "A column of a composite primary key",
+      "A column declared NOT NULL UNIQUE"
+    ],
+    "concept": "Entity integrity forbids NULL in any part of a primary key; a foreign key may be NULL when the relationship is optional.",
+    "why": "An employee without a manager can have `manager_id = NULL`, which referential integrity allows. Primary key columns, including every column of a composite primary key, can't be NULL, and a NOT NULL column obviously can't be either.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0037",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Relation R(A, B, C, D) has A as its only candidate key. How many super keys does R have?",
+    "options": [
+      "8",
+      "4",
+      "16",
+      "15"
+    ],
+    "concept": "With one single-attribute candidate key, every super key is that key plus any subset of the remaining attributes.",
+    "why": "The other attributes B, C, D can each be in or out, so there are 2^3 = 8 super keys: A, AB, AC, AD, ABC, ABD, ACD, ABCD. 16 counts all subsets including those without A, 15 counts non-empty subsets, and 4 counts only A with single attributes added.",
+    "tip": "Super keys with one candidate key of k attributes out of n: 2^(n−k).",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0038",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Relation R(A, B, C, D) has exactly two candidate keys: A and B. How many super keys does R have?",
+    "options": [
+      "12",
+      "16",
+      "8",
+      "14"
+    ],
+    "concept": "Count supersets of each candidate key and subtract those counted twice (inclusion–exclusion).",
+    "why": "Supersets of A: 2^3 = 8. Supersets of B: 8. Supersets of both A and B: 2^2 = 4 (C and D free). Total = 8 + 8 − 4 = 12. 16 adds without subtracting the overlap, 8 counts only one key, and 14 subtracts the wrong overlap.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0039",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A relation over attributes A, B, C, D, E has exactly two candidate keys, AB and CD. Counting every attribute set that uniquely identifies tuples, what total do you get?",
+    "options": [
+      "14",
+      "16",
+      "12",
+      "10"
+    ],
+    "concept": "With composite candidate keys, apply inclusion–exclusion over the supersets of each key.",
+    "why": "Supersets of AB: the other 3 attributes are free, 2^3 = 8. Supersets of CD: 8. Supersets of ABCD: only E is free, 2^1 = 2. Total = 8 + 8 − 2 = 14. 16 forgets the overlap, 12 subtracts 4 as if the overlap left two attributes free, and 10 subtracts the overlap three times.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0040",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A table has candidate keys emp_id, email and pan_number, and emp_id is chosen as the primary key. What are email and pan_number called?",
+    "options": [
+      "Alternate keys",
+      "Foreign keys",
+      "Composite keys",
+      "Partial keys"
+    ],
+    "concept": "Candidate keys that are not chosen as the primary key are alternate (secondary) keys.",
+    "why": "email and pan_number still uniquely identify rows, so they remain candidate keys; the ones not picked as primary are alternate keys and are normally enforced with UNIQUE. They don't reference another table (foreign), each has a single attribute (not composite), and partial keys belong to weak entities.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0041",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement correctly contrasts a PRIMARY KEY with a UNIQUE constraint?",
+    "options": [
+      "Only one primary key per table and no NULLs; many UNIQUE constraints, NULLs allowed",
+      "UNIQUE columns can never be referenced by a foreign key, only primary keys can",
+      "A primary key allows a single NULL value while UNIQUE allows none at all",
+      "A UNIQUE constraint is checked only at commit, a primary key on every row"
+    ],
+    "concept": "Both enforce uniqueness, but a primary key also forbids NULLs and there is only one per table.",
+    "why": "A table has one primary key (possibly composite) whose columns are NOT NULL, while it can have several UNIQUE constraints whose columns may hold NULLs. Foreign keys can reference UNIQUE columns too. A primary key allows no NULL at all. Both are checked per statement by default; deferring checks to commit is an optional feature in some databases.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0042",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which integrity rule says that no attribute of a primary key may be NULL?",
+    "options": [
+      "Entity integrity",
+      "Referential integrity",
+      "Domain integrity",
+      "Semantic integrity"
+    ],
+    "concept": "Entity integrity ensures every tuple can be identified, so no part of the primary key may be NULL.",
+    "why": "If a key part were NULL, the row could not be identified or compared reliably. Referential integrity is about foreign keys matching referenced keys, domain integrity about values fitting the column's type and checks, and semantic integrity is a loose term for business rules.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0043",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does referential integrity require of a foreign key value?",
+    "options": [
+      "It must match an existing referenced key value or be NULL",
+      "It must be unique within the referencing table",
+      "It must never be NULL in the referencing table",
+      "It must have the same column name as the referenced key"
+    ],
+    "concept": "Referential integrity: a non-NULL foreign key must point to a row that actually exists.",
+    "why": "You can't set `dept_id = 9` if department 9 doesn't exist, but NULL is allowed for an optional relationship. Foreign keys are often not unique (many employees, one department), they may be NULL unless declared NOT NULL, and the column names don't have to match.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0044",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`emp.dept_id` references `dept(id)` with ON DELETE CASCADE. What happens when you run `DELETE FROM dept WHERE id = 5;` while three employees have dept_id = 5?",
+    "options": [
+      "Department 5 and those three employees are deleted",
+      "The delete fails because employees still reference department 5",
+      "Department 5 is deleted and the employees' dept_id becomes NULL",
+      "Only the department is deleted; the employees keep dept_id = 5"
+    ],
+    "concept": "ON DELETE CASCADE propagates a delete of the parent row to all child rows that reference it.",
+    "why": "CASCADE removes the referencing employees along with the department. Failing the delete is RESTRICT/NO ACTION, setting NULL is ON DELETE SET NULL, and leaving dangling dept_id = 5 values would break referential integrity, which the DBMS never allows when the foreign key is enforced.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0045",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In PostgreSQL, a table has `dept_id INT NOT NULL REFERENCES dept(id) ON DELETE SET NULL`. What happens when a referenced department row is deleted?",
+    "options": [
+      "The DELETE fails because dept_id cannot be set to NULL",
+      "The child rows are deleted instead, as with CASCADE",
+      "dept_id is set to NULL, ignoring the NOT NULL constraint",
+      "dept_id is set to 0, the default for an integer column"
+    ],
+    "concept": "Referential actions still have to respect other constraints; SET NULL on a NOT NULL column fails at run time.",
+    "why": "SET NULL tries to write NULL into dept_id, the NOT NULL constraint rejects it, and the whole DELETE is rolled back with an error (SQLite behaves the same). The database never silently switches to CASCADE, never ignores NOT NULL, and SET DEFAULT is a different action. MySQL refuses even to create this foreign key definition.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0046",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In the relational model, what is the degree of a relation?",
+    "options": [
+      "The number of attributes (columns)",
+      "The number of tuples (rows)",
+      "The number of candidate keys",
+      "The number of foreign keys"
+    ],
+    "concept": "Degree (arity) counts attributes; cardinality counts tuples.",
+    "why": "A relation Student(roll, name, branch) has degree 3, whatever number of rows it holds. The number of rows is the cardinality, and the counts of candidate or foreign keys are not called degree.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0047",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A table `student` has 6 columns and currently holds 50 rows. What are its degree and cardinality?",
+    "options": [
+      "Degree 6, cardinality 50",
+      "Degree 50, cardinality 6",
+      "Degree 6, cardinality 6",
+      "Degree 56, cardinality 50"
+    ],
+    "concept": "Degree is the number of columns; cardinality is the number of rows.",
+    "why": "6 attributes give degree 6 and 50 tuples give cardinality 50. Swapping them is the usual slip, and the other two combine the numbers in ways the definitions don't support.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0048",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In an `emp` table, `manager_id INT REFERENCES emp(id)` is declared. Which statement is true?",
+    "options": [
+      "It is a valid self-referencing foreign key; the top manager can have NULL",
+      "It is invalid, because a foreign key must reference a different table",
+      "It forces manager_id to be unique, so a manager can have one report",
+      "It requires emp to have a composite primary key including manager_id"
+    ],
+    "concept": "A foreign key may reference the same table; this models hierarchies such as reporting lines.",
+    "why": "manager_id points at another row of emp, and the CEO's manager_id is NULL. Foreign keys don't have to reference another table, they aren't unique (a manager has many reports), and no composite key is needed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0049",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Can a foreign key reference a column that has a UNIQUE constraint but is not the primary key?",
+    "options": [
+      "Yes; the referenced columns must be a primary key or have a UNIQUE constraint",
+      "No; a foreign key can reference only the primary key of the other table",
+      "Yes; a foreign key can reference any column, even one with duplicates",
+      "Only when the two columns have exactly the same name in both tables"
+    ],
+    "concept": "A foreign key must reference a candidate key: a primary key or a column set declared UNIQUE.",
+    "why": "The referenced value has to identify exactly one row, which a UNIQUE constraint guarantees just as a primary key does. Referencing a non-unique column is rejected, because a child row could match several parents. Column names don't have to match.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0050",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Relation R(A, B, C, D) has candidate keys AB and AC. Which attributes are prime?",
+    "options": [
+      "A, B, C",
+      "A only",
+      "A, B",
+      "A, B, C, D"
+    ],
+    "concept": "A prime attribute is one that belongs to at least one candidate key.",
+    "why": "A appears in both keys, B in AB and C in AC, so all three of A, B, C are prime; D belongs to no candidate key and is non-prime. 'A only' looks at the intersection instead of the union, 'A, B' looks only at one key, and D is not part of any key.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0051",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is a surrogate key?",
+    "options": [
+      "A system-generated identifier with no business meaning, such as an auto-increment id",
+      "A key made of real-world data, such as a PAN or passport number",
+      "A candidate key that was not chosen to be the primary key",
+      "A foreign key that references the same table it belongs to"
+    ],
+    "concept": "A surrogate key is an artificial identifier; a natural key comes from the data itself.",
+    "why": "Auto-increment integers and UUIDs are surrogate keys: stable, compact and meaningless outside the database. A PAN or passport number is a natural key, an unchosen candidate key is an alternate key, and a self-referencing foreign key is a different idea.",
+    "companies": [
+      "startup",
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0052",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "`enrollment(roll_no, course_id, semester, grade)` records results. A student may repeat a course in a later semester but takes a given course at most once per semester. Which primary key is correct?",
+    "options": [
+      "(roll_no, course_id, semester)",
+      "(roll_no, course_id)",
+      "(roll_no, semester)",
+      "(roll_no, course_id, grade)"
+    ],
+    "concept": "Choose the minimal set of attributes that the business rules guarantee to be unique.",
+    "why": "Because a course can be repeated, (roll_no, course_id) can appear twice, once per semester, so semester must be in the key; the rule 'once per semester' makes the three-column set unique. (roll_no, semester) repeats when a student takes several courses in a semester, and grade is a value, not an identifier: a repeat with the same grade would collide.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0053",
+    "subtopic": "Keys & Relational Model",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In relational theory, which statement about the rows of a relation is true?",
+    "options": [
+      "Rows have no inherent order and no two rows are identical",
+      "Rows are stored and returned in the order they were inserted",
+      "Rows may repeat freely, since only columns must be unique",
+      "Rows are ordered by the primary key as part of the relation"
+    ],
+    "concept": "A relation is a set of tuples: unordered and without duplicates. SQL tables relax the no-duplicates rule.",
+    "why": "Mathematically a relation is a set, so order is not part of it and duplicate tuples can't exist. Insertion order is not guaranteed by any SQL database without ORDER BY, and the primary key's storage order is an implementation detail of clustered storage, not part of the relational model.",
+    "companies": [
+      "service"
+    ]
+  }
+]

@@ -1,0 +1,986 @@
+[
+  {
+    "id": "computer-networks-0103",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which medium access method do Wi-Fi (IEEE 802.11) stations use?",
+    "options": [
+      "CSMA/CA",
+      "CSMA/CD",
+      "Pure ALOHA",
+      "Token passing"
+    ],
+    "concept": "Wireless LANs avoid collisions (CSMA/CA) because they cannot detect them reliably; classic wired Ethernet detected them (CSMA/CD).",
+    "why": "802.11 uses CSMA/CA: sense the channel, wait an inter-frame space and a random backoff, optionally reserve with RTS/CTS, and expect an ACK. CSMA/CD belongs to half-duplex wired Ethernet. ALOHA is an early random-access scheme without carrier sense, and token passing is used by Token Ring and FDDI.",
+    "mistakes": [
+      "Answering CSMA/CD because Wi-Fi is 'wireless Ethernet'."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0104",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why does Wi-Fi avoid collisions (CSMA/CA) instead of detecting them like classic Ethernet (CSMA/CD)?",
+    "options": [
+      "A transmitting radio cannot reliably hear other signals over its own, and some stations are hidden from each other",
+      "Radio signals travel faster than signals in copper, so collisions are too short to matter",
+      "Wireless frames carry no CRC, so the receiver could never tell that a collision happened",
+      "Each Wi-Fi station transmits on its own dedicated frequency, so collisions are impossible"
+    ],
+    "concept": "Collision detection needs a station to listen while it sends, which a radio cannot do well; the hidden terminal problem makes it worse.",
+    "why": "A radio's own transmission is far stronger than distant signals, so it cannot sense a collision while sending, and two stations out of each other's range (hidden terminals) can collide at the access point without either noticing. Hence avoidance plus ACKs. Wi-Fi frames do carry a CRC, the stations share a channel, and speed differences are not the reason.",
+    "follow": [
+      "What is the hidden terminal problem and how does RTS/CTS help?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0105",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the maximum throughput (fraction of the channel carrying successful frames) of slotted ALOHA?",
+    "options": [
+      "About 36.8% (1/e)",
+      "About 18.4% (1/2e)",
+      "About 50%",
+      "About 73.6% (2/e)"
+    ],
+    "concept": "Slotted ALOHA halves the vulnerable period of pure ALOHA, doubling its peak throughput to 1/e at load G = 1.",
+    "why": "Slotted ALOHA throughput is S = G e^-G, which peaks at G = 1 with S = 1/e, about 0.368. 18.4% is pure ALOHA (S = G e^-2G, peak at G = 0.5). 50% and 73.6% are not values either scheme reaches.",
+    "mistakes": [
+      "Swapping the pure and slotted ALOHA figures."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0106",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In pure ALOHA, frames take time T to transmit. During what length of time must no other station start sending for a frame to get through?",
+    "options": [
+      "2T",
+      "T",
+      "T/2",
+      "4T"
+    ],
+    "concept": "The vulnerable time of pure ALOHA is twice the frame time; slotting cuts it to one frame time.",
+    "why": "A frame starting at time t collides with any frame that started in (t - T, t) because that frame is still on the channel, and with any frame starting in (t, t + T). That window is 2T. T is the vulnerable time of slotted ALOHA, where transmissions start only at slot boundaries.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0107",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A pure ALOHA channel runs at 200 kbps and every frame is 200 bits. All stations together try to send 1000 frames per second. About how many frames per second get through?",
+    "options": [
+      "About 135",
+      "About 368",
+      "About 184",
+      "About 1000"
+    ],
+    "concept": "Pure ALOHA throughput S = G e^-2G, where G is offered load in frames per frame time.",
+    "why": "Frame time = 200 / 200,000 = 1 ms, so 1000 frames per second means G = 1 frame per frame time. S = 1 x e^-2 = 0.135, so about 135 frames per second succeed. 368 would be slotted ALOHA at G = 1 (e^-1); 184 is pure ALOHA's maximum, reached at G = 0.5, not at G = 1.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0108",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A CSMA/CD network runs at 1 Gbps over a 1 km cable with a signal speed of 2 x 10^8 m/s. What minimum frame size lets a sender detect any collision while still transmitting?",
+    "options": [
+      "1250 bytes",
+      "625 bytes",
+      "64 bytes",
+      "2500 bytes"
+    ],
+    "concept": "For CSMA/CD the transmission time must be at least the round-trip propagation time: L_min = 2 x Tp x B.",
+    "why": "Tp = 1000 / (2 x 10^8) = 5 microseconds. L_min = 2 x 5 x 10^-6 x 10^9 = 10,000 bits = 1250 bytes. 625 bytes uses one-way delay instead of the round trip; 64 bytes is the classic 10 Mbps Ethernet minimum, which does not apply at this speed and length; 2500 bytes doubles the round trip again.",
+    "mistakes": [
+      "Using Tp instead of 2 x Tp.",
+      "Forgetting to convert bits to bytes."
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0109",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "With binary exponential backoff in Ethernet, after a station's 4th consecutive collision on the same frame, from which range does it pick the random number K of slot times to wait?",
+    "options": [
+      "0 to 15",
+      "0 to 7",
+      "0 to 4",
+      "1 to 16"
+    ],
+    "concept": "After the n-th collision, K is chosen uniformly from 0 to 2^min(n,10) - 1.",
+    "why": "With n = 4, the range is 0 to 2^4 - 1 = 15 slot times. 0 to 7 is the range after the 3rd collision; 0 to 4 and 1 to 16 confuse the collision count with the range.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0110",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Stations A and B have each collided twice in a row on their current frames. Now each picks K uniformly from 0 to 3. What is the probability that they pick the same K and collide a third time?",
+    "options": [
+      "1/4",
+      "1/2",
+      "1/8",
+      "1/16"
+    ],
+    "concept": "Binary exponential backoff widens the random range after each collision, making repeated collisions less likely.",
+    "why": "There are 4 x 4 = 16 equally likely (K_A, K_B) pairs and 4 of them match, so the probability is 4/16 = 1/4. 1/2 was the chance after the first collision (range 0 to 1); 1/8 and 1/16 come from squaring the wrong quantity.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0111",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How long is an Ethernet MAC address?",
+    "options": [
+      "48 bits",
+      "32 bits",
+      "64 bits",
+      "128 bits"
+    ],
+    "concept": "A MAC address is 48 bits, written as six hexadecimal bytes such as 3c:22:fb:10:4a:9e.",
+    "why": "MAC (EUI-48) addresses are 48 bits; the first 24 bits are the vendor's OUI. 32 bits is an IPv4 address, 128 bits an IPv6 address, and 64 bits is the EUI-64 format used for some interface identifiers, not an Ethernet MAC.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0112",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A switch receives a unicast frame whose destination MAC address is not in its MAC address table. What does it do?",
+    "options": [
+      "Floods the frame out of every port except the one it arrived on",
+      "Drops the frame and sends an error back to the sender",
+      "Sends an ARP request to find the destination's port first",
+      "Forwards the frame only to its uplink towards the router"
+    ],
+    "concept": "A learning switch floods frames for unknown destinations and learns from the replies.",
+    "why": "Unknown unicast frames are flooded to all ports in the same VLAN except the incoming one. When the destination replies, the switch learns its port from the reply's source MAC and forwards later frames directly. Switches do not drop such frames, do not run ARP (that is a host's layer 3 job), and do not treat a router port specially.",
+    "mistakes": [
+      "Thinking a switch drops frames for unknown MACs."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0113",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How does a transparent Ethernet switch fill its MAC address table?",
+    "options": [
+      "It records the source MAC address of each frame along with the port it arrived on",
+      "It records the destination MAC address of each frame it forwards",
+      "It sends ARP requests to every host when it powers on",
+      "It downloads the table from the DHCP server on the LAN"
+    ],
+    "concept": "Switches learn by observing source addresses (backward learning) and age out idle entries.",
+    "why": "When a frame from MAC X arrives on port 3, the switch knows X is reachable via port 3. Destination addresses say nothing about where the destination is. Switches do not send ARP or use DHCP to build their tables; entries are learned automatically and expire after an aging time (300 seconds by default on many switches).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0114",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "A router has two interfaces. One connects to switch S1, which has 5 PCs. The other connects to switch S2, which has 2 PCs and a hub; the hub has 3 more PCs. How many collision domains and broadcast domains are there?",
+    "options": [
+      "10 collision domains, 2 broadcast domains",
+      "6 collision domains, 2 broadcast domains",
+      "10 collision domains, 1 broadcast domain",
+      "12 collision domains, 2 broadcast domains"
+    ],
+    "concept": "Every switch or router port is its own collision domain, a hub and everything on it share one, and each router interface bounds a broadcast domain.",
+    "why": "Collision domains: router-S1 link (1), S1's 5 PC ports (5), router-S2 link (1), S2's 2 PC ports (2) and the S2-hub segment with its 3 PCs (1): 10 in all. The router separates two broadcast domains. 12 wrongly gives each PC on the hub its own collision domain; 1 broadcast domain ignores the router.",
+    "mistakes": [
+      "Counting hub ports as separate collision domains.",
+      "Thinking switches split broadcast domains."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0115",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the Ethernet broadcast MAC address?",
+    "options": [
+      "FF:FF:FF:FF:FF:FF",
+      "00:00:00:00:00:00",
+      "255.255.255.255",
+      "01:00:5E:00:00:01"
+    ],
+    "concept": "The all-ones MAC address reaches every station in the broadcast domain.",
+    "why": "FF:FF:FF:FF:FF:FF is the layer 2 broadcast, used for example by ARP requests. 255.255.255.255 is the IPv4 limited broadcast (a layer 3 address), 01:00:5E:... is an IPv4 multicast MAC range, and all zeros is not a broadcast address.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0116",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An ARP message is 28 bytes long and is carried directly in an Ethernet II frame. How many bytes of padding must the sender add?",
+    "options": [
+      "18",
+      "0",
+      "36",
+      "22"
+    ],
+    "concept": "The Ethernet payload must be at least 46 bytes so that the whole frame reaches the 64-byte minimum.",
+    "why": "The minimum payload is 46 bytes, so 46 - 28 = 18 bytes of padding are added. 0 ignores the minimum. 36 would apply to a 64-byte minimum payload, but 64 bytes is the minimum frame size including the 14-byte header and 4-byte FCS. 22 is not derived from any Ethernet limit.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0117",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What problem does the Spanning Tree Protocol (STP) solve in a switched LAN?",
+    "options": [
+      "Broadcast storms and endless loops caused by redundant links between switches",
+      "Choosing the shortest IP route between two routers",
+      "Splitting one large LAN into separate broadcast domains",
+      "Encrypting frames that travel between two switches"
+    ],
+    "concept": "STP blocks redundant switch ports to form a loop-free tree, re-enabling them when an active link fails.",
+    "why": "Ethernet frames have no TTL, so a loop lets broadcasts circulate and multiply forever and corrupts MAC tables. STP elects a root bridge and blocks ports so exactly one path exists between any two switches. IP routing is done by routing protocols, VLANs split broadcast domains, and STP provides no encryption.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0118",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "How many bits of the IEEE 802.1Q tag carry the VLAN ID?",
+    "options": [
+      "12",
+      "8",
+      "16",
+      "32"
+    ],
+    "concept": "The 802.1Q tag is 4 bytes; 12 of its bits are the VLAN ID, giving IDs 1 to 4094 in practice.",
+    "why": "12 bits allow 4096 values; 0 and 4095 are reserved, leaving 4094 usable VLANs. The tag as a whole is 32 bits (4 bytes), which includes the TPID, priority and other fields; 8 and 16 are not the VID width.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0119",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "PC1 is in VLAN 10 and PC2 is in VLAN 20 on the same switch, both correctly addressed. PC1 cannot ping PC2. What is needed for them to communicate?",
+    "options": [
+      "A router or a layer 3 switch to route between the two VLANs",
+      "A trunk port between PC1's port and PC2's port",
+      "Disabling the Spanning Tree Protocol on the switch",
+      "Giving both PCs the same MAC address table entry"
+    ],
+    "concept": "Each VLAN is a separate broadcast domain and IP subnet, so traffic between VLANs must be routed.",
+    "why": "Frames are never switched directly from one VLAN to another. Inter-VLAN routing needs a router (often a router-on-a-stick using a trunk) or a layer 3 switch with an interface in each VLAN. A trunk only carries several VLANs over one link; it does not join them. STP and MAC table tricks do not cross VLAN boundaries.",
+    "follow": [
+      "What is router-on-a-stick?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0120",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What is the main drawback of cut-through switching compared with store-and-forward switching?",
+    "options": [
+      "It can forward frames that turn out to be corrupted",
+      "It adds the full frame's transmission time as latency at each switch",
+      "It cannot forward frames to unknown destinations",
+      "It needs a router to check the CRC for it"
+    ],
+    "concept": "Cut-through starts forwarding as soon as it reads the destination MAC, before the FCS has arrived.",
+    "why": "Because the frame is already leaving before its CRC arrives, a damaged frame is passed on instead of dropped. Its advantage is lower latency; it is store-and-forward that waits for the full frame. Both modes flood unknown destinations, and no router is involved in switching.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0121",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In a Wi-Fi network, stations A and C are both in range of access point B but cannot hear each other. Which mechanism reduces collisions caused by this situation?",
+    "options": [
+      "RTS/CTS reservation of the channel",
+      "Binary exponential backoff after collision detection",
+      "Sending a jam signal when a collision is heard",
+      "Raising the minimum frame size"
+    ],
+    "concept": "This is the hidden terminal problem; RTS/CTS lets the access point announce who may transmit.",
+    "why": "A sends Request To Send; B answers Clear To Send, which C hears even though it cannot hear A, so C defers for the announced duration. Jam signals and collision detection belong to CSMA/CD, which radios cannot use, and frame size does not help stations that cannot sense each other.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0122",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Into which two sublayers is the data link layer divided in IEEE 802 LANs?",
+    "options": [
+      "Logical Link Control (LLC) and Media Access Control (MAC)",
+      "Framing and Encoding",
+      "Session Control and Media Access Control",
+      "Physical Coding and Logical Link Control"
+    ],
+    "concept": "IEEE 802 splits layer 2 into LLC (towards the network layer) and MAC (access to the shared medium).",
+    "why": "LLC (802.2) identifies the upper protocol and can provide flow and error control; MAC handles addressing and channel access such as CSMA/CD. Encoding and physical coding are physical-layer jobs, and session control belongs to layer 5.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0123",
+    "subtopic": "MAC, Ethernet & Switching",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Classic 10 Mbps Ethernet supported a collision domain of about 2500 m with a 64-byte minimum frame. If the speed rises to 100 Mbps while keeping CSMA/CD and the same minimum frame, what happens to the maximum collision-domain size?",
+    "options": [
+      "It shrinks to about one-tenth",
+      "It stays the same",
+      "It grows about ten times",
+      "It halves"
+    ],
+    "concept": "L_min = 2 x Tp x B, so with L_min fixed, Tp (and therefore distance) must fall as bandwidth grows.",
+    "why": "A 512-bit frame takes one-tenth as long to send at 100 Mbps, so the round trip must also be ten times shorter, giving roughly 250 m instead of 2500 m. That is why Fast Ethernet hub networks were limited to about 200 m. The distance does not stay the same, grow, or merely halve.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0124",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the dotted-decimal subnet mask for a /27 prefix?",
+    "options": [
+      "255.255.255.224",
+      "255.255.255.240",
+      "255.255.255.192",
+      "255.255.255.248"
+    ],
+    "concept": "A /n mask has n leading 1 bits; /27 leaves 5 host bits in the last octet.",
+    "why": "27 ones = 255.255.255 plus 3 more bits (128 + 64 + 32 = 224). 255.255.255.192 is /26, .240 is /28 and .248 is /29.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0125",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "To which classful address class does 172.20.5.4 belong?",
+    "options": [
+      "Class B",
+      "Class A",
+      "Class C",
+      "Class D"
+    ],
+    "concept": "Classes are decided by the first octet: A 1-126, B 128-191, C 192-223, D 224-239.",
+    "why": "The first octet 172 lies in 128-191, so it is class B (default mask /16). It also happens to be in the private 172.16.0.0/12 range. Class A ends at 126, class C starts at 192 and class D (multicast) at 224.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0126",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these is a private IPv4 address (not routed on the public Internet)?",
+    "options": [
+      "172.20.14.1",
+      "172.32.1.1",
+      "192.169.1.1",
+      "11.0.0.1"
+    ],
+    "concept": "RFC 1918 private ranges are 10.0.0.0/8, 172.16.0.0/12 (172.16 to 172.31) and 192.168.0.0/16.",
+    "why": "172.20.14.1 is inside 172.16.0.0 to 172.31.255.255. 172.32.1.1 is just past that block, 192.169.1.1 is just past 192.168.x.x, and 11.0.0.1 is just past 10.x.x.x; all three are public.",
+    "mistakes": [
+      "Thinking all of 172.x.x.x is private."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0127",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How many usable host addresses does a /29 subnet provide?",
+    "options": [
+      "6",
+      "8",
+      "14",
+      "30"
+    ],
+    "concept": "Usable hosts in /n = 2^(32 - n) - 2, removing the network and broadcast addresses.",
+    "why": "/29 leaves 3 host bits: 2^3 = 8 addresses, minus 2 = 6 usable. 8 forgets the subtraction, 14 is a /28 and 30 a /27.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0128",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which IPv4 address range is used for multicast?",
+    "options": [
+      "224.0.0.0 to 239.255.255.255",
+      "192.0.0.0 to 223.255.255.255",
+      "240.0.0.0 to 255.255.255.255",
+      "127.0.0.0 to 127.255.255.255"
+    ],
+    "concept": "Class D (224.0.0.0/4) is reserved for multicast groups.",
+    "why": "Multicast is 224 to 239 (leading bits 1110). 192-223 is class C unicast, 240-255 is class E (reserved, experimental), and 127.x.x.x is loopback.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0129",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which block is reserved for loopback, so that packets sent to it never leave the host?",
+    "options": [
+      "127.0.0.0/8",
+      "169.254.0.0/16",
+      "0.0.0.0/8",
+      "10.0.0.0/8"
+    ],
+    "concept": "The whole 127.0.0.0/8 block is loopback; 127.0.0.1 is the usual address.",
+    "why": "Anything sent to 127.x.x.x is handled by the local stack. 169.254.0.0/16 is link-local (auto-assigned when DHCP fails), 0.0.0.0/8 means 'this network/host', and 10.0.0.0/8 is a private block that is routed inside organisations.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0130",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the network address of the host 10.45.130.77/20?",
+    "options": [
+      "10.45.128.0",
+      "10.45.130.0",
+      "10.45.144.0",
+      "10.45.0.0"
+    ],
+    "concept": "Network address = IP AND mask; for /20 the interesting octet is the third, with block size 16.",
+    "why": "/20 = 255.255.240.0, block size 256 - 240 = 16 in the third octet. Multiples of 16 are 112, 128, 144; 130 falls in 128-143, so the network is 10.45.128.0. 10.45.130.0 treats it as /24, 10.45.144.0 is the next subnet, and 10.45.0.0 is the /16.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0131",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the broadcast address of the subnet containing 172.16.77.200/22?",
+    "options": [
+      "172.16.79.255",
+      "172.16.77.255",
+      "172.16.76.255",
+      "172.16.80.255"
+    ],
+    "concept": "Broadcast = network address with all host bits set to 1.",
+    "why": "/22 = 255.255.252.0, block size 4 in the third octet. 77 falls in 76-79, so the network is 172.16.76.0 and the broadcast 172.16.79.255. 172.16.77.255 treats it as /24, 172.16.76.255 sets only the last octet's bits, and 172.16.80.255 is in the next block.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0132",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A LAN must hold 500 hosts in a single subnet. What is the longest prefix (smallest subnet) that fits?",
+    "options": [
+      "/23",
+      "/24",
+      "/22",
+      "/25"
+    ],
+    "concept": "Pick the smallest h with 2^h - 2 >= hosts; the prefix is 32 - h.",
+    "why": "2^9 - 2 = 510 >= 500, so 9 host bits, prefix /23. A /24 gives only 254 hosts and a /25 only 126. A /22 (1022 hosts) also fits but wastes addresses, so it is not the smallest.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0133",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The class C network 192.168.50.0/24 must be divided into at least 6 subnets of equal size. What is the maximum number of usable hosts per subnet?",
+    "options": [
+      "30",
+      "32",
+      "62",
+      "14"
+    ],
+    "concept": "Borrowing s bits makes 2^s subnets; the remaining host bits decide hosts per subnet.",
+    "why": "6 subnets need s = 3 (2^3 = 8 >= 6), leaving 5 host bits: 2^5 - 2 = 30 hosts on /27 subnets. 32 forgets network and broadcast, 62 borrows only 2 bits (4 subnets, too few) and 14 borrows 4 bits, more than needed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0134",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Are 192.168.1.130/25 and 192.168.1.120/25 in the same subnet?",
+    "options": [
+      "No: .120 is in 192.168.1.0/25 and .130 is in 192.168.1.128/25",
+      "Yes: both are in 192.168.1.0/24",
+      "Yes: a /25 holds 126 hosts and both addresses fit",
+      "No: .130 is the broadcast address of its /25"
+    ],
+    "concept": "With /25 the last octet splits at 128: 0-127 and 128-255.",
+    "why": "The network part includes the top bit of the last octet. 120 is below 128 and 130 is above, so they are in different /25s and need a router to talk. The /24 is irrelevant once the mask is /25, and the broadcast of 192.168.1.128/25 is .255, not .130.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0135",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which address is a usable host in the same subnet as 192.168.5.40/28?",
+    "options": [
+      "192.168.5.45",
+      "192.168.5.47",
+      "192.168.5.32",
+      "192.168.5.49"
+    ],
+    "concept": "Find the block (size 16 for /28), then exclude its first and last addresses.",
+    "why": "/28 blocks start at multiples of 16: 40 is in 32-47. Network 192.168.5.32, broadcast 192.168.5.47, usable hosts .33 to .46, so .45 qualifies. .47 is the broadcast, .32 the network address and .49 is in the next subnet (48-63).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0136",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A subnet uses the mask 255.255.248.0. What is its prefix length and how many usable hosts does it hold?",
+    "options": [
+      "/21 with 2046 hosts",
+      "/21 with 2048 hosts",
+      "/22 with 1022 hosts",
+      "/20 with 4094 hosts"
+    ],
+    "concept": "Count the 1 bits in the mask; 248 = 11111000 adds 5 bits.",
+    "why": "255.255 gives 16 bits and 248 gives 5 more: /21. That leaves 11 host bits: 2^11 - 2 = 2046 usable. 2048 forgets the two reserved addresses; /22 is 255.255.252.0 and /20 is 255.255.240.0.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0137",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "172.16.0.0/16 is split into /19 subnets. What is the network address of the third subnet (counting the first one as 172.16.0.0)?",
+    "options": [
+      "172.16.64.0/19",
+      "172.16.32.0/19",
+      "172.16.96.0/19",
+      "172.16.3.0/19"
+    ],
+    "concept": "A /19 has block size 32 in the third octet, so subnets start at 0, 32, 64, 96 and so on.",
+    "why": "Subnets are 172.16.0.0, 172.16.32.0, 172.16.64.0, ... so the third is 172.16.64.0/19. 172.16.32.0 is the second, 172.16.96.0 the fourth, and 172.16.3.0 counts in steps of 1, which ignores the block size.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0138",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which subnet does 200.1.2.130 belong to if the mask is 255.255.255.192?",
+    "options": [
+      "200.1.2.128",
+      "200.1.2.130",
+      "200.1.2.192",
+      "200.1.2.64"
+    ],
+    "concept": "AND the address with the mask; with .192 the last octet's block size is 64.",
+    "why": "Blocks of 64: 0, 64, 128, 192. 130 lies in 128-191, so the subnet ID is 200.1.2.128 (broadcast .191). .130 is the host itself, .192 the next subnet and .64 the previous one.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0139",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which of these is not a valid IPv4 subnet mask?",
+    "options": [
+      "255.255.253.0",
+      "255.255.254.0",
+      "255.255.255.252",
+      "255.255.128.0"
+    ],
+    "concept": "A valid mask is a run of 1 bits followed only by 0 bits.",
+    "why": "253 = 11111101, which has a 0 between 1s, so it is not contiguous. 254 = 11111110 (/23), 252 in the last octet is /30, and 128 in the third octet is /17; all are valid.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0140",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A router has the route 192.168.0.0/22. Which destination address does this route not cover?",
+    "options": [
+      "192.168.4.1",
+      "192.168.3.254",
+      "192.168.0.1",
+      "192.168.2.100"
+    ],
+    "concept": "A /22 covers four consecutive /24 blocks starting at a multiple of 4 in the third octet.",
+    "why": "192.168.0.0/22 spans 192.168.0.0 to 192.168.3.255. 192.168.4.1 is outside; the other three addresses (third octet 0, 2 and 3) are inside.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0141",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A /20 block is divided into /26 subnets. How many subnets result, and how many usable hosts does each have?",
+    "options": [
+      "64 subnets of 62 hosts",
+      "64 subnets of 64 hosts",
+      "32 subnets of 62 hosts",
+      "6 subnets of 62 hosts"
+    ],
+    "concept": "Going from /20 to /26 borrows 6 bits; a /26 has 6 host bits.",
+    "why": "Borrowed bits = 26 - 20 = 6, giving 2^6 = 64 subnets. Each /26 has 2^6 - 2 = 62 usable hosts. 64 hosts forgets the two reserved addresses, 32 subnets borrows only 5 bits, and 6 confuses the bit count with the subnet count.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0142",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which single route summarises the four networks 192.168.8.0/24, 192.168.9.0/24, 192.168.10.0/24 and 192.168.11.0/24 exactly?",
+    "options": [
+      "192.168.8.0/22",
+      "192.168.8.0/23",
+      "192.168.0.0/20",
+      "192.168.8.0/21"
+    ],
+    "concept": "Supernetting combines contiguous, aligned, power-of-two groups of blocks into one shorter prefix.",
+    "why": "Four /24s need 2 fewer bits: /22. The third octets 8-11 start at a multiple of 4, so 192.168.8.0/22 covers exactly 8.0 to 11.255. A /23 covers only two networks; /21 (8-15) and /20 (0-15) also cover networks that are not in the list.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0143",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which address range does the summary route 10.20.0.0/14 cover?",
+    "options": [
+      "10.20.0.0 to 10.23.255.255",
+      "10.20.0.0 to 10.20.255.255",
+      "10.20.0.0 to 10.27.255.255",
+      "10.16.0.0 to 10.31.255.255"
+    ],
+    "concept": "A /14 keeps 6 bits of the second octet, so it spans a block of 4 values there.",
+    "why": "8 + 6 = 14 bits: block size in the second octet is 2^(16 - 14) = 4. 20 is a multiple of 4, so the range is 10.20.0.0 to 10.23.255.255. One second-octet value is a /16, 20-27 would be a /13 and 16-31 a /12.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0144",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using VLSM on 192.168.10.0/24, you allocate subnets for 100, 50 and 25 hosts, largest first, each starting right after the previous one. What is the third subnet?",
+    "options": [
+      "192.168.10.192/27",
+      "192.168.10.160/27",
+      "192.168.10.192/26",
+      "192.168.10.128/27"
+    ],
+    "concept": "VLSM gives each subnet the smallest prefix that fits, allocating largest first to keep blocks aligned.",
+    "why": "100 hosts need /25 (126): 192.168.10.0/25. 50 hosts need /26 (62): 192.168.10.128/26 (.128 to .191). 25 hosts need /27 (30): next free is 192.168.10.192/27. .160 would overlap the /26, .128 is already used, and a /26 is bigger than needed.",
+    "follow": [
+      "Why allocate the largest subnets first?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0145",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An ISP holds 120.60.0.0/18 and wants to give 64 customers equal blocks that are as large as possible. What usable host count does each customer get?",
+    "options": [
+      "254",
+      "62",
+      "1022",
+      "126"
+    ],
+    "concept": "Splitting a block into 2^s equal parts adds s bits to the prefix.",
+    "why": "64 = 2^6, so the prefix becomes /18 + 6 = /24, giving 2^8 - 2 = 254 usable hosts per customer. 62 hosts (/26) would make 256 blocks, 126 (/25) 128 blocks, and 1022 (/22) only 16 blocks.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0146",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Are 172.16.33.5/19 and 172.16.62.1/19 in the same subnet?",
+    "options": [
+      "Yes, both are in 172.16.32.0/19",
+      "No, because their third octets differ",
+      "No, 172.16.62.1 is in 172.16.48.0/19",
+      "Yes, because every 172.16.x.x address is one subnet"
+    ],
+    "concept": "Compare the network addresses: for /19 the third octet is grouped in blocks of 32.",
+    "why": "/19 = 255.255.224.0; blocks in the third octet are 0-31, 32-63, 64-95 and so on. Both 33 and 62 lie in 32-63, so both are in 172.16.32.0/19 (broadcast 172.16.63.255). Differing third octets do not matter once the mask boundary is above them, 48 is not a /19 boundary, and 172.16.0.0/16 is split here.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0147",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What is the broadcast address of the subnet containing 10.1.37.200/21?",
+    "options": [
+      "10.1.39.255",
+      "10.1.37.255",
+      "10.1.47.255",
+      "10.1.40.255"
+    ],
+    "concept": "Find the block in the third octet (size 8 for /21), then set all host bits to 1.",
+    "why": "/21 = 255.255.248.0, block size 8: 32-39 contains 37. Network 10.1.32.0, broadcast 10.1.39.255. 10.1.37.255 assumes /24, 10.1.47.255 uses block size 16 (/20), and 10.1.40.255 is inside the next block.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0148",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A host is configured with IP 10.1.1.10/24 and default gateway 10.1.2.1. It can reach machines on 10.1.1.0/24 but nothing beyond. What is wrong?",
+    "options": [
+      "The gateway is not on the host's subnet, so the host cannot reach it",
+      "The /24 mask is too small for a class A address",
+      "The gateway address is a broadcast address",
+      "The host needs a public IP address to use any gateway"
+    ],
+    "concept": "A default gateway must be in the same subnet as the host, because the host reaches it directly with ARP.",
+    "why": "10.1.2.1 is outside 10.1.1.0/24, so the host cannot ARP for it and has no way to deliver off-subnet packets. Classless masks such as /24 on a 10.x address are normal, 10.1.2.1 is not a broadcast address, and private hosts use gateways all the time (with NAT at the edge).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0149",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An organisation owns 200.10.20.0/24 and splits it into fixed-size /28 subnets. How many usable host addresses are there across all the subnets together?",
+    "options": [
+      "224",
+      "254",
+      "256",
+      "240"
+    ],
+    "concept": "Each subnet loses two addresses (network and broadcast), so more subnets means fewer total hosts.",
+    "why": "/24 to /28 gives 16 subnets, each with 16 - 2 = 14 usable hosts: 16 x 14 = 224. 254 is the unsplit /24, 256 counts every address, and 240 subtracts only one address per subnet.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0150",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A router receives a packet for 172.31.205.9. Which of these /21 networks contains it?",
+    "options": [
+      "172.31.200.0/21",
+      "172.31.205.0/21",
+      "172.31.192.0/21",
+      "172.31.208.0/21"
+    ],
+    "concept": "In /21, the third octet is grouped in blocks of 8 starting at multiples of 8.",
+    "why": "Multiples of 8 near 205: 200 and 208. 205 lies in 200-207, so the network is 172.31.200.0/21. 172.31.205.0 is not on an 8 boundary, so it is not a valid /21 network address; 192-199 and 208-215 are neighbouring blocks.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0151",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What is the smallest subnet in which both 192.168.1.60 and 192.168.1.70 are usable host addresses?",
+    "options": [
+      "192.168.1.0/25",
+      "192.168.1.0/26",
+      "192.168.1.64/26",
+      "192.168.1.0/24"
+    ],
+    "concept": "The smallest common subnet is set by the longest run of leading bits the two addresses share.",
+    "why": "Last octets: 60 = 00111100 and 70 = 01000110. They share only the first bit (0), so the longest common prefix is 24 + 1 = /25: 192.168.1.0/25 (.0 to .127). 192.168.1.0/26 ends at .63 (no 70), 192.168.1.64/26 starts at .64 (no 60), and the /24 works but is not the smallest.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0152",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A branch needs four subnets with 60, 28, 12 and 2 hosts, allocated with VLSM from one contiguous block. What is the longest prefix that single block can have?",
+    "options": [
+      "/25",
+      "/24",
+      "/26",
+      "/23"
+    ],
+    "concept": "With VLSM, add up the block sizes each subnet needs and round up to a power of two.",
+    "why": "60 hosts need a /26 (64 addresses), 28 a /27 (32), 12 a /28 (16), and 2 a /30 (4): 64 + 32 + 16 + 4 = 116 addresses, which fits in 128, a /25. Aligned largest first, they sit at .0/26, .64/27, .96/28 and .112/30. A /26 holds only 64 addresses; /24 and /23 work but are larger than needed.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0153",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "What is the longest single prefix that covers both 192.168.1.0/24 and 192.168.2.0/24?",
+    "options": [
+      "192.168.0.0/22",
+      "192.168.1.0/23",
+      "192.168.0.0/23",
+      "192.168.0.0/16"
+    ],
+    "concept": "Summaries must start on a boundary of their own size; non-aligned neighbours need a shorter prefix.",
+    "why": "Third octets 1 = 00000001 and 2 = 00000010 share only their first 6 bits, so the common prefix is /22: 192.168.0.0/22 (0 to 3). 192.168.1.0/23 is not a valid network (1 is not a multiple of 2), and 192.168.0.0/23 covers only 0 and 1. A /16 covers both but is far from the longest.",
+    "mistakes": [
+      "Assuming any two adjacent /24s make a /23."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0154",
+    "subtopic": "IPv4 Addressing & Subnetting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Using fixed-length subnetting of 10.0.0.0/8, which requirement can actually be met?",
+    "options": [
+      "1000 subnets with at least 16,000 hosts each",
+      "1000 subnets with at least 60,000 hosts each",
+      "300 subnets with at least 60,000 hosts each",
+      "5000 subnets with at least 4000 hosts each"
+    ],
+    "concept": "Subnet bits plus host bits must fit in the 24 bits after the /8.",
+    "why": "1000 subnets need 10 bits (1024), leaving 14 host bits: 16,382 hosts, enough for 16,000 but not 60,000. 300 subnets need 9 bits, leaving 15: 32,766 hosts, below 60,000. 5000 subnets need 13 bits, leaving 11: 2046 hosts, below 4000.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]

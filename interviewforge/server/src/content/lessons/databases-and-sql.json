@@ -1,0 +1,407 @@
+{
+  "topic": "Databases & SQL",
+  "title": "DBMS & SQL",
+  "summary": "Covers database design (ER model, keys, functional dependencies and normalization), relational algebra, SQL from basic SELECT to joins, subqueries and window functions, indexes, transactions, concurrency control and recovery, and NoSQL basics. Almost every placement test has a DBMS section, and interviews for backend and full-stack roles nearly always include writing SQL queries and explaining ACID, indexes and normal forms.",
+  "sections": [
+    {
+      "subtopic": "DBMS Basics & Architecture",
+      "summary": "Why a DBMS beats flat files, the three-schema architecture and data independence.",
+      "body": "A **database** is an organised collection of related data. A **DBMS** (Database Management System) is the software that stores that data and lets many users define, query, update and protect it. Before DBMSs, applications kept data in their own files. That caused problems a DBMS is built to solve:\n\n- **Redundancy and inconsistency**: the same customer address copied into three files ends up with three different values.\n- **Hard data access**: every new question needs a new program instead of a query.\n- **No integrity rules**: nothing stops a negative age or an order for a customer who doesn't exist.\n- **Concurrency problems**: two clerks updating the same file at once overwrite each other.\n- **No crash recovery and weak security**: a power cut mid-update leaves half-written data, and file permissions are all-or-nothing.\n\n### Three-schema architecture\n\nThe ANSI/SPARC model describes a database at three levels:\n\n1. **External (view) level**: what one user or application sees, for example a view that hides salaries.\n2. **Conceptual (logical) level**: the whole database for the organisation: tables, columns, relationships and constraints.\n3. **Internal (physical) level**: how data is actually stored: files, pages, indexes and compression.\n\nThe DBMS maps each level to the next. That mapping gives **data independence**:\n\n- **Physical data independence**: you can change the internal level (add an index, move files to SSD) without changing the conceptual schema or applications. It is easy to achieve.\n- **Logical data independence**: you can change the conceptual schema (add a column, split a table) without rewriting external views and programs. It is harder to achieve, because views and queries depend on the logical structure.\n\n### Schema, instance and catalog\n\nThe **schema** is the design of the database (table definitions) and changes rarely. The **instance** (or state) is the data stored at a given moment and changes all the time. The DBMS keeps the schema itself as **metadata** in the **data dictionary** (system catalog).\n\n### Inside a DBMS\n\n- The **query processor** parses SQL, checks it, optimises it into an execution plan and runs it.\n- The **storage manager** handles files, the **buffer manager** caches disk pages in memory, and the **transaction manager** provides concurrency control and recovery.\n- The **DBA** (database administrator) controls the schema, access rights, backups and tuning.\n\n### Tiers\n\nIn a **two-tier** architecture the client application talks directly to the database server. In a **three-tier** architecture the client talks to an application server, which talks to the database. Web apps are three-tier: the browser never connects to the database, which improves security and scalability.",
+      "key_points": [
+        "A DBMS reduces redundancy and inconsistency and adds integrity rules, concurrent access, recovery and security.",
+        "Three levels: external (views), conceptual (logical schema), internal (physical storage).",
+        "Physical data independence: change storage without changing the logical schema. Logical data independence: change the logical schema without changing views and apps.",
+        "Logical data independence is harder to achieve than physical data independence.",
+        "Schema = structure (rarely changes); instance = data at a moment (changes constantly).",
+        "Metadata lives in the data dictionary, also called the system catalog.",
+        "Web applications use a three-tier architecture: client, application server, database server."
+      ],
+      "mistakes": [
+        "Swapping the meanings of logical and physical data independence.",
+        "Calling the data currently in a table the schema; that is the instance.",
+        "Thinking the external level stores data separately; views are derived from the conceptual level.",
+        "Listing 'faster than files for every task' as an advantage; a DBMS adds overhead and can be slower for simple single-user work."
+      ],
+      "interview_tips": [
+        "When asked 'why a DBMS instead of files', name concrete problems (inconsistency, concurrent updates, crash recovery) rather than reciting a list.",
+        "Explain data independence with an example: adding an index changes nothing for the application."
+      ]
+    },
+    {
+      "subtopic": "ER Model",
+      "summary": "Entities, attributes, relationships, cardinality, participation and weak entities, and how to map them to tables.",
+      "body": "The **Entity-Relationship (ER) model** is a design tool. Before writing any `CREATE TABLE`, you draw the things the system stores and how they relate.\n\n### Entities and attributes\n\nAn **entity** is a real-world object such as one student; an **entity set** is all students. In Chen notation entity sets are rectangles and attributes are ovals. Attribute kinds:\n\n- **Simple** (roll number) vs **composite** (name made of first and last name).\n- **Single-valued** (date of birth) vs **multivalued** (phone numbers), drawn as a double oval.\n- **Derived** (age, computed from date of birth), drawn as a dashed oval.\n- **Key** attribute, underlined, which identifies each entity uniquely.\n\n### Relationships\n\nA **relationship** (diamond) links entities, such as Student *enrolls in* Course. Its **degree** is the number of entity sets involved: unary (recursive, such as Employee *manages* Employee), binary or ternary.\n\n**Cardinality** (mapping cardinality) says how many entities on one side can relate to one entity on the other: one-to-one (1:1), one-to-many (1:N), many-to-one (N:1) or many-to-many (M:N).\n\n**Participation** says whether every entity must take part. **Total participation** (double line) means every entity participates, such as every loan must belong to a branch. **Partial participation** (single line) means some may not.\n\n### Weak entities\n\nA **weak entity** cannot be identified by its own attributes. It depends on an **owner (identifying) entity**. For example, Dependent (child name, age) of an Employee: two employees can each have a child named Riya. A weak entity has a **partial key** (discriminator, dashed underline), is drawn as a double rectangle, and is linked by an **identifying relationship** drawn as a double diamond. It always has total participation in that relationship. Its primary key is the owner's key plus the partial key.\n\n### Mapping ER to tables\n\n1. Each strong entity becomes a table; composite attributes become separate columns; derived attributes are usually not stored.\n2. A multivalued attribute becomes its own table: (owner key, value).\n3. **1:N**: put the foreign key on the **N side**. No extra table needed.\n4. **1:1**: put the foreign key on either side, preferably the side with total participation.\n5. **M:N**: always needs a separate **junction table** whose primary key combines both foreign keys.\n6. A weak entity's table includes the owner's key as a foreign key and as part of its primary key.\n\n### Extended ER\n\n**Generalisation** is bottom-up (Car and Truck become Vehicle); **specialisation** is top-down (Employee splits into Engineer and Manager); both use an IS-A relationship and attribute inheritance. **Aggregation** treats a relationship as an entity so that it can take part in another relationship.",
+      "key_points": [
+        "Double oval = multivalued, dashed oval = derived, underline = key, double rectangle = weak entity, double diamond = identifying relationship.",
+        "Weak entity key = owner's primary key + partial key (discriminator).",
+        "A weak entity always has total participation in its identifying relationship.",
+        "1:N maps to a foreign key on the N side; M:N needs a separate junction table.",
+        "A multivalued attribute maps to a separate table.",
+        "Degree = number of entity sets in a relationship; cardinality = how many instances can pair up.",
+        "Generalisation is bottom-up, specialisation is top-down; aggregation treats a relationship as an entity."
+      ],
+      "example": "Student (roll_no, name, phones) enrolls in Course (code, title), M:N, with attribute grade. Minimal tables:\n\n```sql\nCREATE TABLE student (roll_no INT PRIMARY KEY, name VARCHAR(50));\nCREATE TABLE student_phone (roll_no INT REFERENCES student(roll_no),\n                            phone VARCHAR(15),\n                            PRIMARY KEY (roll_no, phone));\nCREATE TABLE course (code VARCHAR(10) PRIMARY KEY, title VARCHAR(80));\nCREATE TABLE enrollment (roll_no INT REFERENCES student(roll_no),\n                         code VARCHAR(10) REFERENCES course(code),\n                         grade CHAR(2),\n                         PRIMARY KEY (roll_no, code));\n```\n\nThe multivalued attribute gets its own table, and the M:N relationship (with its attribute grade) becomes the junction table.",
+      "mistakes": [
+        "Putting the foreign key on the 1 side of a 1:N relationship, which forces repeating groups.",
+        "Trying to model M:N with a single foreign key column.",
+        "Confusing degree (how many entity sets) with cardinality (how many instances).",
+        "Thinking a weak entity has no key at all; it has a partial key that is unique only within its owner."
+      ],
+      "interview_tips": [
+        "When asked for the minimum number of tables, map each relationship by its cardinality: 1:N and 1:1 need no extra table, M:N does.",
+        "Give a weak-entity example from real life (order line inside an order, dependent of an employee)."
+      ]
+    },
+    {
+      "subtopic": "Keys & Relational Model",
+      "summary": "Relations, tuples and domains; super, candidate, primary, alternate, composite and foreign keys; integrity rules.",
+      "body": "The **relational model** stores data in **relations** (tables). A row is a **tuple**, a column is an **attribute**, and the set of allowed values for a column is its **domain**. The number of attributes is the **degree** (arity); the number of tuples is the **cardinality**. In theory a relation is a *set*: no duplicate tuples and no meaningful row or column order. SQL tables relax this and allow duplicate rows unless a key forbids them.\n\n### The family of keys\n\n- **Super key**: any set of attributes that uniquely identifies a tuple. `{roll_no}`, `{roll_no, name}` and `{roll_no, name, email}` are all super keys if roll_no is unique.\n- **Candidate key**: a **minimal** super key: remove any attribute and it stops being unique. A table can have several, such as `roll_no` and `email`.\n- **Primary key**: the candidate key chosen as the main identifier. Exactly one per table; it cannot be NULL.\n- **Alternate key**: a candidate key that was not chosen as the primary key. Usually enforced with `UNIQUE`.\n- **Composite key**: a key made of two or more attributes, such as `(roll_no, course_code)` in an enrollment table.\n- **Foreign key**: attributes in one table that refer to the primary key (or a unique key) of another table, or of the same table (self-reference, such as `manager_id`).\n- **Surrogate key**: an artificial identifier such as an auto-increment `id`, as opposed to a **natural key** taken from the data (such as a PAN number).\n\nEvery candidate key is a super key, but not every super key is a candidate key. Attributes that belong to any candidate key are **prime attributes**.\n\n### Counting super keys\n\nIf a relation has n attributes and a single candidate key made of k attributes, every super key is that key plus any subset of the other n − k attributes, giving 2^(n−k) super keys. With two single-attribute candidate keys A and B, use inclusion-exclusion: 2^(n−1) + 2^(n−1) − 2^(n−2).\n\n### Integrity constraints\n\n- **Domain constraint**: values must come from the column's domain (type, CHECK).\n- **Key constraint**: key values must be unique.\n- **Entity integrity**: no part of the primary key may be NULL.\n- **Referential integrity**: a foreign key value must match an existing referenced key, or be NULL.\n\nWhen a referenced row is deleted or its key changes, the foreign key's **referential action** decides what happens: `RESTRICT`/`NO ACTION` rejects the change, `CASCADE` deletes or updates the child rows too, `SET NULL` sets the child's foreign key to NULL and `SET DEFAULT` sets it to its default.\n\nA foreign key can be NULL (an employee without a manager) and need not be unique (many employees share one department). A `UNIQUE` column allows NULLs; in standard SQL, PostgreSQL, MySQL and SQLite several NULLs are allowed because NULL is not equal to NULL, while SQL Server allows only one.",
+      "key_points": [
+        "Candidate key = minimal super key. Primary key = the chosen candidate key. Alternate key = the other candidate keys.",
+        "Every candidate key is a super key; the reverse is not true.",
+        "Primary key: unique and NOT NULL, one per table. UNIQUE: unique but NULLs allowed, many per table.",
+        "A foreign key may be NULL and may repeat; it must match an existing referenced value when not NULL.",
+        "n attributes with one candidate key of k attributes gives 2^(n−k) super keys.",
+        "ON DELETE CASCADE removes child rows; SET NULL clears the reference; RESTRICT blocks the delete.",
+        "Degree = number of columns; cardinality = number of rows."
+      ],
+      "example": "Employee(emp_id, email, phone, name, dept_id), where emp_id, email and phone are each unique.\n\n- Candidate keys: {emp_id}, {email}, {phone}.\n- Primary key: emp_id (chosen). Alternate keys: email, phone.\n- {emp_id, name} is a super key but not a candidate key, because it is not minimal.\n- dept_id is a foreign key to Department(dept_id).\n\n```sql\nCREATE TABLE employee (\n  emp_id  INT PRIMARY KEY,\n  email   VARCHAR(100) UNIQUE NOT NULL,\n  phone   VARCHAR(15) UNIQUE,\n  name    VARCHAR(50),\n  dept_id INT REFERENCES department(dept_id) ON DELETE SET NULL\n);\n```",
+      "mistakes": [
+        "Saying a table can have several primary keys; it has one primary key, which may be composite.",
+        "Thinking a foreign key must reference the primary key only; a UNIQUE key also works.",
+        "Thinking a foreign key column cannot contain NULL or duplicates.",
+        "Calling any unique set of columns a candidate key without checking minimality."
+      ],
+      "interview_tips": [
+        "Answer 'primary key vs unique key' with three differences: NULLs, count per table, and the default index type in many engines.",
+        "For super key counting, first find the candidate keys, then count supersets."
+      ]
+    },
+    {
+      "subtopic": "Relational Algebra",
+      "summary": "The procedural query language behind SQL: select, project, union, difference, product, rename, joins and division.",
+      "body": "**Relational algebra** is a procedural language: each operator takes relations as input and produces a new relation, so operators can be nested. SQL is built on it, and query optimisers rewrite queries as algebra trees.\n\n### Fundamental operators\n\n- **Selection σ** picks rows: `σ salary>50000 (Employee)`. It corresponds to SQL `WHERE`. It never changes the number of columns.\n- **Projection π** picks columns: `π name, city (Employee)`. Because a relation is a set, projection **removes duplicate rows**. SQL `SELECT` does not, unless you write `DISTINCT`.\n- **Union ∪**, **set difference −**: both inputs must be **union compatible**: the same number of attributes with matching domains.\n- **Cartesian product ×**: every row of R paired with every row of S. If R has r rows and a columns and S has s rows and b columns, R × S has r·s rows and a + b columns.\n- **Rename ρ**: renames a relation or its attributes, needed for self-joins.\n\nThese six (σ, π, ∪, −, ×, ρ) are the basic set; the rest can be derived.\n\n### Derived operators\n\n- **Intersection**: R ∩ S = R − (R − S).\n- **Theta join** R ⋈θ S = σθ(R × S). An **equi-join** is a theta join that uses only equality.\n- **Natural join** R ⋈ S joins on all attributes with the same name and keeps one copy of each. If there are no common attributes, it becomes a Cartesian product.\n- **Outer joins** (left ⟕, right ⟖, full ⟗) keep unmatched tuples padded with NULLs.\n- **Division** R ÷ S answers \"for all\" questions: students who took **all** courses in S. For R(A, B) and S(B), the result is the A values that are paired in R with every B in S.\n\n### Sizes worth remembering\n\n- |σ(R)| ≤ |R|; |π(R)| ≤ |R| because of duplicate removal.\n- |R ∪ S| is between max(|R|, |S|) and |R| + |S|.\n- |R ⋈ S| is between 0 and |R|·|S|.\n\n### Relational calculus\n\n**Tuple relational calculus** is declarative: you describe the result, such as `{ t | t ∈ Employee ∧ t.salary > 50000 }`, rather than the steps. Safe relational calculus and relational algebra have the same expressive power, and a language with this power is called **relationally complete**. SQL is relationally complete and adds aggregation, ordering and more.",
+      "key_points": [
+        "σ filters rows (WHERE); π picks columns and removes duplicates (SELECT DISTINCT).",
+        "Basic operators: select, project, union, set difference, Cartesian product, rename.",
+        "Union, intersection and difference require union-compatible relations.",
+        "R × S has |R|·|S| rows and deg(R) + deg(S) columns.",
+        "Natural join on relations with no common attribute is a Cartesian product.",
+        "Division answers 'for all' queries, such as suppliers who supply every part.",
+        "Intersection and joins are derived operators: R ∩ S = R − (R − S)."
+      ],
+      "example": "Takes(roll, course) has (1, DB), (1, OS), (2, DB). Courses(course) has (DB), (OS).\n\n- `π roll (Takes)` gives {1, 2}: three tuples become two after duplicate removal.\n- `Takes ÷ Courses` gives {1}: only student 1 is paired with every course.\n\nThe SQL equivalent of the division uses a double NOT EXISTS:\n\n```sql\nSELECT DISTINCT t.roll FROM takes t\nWHERE NOT EXISTS (\n  SELECT 1 FROM courses c\n  WHERE NOT EXISTS (SELECT 1 FROM takes x\n                    WHERE x.roll = t.roll AND x.course = c.course));\n```",
+      "mistakes": [
+        "Assuming projection keeps duplicates as SQL SELECT does.",
+        "Mixing up σ (rows) and π (columns).",
+        "Forgetting union compatibility before union or difference.",
+        "Using natural join when two tables share an unrelated column such as name, which silently adds a join condition."
+      ],
+      "interview_tips": [
+        "If asked to translate SQL into algebra, map WHERE to σ, SELECT columns to π and FROM with joins to × or ⋈.",
+        "Mention that the optimiser pushes selections down the tree to shrink intermediate results."
+      ]
+    },
+    {
+      "subtopic": "Functional Dependencies",
+      "summary": "What X → Y means, Armstrong's axioms, attribute closure, finding candidate keys and minimal covers.",
+      "body": "A **functional dependency (FD)** X → Y holds in a relation when any two tuples that agree on X also agree on Y. X is the **determinant**. For example, `roll_no → name`: one roll number never maps to two names. FDs come from the meaning of the data, not from one sample of rows; a sample can only show that an FD does **not** hold.\n\n- **Trivial FD**: Y ⊆ X, such as `{roll, name} → name`. It always holds.\n- **Non-trivial**: Y is not a subset of X. **Completely non-trivial**: X and Y share no attributes.\n\n### Armstrong's axioms\n\nThey are **sound** (they derive only valid FDs) and **complete** (they derive all of them):\n\n1. **Reflexivity**: if Y ⊆ X then X → Y.\n2. **Augmentation**: if X → Y then XZ → YZ.\n3. **Transitivity**: if X → Y and Y → Z then X → Z.\n\nDerived rules: **union** (X → Y and X → Z give X → YZ), **decomposition** (X → YZ gives X → Y and X → Z) and **pseudo-transitivity** (X → Y and WY → Z give WX → Z). There is no rule that splits the **left** side: AB → C does **not** imply A → C.\n\n### Attribute closure\n\nThe closure X⁺ is the set of all attributes that X determines. Algorithm: start with X⁺ = X; repeatedly, for every FD L → R with L ⊆ X⁺, add R; stop when nothing changes.\n\nX is a **super key** if X⁺ contains all attributes, and a **candidate key** if additionally no proper subset of X is a super key.\n\n### Finding candidate keys quickly\n\n1. Attributes that appear on **no right-hand side** must be in every candidate key. Start with their closure.\n2. If that closure is already everything, it is the only candidate key.\n3. Otherwise add attributes one at a time (those that appear only on the left first, then those on both sides) and check closures. Attributes that appear only on right-hand sides are never in a candidate key.\n\n### Equivalence and minimal cover\n\nTwo FD sets F and G are **equivalent** if each can be derived from the other (F⁺ = G⁺). A **minimal (canonical) cover** is an equivalent set where every right side is a single attribute, no left side has an extraneous attribute, and no FD is redundant. It is used for 3NF synthesis.\n\n### Decomposition properties\n\n- **Lossless join**: decomposing R into R1 and R2 is lossless when the common attributes R1 ∩ R2 form a super key of R1 or of R2. Joining the pieces gives back exactly the original rows, with no spurious tuples.\n- **Dependency preserving**: every original FD can be checked inside a single piece, or derived from the FDs that can be.",
+      "key_points": [
+        "X → Y: equal X values force equal Y values.",
+        "Armstrong's axioms: reflexivity, augmentation, transitivity; sound and complete.",
+        "Union and decomposition apply to the right side only; AB → C does not give A → C.",
+        "X⁺ = all attributes X determines; X is a super key when X⁺ = all attributes.",
+        "Attributes on no right-hand side must be in every candidate key.",
+        "Lossless binary decomposition: the common attributes are a key of at least one part.",
+        "A minimal cover has single-attribute right sides, no extraneous left attributes and no redundant FDs."
+      ],
+      "example": "R(A, B, C, D, E) with F = { A → B, B → C, CD → E }.\n\n- A and D appear on no right side, so every key contains AD.\n- AD⁺: start {A, D}; A → B adds B; B → C adds C; CD → E adds E. AD⁺ = {A, B, C, D, E}.\n- So AD is the only candidate key. Prime attributes: A, D. Non-prime: B, C, E.\n- B⁺ = {B, C}, so B is not a key, and B → C is a transitive dependency.",
+      "mistakes": [
+        "Splitting the left side of an FD (AB → C into A → C).",
+        "Deciding an FD holds just because the sample rows don't violate it.",
+        "Stopping the closure algorithm after one pass instead of repeating until nothing changes.",
+        "Reporting a super key as a candidate key without checking that it is minimal."
+      ],
+      "interview_tips": [
+        "Write the closure steps aloud in an interview; examiners care that you repeat until no FD adds anything.",
+        "Use the 'appears on no right side' trick to find candidate keys fast in MCQs."
+      ]
+    },
+    {
+      "subtopic": "Normalization",
+      "summary": "Anomalies and the normal forms 1NF, 2NF, 3NF, BCNF and 4NF, with how to test and decompose.",
+      "body": "**Normalization** splits a badly designed table into smaller ones so that each fact is stored once. It removes three **anomalies**:\n\n- **Insertion anomaly**: you cannot record a new course until some student enrolls in it.\n- **Update anomaly**: the instructor's phone is stored in 200 rows; changing it in 199 leaves the data inconsistent.\n- **Deletion anomaly**: deleting the last student of a course also deletes the only record of that course.\n\n### The normal forms\n\nEach form includes the ones before it: BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF.\n\n1. **1NF**: every column holds **atomic** values: no lists like `'9876, 9123'` in a phone column and no repeating groups such as phone1, phone2, phone3.\n2. **2NF**: 1NF and **no partial dependency**: no non-prime attribute depends on only part of a candidate key. Only possible when a candidate key is composite, so a 1NF table whose candidate keys are all single attributes is automatically in 2NF.\n3. **3NF**: 2NF and **no transitive dependency** of a non-prime attribute on a key. Formal test: for every non-trivial FD X → A, either X is a **super key** or A is a **prime attribute**.\n4. **BCNF** (Boyce-Codd): for every non-trivial FD X → A, X is a **super key**. It is stricter than 3NF because it drops the 'A is prime' escape.\n5. **4NF**: BCNF and no non-trivial **multivalued dependency** (MVD). X →→ Y means X determines a set of Y values independently of the other attributes. Example: a teacher's subjects and languages stored together in one table create every combination; split them into (teacher, subject) and (teacher, language).\n\n### How to find the normal form\n\n1. Find all candidate keys and mark prime attributes.\n2. For each FD, check BCNF first (left side a super key?), then 3NF (or right side prime?), then 2NF (is a non-prime attribute determined by a proper subset of a key?).\n3. The table's normal form is the highest one that **every** FD satisfies.\n\n### Trade-offs\n\n- **3NF decomposition** (synthesis from a minimal cover) is always **lossless and dependency preserving**.\n- **BCNF decomposition** is always lossless but **may lose dependencies**. Classic case: R(student, course, teacher) with {student, course} → teacher and teacher → course. It is in 3NF (course is prime) but not BCNF (teacher is not a super key), and splitting it loses the first FD.\n- Any relation with only **two attributes** is in BCNF.\n- **Denormalization** deliberately adds redundancy, such as storing an order total, to avoid expensive joins in read-heavy systems, at the cost of keeping copies in sync.",
+      "key_points": [
+        "1NF: atomic values. 2NF: no partial dependency. 3NF: no transitive dependency. BCNF: every determinant is a super key.",
+        "3NF test: for X → A, X is a super key or A is prime. BCNF test: X is a super key.",
+        "Partial dependencies can exist only when some candidate key is composite.",
+        "Every BCNF relation is in 3NF; a 3NF relation may not be in BCNF.",
+        "3NF decomposition can always be lossless and dependency preserving; BCNF may lose dependencies.",
+        "A two-attribute relation is always in BCNF.",
+        "4NF removes non-trivial multivalued dependencies."
+      ],
+      "example": "R(roll, course, name, credits) with FDs roll → name, course → credits. Key: {roll, course}.\n\n- name depends on part of the key (roll), so R is in 1NF but not 2NF.\n- Decompose: Student(roll, name), Course(course, credits), Enrollment(roll, course).\n\nR(emp, dept, dept_head) with emp → dept, dept → dept_head. Key: emp.\n\n- No partial dependency (single-attribute key), so 2NF.\n- emp → dept → dept_head is transitive and dept_head is non-prime, so not 3NF.\n- Decompose: Emp(emp, dept), Dept(dept, dept_head).",
+      "mistakes": [
+        "Checking partial dependency against the primary key only instead of every candidate key.",
+        "Saying 3NF forbids every transitive dependency even when the dependent attribute is prime.",
+        "Thinking higher normal forms are always better; heavy normalisation can force many joins.",
+        "Treating a comma-separated list in one column as 1NF."
+      ],
+      "interview_tips": [
+        "State each normal form as a one-line rule, then show one FD that violates it.",
+        "Mention the dependency-preservation trade-off when asked why 3NF is often preferred over BCNF in practice."
+      ]
+    },
+    {
+      "subtopic": "SQL Commands & Constraints",
+      "summary": "DDL, DML, DCL and TCL commands, DELETE vs TRUNCATE vs DROP, and the column and table constraints.",
+      "body": "SQL commands fall into groups. Interviewers love asking which group a command belongs to.\n\n- **DDL** (Data Definition Language) defines structure: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME`, `COMMENT`.\n- **DML** (Data Manipulation Language) changes data: `INSERT`, `UPDATE`, `DELETE`, `MERGE`. `SELECT` is often listed as DML, or separately as **DQL**.\n- **DCL** (Data Control Language) manages permissions: `GRANT`, `REVOKE`.\n- **TCL** (Transaction Control Language) manages transactions: `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `SET TRANSACTION`.\n\n### DELETE vs TRUNCATE vs DROP\n\n- `DELETE FROM t WHERE ...` is DML. It removes chosen rows one by one, fires row triggers, logs each row and can be rolled back.\n- `TRUNCATE TABLE t` is DDL. It removes **all** rows quickly by deallocating pages, takes no WHERE clause, usually resets auto-increment counters and does not fire DELETE triggers. In MySQL and Oracle it commits implicitly and cannot be rolled back; in PostgreSQL and SQL Server it can be rolled back inside a transaction.\n- `DROP TABLE t` removes the table itself: data, structure, indexes, constraints and triggers.\n\n`ALTER TABLE` changes structure: `ADD` a column, `DROP COLUMN`, add or drop constraints, rename. `UPDATE` without a `WHERE` changes every row, a classic production mistake.\n\n### Constraints\n\n- `NOT NULL`: the column must have a value.\n- `UNIQUE`: no two rows share a value; NULLs are allowed (usually many).\n- `PRIMARY KEY`: UNIQUE plus NOT NULL; one per table, possibly composite.\n- `FOREIGN KEY ... REFERENCES`: referential integrity, with `ON DELETE` / `ON UPDATE` actions.\n- `CHECK (condition)`: a row is rejected only when the condition is **false**; a NULL makes it unknown, which passes.\n- `DEFAULT value`: used when an INSERT leaves the column out.\n\nConstraints can be written inline on a column or at table level (needed for composite keys), and can be named: `CONSTRAINT chk_age CHECK (age >= 18)`.\n\n### Data types and small details\n\n- `CHAR(n)` is fixed length and padded with spaces; `VARCHAR(n)` is variable length.\n- In standard SQL, string literals use single quotes; double quotes are for identifiers.\n- `GRANT SELECT, INSERT ON employee TO analyst;` gives privileges; `WITH GRANT OPTION` lets the grantee pass them on; `REVOKE` takes them back.\n- `INSERT INTO t (a, b) SELECT ...` copies rows from a query.\n- `CREATE TABLE new_t AS SELECT ...` copies data and column types but not keys or most constraints.",
+      "key_points": [
+        "DDL: CREATE, ALTER, DROP, TRUNCATE, RENAME. DML: INSERT, UPDATE, DELETE. DCL: GRANT, REVOKE. TCL: COMMIT, ROLLBACK, SAVEPOINT.",
+        "DELETE removes chosen rows, can be rolled back, fires triggers. TRUNCATE removes all rows fast and is DDL. DROP removes the table.",
+        "PRIMARY KEY = UNIQUE + NOT NULL, one per table.",
+        "CHECK rejects a row only when the condition is false; NULL passes.",
+        "TRUNCATE cannot take a WHERE clause and usually resets the identity counter.",
+        "CHAR pads to fixed length; VARCHAR stores only what you give it."
+      ],
+      "example": "```sql\nCREATE TABLE account (\n  acc_no   INT PRIMARY KEY,\n  owner    VARCHAR(60) NOT NULL,\n  email    VARCHAR(100) UNIQUE,\n  balance  DECIMAL(12,2) DEFAULT 0 CHECK (balance >= 0),\n  branch   INT,\n  CONSTRAINT fk_branch FOREIGN KEY (branch)\n    REFERENCES branch(branch_id) ON DELETE SET NULL\n);\n\nALTER TABLE account ADD COLUMN opened_on DATE;\nGRANT SELECT ON account TO auditor;\n```",
+      "mistakes": [
+        "Calling TRUNCATE a DML command.",
+        "Claiming TRUNCATE can never be rolled back; it depends on the engine.",
+        "Forgetting the WHERE clause in UPDATE or DELETE.",
+        "Assuming CHECK (age >= 18) rejects a NULL age.",
+        "Using double quotes for string literals; in standard SQL they quote identifiers."
+      ],
+      "interview_tips": [
+        "For DELETE vs TRUNCATE vs DROP, compare on scope, WHERE support, rollback, triggers and speed.",
+        "Mention engine differences (TRUNCATE rollback, UNIQUE with NULLs) to show real-world experience."
+      ]
+    },
+    {
+      "subtopic": "Filtering, Aggregation & GROUP BY",
+      "summary": "WHERE, NULL logic, ORDER BY, LIMIT, aggregate functions, GROUP BY, HAVING and the logical order of a query.",
+      "body": "### Logical order of evaluation\n\nYou write `SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT`, but the database evaluates it logically as:\n\n1. `FROM` (and joins)\n2. `WHERE`: filters individual rows\n3. `GROUP BY`: forms groups\n4. `HAVING`: filters groups\n5. `SELECT`: computes output columns and aliases (window functions run here)\n6. `DISTINCT`\n7. `ORDER BY`\n8. `LIMIT` / `OFFSET`\n\nThis order explains many rules. You cannot use an aggregate in `WHERE` because groups don't exist yet. A `SELECT` alias is not visible in `WHERE` (MySQL and SQLite allow it in `HAVING`, PostgreSQL does not), but `ORDER BY` can use it.\n\n### Filtering and NULL\n\nSQL uses **three-valued logic**: TRUE, FALSE and UNKNOWN. Any comparison with NULL, even `NULL = NULL`, is UNKNOWN, and `WHERE` keeps only rows where the condition is TRUE. So use `IS NULL` / `IS NOT NULL`. `NOT UNKNOWN` is still UNKNOWN. `FALSE AND UNKNOWN` is FALSE and `TRUE OR UNKNOWN` is TRUE.\n\n- `BETWEEN 10 AND 20` is inclusive on both ends.\n- `LIKE 'A%'`: `%` matches any number of characters, `_` exactly one.\n- `IN (1, 2, 3)` is shorthand for ORs. `x NOT IN (1, NULL)` is never TRUE.\n- `COALESCE(a, b, c)` returns the first non-NULL argument.\n\n### Sorting and limiting\n\n`ORDER BY dept ASC, salary DESC` sorts by dept, then by salary within each dept. ASC is the default. Where NULLs sort differs: MySQL and SQLite put NULLs first in ascending order, PostgreSQL and Oracle put them last. `LIMIT n OFFSET m` (MySQL, PostgreSQL, SQLite) skips m rows and returns n; the standard form is `OFFSET m ROWS FETCH FIRST n ROWS ONLY`, and SQL Server uses `TOP n`. Without `ORDER BY`, which rows a LIMIT returns is not guaranteed.\n\n### Aggregates\n\n`COUNT`, `SUM`, `AVG`, `MIN`, `MAX` collapse many rows into one value.\n\n- `COUNT(*)` counts rows; `COUNT(col)` counts non-NULL values; `COUNT(DISTINCT col)` counts distinct non-NULL values.\n- All aggregates except `COUNT(*)` **ignore NULLs**. `AVG(col)` is SUM over the non-NULL count, which is not the same as treating NULL as 0.\n- On an empty input, `COUNT` returns 0 while `SUM`, `AVG`, `MAX` and `MIN` return NULL.\n\n### GROUP BY and HAVING\n\n`GROUP BY dept` makes one output row per distinct dept. All NULLs fall into **one** group. Every column in `SELECT` must be either in `GROUP BY` or inside an aggregate. PostgreSQL and standard SQL reject `SELECT dept, name, MAX(salary) ... GROUP BY dept`; MySQL with `ONLY_FULL_GROUP_BY` off and SQLite accept it and return a value from some row, which is a bug waiting to happen.\n\n`WHERE` filters rows before grouping; `HAVING` filters groups after aggregation. Put plain row conditions in `WHERE`: it is clearer and lets the database discard rows early.",
+      "key_points": [
+        "Logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT.",
+        "WHERE filters rows, HAVING filters groups; aggregates are not allowed in WHERE.",
+        "Comparisons with NULL are UNKNOWN; use IS NULL. WHERE keeps only TRUE rows.",
+        "COUNT(*) counts rows; COUNT(col) skips NULLs; other aggregates ignore NULLs too.",
+        "SUM/AVG/MAX/MIN of no rows is NULL; COUNT of no rows is 0.",
+        "BETWEEN is inclusive; % matches any run of characters and _ exactly one.",
+        "GROUP BY puts all NULLs into one group.",
+        "Every non-aggregated SELECT column must appear in GROUP BY (standard SQL)."
+      ],
+      "example": "```sql\n-- departments with more than 2 employees earning over 30000,\n-- highest average first\nSELECT dept_id, COUNT(*) AS cnt, AVG(salary) AS avg_sal\nFROM employee\nWHERE salary > 30000          -- row filter, before grouping\nGROUP BY dept_id\nHAVING COUNT(*) > 2           -- group filter, after grouping\nORDER BY avg_sal DESC         -- alias allowed here\nLIMIT 5;\n```",
+      "mistakes": [
+        "Writing WHERE salary = NULL, which never matches.",
+        "Using WHERE COUNT(*) > 2 instead of HAVING.",
+        "Assuming AVG treats NULL as zero.",
+        "Using a SELECT alias inside WHERE.",
+        "Relying on LIMIT without ORDER BY to give the 'top' rows."
+      ],
+      "interview_tips": [
+        "Recite the logical evaluation order; it answers most 'why does this query fail' questions.",
+        "When counting, say which COUNT form you need and why: rows, non-NULL values or distinct values."
+      ]
+    },
+    {
+      "subtopic": "Joins",
+      "summary": "Inner, left, right, full outer, cross, self and natural joins, and how to predict their row counts.",
+      "body": "A **join** combines rows from two tables based on a condition, usually a foreign key matching a primary key.\n\n### Join types\n\n- **INNER JOIN**: only pairs of rows where the condition is TRUE. Rows without a partner vanish from both sides. `JOIN` alone means INNER JOIN.\n- **LEFT (OUTER) JOIN**: every row of the left table appears at least once; where there is no match, the right side's columns are NULL.\n- **RIGHT (OUTER) JOIN**: the mirror image; `A RIGHT JOIN B` equals `B LEFT JOIN A` apart from column order.\n- **FULL (OUTER) JOIN**: all rows from both sides, matched where possible and NULL-padded otherwise. MySQL does not support it; emulate it with a LEFT JOIN `UNION` a RIGHT JOIN.\n- **CROSS JOIN**: the Cartesian product, every row with every row: m × n rows. A join with no condition, such as `FROM a, b`, is the same thing.\n- **SELF JOIN**: a table joined with itself using two aliases, as in employees and their managers.\n- **NATURAL JOIN**: joins on every column with the same name. Risky, because adding a column such as `updated_at` to both tables silently changes the join.\n- `JOIN ... USING (dept_id)` joins on the named common column and shows it once.\n\n### Predicting row counts\n\nA join returns, for each left row, one output row per matching right row.\n\n- If each left row matches at most one right row (foreign key to primary key), an INNER JOIN has at most |left| rows and a LEFT JOIN has exactly |left| rows.\n- Duplicates multiply: a key value appearing 2 times on the left and 3 times on the right gives 6 rows.\n- NULL never equals anything, including NULL, so rows whose join column is NULL never match. In an inner join they disappear; in a LEFT JOIN they appear with NULLs on the right.\n- LEFT JOIN rows = matched pairs + unmatched left rows.\n\n### ON vs WHERE in outer joins\n\nWith an outer join, a condition on the right table placed in `WHERE` runs **after** the join. NULL-padded rows fail it, which turns the LEFT JOIN into an inner join. Put it in `ON` to keep unmatched left rows:\n\n```sql\n-- keeps every customer; only 2024 orders are attached\nSELECT c.name, o.id\nFROM customer c LEFT JOIN orders o\n  ON o.customer_id = c.id AND o.year = 2024;\n```\n\n### Anti-join and semi-join\n\n\"Rows in A with no match in B\" is an **anti-join**: `LEFT JOIN b ... WHERE b.id IS NULL`, or `NOT EXISTS`. \"Rows in A with at least one match\" is a **semi-join**: `EXISTS` or `IN`, which never duplicates A's rows, unlike a plain join.\n\n### How joins run\n\nEngines pick among **nested-loop join** (good when the inner side has an index), **hash join** (good for large unsorted equi-joins) and **sort-merge join** (good when both inputs are already sorted on the key).",
+      "key_points": [
+        "INNER: matches only. LEFT: all left rows plus matches. FULL: all rows from both sides.",
+        "CROSS JOIN of m and n rows gives m × n rows.",
+        "Matching keys repeated p times on one side and q times on the other produce p × q rows.",
+        "NULL join keys never match, not even other NULLs.",
+        "A WHERE condition on the right table of a LEFT JOIN can turn it into an inner join; put it in ON.",
+        "Anti-join pattern: LEFT JOIN ... WHERE right.key IS NULL.",
+        "MySQL has no FULL OUTER JOIN; use LEFT JOIN UNION RIGHT JOIN."
+      ],
+      "example": "```sql\n-- dept: (1,'HR'), (2,'IT'), (3,'Ops')\n-- emp:  (10,'Asha',1), (11,'Ravi',1), (12,'Meena',2), (13,'Kiran',NULL)\n\nSELECT d.name, e.name\nFROM dept d LEFT JOIN emp e ON e.dept_id = d.id;\n-- HR-Asha, HR-Ravi, IT-Meena, Ops-NULL   (4 rows)\n\n-- INNER JOIN gives 3 rows (Ops and Kiran drop out).\n-- FULL JOIN gives 5 rows (adds NULL-Kiran).\n```",
+      "mistakes": [
+        "Assuming a LEFT JOIN can never return more rows than the left table; duplicates on the right multiply rows.",
+        "Filtering the right table in WHERE and losing the unmatched rows.",
+        "Testing the anti-join with a nullable right column instead of the join key or primary key.",
+        "Using NATURAL JOIN and joining on columns you didn't intend."
+      ],
+      "interview_tips": [
+        "Draw small sample tables and count rows before answering any join row-count question.",
+        "Say 'for each left row, one row per match, or one NULL-padded row if none'; it covers every outer-join case."
+      ]
+    },
+    {
+      "subtopic": "Subqueries & Set Operations",
+      "summary": "Scalar, IN, EXISTS, ANY/ALL and correlated subqueries, CTEs, and UNION, INTERSECT and EXCEPT.",
+      "body": "A **subquery** is a query inside another query. Where it appears decides what it must return:\n\n- **Scalar subquery**: one row, one column, usable wherever a value is: `WHERE salary > (SELECT AVG(salary) FROM emp)`. If it returns more than one row, the query fails at run time; if it returns no rows, the value is NULL.\n- **Multi-row subquery** used with `IN`, `ANY`/`SOME`, `ALL` or `EXISTS`.\n- **Derived table**: a subquery in `FROM`, which needs an alias in most databases.\n\n### Correlated subqueries\n\nA **correlated** subquery refers to a column of the outer query, so logically it is evaluated once **per outer row**:\n\n```sql\n-- employees earning more than their own department's average\nSELECT e.name FROM emp e\nWHERE e.salary > (SELECT AVG(x.salary) FROM emp x\n                  WHERE x.dept_id = e.dept_id);\n```\n\nA non-correlated subquery does not depend on the outer row and can run once. Optimisers often rewrite correlated subqueries as joins, but the per-row model is the right way to reason about results.\n\n### IN, EXISTS, ANY, ALL\n\n- `EXISTS (subquery)` is TRUE if the subquery returns at least one row; the selected columns do not matter, so `SELECT 1` is common.\n- `> ANY (...)` means greater than at least one value (greater than the minimum); `> ALL (...)` means greater than every value (greater than the maximum). `= ANY` is the same as `IN`; `<> ALL` is the same as `NOT IN`.\n- `> ALL` over an empty subquery is TRUE; `> ANY` over an empty subquery is FALSE.\n\n### The NOT IN trap\n\nIf the subquery returns even one NULL, `x NOT IN (subquery)` can never be TRUE, because `x <> NULL` is UNKNOWN. The query silently returns no rows. `NOT EXISTS` doesn't have this problem, so prefer it, or filter `WHERE col IS NOT NULL` inside the subquery.\n\n### Common table expressions\n\n`WITH name AS (SELECT ...) SELECT ... FROM name` gives a subquery a name, makes long queries readable and lets you refer to it several times. `WITH RECURSIVE` walks hierarchies such as an org chart or generates series.\n\n### Set operations\n\n- `UNION` combines results and **removes duplicates**; `UNION ALL` keeps them and is faster, since no de-duplication is needed.\n- `INTERSECT` keeps rows found in both results; `EXCEPT` (`MINUS` in Oracle) keeps rows of the first that are not in the second. Both remove duplicates by default.\n- Both queries must have the same number of columns with compatible types. Column names come from the **first** query.\n- `ORDER BY` goes once, at the very end, and applies to the combined result.\n- Set operations treat two NULLs as duplicates of each other, unlike `=`.",
+      "key_points": [
+        "A scalar subquery must return at most one row; zero rows give NULL.",
+        "A correlated subquery references the outer query and is logically run once per outer row.",
+        "> ANY means more than the minimum; > ALL means more than the maximum.",
+        "NOT IN returns nothing if the subquery contains a NULL; NOT EXISTS is safe.",
+        "UNION removes duplicates, UNION ALL keeps them and is cheaper.",
+        "Set operations need the same number of compatible columns; names come from the first query.",
+        "EXISTS only checks whether any row exists; the select list is irrelevant."
+      ],
+      "example": "```sql\n-- customers who never placed an order (safe even if orders.customer_id has NULLs)\nSELECT c.id, c.name FROM customer c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);\n\n-- employee hierarchy under manager 1\nWITH RECURSIVE team AS (\n  SELECT id, name, manager_id FROM emp WHERE id = 1\n  UNION ALL\n  SELECT e.id, e.name, e.manager_id\n  FROM emp e JOIN team t ON e.manager_id = t.id\n)\nSELECT * FROM team;\n```",
+      "mistakes": [
+        "Using = with a subquery that can return several rows.",
+        "Using NOT IN over a nullable column.",
+        "Writing UNION when duplicates matter or when UNION ALL is enough and faster.",
+        "Placing ORDER BY inside each branch of a UNION.",
+        "Mixing up ANY and ALL."
+      ],
+      "interview_tips": [
+        "If asked IN vs EXISTS, mention the NULL trap with NOT IN and that EXISTS can stop at the first match.",
+        "Offer a CTE when a query has nested subqueries; interviewers value readability."
+      ]
+    },
+    {
+      "subtopic": "Views, Procedures & Triggers",
+      "summary": "Views and materialized views, stored procedures vs functions, triggers and when to use each.",
+      "body": "### Views\n\nA **view** is a named, stored `SELECT`. It is a **virtual table**: it stores no data, and every query on it re-runs the underlying query against the base tables, so it always shows current data.\n\n```sql\nCREATE VIEW it_staff AS\n  SELECT id, name, email FROM emp WHERE dept_id = 2;\nSELECT * FROM it_staff;\n```\n\nUses: **security** (grant access to the view, not the table, hiding columns like salary), **simplicity** (hide complex joins), and **logical data independence** (keep old queries working after a schema change).\n\nA view is **updatable** when each row maps to exactly one row of one base table: one base table in FROM, no DISTINCT, GROUP BY, HAVING, aggregates, set operations or window functions. Inserts through a view must supply values for base columns that have no default and are NOT NULL. `WITH CHECK OPTION` rejects inserts and updates through the view that would produce rows the view can't see, such as inserting dept_id = 3 through `it_staff`.\n\nA **materialized view** stores the query result physically. Reads are fast, but data can be stale until it is refreshed (`REFRESH MATERIALIZED VIEW` in PostgreSQL). It suits dashboards and reports over large data.\n\n### Stored procedures and functions\n\nA **stored procedure** is a named block of SQL and procedural logic (variables, IF, loops) stored in the database and run with `CALL proc(...)` (`EXEC` in SQL Server). Benefits: fewer network round trips, a reusable and permission-controlled interface, and pre-parsed plans. Drawbacks: business logic split between app and database, vendor-specific languages (PL/pgSQL, PL/SQL, T-SQL) and harder testing and version control.\n\nA **function** (user-defined function) must return a value and can be used inside a query: `SELECT tax(salary) FROM emp`. Typical differences:\n\n- Function: returns a value, usable in SELECT/WHERE, normally no transaction control and limited side effects.\n- Procedure: may return nothing or several OUT parameters, called on its own, can contain COMMIT/ROLLBACK in many engines and can modify data freely.\n\n### Triggers\n\nA **trigger** runs automatically when an event happens on a table: `INSERT`, `UPDATE` or `DELETE`. Parts: event, timing (`BEFORE`, `AFTER`, or `INSTEAD OF`, used on views) and action. A **row-level** trigger (`FOR EACH ROW`) fires once per affected row and can read `OLD` and `NEW` values; a **statement-level** trigger fires once per statement, even if it changes zero rows.\n\n- BEFORE triggers validate or modify the incoming `NEW` row.\n- AFTER triggers suit auditing, logging and maintaining summary tables.\n- INSERT triggers have only NEW, DELETE triggers only OLD, UPDATE triggers both.\n\nPitfalls: hidden side effects, cascading or recursive triggers, slower bulk writes and harder debugging. Use constraints for simple rules and triggers only for what constraints can't express.\n\nA **cursor** walks a result set one row at a time inside procedural code. It is usually slower than one set-based statement.",
+      "key_points": [
+        "A view is a stored query with no stored data (except a materialized view).",
+        "Simple views over one table, without aggregates, DISTINCT or GROUP BY, are updatable.",
+        "WITH CHECK OPTION blocks changes through a view that would move rows outside the view.",
+        "A materialized view stores results and must be refreshed; it can be stale.",
+        "Functions return a value and are callable inside SELECT; procedures are called with CALL/EXEC and may have OUT parameters.",
+        "Row-level triggers fire per row and see OLD/NEW; statement-level triggers fire once per statement.",
+        "INSTEAD OF triggers make complex views writable."
+      ],
+      "example": "```sql\n-- audit every salary change (SQLite syntax)\nCREATE TABLE salary_audit (emp_id INT, old_sal INT, new_sal INT,\n                           changed_at TEXT DEFAULT CURRENT_TIMESTAMP);\n\nCREATE TRIGGER trg_salary_audit\nAFTER UPDATE OF salary ON emp\nFOR EACH ROW\nWHEN OLD.salary <> NEW.salary\nBEGIN\n  INSERT INTO salary_audit (emp_id, old_sal, new_sal)\n  VALUES (OLD.id, OLD.salary, NEW.salary);\nEND;\n```",
+      "mistakes": [
+        "Thinking a normal view keeps its own copy of the data.",
+        "Expecting a view with GROUP BY to accept INSERT or UPDATE.",
+        "Using triggers for rules that a CHECK or FOREIGN KEY constraint can enforce.",
+        "Referring to OLD in an INSERT trigger or NEW in a DELETE trigger."
+      ],
+      "interview_tips": [
+        "For view vs materialized view, say 'computed on read vs stored and refreshed' and give a use case for each.",
+        "When asked about procedures vs functions, mention that the exact rules vary by database."
+      ]
+    },
+    {
+      "subtopic": "Window Functions & Classic Queries",
+      "summary": "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD and running totals, plus the classic interview queries built on them.",
+      "body": "A **window function** computes a value for each row using a set of related rows (its window), **without collapsing rows** the way GROUP BY does.\n\n```sql\nfunction() OVER (PARTITION BY dept_id ORDER BY salary DESC)\n```\n\n- `PARTITION BY` splits rows into groups; the function restarts for each group. Without it, the whole result is one partition.\n- `ORDER BY` inside OVER orders rows within the partition, for ranking and running totals.\n\n### Ranking functions with ties\n\nSalaries 900, 800, 800, 700 ordered descending:\n\n- `ROW_NUMBER()` gives 1, 2, 3, 4: always unique; which of the tied rows gets 2 is arbitrary unless you add a tie-breaker.\n- `RANK()` gives 1, 2, 2, 4: ties share a rank and leave a **gap**.\n- `DENSE_RANK()` gives 1, 2, 2, 3: ties share a rank with **no gap**.\n- `NTILE(n)` splits rows into n nearly equal buckets.\n\n### LAG, LEAD and aggregates as windows\n\n- `LAG(col, k, default)` reads the value k rows **before** the current row in the window order; `LEAD` reads k rows **after**. With no such row, the result is the default, or NULL if none is given.\n- `SUM(amount) OVER (ORDER BY day)` is a **running total**. With an ORDER BY and no frame clause, the default frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, so rows with the **same** ORDER BY value are summed together. Use `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` for a strict row-by-row total.\n- `AVG(x) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` is a 3-row moving average.\n- `SUM(salary) OVER (PARTITION BY dept_id)` with no ORDER BY gives the department total on every row.\n\nWindow functions run after WHERE, GROUP BY and HAVING, so you **cannot filter on them in WHERE**. Wrap the query in a subquery or CTE and filter outside.\n\n### Classic interview queries\n\n**Nth highest salary** (N = 3):\n\n```sql\nSELECT DISTINCT salary FROM emp ORDER BY salary DESC LIMIT 1 OFFSET 2;\n-- or\nSELECT salary FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS r\n                    FROM emp) t\nWHERE r = 3 LIMIT 1;\n-- or, without window functions (correlated):\nSELECT DISTINCT salary FROM emp e1\nWHERE 2 = (SELECT COUNT(DISTINCT salary) FROM emp e2 WHERE e2.salary > e1.salary);\n```\n\n**Duplicates**: `SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;`\n\n**Delete duplicates, keep the lowest id**: `DELETE FROM users WHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY email);` (MySQL needs the subquery wrapped in a derived table.)\n\n**Employees earning more than their manager** (self join):\n\n```sql\nSELECT e.name FROM emp e JOIN emp m ON e.manager_id = m.id\nWHERE e.salary > m.salary;\n```\n\n**Top earner(s) per department**: rank inside each department and keep rank 1; `DENSE_RANK` or `RANK` keeps ties, `ROW_NUMBER` keeps exactly one.\n\n```sql\nSELECT * FROM (\n  SELECT e.*, RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r\n  FROM emp e) t\nWHERE r = 1;\n```",
+      "key_points": [
+        "Window functions keep every row; GROUP BY collapses rows.",
+        "Ties 900, 800, 800, 700: ROW_NUMBER 1,2,3,4; RANK 1,2,2,4; DENSE_RANK 1,2,2,3.",
+        "LAG looks back, LEAD looks forward; missing rows give NULL unless a default is given.",
+        "SUM() OVER (ORDER BY ...) is a running total; the default RANGE frame groups ties together.",
+        "Filter on a window function result in an outer query or CTE, never in WHERE.",
+        "Nth highest distinct salary: DENSE_RANK = N, or DISTINCT ... ORDER BY DESC LIMIT 1 OFFSET N−1.",
+        "Employee earning more than manager: self join on e.manager_id = m.id."
+      ],
+      "mistakes": [
+        "Using RANK for the Nth highest salary when ties exist; ranks skip numbers.",
+        "Putting ROW_NUMBER() in WHERE.",
+        "Forgetting PARTITION BY, which ranks across the whole table instead of per department.",
+        "Using LIMIT/OFFSET without DISTINCT, so duplicate salaries shift the answer.",
+        "Expecting a running total over tied dates to differ row by row with the default frame."
+      ],
+      "interview_tips": [
+        "Give two solutions for Nth highest salary (window function and LIMIT/OFFSET or correlated) and explain how each handles ties.",
+        "Ask whether ties should be returned; it decides between ROW_NUMBER, RANK and DENSE_RANK."
+      ]
+    },
+    {
+      "subtopic": "Indexes & Query Execution",
+      "summary": "B+ tree and hash indexes, clustered vs non-clustered, composite and covering indexes, when indexes hurt, and EXPLAIN.",
+      "body": "An **index** is an extra data structure that lets the database find rows without scanning the whole table, much like a book's index. Without one, `WHERE email = 'a@x.com'` needs a **full table scan**: O(n). With a B+ tree index it takes O(log n) page reads.\n\n### B+ trees\n\nMost relational indexes are **B+ trees**: balanced, wide trees (hundreds of keys per node) so even millions of rows need only 3–4 levels. All keys appear in the **leaf level**, and the leaves are **linked**, so range queries (`BETWEEN`, `>`, `ORDER BY`) walk the leaves in order. Internal nodes only guide the search. A plain B tree also stores records in internal nodes and has no leaf chain, which makes range scans clumsier.\n\n**Hash indexes** map a key to a bucket: O(1) average for equality, but useless for ranges and sorting.\n\n### Clustered vs non-clustered\n\n- A **clustered index** decides the **physical order** of rows: the table itself is stored in index order (the leaves are the rows). Only **one** per table. In MySQL InnoDB the primary key is the clustered index.\n- A **non-clustered (secondary) index** is a separate structure holding keys plus pointers (a row id, or in InnoDB the primary key value) to the rows. A table can have many. A lookup may need an extra step to fetch the row.\n- A **covering index** contains every column the query needs, so the engine answers from the index alone (an index-only scan).\n- **Dense** index: an entry for every search-key value. **Sparse** index: entries for only some values (one per block), possible only when the data file is sorted on that key.\n\n### Composite indexes\n\nAn index on `(city, age)` is sorted by city, then by age within each city. It helps `WHERE city = ?` and `WHERE city = ? AND age > ?`, but not `WHERE age = ?` alone: the **leftmost prefix rule**.\n\n### When indexes don't help or hurt\n\n- Every `INSERT`, `UPDATE` of an indexed column and `DELETE` must also update each index, so writes slow down and storage grows.\n- **Low selectivity**: an index on a gender or boolean column rarely helps, because a large fraction of rows match anyway.\n- Small tables: a scan is cheaper.\n- The index can't be used for a range seek when the query wraps the column in a function (`WHERE UPPER(name) = 'RAVI'`, unless there is an expression index), uses a leading wildcard (`LIKE '%son'`) or forces a type conversion on the column.\n\n### Query execution\n\nA query goes through **parsing** (syntax check, parse tree), **binding/validation** (do the tables and columns exist?), **optimisation** (the cost-based optimiser estimates the cost of alternative plans using statistics and picks the cheapest: which index, which join order, which join algorithm) and **execution**. `EXPLAIN` shows the chosen plan, such as whether a query does a full scan or an index seek; `EXPLAIN ANALYZE` (PostgreSQL) also runs it and shows actual times.",
+      "key_points": [
+        "B+ tree: balanced, all keys in linked leaves, O(log n) lookups and efficient range scans.",
+        "Hash index: fast equality lookups, no range queries or ordering.",
+        "One clustered index per table (it is the row order); many non-clustered indexes.",
+        "Composite index (a, b) serves queries on a, or a and b, but not b alone.",
+        "Indexes speed reads and slow writes; low-selectivity columns gain little.",
+        "Functions on the column and leading-wildcard LIKE prevent normal index seeks.",
+        "EXPLAIN shows the plan chosen by the cost-based optimiser."
+      ],
+      "example": "```sql\nCREATE INDEX idx_emp_dept_sal ON emp (dept_id, salary);\n\n-- can use the index (leftmost column present)\nSELECT name FROM emp WHERE dept_id = 2 AND salary > 50000;\n\n-- cannot seek with it (dept_id missing)\nSELECT name FROM emp WHERE salary > 50000;\n\n-- covering: answered from the index alone\nSELECT dept_id, salary FROM emp WHERE dept_id = 2;\n\nEXPLAIN QUERY PLAN SELECT name FROM emp WHERE dept_id = 2;  -- SQLite\n```",
+      "mistakes": [
+        "Believing more indexes always means a faster database.",
+        "Thinking a table can have several clustered indexes.",
+        "Expecting an index on (a, b) to help a filter on b only.",
+        "Expecting a hash index to speed up BETWEEN or ORDER BY."
+      ],
+      "interview_tips": [
+        "When asked 'why is this query slow', start with EXPLAIN, then check for missing indexes, functions on indexed columns and leading wildcards.",
+        "Explain clustered vs non-clustered with the dictionary (clustered) and the book's back index (non-clustered) analogy."
+      ]
+    },
+    {
+      "subtopic": "Transactions & Isolation",
+      "summary": "ACID, transaction states, the read anomalies and which isolation levels prevent them.",
+      "body": "A **transaction** is a sequence of operations that the database treats as one logical unit, such as transferring money: debit A, credit B. Either both happen or neither does.\n\n```sql\nBEGIN;\nUPDATE account SET balance = balance - 500 WHERE id = 'A';\nUPDATE account SET balance = balance + 500 WHERE id = 'B';\nCOMMIT;      -- or ROLLBACK to undo both\n```\n\n### ACID\n\n- **Atomicity**: all or nothing. If the system crashes after the debit, the debit is undone. Implemented with undo logging by the recovery manager.\n- **Consistency**: a transaction takes the database from one valid state to another, respecting constraints and business rules (total money unchanged). It is the shared job of constraints and correctly written transactions.\n- **Isolation**: concurrent transactions don't see each other's partial work; the result should look as if they ran one at a time. Implemented by concurrency control (locks, MVCC).\n- **Durability**: once committed, changes survive crashes and power loss. Implemented with the write-ahead log flushed to stable storage at commit.\n\n`SAVEPOINT s1` marks a point inside a transaction; `ROLLBACK TO s1` undoes only the work after it.\n\n### Transaction states\n\n**Active** → **partially committed** (last statement executed) → **committed**; or active/partially committed → **failed** → **aborted** (rolled back), after which the transaction is restarted or killed.\n\n### Anomalies\n\n- **Dirty read**: T1 reads a value T2 wrote but has not committed; T2 then rolls back, so T1 used data that never existed.\n- **Non-repeatable read**: T1 reads a row, T2 updates and commits it, and T1 reading the same row again gets a different value.\n- **Phantom read**: T1 runs a range query (`WHERE salary > 50000`), T2 inserts or deletes a matching row and commits, and T1 re-running the query gets a different **set** of rows.\n- **Lost update**: T1 and T2 both read a balance of 100 and each write back their own result; one update overwrites the other.\n\n### Isolation levels (SQL standard)\n\n1. **READ UNCOMMITTED**: dirty reads, non-repeatable reads and phantoms all possible.\n2. **READ COMMITTED**: no dirty reads; non-repeatable reads and phantoms possible.\n3. **REPEATABLE READ**: no dirty or non-repeatable reads; phantoms possible per the standard.\n4. **SERIALIZABLE**: none of the three; the outcome equals some serial order.\n\nHigher isolation means fewer anomalies but more blocking or aborts, so less concurrency. Defaults: PostgreSQL, Oracle and SQL Server use READ COMMITTED; MySQL InnoDB uses REPEATABLE READ, and its snapshots plus next-key locks also stop most phantoms. In PostgreSQL, READ UNCOMMITTED behaves like READ COMMITTED, so dirty reads never happen.\n\n```sql\nSET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\n```",
+      "key_points": [
+        "ACID: Atomicity (all or nothing), Consistency (valid state to valid state), Isolation (no interference), Durability (committed data survives).",
+        "Atomicity and durability come from logging and recovery; isolation from concurrency control.",
+        "Dirty read = reading uncommitted data; non-repeatable read = same row, different value; phantom = same query, different set of rows.",
+        "READ COMMITTED stops dirty reads; REPEATABLE READ also stops non-repeatable reads; SERIALIZABLE stops phantoms too.",
+        "Default isolation: READ COMMITTED in PostgreSQL, Oracle and SQL Server; REPEATABLE READ in MySQL InnoDB.",
+        "Higher isolation costs concurrency.",
+        "SAVEPOINT allows a partial rollback inside a transaction."
+      ],
+      "mistakes": [
+        "Confusing non-repeatable reads (a changed row) with phantoms (new or removed rows).",
+        "Saying consistency means replicas agree; in ACID it means constraints and invariants hold.",
+        "Thinking COMMIT is needed to make a SELECT see its own transaction's changes.",
+        "Assuming SERIALIZABLE is the default level."
+      ],
+      "interview_tips": [
+        "Explain each anomaly with a two-transaction timeline; it shows real understanding.",
+        "Use the bank transfer example for ACID, naming what each property protects against."
+      ]
+    },
+    {
+      "subtopic": "Concurrency Control & Recovery",
+      "summary": "Schedules and serializability, locks and two-phase locking, deadlocks, MVCC, and log-based recovery with checkpoints.",
+      "body": "### Schedules and serializability\n\nA **schedule** is the order in which the operations of concurrent transactions run. A **serial** schedule runs transactions one after another. A schedule is **serializable** if its result equals some serial schedule.\n\nTwo operations **conflict** if they belong to different transactions, touch the same item and at least one is a write (read-write, write-read, write-write). A schedule is **conflict serializable** if swapping non-conflicting adjacent operations can turn it into a serial one. Test: draw a **precedence graph** with an edge Ti → Tj for each conflict where Ti's operation comes first; the schedule is conflict serializable **if and only if the graph has no cycle**. A topological order of the graph gives an equivalent serial order. **View serializability** is broader (every conflict-serializable schedule is view serializable, not vice versa) but expensive to test.\n\nA schedule is **recoverable** if a transaction commits only after every transaction it read from has committed. It is **cascadeless** if transactions read only committed data, so one abort never forces others to abort.\n\n### Locking\n\n- **Shared (S) lock** for reading: many transactions can hold S on the same item.\n- **Exclusive (X) lock** for writing: incompatible with any other lock.\n\n**Two-phase locking (2PL)**: a transaction has a **growing phase**, where it may acquire but not release locks, then a **shrinking phase**, where it may release but not acquire. 2PL guarantees conflict serializability but **not** freedom from deadlock or cascading aborts. **Strict 2PL** holds all X locks until commit or abort, which prevents cascading aborts; **rigorous 2PL** holds all locks until the end.\n\n### Deadlocks\n\nA **deadlock** happens when T1 waits for a lock T2 holds while T2 waits for one T1 holds. The four conditions are mutual exclusion, hold and wait, no preemption and circular wait.\n\n- **Detection**: build a **wait-for graph**; a cycle means deadlock. The DBMS aborts a victim (often the youngest or cheapest) and rolls it back.\n- **Prevention with timestamps**: **wait-die** (an older transaction may wait for a younger one; a younger one requesting from an older one dies) and **wound-wait** (an older transaction wounds, that is aborts, the younger holder; a younger one waits).\n- **Timeouts**: give up after waiting too long.\n- In applications, acquire locks in a consistent order and keep transactions short.\n\n### Timestamps, optimistic control and MVCC\n\n**Timestamp ordering** gives each transaction a timestamp and aborts operations that would violate timestamp order. **Optimistic** concurrency control lets transactions run without locks and validates at commit, which suits low-conflict workloads; apps do this with a version column. **Pessimistic** control locks first, such as `SELECT ... FOR UPDATE`.\n\n**MVCC** (multi-version concurrency control), used by PostgreSQL, Oracle and InnoDB, keeps several versions of a row. Each transaction reads a consistent **snapshot**, so **readers don't block writers and writers don't block readers**; writers still conflict with each other.\n\n### Recovery\n\nThe DBMS keeps a **log** of every change: transaction id, item, old value (for **undo**) and new value (for **redo**), plus begin, commit and abort records. The **write-ahead logging (WAL)** rule: the log record must reach stable storage **before** the changed data page does, and a transaction counts as committed once its commit record is on disk.\n\nAfter a crash, transactions with a commit record are **redone** and those without one are **undone**. A **checkpoint** periodically flushes dirty pages and writes a checkpoint record, so recovery only has to scan the log from the last checkpoint instead of from the beginning. With **deferred update** nothing reaches the database before commit, so only redo is needed; with **immediate update** both undo and redo are needed. **Shadow paging** keeps the old page table until commit and needs no log. ARIES, the classic algorithm, recovers in three passes: analysis, redo, undo.",
+      "key_points": [
+        "Conflict serializable if and only if the precedence graph is acyclic.",
+        "Conflicting operations: different transactions, same item, at least one write.",
+        "2PL (growing then shrinking) guarantees conflict serializability but not deadlock freedom.",
+        "Strict 2PL holds exclusive locks until commit, preventing cascading aborts.",
+        "Deadlock detection uses a wait-for graph; wait-die and wound-wait prevent deadlocks with timestamps.",
+        "MVCC: readers don't block writers; each transaction reads a snapshot.",
+        "WAL: log record on disk before the data page; redo committed, undo uncommitted. Checkpoints shorten recovery."
+      ],
+      "example": "Schedule: R1(A) W2(A) R2(B) W1(B).\n\n- R1(A) before W2(A): edge T1 → T2.\n- R2(B) before W1(B): edge T2 → T1.\n- Cycle T1 → T2 → T1, so the schedule is not conflict serializable.",
+      "mistakes": [
+        "Thinking 2PL prevents deadlocks.",
+        "Drawing precedence-graph edges for two reads; read-read is not a conflict.",
+        "Mixing up wait-die and wound-wait.",
+        "Believing a checkpoint commits transactions; it only limits how much log recovery must read."
+      ],
+      "interview_tips": [
+        "For deadlock questions, cover detection, prevention and what the application can do (lock ordering, short transactions, retry).",
+        "Explain MVCC with 'each transaction sees the database as of its snapshot'."
+      ]
+    },
+    {
+      "subtopic": "NoSQL & CAP",
+      "summary": "NoSQL data models, SQL vs NoSQL trade-offs, BASE, replication vs sharding and the CAP theorem.",
+      "body": "**NoSQL** (\"not only SQL\") databases drop some relational features, such as fixed schemas, joins or multi-row transactions, to gain flexible data models and easy horizontal scaling. They are not a replacement for SQL databases; each suits different workloads.\n\n### The four main families\n\n- **Key-value stores** (Redis, DynamoDB): a giant distributed hash map from key to value. Very fast lookups by key; used for caches, sessions and counters. They cannot query by value efficiently.\n- **Document stores** (MongoDB, Couchbase): store JSON-like documents that can nest objects and arrays; documents in one collection can have different fields. Good for catalogues and user profiles.\n- **Wide-column (column-family) stores** (Cassandra, HBase): rows with a partition key and flexible columns grouped in families, built for very high write throughput and time-series or event data. Not to be confused with analytical columnar storage.\n- **Graph databases** (Neo4j): nodes and edges with properties; good for relationship-heavy queries such as friends of friends, recommendations and fraud rings.\n\n### SQL vs NoSQL\n\n- **Schema**: SQL has a fixed schema enforced on write; many NoSQL stores are schema-flexible (schema on read).\n- **Scaling**: relational databases traditionally scale **vertically** (bigger machine), with read replicas and sharding possible but harder; NoSQL systems are designed to scale **horizontally** by partitioning data across many nodes.\n- **Queries**: SQL offers joins and ad-hoc queries; NoSQL designs usually model data around known access patterns and **denormalise** (embed related data) to avoid joins.\n- **Transactions**: SQL databases give ACID transactions across tables; many NoSQL stores give atomicity only per item or document (some now offer multi-document transactions).\n- **Consistency**: many NoSQL systems follow **BASE**: Basically Available, Soft state, Eventually consistent. Eventual consistency means replicas converge if writes stop, but a read right after a write may return old data.\n\n### Replication and sharding\n\n**Replication** copies the same data to several nodes for availability and read scaling. **Sharding** (horizontal partitioning) splits rows across nodes by a shard key, so each node holds a subset; it scales writes and storage. A bad shard key creates **hot spots**.\n\n### CAP theorem\n\nIn a distributed data store, you cannot guarantee all three of:\n\n- **Consistency**: every read sees the latest write (linearizability, not the C of ACID),\n- **Availability**: every request to a non-failed node gets a non-error response,\n- **Partition tolerance**: the system keeps working when the network drops messages between nodes.\n\nNetwork partitions will happen in any distributed system, so the real choice is what to give up **during a partition**: **CP** systems refuse or delay some requests to stay consistent; **AP** systems keep answering but may return stale data. A single-node relational database avoids the problem by not being distributed. **PACELC** extends CAP: else (no partition), choose between latency and consistency.",
+      "key_points": [
+        "Four NoSQL families: key-value, document, wide-column, graph.",
+        "SQL: fixed schema, joins, ACID across tables. NoSQL: flexible schema, horizontal scaling, denormalised data.",
+        "BASE = Basically Available, Soft state, Eventually consistent.",
+        "CAP: during a network partition, choose consistency or availability.",
+        "The C in CAP (latest write visible) is different from the C in ACID (constraints hold).",
+        "Replication copies data for availability; sharding splits data for scale.",
+        "Graph databases suit relationship-heavy queries; key-value stores suit caches and sessions."
+      ],
+      "mistakes": [
+        "Saying NoSQL means no SQL at all or no transactions at all.",
+        "Saying a system can pick CA and ignore partitions while being distributed.",
+        "Confusing replication with sharding.",
+        "Choosing NoSQL by default for structured, relational data that needs joins and strong consistency."
+      ],
+      "interview_tips": [
+        "Justify SQL vs NoSQL from the access pattern, consistency needs and scale, not from fashion.",
+        "State CAP precisely: the trade-off between C and A only arises when a partition happens."
+      ]
+    }
+  ]
+}

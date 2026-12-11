@@ -1,0 +1,984 @@
+[
+  {
+    "id": "oop-0252",
+    "subtopic": "Creational Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why is this lazy singleton unsafe when several threads call `getInstance()` at the same time?\n\n```java\nclass Cache {\n    private static Cache instance;\n    private Cache() {}\n    static Cache getInstance() {\n        if (instance == null) instance = new Cache();\n        return instance;\n    }\n}\n```",
+    "options": [
+      "Two threads can both see null and each create an instance",
+      "The private constructor cannot be called from getInstance()",
+      "A static field cannot hold an instance of its own class",
+      "The JVM creates the instance at class load, so it is eager"
+    ],
+    "concept": "A check-then-act sequence on shared state is a race condition unless it is made atomic.",
+    "why": "Thread 1 and thread 2 can both pass `instance == null` before either assigns it, so two objects get built. A private constructor is callable inside its own class, a static field may hold its own type, and the instance is created lazily on first call, not at class load.",
+    "mistakes": [
+      "Assuming a single null check is enough because the code looks sequential"
+    ],
+    "tip": "Name the race explicitly (check-then-act) and then list the fixes: eager init, synchronized, double-checked locking with volatile, holder idiom or enum.",
+    "follow": [
+      "How would you make it thread-safe without locking on every call?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0253",
+    "subtopic": "Creational Patterns",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "In double-checked locking, why must the singleton field be declared `volatile`?\n\n```java\nprivate static volatile Service instance;\nstatic Service get() {\n    if (instance == null) {\n        synchronized (Service.class) {\n            if (instance == null) instance = new Service();\n        }\n    }\n    return instance;\n}\n```",
+    "options": [
+      "Without it, another thread may see a non-null but half-built object",
+      "Without it, the synchronized block would never release the lock",
+      "Without it, the second null check would be removed by javac",
+      "Without it, the field would be reset to null by garbage collection"
+    ],
+    "concept": "`volatile` gives a happens-before edge between the write and later reads, so the reference is never published before the constructor's writes are visible.",
+    "why": "Object creation is allocate, construct, assign; without `volatile` the JIT or CPU may make the reference visible before the constructor's writes, and the unsynchronized first check can return that partly initialised object. Locks are always released at block exit, javac does not remove the check, and GC never nulls a reachable static field.",
+    "follow": [
+      "Which singleton idiom gives lazy, thread-safe initialisation with no volatile or locks?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0254",
+    "subtopic": "Creational Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why is the Bill Pugh (holder) singleton both lazy and thread-safe without any explicit locking?\n\n```java\nclass Registry {\n    private Registry() {}\n    private static class Holder {\n        static final Registry INSTANCE = new Registry();\n    }\n    static Registry getInstance() { return Holder.INSTANCE; }\n}\n```",
+    "options": [
+      "The JVM initialises Holder only on first use, and class initialisation is thread-safe",
+      "Nested classes are always loaded together with the outer class at startup",
+      "The final keyword makes the constructor run inside a synchronized block",
+      "Static nested classes are copied per thread, so each thread owns one instance"
+    ],
+    "concept": "Class initialisation happens once, on first active use, under a lock the JVM manages itself.",
+    "why": "`Holder` is not initialised until `getInstance()` touches `Holder.INSTANCE`, and the JVM guarantees that a class's static initialiser runs exactly once even with concurrent callers. Nested classes are not loaded eagerly with the outer class, `final` does not synchronize constructors, and static state is shared, not per thread.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0255",
+    "subtopic": "Creational Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which way of writing a singleton in Java is thread-safe and also safe against both reflection and serialization creating a second instance, with no extra code?",
+    "options": [
+      "An enum with a single constant",
+      "A lazy null check inside a synchronized method",
+      "A public static final field with a private constructor",
+      "Double-checked locking on a volatile field"
+    ],
+    "concept": "Enum constants are created once by the JVM; reflection cannot instantiate an enum and serialization resolves enum constants by name.",
+    "why": "`enum Config { INSTANCE; }` is thread-safe, and the JVM forbids reflective construction of enums and returns the existing constant on deserialization. The other three are thread-safe, but a reflective call to the private constructor or deserialization without `readResolve` still produces a second object.",
+    "tip": "Mention the enum singleton as the simplest robust choice, then admit its limit: it cannot extend another class or be lazily initialised.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0256",
+    "subtopic": "Creational Patterns",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n\n```java\nimport java.io.*;\n\nclass Config implements Serializable {\n    static final Config INSTANCE = new Config();\n    private Config() {}\n}\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        ByteArrayOutputStream bos = new ByteArrayOutputStream();\n        new ObjectOutputStream(bos).writeObject(Config.INSTANCE);\n        Object copy = new ObjectInputStream(\n            new ByteArrayInputStream(bos.toByteArray())).readObject();\n        System.out.println(copy == Config.INSTANCE);\n    }\n}\n```",
+    "options": [
+      "false",
+      "true",
+      "A NotSerializableException is thrown",
+      "A compile error: the constructor is private"
+    ],
+    "concept": "Deserialization creates a new object without calling the class's constructor, so a serializable singleton needs `readResolve()` to return the existing instance.",
+    "why": "`readObject()` builds a fresh `Config`, so `==` compares two different objects and prints `false`. The class implements `Serializable`, so nothing is thrown, and the private constructor is never needed by deserialization, so it compiles. Adding `private Object readResolve() { return INSTANCE; }` makes it print `true`.",
+    "follow": [
+      "What else can break a singleton besides serialization?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0257",
+    "subtopic": "Creational Patterns",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n\n```java\nimport java.lang.reflect.Constructor;\n\nclass Db {\n    private static final Db INSTANCE = new Db();\n    private Db() { System.out.println(\"created\"); }\n    static Db get() { return INSTANCE; }\n}\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Constructor<Db> c = Db.class.getDeclaredConstructor();\n        c.setAccessible(true);\n        Db other = c.newInstance();\n        System.out.println(other == Db.get());\n    }\n}\n```",
+    "options": [
+      "created, created, false (three lines)",
+      "created, false (two lines)",
+      "created, true (two lines)",
+      "An IllegalAccessException is thrown"
+    ],
+    "concept": "Reflection with `setAccessible(true)` can call a private constructor, so a classic singleton can be duplicated; the eager instance is also created when `Db` is initialised.",
+    "why": "Touching `Db.class` alone does not initialise the class, but `c.newInstance()` does: the static initialiser prints `created` for INSTANCE, then the reflective call prints `created` again, and the two objects differ, so `false`. Within the same module `setAccessible(true)` succeeds. A guard such as throwing from the constructor when INSTANCE is already set, or an enum singleton, prevents this.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0258",
+    "subtopic": "Creational Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A `User` class has 2 required fields and 8 optional ones. Writing a constructor for every combination is unmanageable, and a no-arg constructor plus setters leaves objects half-built and mutable. Which pattern fits best?",
+    "options": [
+      "Builder",
+      "Prototype",
+      "Abstract Factory",
+      "Singleton"
+    ],
+    "concept": "Builder replaces telescoping constructors: set the required parts in the builder's constructor, chain optional setters, then call `build()`.",
+    "why": "`new User.Builder(id, email).phone(p).city(c).build()` reads clearly, and `build()` can validate and return an immutable object. Prototype copies an existing object, Abstract Factory creates families of related objects, and Singleton limits a class to one instance; none of them address many optional parameters.",
+    "tip": "Use the phrase 'telescoping constructor problem' and point out that the built object can be immutable.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0259",
+    "subtopic": "Creational Patterns",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n\n```java\nclass Pizza {\n    private final String size; private final boolean cheese; private final int toppings;\n    private Pizza(Builder b) { size = b.size; cheese = b.cheese; toppings = b.toppings; }\n    public String toString() { return size + \",\" + cheese + \",\" + toppings; }\n\n    static class Builder {\n        private final String size;\n        private boolean cheese = true;\n        private int toppings;\n        Builder(String size) { this.size = size; }\n        Builder cheese(boolean c) { cheese = c; return this; }\n        Builder topping() { toppings++; return this; }\n        Pizza build() { return new Pizza(this); }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Pizza.Builder b = new Pizza.Builder(\"L\").topping();\n        Pizza p1 = b.build();\n        Pizza p2 = b.cheese(false).topping().build();\n        System.out.println(p1 + \" \" + p2);\n    }\n}\n```",
+    "options": [
+      "L,true,1 L,false,2",
+      "L,false,2 L,false,2",
+      "L,true,1 L,false,1",
+      "L,false,1 L,false,2"
+    ],
+    "concept": "`build()` copies the builder's current values into a new immutable object, so later changes to the builder do not affect objects already built.",
+    "why": "p1 is built when the builder holds cheese=true and toppings=1, and its fields are copied then. The builder is then changed to cheese=false and toppings=2 before p2 is built. Answers showing p1 changed assume the product shares state with the builder; `L,false,1` for p2 forgets that `topping()` increments the existing count.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0260",
+    "subtopic": "Creational Patterns",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In a Builder, the rule is that `endDate` must not be before `startDate`. Where should this check go?",
+    "options": [
+      "In build(), after all values are set",
+      "In the startDate() setter of the builder",
+      "In the endDate() setter of the builder",
+      "In the product's getters, each time a date is read"
+    ],
+    "concept": "Rules that involve several fields belong in `build()` (or the private constructor it calls), because the builder's setters can be called in any order.",
+    "why": "If the check lives in `endDate()` it breaks when the caller sets the end date first; the same problem applies to `startDate()`. Checking in getters lets invalid objects exist and repeats the check on every read. Validating once in `build()` guarantees every built object is valid.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0261",
+    "subtopic": "Creational Patterns",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the Factory Method pattern do?",
+    "options": [
+      "Lets subclasses decide which concrete class to create",
+      "Copies an existing object to create a new one",
+      "Builds a complex object in a series of chained steps",
+      "Ensures a class has only one shared instance"
+    ],
+    "concept": "Factory Method declares a creation method in a base class or interface and lets subclasses (or a single factory) choose the concrete type, so callers depend only on the abstraction.",
+    "why": "For example, `Dialog.createButton()` is overridden by `WindowsDialog` and `WebDialog`. Copying an existing object is Prototype, step-by-step construction is Builder, and a single instance is Singleton.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0262",
+    "subtopic": "Creational Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "An app must create a `Button`, `Checkbox` and `Menu` that all match one theme (Light or Dark), and must never mix a Light button with a Dark menu. Which pattern fits best?",
+    "options": [
+      "Abstract Factory",
+      "Factory Method",
+      "Builder",
+      "Prototype"
+    ],
+    "concept": "Abstract Factory gives one interface for creating a family of related products; each concrete factory produces a consistent set.",
+    "why": "A `ThemeFactory` with `createButton()`, `createCheckbox()` and `createMenu()`, implemented by `LightFactory` and `DarkFactory`, guarantees the widgets match. Factory Method creates one kind of product, Builder assembles one complex object step by step, and Prototype clones existing instances; none of them enforce a matching family.",
+    "tip": "Short contrast: Factory Method creates one product, Abstract Factory creates a family of related products.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0263",
+    "subtopic": "Creational Patterns",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which pattern creates new objects by copying an existing, already configured instance?",
+    "options": [
+      "Prototype",
+      "Builder",
+      "Flyweight",
+      "Factory Method"
+    ],
+    "concept": "Prototype clones a template object, which helps when construction is expensive or the object has many preset values.",
+    "why": "In Java this is usually a `clone()` method or a copy constructor. Builder assembles a new object step by step, Flyweight shares one instance to save memory instead of copying, and Factory Method creates new instances through a creation method.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0264",
+    "subtopic": "Creational Patterns",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n\n```java\nimport java.util.*;\n\nclass Shape implements Cloneable {\n    List<String> tags = new ArrayList<>();\n    int size = 1;\n    @Override public Shape clone() {\n        try { return (Shape) super.clone(); }\n        catch (CloneNotSupportedException e) { throw new AssertionError(e); }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Shape a = new Shape();\n        a.tags.add(\"red\");\n        Shape b = a.clone();\n        b.tags.add(\"big\");\n        b.size = 5;\n        System.out.println(a.tags + \" \" + a.size);\n    }\n}\n```",
+    "options": [
+      "[red, big] 1",
+      "[red] 1",
+      "[red, big] 5",
+      "[red] 5"
+    ],
+    "concept": "`Object.clone()` makes a shallow copy: primitive fields are copied, but reference fields still point to the same objects.",
+    "why": "`b.size = 5` changes only b's own copy of the int, so a.size stays 1. Both objects share the same `ArrayList`, so adding \"big\" through b shows up in a. A deep copy would need `copy.tags = new ArrayList<>(tags)` inside `clone()`.",
+    "mistakes": [
+      "Assuming clone() copies the contents of lists and other referenced objects"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0265",
+    "subtopic": "Creational Patterns",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "`Runtime.getRuntime()` in the JDK always returns the same object for the running JVM. Which pattern does it illustrate?",
+    "options": [
+      "Singleton",
+      "Prototype",
+      "Facade",
+      "Iterator"
+    ],
+    "concept": "A class with a private constructor and a static accessor returning one shared instance is a Singleton.",
+    "why": "There is exactly one `Runtime` per JVM and `getRuntime()` hands it out. Prototype would return copies, Facade simplifies a subsystem, and Iterator walks a collection.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0266",
+    "subtopic": "Creational Patterns",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n\n```java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Integer.valueOf(127) == Integer.valueOf(127));\n        System.out.println(Integer.valueOf(128) == Integer.valueOf(128));\n    }\n}\n```",
+    "options": [
+      "true then false",
+      "true then true",
+      "false then false",
+      "false then true"
+    ],
+    "concept": "A static factory method can return cached instances, which a constructor never can; `Integer.valueOf` caches -128 to 127 by default.",
+    "why": "Both calls with 127 return the same cached object, so `==` is true; 128 is outside the default cache, so two different objects are created and `==` is false. This is one advantage of static factories over `new`: they control which instance is returned. Use `equals` to compare values.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0267",
+    "subtopic": "Creational Patterns",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this Python code print?\n\n```python\nclass Logger:\n    _instance = None\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n    def __init__(self):\n        self.lines = []\n\na = Logger()\na.lines.append(\"x\")\nb = Logger()\nprint(a is b, len(a.lines))\n```",
+    "options": [
+      "True 0",
+      "True 1",
+      "False 1",
+      "False 0"
+    ],
+    "concept": "`__new__` controls which object is returned, but Python still calls `__init__` on it every time `Logger()` is called.",
+    "why": "Both calls return the same cached object, so `a is b` is True. The second call runs `__init__` again on that object, replacing `lines` with an empty list, so the length is 0. `True 1` is what people expect if they forget that `__init__` reruns; the False answers miss that `__new__` returns the cached instance.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0268",
+    "subtopic": "Creational Patterns",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In C++11 and later, what is true about this singleton?\n\n```cpp\nclass Logger {\npublic:\n    static Logger& instance() {\n        static Logger inst;\n        return inst;\n    }\n    Logger(const Logger&) = delete;\n    Logger& operator=(const Logger&) = delete;\nprivate:\n    Logger() {}\n};\n```",
+    "options": [
+      "It is lazy and thread-safe: the local static is initialised once",
+      "It creates a new Logger on every call to instance()",
+      "It is eager: inst is built before main() starts",
+      "It is lazy but needs a mutex to be thread-safe"
+    ],
+    "concept": "This is the Meyers singleton. Since C++11 the standard guarantees that a function-local static is initialised exactly once even when threads race.",
+    "why": "`inst` is constructed the first time control reaches its declaration, so it is lazy, and concurrent first calls wait for that one initialisation. A local static persists across calls, so it is not recreated. It is not built before `main` like a global, and no explicit mutex is needed. Deleting the copy operations stops callers from copying it.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0269",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Your code expects a `PaymentGateway` interface with `pay(amount)`, but a third-party SDK you must use offers `makeTransaction(paise, currency)`. You cannot change the SDK. Which pattern lets the two work together?",
+    "options": [
+      "Adapter",
+      "Facade",
+      "Decorator",
+      "Observer"
+    ],
+    "concept": "Adapter wraps an existing class and translates its interface into the one the client expects.",
+    "why": "A `SdkPaymentAdapter implements PaymentGateway` converts `pay(amount)` into `makeTransaction(amount * 100, \"INR\")`. Facade simplifies a whole subsystem rather than converting one interface, Decorator keeps the same interface and adds behaviour, and Observer is about notifications.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0270",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`new BufferedInputStream(new FileInputStream(\"data.bin\"))` adds buffering to a file stream while both are still `InputStream`s. Which pattern is this?",
+    "options": [
+      "Decorator",
+      "Adapter",
+      "Proxy",
+      "Composite"
+    ],
+    "concept": "A decorator implements the same interface as the object it wraps and adds behaviour around it; decorators can be stacked.",
+    "why": "`BufferedInputStream` extends `FilterInputStream`, holds another `InputStream`, and adds buffering without changing the interface. An adapter would convert to a different interface (as `InputStreamReader` turns bytes into a `Reader`), a proxy controls access rather than adding features, and Composite builds tree structures.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0271",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n\n```java\ninterface Coffee { int cost(); String desc(); }\n\nclass Plain implements Coffee {\n    public int cost() { return 50; }\n    public String desc() { return \"Coffee\"; }\n}\n\nabstract class AddOn implements Coffee {\n    protected final Coffee inner;\n    AddOn(Coffee c) { inner = c; }\n}\n\nclass Milk extends AddOn {\n    Milk(Coffee c) { super(c); }\n    public int cost() { return inner.cost() + 20; }\n    public String desc() { return inner.desc() + \"+Milk\"; }\n}\n\nclass Sugar extends AddOn {\n    Sugar(Coffee c) { super(c); }\n    public int cost() { return inner.cost() + 5; }\n    public String desc() { return \"Sweet \" + inner.desc(); }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Coffee c = new Sugar(new Milk(new Milk(new Plain())));\n        System.out.println(c.desc() + \" \" + c.cost());\n    }\n}\n```",
+    "options": [
+      "Sweet Coffee+Milk+Milk 95",
+      "Sweet Coffee+Milk 75",
+      "Coffee+Milk+Milk Sweet 95",
+      "Sweet Coffee+Milk+Milk 75"
+    ],
+    "concept": "Each decorator delegates to the object it wraps and adds its own part, so stacked decorators combine their effects.",
+    "why": "The outer `Sugar` prefixes \"Sweet \" to the inner description, which is Coffee plus two \"+Milk\" suffixes. Cost is 50 + 20 + 20 + 5 = 95. The 75 answers count Milk once, and the third option puts Sugar's text on the wrong side.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0272",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Placing an order requires calling `InventoryService`, `PaymentService`, `ShippingService` and `NotificationService` in the right order. You want controllers to call just `orderFacade.placeOrder(cart)`. Which pattern is this?",
+    "options": [
+      "Facade",
+      "Adapter",
+      "Proxy",
+      "Command"
+    ],
+    "concept": "Facade provides one simple entry point to a set of subsystem classes and hides their coordination.",
+    "why": "Controllers depend on one class and the four services stay available for anyone who needs them directly. Adapter converts one interface to another, Proxy stands in for a single object to control access, and Command turns a request into an object for queueing or undo.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0273",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which two patterns wrap an object while keeping exactly the same interface as the wrapped object?",
+    "options": [
+      "Decorator and Proxy",
+      "Adapter and Facade",
+      "Adapter and Decorator",
+      "Facade and Proxy"
+    ],
+    "concept": "Decorator and Proxy both implement the subject's interface; Adapter changes it and Facade offers a new, simpler one.",
+    "why": "A decorator keeps the interface and adds behaviour; a proxy keeps it and controls access (lazy loading, security, caching, remote calls). An adapter exists precisely to expose a different interface, and a facade defines its own simplified interface over several classes.",
+    "tip": "One-liner: Adapter changes the interface, Facade simplifies it, Decorator and Proxy keep it (Decorator adds features, Proxy controls access).",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0274",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A photo gallery shows hundreds of thumbnails, and loading a `HighResImage` from disk is slow. An `ImageStub` with the same `Image` interface creates the real `HighResImage` only when `display()` is first called. Which kind of pattern is `ImageStub`?",
+    "options": [
+      "A virtual proxy",
+      "A decorator",
+      "An adapter",
+      "A prototype"
+    ],
+    "concept": "A virtual proxy has the same interface as the real subject and delays creating the expensive object until it is actually needed.",
+    "why": "The stub controls when the real object comes into existence, which is the essence of Proxy. A decorator would wrap an existing image to add features, an adapter would change the interface, and a prototype would clone an image.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0275",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "In a Spring Boot 3 service, `placeOrder()` calls `this.saveAudit()` in the same class, and `saveAudit()` is annotated `@Transactional(propagation = REQUIRES_NEW)`. `placeOrder()` itself is not transactional. Why does `saveAudit()` run without a new transaction?",
+    "options": [
+      "The internal call bypasses the Spring proxy that applies the transaction",
+      "REQUIRES_NEW only works when the caller is already in a transaction",
+      "@Transactional is ignored on any method that returns void",
+      "Spring only applies @Transactional to methods of interfaces"
+    ],
+    "concept": "Spring implements `@Transactional` with a proxy around the bean; only calls that go through the proxy get transactional behaviour.",
+    "why": "External callers hold a reference to the proxy, but `this.saveAudit()` calls the real object directly, so no transaction advice runs. REQUIRES_NEW starts a transaction whether or not one exists, return type is irrelevant, and Spring proxies classes (via CGLIB) as well as interfaces. Fixes: move the method to another bean or call it through the injected proxy.",
+    "follow": [
+      "How do JDK dynamic proxies differ from CGLIB proxies?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0276",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n\n```java\nimport java.lang.reflect.*;\n\ninterface Greeter { String greet(String name); }\n\npublic class Main {\n    public static void main(String[] args) {\n        Greeter real = n -> \"Hi \" + n;\n        Greeter proxy = (Greeter) Proxy.newProxyInstance(\n            Greeter.class.getClassLoader(),\n            new Class<?>[] { Greeter.class },\n            (p, m, a) -> {\n                System.out.print(\"[\" + m.getName() + \"] \");\n                return ((String) m.invoke(real, a)).toUpperCase();\n            });\n        System.out.println(proxy.greet(\"ana\"));\n    }\n}\n```",
+    "options": [
+      "[greet] HI ANA",
+      "[invoke] HI ANA",
+      "HI ANA",
+      "A ClassCastException is thrown"
+    ],
+    "concept": "A JDK dynamic proxy implements the given interfaces at runtime and routes every call to an `InvocationHandler`, which can run code before and after delegating.",
+    "why": "Calling `greet` on the proxy invokes the handler, which prints the method name, delegates to `real`, and upper-cases the result: `Hi ana` becomes `HI ANA`. `m` is the interface method being called (`greet`), not `invoke`; `HI ANA` alone ignores the print; and the cast is valid because the proxy implements `Greeter`.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0277",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "`list.sort(Comparator.comparing(Student::getMarks))` lets the caller plug in any ordering rule without changing the sort algorithm. Which pattern does the `Comparator` represent?",
+    "options": [
+      "Strategy",
+      "Template Method",
+      "Iterator",
+      "Observer"
+    ],
+    "concept": "Strategy puts interchangeable algorithms behind one interface and lets the client choose one at runtime.",
+    "why": "The sort code stays fixed and delegates the comparison to whatever `Comparator` it is given. Template Method varies steps through subclassing, Iterator walks through elements, and Observer notifies listeners of changes.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0278",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "At checkout, a user can pay by UPI, card or wallet, and new methods are added often. Which design avoids a growing `if-else` over the payment type in `Checkout`?",
+    "options": [
+      "A PaymentStrategy interface with one class per method, given to Checkout",
+      "An abstract Checkout with one subclass for every possible payment method",
+      "A single static PaymentUtils class with a method per payment type",
+      "An enum of payment types checked with a switch inside Checkout"
+    ],
+    "concept": "Strategy plus composition: `Checkout` holds a `PaymentStrategy` and calls `pay()`, so adding a method means adding a class.",
+    "why": "Each payment method becomes its own strategy, `Checkout` never changes, and the choice can be made at runtime. Subclassing `Checkout` per method multiplies classes and fixes the choice at construction; a static utility or an enum switch still forces edits in one central place every time a method is added.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0279",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What is the key difference between the Strategy and Template Method patterns?",
+    "options": [
+      "Strategy swaps a whole algorithm by composition; Template Method varies steps by inheritance",
+      "Strategy needs an abstract base class; Template Method needs only an interface",
+      "Strategy fixes the algorithm skeleton; Template Method lets clients swap it at runtime",
+      "Strategy is a creational pattern; Template Method is a structural pattern"
+    ],
+    "concept": "Both vary behaviour, but Strategy delegates to an object chosen at runtime, while Template Method keeps the skeleton in a base class and lets subclasses override steps.",
+    "why": "Strategy is 'has-a': the context holds an interchangeable algorithm object. Template Method is 'is-a': a final skeleton method calls overridable hooks. The second and third options swap the two patterns' traits, and both are behavioral patterns.",
+    "follow": [
+      "Which of the two is easier to change at runtime, and why?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0280",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n\n```java\nabstract class Report {\n    public final void generate() {\n        header();\n        body();\n        if (needsFooter()) footer();\n    }\n    void header() { System.out.print(\"H \"); }\n    abstract void body();\n    void footer() { System.out.print(\"F \"); }\n    boolean needsFooter() { return true; }\n}\n\nclass SalesReport extends Report {\n    void body() { System.out.print(\"Sales \"); }\n    void header() { System.out.print(\"SH \"); }\n    boolean needsFooter() { return false; }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new SalesReport().generate();\n    }\n}\n```",
+    "options": [
+      "SH Sales",
+      "H Sales F",
+      "SH Sales F",
+      "H SH Sales"
+    ],
+    "concept": "In Template Method the base class fixes the order of steps in a final method; subclasses override individual steps and hook methods such as `needsFooter()`.",
+    "why": "`generate()` calls the overridden `header()` (SH), then `body()` (Sales), and the hook `needsFooter()` returns false, so `footer()` is skipped. `H Sales F` ignores the overrides, `SH Sales F` ignores the hook, and an overridden method does not also run the base version unless it calls `super`.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0281",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this Python code print?\n\n```python\nclass Game:\n    def play(self):\n        self.start()\n        while not self.over():\n            self.turn()\n        return self.moves\n    def start(self): self.moves = 0\n    def turn(self): self.moves += 1\n    def over(self): return True\n\nclass Chess(Game):\n    def turn(self): self.moves += 2\n    def over(self): return self.moves >= 5\n\nprint(Game().play(), Chess().play())\n```",
+    "options": [
+      "0 6",
+      "0 5",
+      "1 6",
+      "0 3"
+    ],
+    "concept": "A template method in the base class calls steps through `self`, so the subclass's overrides decide the behaviour.",
+    "why": "For `Game`, `over()` is True immediately, so the loop never runs and 0 is returned. For `Chess`, moves go 0, 2, 4, 6 and the loop stops once moves >= 5, returning 6. `5` assumes the loop stops exactly at the limit, `1` assumes the loop body runs before the check, and `3` counts turns instead of moves.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0282",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A long-lived `EventBus` keeps a list of registered listener objects. Screens register a listener when opened but never unregister. What is the most likely problem?",
+    "options": [
+      "Closed screens can never be garbage-collected: a memory leak",
+      "Listeners stop receiving events after the first notification",
+      "The bus throws an exception when two listeners have the same type",
+      "Events are delivered to listeners in random order each time"
+    ],
+    "concept": "In Observer, the subject holds strong references to its observers; forgetting to detach them is the lapsed-listener problem.",
+    "why": "The bus's list keeps every listener reachable, and each listener usually references its screen, so closed screens stay in memory and may still react to events. Nothing stops delivery after one event, duplicate types are fine, and a list delivers in registration order.",
+    "tip": "Mention the fixes: unregister in a lifecycle method, use weak references, or use subscriptions that are disposed automatically.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0283",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when this runs?\n\n```java\nimport java.util.*;\n\ninterface Listener { void onEvent(String e); }\n\nclass Bus {\n    final List<Listener> listeners = new ArrayList<>();\n    void publish(String e) { for (Listener l : listeners) l.onEvent(e); }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Bus bus = new Bus();\n        Listener once = new Listener() {\n            public void onEvent(String e) {\n                System.out.println(\"A \" + e);\n                bus.listeners.remove(this);\n            }\n        };\n        bus.listeners.add(once);\n        bus.listeners.add(e -> System.out.println(\"B \" + e));\n        bus.listeners.add(e -> System.out.println(\"C \" + e));\n        bus.publish(\"x\");\n    }\n}\n```",
+    "options": [
+      "Prints A x, then a ConcurrentModificationException is thrown",
+      "Prints A x, B x and C x, then ends normally",
+      "Prints A x and C x only, because B x is skipped",
+      "A ConcurrentModificationException is thrown before anything prints"
+    ],
+    "concept": "An observer that unsubscribes itself during notification modifies the list being iterated; `ArrayList`'s fail-fast iterator detects this on the next `next()` call.",
+    "why": "Listener A prints, then removes itself, changing the list's modCount. The for-each loop's next call to `next()` sees the change and throws `ConcurrentModificationException`. Nothing is skipped silently and the exception comes after A runs. Iterating over a copy or using `CopyOnWriteArrayList` avoids it.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0284",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A text editor stores every user action as an object with `execute()` and `undo()` methods and keeps them on a stack. Which pattern is this?",
+    "options": [
+      "Command",
+      "Memento",
+      "Observer",
+      "State"
+    ],
+    "concept": "Command turns a request into an object, so it can be stored, queued, logged, undone or redone.",
+    "why": "Each action object knows how to perform and reverse itself, and the editor just pushes and pops them. Memento saves snapshots of state rather than actions, Observer notifies listeners, and State changes an object's behaviour when its internal state changes.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0285",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Passing a `Runnable` to `executor.submit(task)`, so that the work is queued and run later by another thread, is closest to which pattern?",
+    "options": [
+      "Command",
+      "Strategy",
+      "Iterator",
+      "Adapter"
+    ],
+    "concept": "A `Runnable` packages an action as an object that the executor can queue and run later without knowing what it does.",
+    "why": "Separating who requests the work from who executes it, and allowing it to be queued, is the hallmark of Command. A Strategy is a pluggable algorithm the context uses directly as part of its own work, Iterator traverses elements, and Adapter converts interfaces.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0286",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the main purpose of the Iterator pattern?",
+    "options": [
+      "To access elements one by one without exposing the collection's internals",
+      "To notify several objects when the collection changes",
+      "To build a collection step by step before using it",
+      "To add new behaviour to a collection without subclassing"
+    ],
+    "concept": "Iterator provides `hasNext()` and `next()` so callers can traverse any collection the same way, whether it is an array, list or tree.",
+    "why": "Callers never need to know whether the data is an array or a linked structure. Notifying on change is Observer, step-by-step construction is Builder, and adding behaviour by wrapping is Decorator.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0287",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when you compile this?\n\n```java\nimport java.util.*;\n\nclass Range implements Iterator<Integer> {\n    private int cur, end;\n    Range(int s, int e) { cur = s; end = e; }\n    public boolean hasNext() { return cur < end; }\n    public Integer next() { return cur++; }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        for (int x : new Range(1, 4)) System.out.print(x);\n    }\n}\n```",
+    "options": [
+      "Compile error: for-each needs an array or an Iterable",
+      "It compiles and prints 123",
+      "It compiles and prints 1234",
+      "It compiles but throws NoSuchElementException"
+    ],
+    "concept": "The enhanced for loop works only on arrays and `Iterable` objects; an `Iterator` alone is not enough.",
+    "why": "javac reports 'for-each not applicable to expression type' because `Range` implements `Iterator`, not `Iterable`. Making `Range implements Iterable<Integer>` with an `iterator()` method returning such an iterator would print 123. The runtime answers never apply because the code does not compile.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0288",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A coffee shop offers 4 optional add-ons (milk, sugar, cream, syrup) in any combination. Roughly how many classes would you need to cover every combination with plain subclasses, compared with Decorator?",
+    "options": [
+      "About 16 subclasses versus 4 decorator classes",
+      "About 4 subclasses versus 16 decorator classes",
+      "About 8 subclasses versus 8 decorator classes",
+      "About 24 subclasses versus 1 decorator class"
+    ],
+    "concept": "Subclassing every combination of n optional features needs about 2^n classes; Decorator needs one class per feature, combined by wrapping.",
+    "why": "4 independent add-ons give 2^4 = 16 combinations, each needing its own subclass, while 4 decorators can wrap a base coffee in any combination at runtime. 24 is 4!, which counts orderings rather than combinations, and Decorator never needs more classes than features.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0289",
+    "subtopic": "Structural and Behavioral Patterns",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "The 'Hollywood principle' (\"don't call us, we'll call you\") is most closely associated with which pattern?",
+    "options": [
+      "Template Method",
+      "Adapter",
+      "Builder",
+      "Prototype"
+    ],
+    "concept": "In Template Method the base class controls the flow and calls the subclass's steps, rather than the subclass calling the base.",
+    "why": "Subclasses supply hooks and the framework-style base method decides when to call them; this is also the idea behind Inversion of Control. Adapter, Builder and Prototype do not invert who calls whom.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0290",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In SOLID, what does the letter D stand for?",
+    "options": [
+      "Dependency Inversion Principle",
+      "Dependency Injection Principle",
+      "Dynamic Dispatch Principle",
+      "Data Encapsulation Principle"
+    ],
+    "concept": "SOLID: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.",
+    "why": "D is the Dependency Inversion Principle: depend on abstractions, not concrete classes. Dependency injection is a technique for applying it, not the principle itself; dynamic dispatch and encapsulation are OOP mechanisms, not SOLID letters.",
+    "mistakes": [
+      "Saying 'Dependency Injection' for D"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0291",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which change to this class best applies the Dependency Inversion Principle?\n\n```java\nclass OrderService {\n    private final MySqlOrderRepository repo = new MySqlOrderRepository();\n    void place(Order o) { repo.save(o); }\n}\n```",
+    "options": [
+      "Depend on an OrderRepository interface passed in through the constructor",
+      "Make MySqlOrderRepository a static utility class with a static save()",
+      "Make OrderService extend MySqlOrderRepository to reuse save()",
+      "Create the MySqlOrderRepository lazily inside place() instead"
+    ],
+    "concept": "DIP: high-level policy (`OrderService`) should depend on an abstraction, with the concrete class supplied from outside.",
+    "why": "With an `OrderRepository` interface injected in the constructor, OrderService works with MySQL, Postgres or an in-memory fake for tests. A static utility, inheritance or lazy `new` all keep OrderService tied to the concrete MySQL class.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0292",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why is constructor injection usually preferred over field injection (for example `@Autowired` on a private field)?",
+    "options": [
+      "Required dependencies are explicit and can be final, and tests can pass fakes",
+      "It is the only form of injection that Spring Boot 3 still supports",
+      "It lets Spring resolve circular dependencies between beans automatically",
+      "It creates beans lazily, which makes application startup faster"
+    ],
+    "concept": "Constructor injection makes an object's needs visible in its signature, allows `final` fields, and means the object is never half-built.",
+    "why": "A test can write `new OrderService(fakeRepo)` with no container. Field and setter injection are still supported, constructor injection makes circular dependencies fail rather than resolve, and it does not make beans lazy.",
+    "tip": "Three words to remember: explicit, immutable, testable.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0293",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which statement correctly relates Dependency Inversion, Dependency Injection and Inversion of Control?",
+    "options": [
+      "DIP is a principle, DI a technique to apply it, IoC the broader idea",
+      "They are three names for the same Spring feature",
+      "DI is the principle, DIP its technique, IoC a Spring annotation",
+      "IoC is a principle of SOLID, DIP and DI are design patterns"
+    ],
+    "concept": "DIP says to depend on abstractions; DI supplies those dependencies from outside; IoC is the general idea that a framework, not your code, controls object creation and flow.",
+    "why": "You can apply DIP and do DI by hand without any framework, and IoC covers more than DI (event loops and template methods also invert control). They are not one Spring feature, DI is not the principle, and IoC is not a SOLID letter.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0294",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A `ReportService` works without an `AuditLogger`, but should log when one is provided, and the logger may be swapped while the app runs. Which form of dependency injection suits the logger best?",
+    "options": [
+      "Setter injection",
+      "Constructor injection",
+      "Field injection with no setter",
+      "A static global logger"
+    ],
+    "concept": "Constructor injection suits required dependencies; setter injection suits optional or replaceable ones.",
+    "why": "A setter lets the logger be supplied, changed or left null (with a null check or a no-op default). Making it a constructor argument would force every caller to supply one, field injection hides the dependency and cannot be changed from outside, and a static global is the opposite of injection.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0295",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A `Rectangle` has `setWidth` and `setHeight`. `Square extends Rectangle` keeps the sides equal. Which change to the design removes the Liskov violation instead of patching it?",
+    "options": [
+      "Make Rectangle and Square separate immutable classes implementing Shape",
+      "Have Square throw UnsupportedOperationException from setHeight",
+      "Mark setWidth and setHeight as final in Rectangle",
+      "Add an isSquare() check that callers must test before resizing"
+    ],
+    "concept": "Removing the bad 'is-a' relationship fixes LSP; making callers handle special cases only hides it.",
+    "why": "If both are independent `Shape`s with `area()`, and immutable, no caller can be surprised by one dimension changing the other. Throwing from a setter breaks substitutability more loudly, making the setters final would just break Square, and type checks in callers are a classic LSP smell.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0296",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "`Account.withdraw(amount)` accepts any positive amount up to the balance. `SavingsAccount extends Account` overrides it to reject amounts above 10,000, and callers written for `Account` start failing. Which principle does this break, and how?",
+    "options": [
+      "Liskov Substitution, by strengthening the method's precondition",
+      "Open/Closed, by adding a new subclass to the hierarchy",
+      "Interface Segregation, by keeping withdraw() in the base class",
+      "Single Responsibility, by having two kinds of account"
+    ],
+    "concept": "A subtype may not demand more from callers (stronger preconditions) or promise less (weaker postconditions) than its base type.",
+    "why": "Code that validly withdraws 15,000 from an `Account` breaks when handed a `SavingsAccount`, so the subtype is not substitutable. Adding a subclass is how OCP is meant to work, one method is not a fat interface, and two account types do not violate SRP.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0297",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Which change in an overriding method keeps it consistent with the Liskov Substitution Principle?",
+    "options": [
+      "Returning a more specific subtype of the base method's return type",
+      "Returning null where the base method promised a non-null result",
+      "Throwing an unchecked exception for inputs the base method accepted",
+      "Requiring an extra setup call that the base type never needed"
+    ],
+    "concept": "Overrides may weaken preconditions and strengthen postconditions; a covariant return type is a stronger, safe promise.",
+    "why": "If the base returns `Animal` and the override returns `Dog`, every caller still gets an `Animal`. Returning null weakens the postcondition, rejecting previously valid input strengthens the precondition, and requiring extra setup changes what callers must do; all three break code written for the base type.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0298",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "How does the Interface Segregation Principle differ from the Single Responsibility Principle?",
+    "options": [
+      "ISP sizes interfaces by what each client uses; SRP limits a class's reasons to change",
+      "ISP applies only to abstract classes; SRP applies only to interfaces",
+      "ISP forbids a class implementing more than one interface; SRP forbids more than one method",
+      "ISP is about runtime performance; SRP is about memory usage"
+    ],
+    "concept": "Both push towards small, focused units, but ISP looks from the client's side (no forced dependence on unused methods) while SRP looks at why a class changes.",
+    "why": "A class may implement several small interfaces and still have one responsibility. ISP is mostly about interfaces, SRP about classes and modules; neither limits the number of interfaces or methods, and neither is about performance or memory.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0299",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "This method is hard to unit test because the result depends on the real time. Which design change fixes that while following DIP?\n\n```java\nclass Greeting {\n    String message() {\n        int h = java.time.LocalTime.now().getHour();\n        return h < 12 ? \"Good morning\" : \"Good afternoon\";\n    }\n}\n```",
+    "options": [
+      "Inject a java.time.Clock and call LocalTime.now(clock)",
+      "Call System.currentTimeMillis() instead of LocalTime.now()",
+      "Make message() static so tests can call it directly",
+      "Cache the hour in a static field when the class loads"
+    ],
+    "concept": "Hidden dependencies such as the system clock should be passed in as abstractions so tests can control them.",
+    "why": "With `Greeting(Clock clock)`, production passes `Clock.systemDefaultZone()` and tests pass `Clock.fixed(...)` to check both branches. `currentTimeMillis()` is still the real clock, a static method still reads it, and caching at class load makes the result depend on startup time.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0300",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A Spring Boot 3 app has two beans that implement `NotificationSender`: `EmailSender` and `SmsSender`. `AlertService` has a constructor parameter `NotificationSender sender`, and nothing else tells Spring which one to use. What happens at startup?",
+    "options": [
+      "Startup fails because two candidate beans match the type",
+      "Spring injects whichever bean was registered first",
+      "Spring injects null and AlertService fails on first use",
+      "Spring creates a composite bean that calls both senders"
+    ],
+    "concept": "Injection by type needs exactly one candidate; with several, Spring needs `@Primary`, `@Qualifier` or a matching parameter name to choose.",
+    "why": "Spring cannot choose between two equal candidates, so the context fails to start with a NoUniqueBeanDefinitionException in the cause. It never picks one silently by order, does not inject null for a required dependency, and does not merge beans; to get all of them, inject `List<NotificationSender>` instead.",
+    "follow": [
+      "How would you inject both senders and call each one?"
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "oop-0301",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "In a Spring Boot 3 app with default settings, `A` takes `B` in its constructor and `B` takes `A` in its constructor. What happens when the app starts?",
+    "options": [
+      "It fails to start, reporting the circular dependency",
+      "Spring injects a proxy for one of them and starts normally",
+      "Spring injects null into one of the two constructors",
+      "Both beans are created twice and the second pair is used"
+    ],
+    "concept": "Constructor injection cannot satisfy a cycle, because neither object can be built before the other exists; Spring Boot also forbids circular references by default since 2.6.",
+    "why": "Spring reports the cycle (a BeanCurrentlyInCreationException with an 'APPLICATION FAILED TO START' description of the cycle). It does not silently insert proxies for constructor arguments, never passes null for a required bean, and does not create duplicate beans. The real fix is to break the cycle, for example by extracting a third class or using an event.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0302",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A new discount rule must be added every month. Which approach follows the Open/Closed Principle?",
+    "options": [
+      "Add a new class implementing a DiscountRule interface for each rule",
+      "Add another else-if branch to the existing calculateDiscount() method",
+      "Copy the whole Checkout class and change the discount logic in the copy",
+      "Store the rule name in a string field and switch on it inside Checkout"
+    ],
+    "concept": "OCP: extend behaviour by adding new code (often a new Strategy implementation) instead of editing tested code.",
+    "why": "With `DiscountRule` implementations injected into `Checkout`, adding a rule never touches existing classes. Adding branches or switching on a string means editing the same method every month, and copying the class duplicates code without making it extensible.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  }
+]

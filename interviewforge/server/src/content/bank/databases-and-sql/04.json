@@ -1,0 +1,941 @@
+[
+  {
+    "id": "databases-and-sql-0159",
+    "subtopic": "Joins",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "On which columns does `SELECT * FROM emp NATURAL JOIN dept;` join the two tables?",
+    "options": [
+      "Every column name the two tables have in common",
+      "Only the primary key of emp and the foreign key in dept",
+      "No columns; it returns the Cartesian product",
+      "Only columns that are declared as a foreign key"
+    ],
+    "concept": "A NATURAL JOIN is an equi-join on all same-named columns, which appear once in the output.",
+    "why": "NATURAL JOIN looks only at column names, not at declared keys, and joins on every shared name. That is why it is risky: if both tables gain a column like `updated_at`, the join condition silently changes. It is a Cartesian product only when no names are shared, and constraint declarations play no part.",
+    "mistakes": [
+      "Assuming NATURAL JOIN uses foreign key declarations."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0160",
+    "subtopic": "Joins",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is an equi-join?",
+    "options": [
+      "A join whose condition compares columns using only equality (=)",
+      "A join that returns equal numbers of rows from each table",
+      "A join between two tables that have identical schemas",
+      "A join that pairs every row with every other row"
+    ],
+    "concept": "Joins are classified by their condition: equi-joins use =, theta (non-equi) joins use other comparisons.",
+    "why": "An equi-join matches rows where key columns are equal, such as `e.dept_id = d.id`; most joins in practice are equi-joins. It says nothing about row counts or identical schemas, and pairing every row with every row is a cross join.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0161",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Column `k` of table A holds 1, 1, 2. Column `k` of table B holds 1, 1, 1, 3. How many rows does `SELECT * FROM A JOIN B ON A.k = B.k;` return?",
+    "options": [
+      "6",
+      "2",
+      "3",
+      "5"
+    ],
+    "concept": "Each left row produces one output row per matching right row, so repeated keys multiply.",
+    "why": "Each of A's two 1s matches B's three 1s: 2 × 3 = 6 rows. A's 2 and B's 3 have no partner and vanish. 2 or 3 assume each key matches once, and 5 adds the duplicate counts instead of multiplying them. Verified in SQLite.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0162",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which query lists customers who have never placed an order?",
+    "options": [
+      "SELECT c.* FROM customer c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL;",
+      "SELECT c.* FROM customer c JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL;",
+      "SELECT c.* FROM customer c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NOT NULL;",
+      "SELECT c.* FROM customer c RIGHT JOIN orders o ON o.customer_id = c.id WHERE c.id IS NULL;"
+    ],
+    "concept": "An anti-join keeps left rows with no match: LEFT JOIN, then keep the rows where the right side's key is NULL.",
+    "why": "After the LEFT JOIN, customers without orders have NULL in every orders column, and o.id (the primary key) is never NULL for a real order. The inner join can never produce a NULL o.id, so it returns nothing. IS NOT NULL returns customers who did order. The RIGHT JOIN version finds orders without a valid customer, the reverse question.",
+    "follow": [
+      "Write the same query with NOT EXISTS."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0163",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is special about `SELECT * FROM emp JOIN dept USING (dept_id);` compared with `ON emp.dept_id = dept.dept_id`?",
+    "options": [
+      "The output shows dept_id once instead of twice",
+      "It joins on every column the two tables share",
+      "It performs a left outer join instead of an inner join",
+      "It requires dept_id to be the primary key of both tables"
+    ],
+    "concept": "USING (col) is a shorthand equi-join on a column that has the same name in both tables.",
+    "why": "USING joins on the listed column and merges it into a single output column; with ON, `SELECT *` shows both copies. Joining on every shared column is NATURAL JOIN. USING does not change the join type, and it has no key requirement.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0164",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`student(id, name)`, `enrollment(student_id, course_id)` and `course(id, title)`. Which query lists each student's name with the titles of the courses they take?",
+    "options": [
+      "SELECT s.name, c.title FROM student s JOIN enrollment e ON e.student_id = s.id JOIN course c ON c.id = e.course_id;",
+      "SELECT s.name, c.title FROM student s JOIN course c ON c.id = s.id;",
+      "SELECT s.name, c.title FROM student s, enrollment e, course c;",
+      "SELECT s.name, c.title FROM student s JOIN enrollment e ON e.course_id = s.id JOIN course c ON c.id = e.student_id;"
+    ],
+    "concept": "A many-to-many relationship is queried by joining through the junction table.",
+    "why": "enrollment links students to courses, so join student to enrollment on student_id and enrollment to course on course_id. Joining student.id to course.id compares unrelated keys. Listing three tables without conditions is a Cartesian product. The last query swaps the two foreign keys.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0165",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`A.x` holds 1 and NULL; `B.x` holds 1 and NULL. How many rows does `SELECT * FROM A JOIN B ON A.x = B.x;` return?",
+    "options": [
+      "1",
+      "2",
+      "4",
+      "0"
+    ],
+    "concept": "NULL never equals anything in a join condition, not even another NULL.",
+    "why": "1 = 1 is TRUE, giving one row. NULL = NULL is UNKNOWN, so the NULL rows don't pair up. 2 assumes NULLs match each other, 4 is the cross join, and 0 forgets the 1–1 match. Verified in SQLite.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0166",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What kind of join is this?\n\n```sql\nSELECT e.name, g.grade\nFROM emp e JOIN salary_grade g\n  ON e.salary BETWEEN g.low AND g.high;\n```",
+    "options": [
+      "A non-equi (theta) join",
+      "A natural join",
+      "A self join",
+      "A cross join"
+    ],
+    "concept": "A join whose condition uses a comparison other than equality is a non-equi or theta join.",
+    "why": "The rows are matched on a range condition, not on equal keys, so it is a non-equi join, the classic way to map salaries to grade bands. A natural join matches equal column names, a self join uses the same table twice, and a cross join has no condition at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0167",
+    "subtopic": "Joins",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "customer: Asha (id 1), Ravi (id 2), Meena (id 3). orders: two for Asha, one for Ravi, none for Meena. What does Meena's row show in each column?\n\n```sql\nSELECT c.name, COUNT(*) AS a, COUNT(o.id) AS b\nFROM customer c LEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name;\n```",
+    "options": [
+      "a = 1, b = 0",
+      "a = 0, b = 0",
+      "a = 1, b = 1",
+      "a = 0, b = 1"
+    ],
+    "concept": "After a LEFT JOIN, an unmatched row still exists (with NULLs), so COUNT(*) counts it; COUNT(column) skips the NULL.",
+    "why": "Meena appears once with o.id = NULL. COUNT(*) counts that row, giving 1, a common bug in 'orders per customer' reports. COUNT(o.id) ignores NULL and correctly gives 0. Verified in SQLite: Asha 2/2, Ravi 1/1, Meena 1/0.",
+    "mistakes": [
+      "Using COUNT(*) instead of COUNT(right_table.key) after a LEFT JOIN."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0168",
+    "subtopic": "Joins",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Table A has ids 1, 2, 3, 4. Table B has a_id values 2, 2, 5. How many rows does `SELECT * FROM A FULL OUTER JOIN B ON A.id = B.a_id;` return?",
+    "options": [
+      "6",
+      "5",
+      "7",
+      "4"
+    ],
+    "concept": "FULL JOIN rows = matched pairs + unmatched left rows + unmatched right rows.",
+    "why": "A's 2 matches two B rows (2 pairs). A's 1, 3 and 4 are unmatched (3 rows), and B's 5 is unmatched (1 row): 2 + 3 + 1 = 6. 5 counts the 2–2 match once, 7 counts all 4 A rows plus all 3 B rows, and 4 is just the size of A. Verified in SQLite 3.39+, which supports FULL JOIN.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0169",
+    "subtopic": "Joins",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Two large tables with no useful indexes are joined on `a.cust_id = b.cust_id`, and neither input is sorted. Which join algorithm does the optimiser usually prefer?",
+    "options": [
+      "Hash join",
+      "Nested-loop join",
+      "Sort-merge join without sorting",
+      "Index nested-loop join"
+    ],
+    "concept": "Engines choose between nested-loop, hash and sort-merge joins based on sizes, indexes, ordering and the condition type.",
+    "why": "A hash join builds a hash table on the smaller input and probes it with the other, roughly linear in total size, so it suits large unsorted equi-joins. A plain nested loop would compare every pair (m × n). A merge join needs both inputs sorted, which they aren't. An index nested-loop needs an index on the inner table.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0170",
+    "subtopic": "Joins",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Ten departments each have exactly 4 employees. How many rows does this query return?\n\n```sql\nSELECT a.name, b.name\nFROM emp a JOIN emp b\n  ON a.dept_id = b.dept_id AND a.id < b.id;\n```",
+    "options": [
+      "60",
+      "160",
+      "120",
+      "40"
+    ],
+    "concept": "A self join with `a.id < b.id` lists each unordered pair once and excludes pairing a row with itself.",
+    "why": "Each department of 4 gives 4 × 3 / 2 = 6 unordered pairs, and 10 departments give 60. Without `a.id < b.id` you would get 4 × 4 = 16 per department (160) including self-pairs; with `a.id <> b.id` you'd get 12 ordered pairs per department (120). 40 is just the employee count.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0171",
+    "subtopic": "Joins",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "`SELECT c.* FROM customer c JOIN orders o ON o.customer_id = c.id;` is meant to list customers who have at least one order, but Asha appears three times. What is the cleanest fix?",
+    "options": [
+      "Use WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)",
+      "Change the JOIN to a LEFT JOIN",
+      "Add GROUP BY o.id to the query",
+      "Add ORDER BY c.id so duplicates are merged"
+    ],
+    "concept": "A semi-join (EXISTS or IN) returns each outer row at most once; a plain join returns it once per match.",
+    "why": "Asha has three orders, so the join produces three rows for her. EXISTS checks for a match without multiplying rows (DISTINCT also works but must de-duplicate afterwards). A LEFT JOIN still multiplies and adds customers without orders. Grouping by o.id keeps one row per order, and ORDER BY never removes rows.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0172",
+    "subtopic": "Joins",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "A has 3 rows. B has one matching row for A's id 1 (c_id = 100) and one for A's id 2 (c_id NULL); A's id 3 has none. C has one row, id 100. How many rows does this return?\n\n```sql\nSELECT *\nFROM A\nLEFT JOIN B ON B.a_id = A.id\nJOIN C ON C.id = B.c_id;\n```",
+    "options": [
+      "1",
+      "3",
+      "2",
+      "0"
+    ],
+    "concept": "Joins are applied left to right; a later INNER JOIN on a column from the outer-joined table discards the NULL-padded rows.",
+    "why": "The LEFT JOIN produces 3 rows: (1, c_id 100), (2, c_id NULL) and (3, NULL-padded). The inner join with C then keeps only rows where C.id = B.c_id is TRUE: just the first. The 'left' join has effectively become inner. To keep all of A, make the second join a LEFT JOIN too, or join B to C inside parentheses. Verified in SQLite.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0173",
+    "subtopic": "Joins",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Which join algorithm can evaluate a condition like `a.start_time < b.end_time` without equality?",
+    "options": [
+      "Nested-loop join",
+      "Hash join",
+      "Hash join with a bigger memory budget",
+      "None; such joins must be rewritten as subqueries"
+    ],
+    "concept": "Hash joins need an equality condition to probe a hash table; nested loops can test any predicate.",
+    "why": "A nested-loop join simply evaluates the condition for each candidate pair, so it handles any comparison (possibly helped by an index range scan). A hash join can only find exact key matches, and more memory doesn't change that. Range joins are perfectly valid SQL and don't need rewriting.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0174",
+    "subtopic": "Joins",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "customer: Asha, Ravi, Meena. orders: Asha has one order with coupon 'NEW10' and one with coupon NULL; Ravi has one with coupon 'FEST'; Meena has none. A developer wants customers with no orders and writes:\n\n```sql\nSELECT c.name FROM customer c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.coupon IS NULL;\n```\n\nWhat does it return?",
+    "options": [
+      "Asha and Meena",
+      "Meena only",
+      "Asha only",
+      "Asha, Ravi and Meena"
+    ],
+    "concept": "An anti-join must test a column that is NULL only for unmatched rows, such as the right table's primary key.",
+    "why": "Meena comes back because she has no orders. Asha also comes back because one of her real orders has coupon NULL. Test `o.id IS NULL` (or use NOT EXISTS) instead. Ravi's only order has a coupon, so he is filtered out. Verified in SQLite.",
+    "mistakes": [
+      "Testing a nullable column of the right table in an anti-join."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0175",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which set operator returns rows that appear in the first query's result but not in the second's?",
+    "options": [
+      "EXCEPT (MINUS in Oracle)",
+      "INTERSECT",
+      "UNION",
+      "UNION ALL"
+    ],
+    "concept": "Set operators combine two query results: UNION (either), INTERSECT (both), EXCEPT/MINUS (first but not second).",
+    "why": "EXCEPT, called MINUS in Oracle, is set difference. INTERSECT keeps rows found in both results, and UNION / UNION ALL combine rows from either.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0176",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What makes a subquery correlated?",
+    "options": [
+      "It refers to a column of the outer query, so it is logically evaluated once per outer row",
+      "It appears in the FROM clause and needs an alias",
+      "It returns exactly one row and one column",
+      "It uses a set operator such as UNION"
+    ],
+    "concept": "A correlated subquery depends on the current row of the outer query.",
+    "why": "Because it references an outer column (such as `WHERE x.dept = e.dept`), its result can differ for each outer row. A subquery in FROM is a derived table, one row and one column describes a scalar subquery, and set operators are unrelated to correlation.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0177",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "When is `EXISTS (subquery)` TRUE?",
+    "options": [
+      "When the subquery returns at least one row",
+      "When the subquery returns exactly one row",
+      "When the subquery's first column is not NULL",
+      "When every row of the subquery is TRUE"
+    ],
+    "concept": "EXISTS checks only whether any row is produced; the selected values are irrelevant.",
+    "why": "EXISTS is TRUE as soon as one row is found, even if that row contains only NULLs, which is why `SELECT 1` is the usual select list. It does not require exactly one row, and it never inspects column values.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0178",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In `SELECT id, name FROM staff UNION SELECT id, title FROM contractor;`, what are the result's column names?",
+    "options": [
+      "id and name, taken from the first query",
+      "id and title, taken from the last query",
+      "id, name and title",
+      "Generated names such as column1 and column2"
+    ],
+    "concept": "In a set operation, the output column names come from the first SELECT.",
+    "why": "The second SELECT only has to match in number and compatible types; its column names are ignored. The result never gains extra columns, and the engine does not invent names when the first query provides them.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0179",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Query A returns 1, 2, 2, 3 and query B returns 3, 4. How many rows do `A UNION B` and `A UNION ALL B` return?",
+    "options": [
+      "4 and 6",
+      "6 and 6",
+      "4 and 4",
+      "3 and 6"
+    ],
+    "concept": "UNION removes duplicate rows from the combined result; UNION ALL keeps every row.",
+    "why": "UNION gives the distinct values 1, 2, 3, 4: 4 rows (it also removes the duplicate 2 inside A, not just duplicates across queries). UNION ALL simply appends: 4 + 2 = 6 rows. 3 and 6 would also drop the value 4. Verified in SQLite.",
+    "tip": "Mention that UNION ALL is cheaper because it skips the de-duplication step.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0180",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which query lists employees who earn more than the company's average salary?",
+    "options": [
+      "SELECT name FROM emp WHERE salary > (SELECT AVG(salary) FROM emp);",
+      "SELECT name FROM emp WHERE salary > AVG(salary);",
+      "SELECT name FROM emp HAVING salary > AVG(salary);",
+      "SELECT name FROM emp GROUP BY name HAVING salary > AVG(salary);"
+    ],
+    "concept": "Compare each row with an aggregate over the whole table by computing the aggregate in a scalar subquery.",
+    "why": "The subquery computes one average, and WHERE compares each row against it. An aggregate cannot appear in WHERE. HAVING without GROUP BY makes the whole table one group, so `salary` is not a single value there. Grouping by name compares each employee with their own average, which is just their own salary.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0181",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does `WHERE salary > ALL (SELECT salary FROM emp WHERE dept = 'HR')` mean, assuming HR has employees?",
+    "options": [
+      "salary is greater than the highest HR salary",
+      "salary is greater than the lowest HR salary",
+      "salary is greater than the average HR salary",
+      "salary equals one of the HR salaries"
+    ],
+    "concept": "`> ALL` means greater than every value in the list; `> ANY` means greater than at least one.",
+    "why": "To beat every HR salary you must beat the largest one, so `> ALL` is like `> MAX`. Greater than the lowest is `> ANY`. ALL never computes an average, and matching one of the values is `= ANY`, i.e. IN.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0182",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which condition is equivalent to `dept_id IN (SELECT id FROM dept WHERE city = 'Pune')`?",
+    "options": [
+      "dept_id = ANY (SELECT id FROM dept WHERE city = 'Pune')",
+      "dept_id = ALL (SELECT id FROM dept WHERE city = 'Pune')",
+      "dept_id = (SELECT MAX(id) FROM dept WHERE city = 'Pune')",
+      "EXISTS (SELECT id FROM dept WHERE city = 'Pune')"
+    ],
+    "concept": "`= ANY` means equal to at least one value, which is exactly IN. `<> ALL` corresponds to NOT IN.",
+    "why": "IN is TRUE when the value equals any element of the list, i.e. `= ANY`. `= ALL` would require equality with every value. Comparing with the MAX id only matches one of the Pune departments. The uncorrelated EXISTS is TRUE for every row as long as any Pune department exists, regardless of dept_id.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0183",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In PostgreSQL, what happens when a scalar subquery used as `WHERE salary = (SELECT salary FROM emp WHERE dept = 'IT')` returns three rows?",
+    "options": [
+      "The query fails at run time: more than one row returned by a subquery used as an expression",
+      "It compares salary with each of the three values, like IN",
+      "It uses the first of the three rows and ignores the rest",
+      "It returns no rows because the comparison is UNKNOWN"
+    ],
+    "concept": "A subquery used with `=`, `<`, `>` must return at most one row; otherwise use IN, ANY or ALL.",
+    "why": "PostgreSQL, MySQL and Oracle raise an error when a scalar subquery yields more than one row. It is not silently treated as IN. (SQLite is lenient and takes the first row, which is why such bugs can hide in tests.) The UNKNOWN result happens when the subquery returns zero rows, which gives NULL.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0184",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why does this query fail?\n\n```sql\nSELECT id, name FROM staff\nUNION\nSELECT id FROM contractor;\n```",
+    "options": [
+      "The two SELECTs return different numbers of columns",
+      "UNION cannot combine tables with different names",
+      "UNION needs an ORDER BY clause at the end",
+      "UNION works only on tables with a primary key"
+    ],
+    "concept": "Set operations require the same number of columns with compatible types in every branch.",
+    "why": "The first query returns two columns and the second returns one, so UNION has nothing to pair `name` with. Different source tables are the normal case, ORDER BY is optional, and keys are irrelevant to set operations.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0185",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In MySQL, why does `SELECT * FROM (SELECT dept, COUNT(*) AS c FROM emp GROUP BY dept);` fail?",
+    "options": [
+      "A derived table in the FROM clause must have an alias",
+      "COUNT(*) cannot be used inside a subquery",
+      "A subquery in FROM cannot use GROUP BY",
+      "SELECT * is not allowed on a subquery"
+    ],
+    "concept": "A subquery in FROM is a derived table; MySQL and SQL Server require it to be named.",
+    "why": "Writing `... GROUP BY dept) AS t;` fixes it (PostgreSQL also required the alias before version 16). Aggregates, GROUP BY and SELECT * are all fine inside and around derived tables.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0186",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which statement about common table expressions (`WITH ... AS (...)`) is correct?",
+    "options": [
+      "A CTE can be referenced more than once in the query that follows it",
+      "A CTE is stored permanently like a view",
+      "A CTE can only be used inside a stored procedure",
+      "A CTE always runs faster than an equivalent subquery"
+    ],
+    "concept": "A CTE names a subquery for the duration of one statement, improving readability; WITH RECURSIVE adds recursion.",
+    "why": "Within its statement a CTE can be joined or referenced several times, which is one of its main uses. It disappears when the statement ends, unlike a view. It is ordinary SQL usable anywhere a SELECT is. Performance depends on the engine; it is often identical to the subquery and is not guaranteed to be faster.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0187",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "`customer` has ids 1, 2 and 3. `orders.customer_id` holds 1, 1, 2 and NULL. What does this return?\n\n```sql\nSELECT COUNT(*) FROM customer\nWHERE id NOT IN (SELECT customer_id FROM orders);\n```",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "concept": "If the NOT IN list contains a NULL, the condition can never be TRUE.",
+    "why": "For customer 3, `3 NOT IN (1, 1, 2, NULL)` means `3 <> 1 AND 3 <> 2 AND 3 <> NULL`, and the last term is UNKNOWN, so the whole condition is UNKNOWN and the row is dropped. Customers 1 and 2 fail anyway, so the count is 0, not the expected 1. `NOT EXISTS` returns 1 here. Verified in SQLite.",
+    "mistakes": [
+      "Using NOT IN over a column that can contain NULL."
+    ],
+    "companies": [
+      "service",
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0188",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Using this data:\n\n```sql\n-- emp(name, dept, salary)\n('Asha',  'IT',  60000)\n('Ravi',  'IT',  45000)\n('Meena', 'HR',  30000)\n('Kiran', 'HR',  52000)\n('Arjun', 'Ops', 40000)\n('Divya', 'IT',  70000)\n```\n\nWhich names does this query return?\n\n```sql\nSELECT e.name FROM emp e\nWHERE e.salary < (SELECT AVG(x.salary) FROM emp x\n                  WHERE x.dept = e.dept);\n```",
+    "options": [
+      "Ravi, Meena",
+      "Ravi, Meena, Arjun",
+      "Meena, Arjun",
+      "Ravi"
+    ],
+    "concept": "A correlated subquery is recomputed for each outer row, here giving that employee's own department average.",
+    "why": "IT's average is 58333, so Ravi (45000) is below it. HR's average is 41000, so Meena (30000) is below it. Arjun is alone in Ops and equals his own average, so he is not below it. Ravi, Meena, Arjun is what you get by comparing with the company-wide average (49500), i.e. ignoring the correlation. Verified in SQLite.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0189",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this query return?\n\n```sql\nSELECT name FROM emp e\nWHERE NOT EXISTS (SELECT 1 FROM emp x\n                  WHERE x.salary > e.salary);\n```",
+    "options": [
+      "The employee or employees with the highest salary",
+      "The employee or employees with the lowest salary",
+      "Every employee except the highest paid",
+      "No rows, because the subquery always finds a row"
+    ],
+    "concept": "NOT EXISTS with a correlated condition keeps rows for which no 'better' row exists.",
+    "why": "An employee is kept only if nobody earns more, which describes the top salary (all of them if tied). The lowest salary would need `x.salary < e.salary`. 'Everyone except the highest' is the EXISTS version. For the top earner the subquery finds no row, so the result is not empty.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0190",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Query A returns NULL, NULL, 1 and query B returns NULL, 1, 2. How many rows does `A UNION B` return?",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "2"
+    ],
+    "concept": "Set operations treat NULLs as duplicates of each other, unlike the = operator.",
+    "why": "UNION de-duplicates using 'not distinct' comparison, so all NULLs collapse into one row: NULL, 1, 2. 4 or 5 keep extra NULLs, and 2 drops NULL entirely. Verified in SQLite.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0191",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Query A returns 1, 1, 2 and query B returns 1, 1, 1, 3. What do `A INTERSECT B` and `A EXCEPT B` return?",
+    "options": [
+      "INTERSECT: 1. EXCEPT: 2",
+      "INTERSECT: 1, 1. EXCEPT: 2",
+      "INTERSECT: 1, 1. EXCEPT: 2, 3",
+      "INTERSECT: 1. EXCEPT: 2, 3"
+    ],
+    "concept": "INTERSECT and EXCEPT remove duplicates by default, like UNION; EXCEPT is not symmetric.",
+    "why": "The only common value is 1, returned once. EXCEPT keeps values of A missing from B: just 2 (3 belongs to B, so it would appear only in B EXCEPT A). Keeping 1 twice describes INTERSECT ALL, available in PostgreSQL. Verified in SQLite.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0192",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this query return?\n\n```sql\nWITH RECURSIVE n(x) AS (\n  SELECT 1\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 5\n)\nSELECT SUM(x) FROM n;\n```",
+    "options": [
+      "15",
+      "10",
+      "21",
+      "5"
+    ],
+    "concept": "A recursive CTE starts from the anchor row and repeatedly applies the recursive part until it returns no new rows.",
+    "why": "The anchor gives 1, then 2, 3, 4 and 5 are generated; at x = 5 the WHERE stops the recursion. 1 + 2 + 3 + 4 + 5 = 15. 10 stops at 4, 21 continues to 6, and 5 is the count or the last value. Verified in SQLite; PostgreSQL and MySQL 8 give the same.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0193",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "No employee works in 'Finance'. How many of the 6 rows in `emp` does this return?\n\n```sql\nSELECT name FROM emp\nWHERE salary > ALL (SELECT salary FROM emp WHERE dept = 'Finance');\n```",
+    "options": [
+      "All 6",
+      "None",
+      "Only the highest paid",
+      "It raises an error for an empty subquery"
+    ],
+    "concept": "`> ALL` over an empty set is TRUE (vacuously); `> ANY` over an empty set is FALSE.",
+    "why": "ALL asks whether the comparison holds for every value in the set, and with no values that is vacuously true, so every row qualifies. This surprises people who read `> ALL` as `> MAX`: MAX of an empty set is NULL, and `salary > (SELECT MAX(...))` would return no rows. An empty subquery is not an error.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0194",
+    "subtopic": "Subqueries & Set Operations",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "`takes(student_id, course_id)` and `course(id)`. Which query finds students who have taken every course?",
+    "options": [
+      "SELECT DISTINCT t.student_id FROM takes t WHERE NOT EXISTS (SELECT 1 FROM course c WHERE NOT EXISTS (SELECT 1 FROM takes t2 WHERE t2.student_id = t.student_id AND t2.course_id = c.id));",
+      "SELECT student_id FROM takes WHERE course_id = ALL (SELECT id FROM course);",
+      "SELECT DISTINCT student_id FROM takes WHERE course_id IN (SELECT id FROM course);",
+      "SELECT student_id FROM takes GROUP BY student_id HAVING COUNT(*) > 1;"
+    ],
+    "concept": "Relational division ('for all') is written in SQL as a double NOT EXISTS, or as a GROUP BY with a count comparison.",
+    "why": "The double negation reads: keep a student for whom there is no course they have not taken. `course_id = ALL (...)` asks whether one row's course equals every course at once, true only when there is a single course. IN finds students who took at least one course. COUNT(*) > 1 tests 'more than one course'. The other correct form is `GROUP BY student_id HAVING COUNT(DISTINCT course_id) = (SELECT COUNT(*) FROM course)`.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0195",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a (non-materialized) view?",
+    "options": [
+      "A stored SELECT query that behaves like a virtual table and stores no rows itself",
+      "A copy of a table's rows kept in memory for faster reads",
+      "A read-only backup of a table taken at a point in time",
+      "An index that covers all columns of a table"
+    ],
+    "concept": "A view is a named query; querying it re-runs the query against the base tables.",
+    "why": "A view stores only its definition, so it always reflects current base data. An in-memory or point-in-time copy describes caching, snapshots or a materialized view. A view is not an index.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0196",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is a trigger?",
+    "options": [
+      "Code that runs automatically when an INSERT, UPDATE or DELETE happens on a table",
+      "A procedure that a user must call explicitly with CALL",
+      "A constraint that checks a condition only at COMMIT",
+      "A scheduled job that runs at fixed times"
+    ],
+    "concept": "A trigger is event-driven: the event, its timing (BEFORE, AFTER, INSTEAD OF) and its action are defined on a table or view.",
+    "why": "Triggers fire on data-change events without being called. Procedures are called explicitly. A deferred constraint is checked at COMMIT but is a constraint, not code. Time-based jobs are handled by schedulers such as cron or MySQL events.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0197",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In MySQL and PostgreSQL, which statement runs a stored procedure named `close_month`?",
+    "options": [
+      "CALL close_month();",
+      "RUN close_month();",
+      "EXECUTE PROCEDURE close_month;",
+      "SELECT * FROM close_month;"
+    ],
+    "concept": "Stored procedures are invoked with CALL in MySQL and PostgreSQL (11+); SQL Server uses EXEC.",
+    "why": "CALL is the standard SQL statement for procedures. RUN is not an SQL statement. EXECUTE PROCEDURE appears in PostgreSQL's older CREATE TRIGGER syntax, not as a way to call a procedure. Selecting from a name treats it as a table or view.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0198",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How does a materialized view differ from a regular view?",
+    "options": [
+      "It stores the query result physically and must be refreshed to pick up changes",
+      "It stores only the query text and re-runs it on every read",
+      "It can be queried but never indexed",
+      "It always reflects base-table changes instantly"
+    ],
+    "concept": "Materialized views trade freshness for read speed by storing the result.",
+    "why": "A materialized view keeps result rows on disk, so reads are fast but data can be stale until `REFRESH MATERIALIZED VIEW` (PostgreSQL) or a scheduled refresh. Storing only the query text describes a regular view. Materialized views can usually be indexed, and instant reflection of changes is the regular view's property.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0199",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which view can NOT be updated with a plain UPDATE statement in standard SQL, PostgreSQL or MySQL?",
+    "options": [
+      "CREATE VIEW v AS SELECT dept_id, COUNT(*) AS n FROM emp GROUP BY dept_id;",
+      "CREATE VIEW v AS SELECT id, name FROM emp;",
+      "CREATE VIEW v AS SELECT id, name, salary FROM emp WHERE salary > 50000;",
+      "CREATE VIEW v AS SELECT id, name FROM emp WHERE dept_id = 2;"
+    ],
+    "concept": "A view is updatable when each view row maps back to exactly one base-table row.",
+    "why": "A row of the GROUP BY view summarises many emp rows, so there is no single row to change when you update n. The other three select columns from one table with at most a WHERE filter, so each view row is a base row and updates pass through.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0200",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`CREATE VIEW it_staff AS SELECT id, name, dept_id FROM emp WHERE dept_id = 2 WITH CHECK OPTION;` What happens with `INSERT INTO it_staff VALUES (9, 'Nikhil', 3);`?",
+    "options": [
+      "It is rejected, because the new row would not be visible through the view",
+      "It inserts the row into emp, where it is invisible through the view",
+      "It inserts the row with dept_id changed to 2",
+      "It fails, because views never accept INSERT"
+    ],
+    "concept": "WITH CHECK OPTION makes inserts and updates through a view obey the view's WHERE clause.",
+    "why": "The row has dept_id 3, which fails `dept_id = 2`, so the check option rejects it. Without the option, the row would be inserted into emp and simply not appear in the view. The engine never rewrites your values, and simple single-table views do accept INSERT.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0201",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which is a typical difference between a stored function and a stored procedure?",
+    "options": [
+      "A function returns a value and can be used inside a SELECT; a procedure is invoked on its own with CALL",
+      "A procedure must return exactly one value; a function returns nothing",
+      "Only procedures can accept input parameters",
+      "Functions are stored in the database; procedures are stored in the application"
+    ],
+    "concept": "User-defined functions are expressions; procedures are statements.",
+    "why": "Because it returns a value, a function can appear in SELECT or WHERE (`SELECT tax(salary) FROM emp`). Procedures may return nothing or several OUT parameters and are run with CALL/EXEC. Both take parameters, and both are stored in the database.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0202",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Inside a row-level `BEFORE INSERT` trigger, which row values can the trigger read?",
+    "options": [
+      "Only NEW, the row being inserted",
+      "Only OLD, the previous row",
+      "Both OLD and NEW",
+      "Neither; insert triggers can't read row values"
+    ],
+    "concept": "INSERT triggers see NEW, DELETE triggers see OLD, UPDATE triggers see both.",
+    "why": "An inserted row has no previous version, so only NEW exists, and a BEFORE trigger can even change NEW's values. OLD belongs to DELETE and UPDATE triggers. Row-level triggers always have access to the row values.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0203",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Emails must always be stored in lowercase, even when an application inserts 'Ravi@Mail.com'. Which trigger fits best?",
+    "options": [
+      "A row-level BEFORE INSERT OR UPDATE trigger that sets NEW.email = LOWER(NEW.email)",
+      "An AFTER INSERT statement-level trigger that reads OLD.email",
+      "An INSTEAD OF trigger on the base table",
+      "A statement-level BEFORE DELETE trigger"
+    ],
+    "concept": "BEFORE row-level triggers can validate or modify the incoming row before it is written.",
+    "why": "Changing NEW in a BEFORE row trigger rewrites the value before it is stored, with no second write. An AFTER statement-level trigger has no OLD row for an insert and can't modify the stored row directly. INSTEAD OF triggers are for views in most engines. A DELETE trigger doesn't fire on inserts.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0204",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An `UPDATE` statement changes 50 rows of `orders`. How many times do a row-level (`FOR EACH ROW`) and a statement-level (`FOR EACH STATEMENT`) AFTER UPDATE trigger fire?",
+    "options": [
+      "Row-level 50 times; statement-level once",
+      "Both fire 50 times",
+      "Both fire once",
+      "Row-level once; statement-level 50 times"
+    ],
+    "concept": "Row-level triggers fire once per affected row; statement-level triggers fire once per statement.",
+    "why": "Each of the 50 changed rows fires the row-level trigger, which can see OLD and NEW for that row. The statement-level trigger fires once for the whole UPDATE, and in PostgreSQL even when zero rows are affected. The other options merge or swap these.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0205",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A regular view `v_sales` and a materialized view `mv_sales` are built from the same query. A new row is inserted into the base table and committed. What does each show immediately afterwards?",
+    "options": [
+      "v_sales includes the row; mv_sales doesn't until it is refreshed",
+      "Both include the row",
+      "Neither includes the row until both are refreshed",
+      "mv_sales includes the row; v_sales doesn't until it is recompiled"
+    ],
+    "concept": "A regular view re-runs its query on every read; a materialized view returns its last stored result.",
+    "why": "Querying v_sales runs the query against the current base table, so the row shows up. mv_sales returns rows saved at its last refresh (unless the engine supports automatic incremental refresh), so it is stale. Regular views never need refreshing or recompiling to see data changes.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0206",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What are INSTEAD OF triggers mainly used for?",
+    "options": [
+      "Making views that join several tables accept INSERT, UPDATE or DELETE",
+      "Replacing a table's primary key when it changes",
+      "Running code instead of a COMMIT",
+      "Logging changes after they have been written"
+    ],
+    "concept": "An INSTEAD OF trigger replaces the triggering statement with the trigger's own logic.",
+    "why": "A view over a join is not updatable by itself, so an INSTEAD OF trigger receives the attempted change and writes the right rows to each base table. It has nothing to do with key replacement or COMMIT, and logging after a write is the job of AFTER triggers.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0207",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "`acct` holds (1, 100), (2, 200), (3, 300) as (id, bal). This SQLite trigger exists:\n\n```sql\nCREATE TRIGGER tr AFTER UPDATE OF bal ON acct\nFOR EACH ROW WHEN OLD.bal <> NEW.bal\nBEGIN\n  INSERT INTO audit VALUES (OLD.id, OLD.bal, NEW.bal);\nEND;\n```\n\nHow many rows are added to `audit` by `UPDATE acct SET bal = 200;`?",
+    "options": [
+      "2",
+      "3",
+      "1",
+      "0"
+    ],
+    "concept": "A row-level trigger fires for every row the UPDATE touches, and its WHEN condition filters which firings run the body.",
+    "why": "All three rows are updated, but account 2 already had 200, so OLD.bal <> NEW.bal is FALSE for it. Accounts 1 and 3 change value and are audited: 2 rows. 3 ignores the WHEN clause, and 1 or 0 misread which rows changed. Verified in SQLite.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0208",
+    "subtopic": "Views, Procedures & Triggers",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "In PostgreSQL or MySQL, `CREATE VIEW v AS SELECT * FROM emp;` is created. Later `ALTER TABLE emp ADD COLUMN pan VARCHAR(10);` runs. What does `SELECT * FROM v;` return?",
+    "options": [
+      "The original columns only; the view's * was expanded when it was created",
+      "All columns, including pan, because * is re-expanded on each query",
+      "An error until the view is recreated",
+      "Only the new column pan"
+    ],
+    "concept": "When a view is created, `*` is expanded into a fixed column list stored with the view.",
+    "why": "PostgreSQL and MySQL store the view with the column list that existed at creation, so pan does not appear until the view is recreated. Adding a column to the base table doesn't break the view, so there is no error. (SQLite stores the view's SQL text and re-expands it, a difference worth knowing.) Listing columns explicitly avoids the surprise.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]

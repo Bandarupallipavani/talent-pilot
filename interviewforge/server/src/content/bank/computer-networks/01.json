@@ -1,0 +1,958 @@
+[
+  {
+    "id": "computer-networks-0001",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How many dedicated point-to-point links are needed to connect 6 devices in a full mesh topology?",
+    "options": [
+      "15",
+      "30",
+      "6",
+      "36"
+    ],
+    "concept": "A full mesh connects every pair of devices directly, so the link count is the number of pairs: n(n-1)/2.",
+    "why": "With n = 6 there are 6 x 5 / 2 = 15 pairs, so 15 links. 30 is n(n-1), which counts each link from both ends. 6 is the device count and 36 is n squared; neither counts pairs.",
+    "mistakes": [
+      "Forgetting to divide n(n-1) by 2 for duplex links."
+    ],
+    "follow": [
+      "How many I/O ports does each device need in that mesh?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0002",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In a full mesh of 10 computers, how many network ports (interfaces) must each computer have?",
+    "options": [
+      "9",
+      "10",
+      "45",
+      "90"
+    ],
+    "concept": "In a full mesh every device links directly to every other device, so it needs one port per other device: n-1.",
+    "why": "Each of the 10 computers connects to the other 9, so it needs 9 ports. 45 is the total number of links in the mesh, 90 is n(n-1) (ports summed over all devices) and 10 wrongly counts a link to itself.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0003",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In which topology does the failure of one central device disconnect every node from every other node, even though each node's own cable is fine?",
+    "options": [
+      "Star",
+      "Full mesh",
+      "Ring with dual links",
+      "Point-to-point"
+    ],
+    "concept": "In a star topology all traffic passes through the central hub or switch, which makes it a single point of failure.",
+    "why": "Star: nodes talk only through the centre, so losing it isolates everyone. A full mesh has direct links between every pair, a dual ring can route the other way around a fault, and a point-to-point link has no central device at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0004",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A cut in the single shared backbone cable stops communication across the whole segment. Which topology is this?",
+    "options": [
+      "Bus",
+      "Star",
+      "Mesh",
+      "Tree"
+    ],
+    "concept": "A bus topology has every device tapping one shared cable, so the cable itself is the single point of failure.",
+    "why": "Bus: one backbone carries everyone's signals, so a break (or a missing terminator) brings the segment down. In a star a cable cut affects only that one node; a mesh has alternate paths; a tree is a hierarchy of stars where a cut isolates only one branch.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0005",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Two walkie-talkies can both transmit, but only one can talk at a time. What is this transmission mode called?",
+    "options": [
+      "Half duplex",
+      "Full duplex",
+      "Simplex",
+      "Multiplex"
+    ],
+    "concept": "Half duplex allows data in both directions, but not at the same time.",
+    "why": "Walkie-talkies take turns, which is half duplex. Full duplex (a phone call) allows both directions at once; simplex is one direction only (TV broadcast); multiplexing is about sharing a link among several signals, not about direction.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0006",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which of these is an example of simplex communication?",
+    "options": [
+      "A radio station broadcasting to listeners",
+      "A telephone call",
+      "A walkie-talkie conversation",
+      "A switched Ethernet link"
+    ],
+    "concept": "Simplex communication flows in one direction only; the receiver can never send back on the same channel.",
+    "why": "Broadcast radio only sends from station to listeners: simplex. A phone call and switched Ethernet are full duplex, and walkie-talkies are half duplex.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0007",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement correctly describes circuit switching compared with packet switching?",
+    "options": [
+      "A path and its bandwidth are reserved for the whole session, even when no data flows",
+      "Each packet is routed independently and may take a different path",
+      "Links are shared on demand, so delay varies with the traffic load",
+      "Data is split into packets that are stored and forwarded at each router"
+    ],
+    "concept": "Circuit switching sets up a dedicated end-to-end path before transfer and holds its resources for the whole session.",
+    "why": "Reserved resources are the defining feature of circuit switching (the classic telephone network): guaranteed rate but wasted capacity during silence. Independent routing, on-demand sharing with variable delay and store-and-forward of packets all describe packet switching.",
+    "follow": [
+      "Why is packet switching more efficient for bursty data traffic?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0008",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In a virtual-circuit packet-switched network, how do the packets of one connection travel?",
+    "options": [
+      "They all follow one path that was set up before data transfer began",
+      "Each one is routed independently using its full destination address",
+      "They use a dedicated physical circuit with reserved bandwidth",
+      "They are flooded on every link so at least one copy arrives"
+    ],
+    "concept": "Virtual-circuit networks set up a path first; packets then carry a short circuit identifier and follow that path in order.",
+    "why": "A virtual circuit fixes the route at setup time, so all packets follow it. Independent routing with full addresses is the datagram approach (like IP). Reserved physical bandwidth describes circuit switching, and flooding is a routing technique, not how a virtual circuit works.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0009",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which transmission medium is immune to electromagnetic interference because it carries light rather than electrical signals?",
+    "options": [
+      "Optical fibre",
+      "Unshielded twisted pair",
+      "Coaxial cable",
+      "Shielded twisted pair"
+    ],
+    "concept": "Optical fibre carries light using total internal reflection, so electrical noise does not affect it.",
+    "why": "Fibre is immune to EMI and also offers very high bandwidth over long distances. Twisted pair and coaxial cable carry electrical signals; shielding and twisting reduce interference but cannot eliminate it.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0010",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A noiseless channel has a bandwidth of 4 kHz and uses 8 signal levels. What is its maximum bit rate according to Nyquist?",
+    "options": [
+      "24 kbps",
+      "32 kbps",
+      "12 kbps",
+      "64 kbps"
+    ],
+    "concept": "Nyquist's theorem for a noiseless channel: maximum bit rate = 2 x B x log2(L).",
+    "why": "2 x 4000 x log2(8) = 2 x 4000 x 3 = 24,000 bps. 32 kbps multiplies by L instead of log2(L) and drops the factor 2 (4000 x 8); 12 kbps forgets the factor 2; 64 kbps multiplies 2 x 4000 x 8.",
+    "mistakes": [
+      "Multiplying by the number of levels instead of log2 of it."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0011",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A channel has a bandwidth of 1 MHz and a signal-to-noise ratio of 63 (as a plain ratio). What is its Shannon capacity?",
+    "options": [
+      "6 Mbps",
+      "63 Mbps",
+      "2 Mbps",
+      "12 Mbps"
+    ],
+    "concept": "Shannon capacity for a noisy channel is C = B x log2(1 + SNR), with SNR as a ratio.",
+    "why": "C = 10^6 x log2(64) = 6 x 10^6 bps = 6 Mbps. 63 Mbps multiplies by the SNR itself; 12 Mbps wrongly applies the Nyquist factor of 2; 2 Mbps is just 2B.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0012",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A link has a bandwidth of 2 MHz and an SNR of 20 dB. Approximately what is its Shannon capacity?",
+    "options": [
+      "13.3 Mbps",
+      "40 Mbps",
+      "8.8 Mbps",
+      "6.7 Mbps"
+    ],
+    "concept": "Shannon's formula needs SNR as a ratio, so decibels are converted first: SNR = 10^(dB/10).",
+    "why": "20 dB means SNR = 100, so C = 2 x 10^6 x log2(101), about 13.3 Mbps. 40 Mbps multiplies bandwidth by the dB value; 8.8 Mbps uses SNR = 20 directly (log2 21); 6.7 Mbps uses 1 MHz instead of 2 MHz.",
+    "mistakes": [
+      "Plugging the dB value straight into log2(1 + SNR)."
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0013",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "You need to send 30 kbps over a noiseless channel with 5 kHz bandwidth. What is the minimum number of signal levels required (Nyquist)?",
+    "options": [
+      "8",
+      "3",
+      "6",
+      "16"
+    ],
+    "concept": "Rearranging Nyquist: log2(L) = bit rate / (2 x B).",
+    "why": "log2(L) = 30000 / (2 x 5000) = 3, so L = 2^3 = 8 levels. 3 is log2(L), not L; 6 comes from forgetting the factor 2 in the denominator (30000/5000); 16 levels would give 40 kbps, more than needed.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0014",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Classic 10 Mbps Ethernet used Manchester encoding. What signal (baud) rate does that require on the wire?",
+    "options": [
+      "20 Mbaud",
+      "10 Mbaud",
+      "5 Mbaud",
+      "40 Mbaud"
+    ],
+    "concept": "Manchester encoding places a transition in the middle of every bit, so each bit needs two signal elements.",
+    "why": "Two signal elements per bit means the baud rate is twice the bit rate: 20 Mbaud for 10 Mbps. 10 Mbaud would be NRZ (one element per bit); 5 and 40 Mbaud have no basis in the scheme.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0015",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the main advantage of Manchester encoding over plain NRZ encoding?",
+    "options": [
+      "Every bit has a transition, so the receiver can recover the sender's clock",
+      "It halves the bandwidth needed for a given bit rate",
+      "It corrects single-bit errors without retransmission",
+      "It carries two bits in each signal element"
+    ],
+    "concept": "Manchester is self-clocking: the guaranteed mid-bit transition keeps the receiver synchronised even during long runs of 0s or 1s.",
+    "why": "Self-synchronisation is the point. It actually doubles the bandwidth needed (two signal elements per bit), it has no error-correcting ability, and multi-level schemes (not Manchester) carry several bits per element.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0016",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does a repeater do in a network?",
+    "options": [
+      "Regenerates a weakened signal so it can travel farther",
+      "Forwards frames only to the port of the destination MAC",
+      "Chooses the best path between two IP networks",
+      "Translates between two different protocol stacks"
+    ],
+    "concept": "A repeater is a physical-layer device that receives a signal, regenerates it bit by bit and retransmits it to extend the cable length.",
+    "why": "Repeaters regenerate signals and know nothing about addresses. Forwarding by MAC is a switch or bridge, path selection between IP networks is a router, and translating protocol stacks is a gateway.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0017",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A network connects the offices of one organisation across a single city. Which category best fits it?",
+    "options": [
+      "MAN",
+      "LAN",
+      "PAN",
+      "WAN spanning countries"
+    ],
+    "concept": "Networks are classified by geographic span: PAN (a person), LAN (building or campus), MAN (a city), WAN (country or world).",
+    "why": "A city-wide network is a metropolitan area network. A LAN covers a building or campus, a PAN covers a few metres around one person, and a WAN covers much larger areas such as countries.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0018",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A 100 Mbps Ethernet link carries file transfers that achieve only 62 Mbps of useful data. What does the 62 Mbps figure describe?",
+    "options": [
+      "Throughput",
+      "Bandwidth",
+      "Propagation speed",
+      "Baud rate"
+    ],
+    "concept": "Bandwidth is the link's raw capacity; throughput is the rate of data actually delivered, which overheads and congestion reduce.",
+    "why": "62 Mbps is what is really achieved: throughput. The 100 Mbps rating is the bandwidth. Propagation speed is how fast a signal travels through the medium (metres per second), and baud rate counts signal changes per second.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0019",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why do collisions not occur in a token ring network?",
+    "options": [
+      "Only the station holding the token is allowed to transmit",
+      "Every station has its own dedicated cable to the destination",
+      "Stations listen to the medium before transmitting",
+      "Frames are sent only in fixed time slots assigned by a hub"
+    ],
+    "concept": "Token passing is a controlled-access method: a special frame (token) circulates, and only its holder may send.",
+    "why": "Because transmission rights are passed around explicitly, two stations never send at once. Dedicated cables describe a mesh; listening first is carrier sensing (CSMA), which reduces but does not prevent collisions; fixed time slots describe TDMA.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0020",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which topology is best described as a hierarchy of star networks connected to a central root?",
+    "options": [
+      "Tree",
+      "Ring",
+      "Bus",
+      "Full mesh"
+    ],
+    "concept": "A tree (hierarchical) topology connects groups of star-wired devices to higher-level switches up to a root.",
+    "why": "Tree topology combines stars in levels, as in a campus with building switches connected to a core switch. A ring is a closed loop, a bus is one shared cable and a full mesh links every pair directly.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0021",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A modem sends 1000 signal elements per second, and each element can take one of 16 distinct levels. What is its bit rate?",
+    "options": [
+      "4000 bps",
+      "16000 bps",
+      "1000 bps",
+      "2000 bps"
+    ],
+    "concept": "Each signal element carries log2(L) bits, so bit rate = baud rate x log2(L).",
+    "why": "log2(16) = 4 bits per element, so 1000 x 4 = 4000 bps. 16000 multiplies by the number of levels rather than its log; 1000 bps assumes one bit per element; 2000 bps applies a Nyquist-style factor of 2 that does not belong here.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0022",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why are the wires in a twisted-pair cable twisted around each other?",
+    "options": [
+      "To cancel interference and reduce crosstalk between pairs",
+      "To increase the speed at which the signal propagates",
+      "To let one pair carry light as well as electricity",
+      "To make the cable stronger against physical damage"
+    ],
+    "concept": "Twisting makes noise affect both wires of a pair almost equally, so it cancels out when the receiver takes the difference.",
+    "why": "Twisting cancels electromagnetic interference and crosstalk. It does not change propagation speed in any useful way, twisted pair carries no light, and mechanical strength comes from the jacket, not the twists.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0023",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A 1,000,000-bit file goes from host A to host B over three 1 Mbps links in series (two store-and-forward routers between them). Ignore propagation, queuing and header overhead. How long does the transfer take if the file is split into 10 packets of 100,000 bits instead of being sent as one packet?",
+    "options": [
+      "1.2 s",
+      "3.0 s",
+      "1.0 s",
+      "0.3 s"
+    ],
+    "concept": "Store-and-forward means each router must receive a whole packet before sending it on; smaller packets let the links work in parallel (pipelining).",
+    "why": "Each packet takes 0.1 s per link. The first packet reaches B after 3 x 0.1 = 0.3 s and the other 9 arrive one every 0.1 s, finishing at 0.3 + 0.9 = 1.2 s. 3.0 s is the time for one large packet (3 x 1 s). 1.0 s ignores the store-and-forward delay at the routers, and 0.3 s is only the first packet's arrival.",
+    "follow": [
+      "Why can't you make packets arbitrarily small to reduce the delay further?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0024",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A channel of 1 MHz bandwidth has an SNR of 63. An engineer picks a bit rate of 4 Mbps, safely below the Shannon limit. Using Nyquist, how many signal levels are needed to reach 4 Mbps?",
+    "options": [
+      "4",
+      "2",
+      "8",
+      "16"
+    ],
+    "concept": "Shannon gives the upper limit for a noisy channel; Nyquist then tells you how many levels a chosen rate needs.",
+    "why": "Shannon limit = 10^6 x log2(64) = 6 Mbps, so 4 Mbps is allowed. Nyquist: 4 x 10^6 = 2 x 10^6 x log2(L), so log2(L) = 2 and L = 4. Two levels give only 2 Mbps; 8 levels would need 6 Mbps (at the limit); 16 levels would need 8 Mbps, beyond what the noise allows.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0025",
+    "subtopic": "Network Basics & Physical Layer",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which of these is an unguided (wireless) transmission medium?",
+    "options": [
+      "Microwave",
+      "Coaxial cable",
+      "Twisted pair",
+      "Optical fibre"
+    ],
+    "concept": "Guided media confine the signal to a physical path (cables, fibre); unguided media radiate through air or space.",
+    "why": "Microwave (like radio and infrared) travels through the air, so it is unguided. Coaxial cable, twisted pair and optical fibre all guide the signal along a physical conductor or fibre.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0026",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which OSI layer is responsible for process-to-process delivery, using port numbers to reach the right application?",
+    "options": [
+      "Transport layer",
+      "Network layer",
+      "Data link layer",
+      "Session layer"
+    ],
+    "concept": "The transport layer delivers data between processes, using port numbers to multiplex and demultiplex applications on a host.",
+    "why": "Port numbers live in TCP and UDP headers at the transport layer. The network layer delivers host to host using IP addresses, the data link layer delivers node to node on one link, and the session layer manages dialogues but does not address processes.",
+    "tip": "Pair the three delivery scopes: hop-to-hop (data link), host-to-host (network), process-to-process (transport).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0027",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the protocol data unit (PDU) at the OSI data link layer called?",
+    "options": [
+      "Frame",
+      "Packet",
+      "Segment",
+      "Bit"
+    ],
+    "concept": "Each layer has its own name for the unit of data it handles: bits, frames, packets, segments, data.",
+    "why": "The data link layer handles frames. Packets belong to the network layer, segments to the transport layer (TCP), and bits to the physical layer.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0028",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which OSI layer is responsible for data translation, encryption and compression?",
+    "options": [
+      "Presentation layer",
+      "Application layer",
+      "Session layer",
+      "Transport layer"
+    ],
+    "concept": "The presentation layer deals with the representation of data: format translation, encryption and compression.",
+    "why": "Encryption, compression and character-set translation are textbook presentation-layer jobs. The application layer offers services to programs, the session layer manages dialogues, and the transport layer handles end-to-end delivery.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0029",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A long file transfer inserts checkpoints so that, after a failure, it can resume from the last checkpoint instead of starting over. Which OSI layer provides this?",
+    "options": [
+      "Session layer",
+      "Transport layer",
+      "Presentation layer",
+      "Network layer"
+    ],
+    "concept": "The session layer provides dialog control and synchronisation: it inserts checkpoints into a data stream so a session can resume.",
+    "why": "Synchronisation points are a session-layer service. The transport layer retransmits lost segments but has no notion of application checkpoints; the presentation layer formats data; the network layer routes packets.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0030",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "At which OSI layer does a standard (unmanaged) Ethernet switch operate?",
+    "options": [
+      "Data link layer",
+      "Network layer",
+      "Physical layer",
+      "Transport layer"
+    ],
+    "concept": "A switch forwards frames based on destination MAC addresses, which are data link layer (layer 2) addresses.",
+    "why": "Switches read MAC addresses in frame headers, so they are layer 2 devices. Routers work at the network layer with IP addresses; hubs and repeaters work at the physical layer; transport-layer decisions use ports. (Layer 3 switches exist but are a separate product with routing built in.)",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0031",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which device operates only at the physical layer, repeating incoming bits out of every other port?",
+    "options": [
+      "Hub",
+      "Switch",
+      "Router",
+      "Bridge"
+    ],
+    "concept": "A hub is a multi-port repeater: it has no knowledge of addresses and simply regenerates bits to all ports.",
+    "why": "Hubs work purely at layer 1. Switches and bridges read MAC addresses (layer 2), and routers read IP addresses (layer 3).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0032",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The application layer of the four-layer TCP/IP model corresponds to which OSI layers?",
+    "options": [
+      "Session, presentation and application",
+      "Application only",
+      "Transport, session and application",
+      "Presentation and application only"
+    ],
+    "concept": "TCP/IP has no separate session or presentation layers; their functions are handled by applications or libraries in the application layer.",
+    "why": "The TCP/IP application layer covers OSI layers 5, 6 and 7. Transport is a separate layer in both models, so it is not included; leaving out the session layer is a common slip.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0033",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "As application data moves down the stack on the sending host, which order of PDUs is correct?",
+    "options": [
+      "Data, segment, packet, frame, bits",
+      "Data, packet, segment, frame, bits",
+      "Data, frame, packet, segment, bits",
+      "Data, segment, frame, packet, bits"
+    ],
+    "concept": "Encapsulation: transport wraps data into segments, the network layer into packets, the data link layer into frames, and the physical layer sends bits.",
+    "why": "Going down: transport (segment), network (packet), data link (frame), physical (bits). The other orders swap layers: packets are not inside segments, and frames are the outermost wrapper before bits.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0034",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which layer typically adds both a header and a trailer to the data it receives from the layer above?",
+    "options": [
+      "Data link layer",
+      "Network layer",
+      "Transport layer",
+      "Application layer"
+    ],
+    "concept": "Most layers add only a header, but the data link layer also appends a trailer that holds the error-detection code.",
+    "why": "Ethernet adds a header (MAC addresses, EtherType) and a trailer (the FCS containing a CRC-32). IP and TCP/UDP add only headers, and the application layer formats its own data.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0035",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A packet travels from host A, through three routers, to server B with no NAT. Which fields are rewritten at every hop?",
+    "options": [
+      "The source and destination MAC addresses",
+      "The source and destination IP addresses",
+      "The source and destination port numbers",
+      "The TCP sequence and acknowledgement numbers"
+    ],
+    "concept": "Layer 2 addresses identify the current link only, so each router builds a new frame; layer 3 addresses identify the end hosts and stay fixed.",
+    "why": "Each router strips the old frame and creates a new one with its own MAC as source and the next hop's MAC as destination. IP addresses stay the same end to end (without NAT), and ports and TCP numbers are end-to-end transport fields that routers do not touch. (Routers do change TTL and the header checksum.)",
+    "follow": [
+      "What does NAT change in addition?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0036",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which type of address is used by the transport layer to identify an application on a host?",
+    "options": [
+      "Port number",
+      "MAC address",
+      "IP address",
+      "URL"
+    ],
+    "concept": "Transport protocols use 16-bit port numbers to deliver data to the right process.",
+    "why": "Ports identify applications (80 for HTTP, 22 for SSH). MAC addresses are link-layer, IP addresses are network-layer, and a URL is an application-level name that gets resolved to an address and port.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0037",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which OSI layer is responsible for node-to-node (hop-to-hop) delivery of data across a single link?",
+    "options": [
+      "Data link layer",
+      "Network layer",
+      "Transport layer",
+      "Physical layer"
+    ],
+    "concept": "The data link layer moves frames between two directly connected nodes; the network layer chains these hops into an end-to-end path.",
+    "why": "Node-to-node delivery on one link is the data link layer's job. The network layer is host-to-host across many links, the transport layer is process-to-process, and the physical layer moves raw bits without frames or addresses.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0038",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which protocol is correctly matched with its layer?",
+    "options": [
+      "ICMP: network layer",
+      "UDP: network layer",
+      "Ethernet: transport layer",
+      "HTTP: session layer"
+    ],
+    "concept": "Knowing where common protocols sit is a frequent test item: ICMP and IP at the network layer, TCP and UDP at transport, HTTP at application, Ethernet at data link.",
+    "why": "ICMP is carried inside IP and serves the network layer (error and diagnostic messages). UDP is a transport protocol, Ethernet is data link, and HTTP is an application-layer protocol.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0039",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "DNS messages are carried over UDP. To which layer does DNS itself belong?",
+    "options": [
+      "Application layer",
+      "Transport layer",
+      "Network layer",
+      "Presentation layer"
+    ],
+    "concept": "A protocol's layer is defined by the service it provides, not by what it runs on top of. DNS is a service used by applications.",
+    "why": "DNS is an application-layer protocol that uses UDP (and TCP) as its transport. Running over UDP is exactly what makes it application layer, not transport. It neither routes packets nor transforms data formats.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0040",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "When a router receives an Ethernet frame to forward, how far up the protocol stack does it normally process it?",
+    "options": [
+      "Up to the network layer, to read the IP header",
+      "Up to the transport layer, to read the port numbers",
+      "Only the physical layer, to regenerate bits",
+      "Only the data link layer, to read the MAC address"
+    ],
+    "concept": "A router is a layer 3 device: it removes the frame, examines the IP header to choose the next hop, then builds a new frame.",
+    "why": "Routers decapsulate to the IP header and stop there. Reading port numbers is what firewalls and NAT devices add on top. Regenerating bits is a repeater's job, and forwarding by MAC alone is a switch's job.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0041",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which statement about the OSI and TCP/IP models is accurate?",
+    "options": [
+      "OSI was defined as a reference model first; TCP/IP grew out of protocols already in use",
+      "TCP/IP has seven layers and OSI has four",
+      "The OSI model is what the Internet's protocols actually implement layer for layer",
+      "TCP/IP defines separate session and presentation layers"
+    ],
+    "concept": "OSI is a general reference model designed before its protocols; TCP/IP was described after its protocols were working, which is why it is simpler and widely deployed.",
+    "why": "That historical difference is the standard comparison. The layer counts are reversed in the second option, the Internet runs TCP/IP rather than OSI protocols, and TCP/IP folds session and presentation into its application layer.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0042",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "In the OSI model, flow control and error control are each provided at which two layers?",
+    "options": [
+      "Data link and transport",
+      "Network and session",
+      "Physical and data link",
+      "Transport and application"
+    ],
+    "concept": "Both the data link layer (per link) and the transport layer (end to end) can provide flow and error control.",
+    "why": "Data link protocols control flow and errors on one hop (sliding window, CRC); TCP does it end to end across the whole path. The physical layer has no frames to retransmit, the network layer (IP) is best effort, and session and application layers do not perform these functions in the model.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0043",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An application sends a 1000-byte message. TCP adds a 20-byte header, IP adds a 20-byte header, and Ethernet adds a 14-byte header and a 4-byte trailer. Ignoring the preamble, what fraction of the bytes on the wire is protocol overhead?",
+    "options": [
+      "About 5.5%",
+      "About 5.8%",
+      "About 4.0%",
+      "About 1.7%"
+    ],
+    "concept": "Overhead is all header and trailer bytes divided by the total bytes actually transmitted.",
+    "why": "Overhead = 20 + 20 + 14 + 4 = 58 bytes; total = 1058, so 58 / 1058 = 5.5%. 5.8% divides by the 1000-byte payload instead of the total; 4.0% forgets the Ethernet header and trailer; 1.7% counts only the Ethernet overhead.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0044",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A protocol stack has n layers, and each layer adds an h-byte header to the message it receives. An application sends M-byte messages. What fraction of the network bandwidth is spent on headers?",
+    "options": [
+      "nh / (M + nh)",
+      "h / (M + h)",
+      "nh / M",
+      "(n - 1)h / (M + nh)"
+    ],
+    "concept": "Every layer adds a header, so a message of M bytes leaves the host as M + nh bytes, of which nh are headers.",
+    "why": "The header bytes are nh and the transmitted total is M + nh, so the fraction is nh/(M + nh). h/(M + h) counts only one layer; nh/M divides by the payload rather than the total; (n-1)h assumes one layer adds no header.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0045",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which OSI layer defines connectors, voltages and how bits are converted into signals on the medium?",
+    "options": [
+      "Physical layer",
+      "Data link layer",
+      "Network layer",
+      "Presentation layer"
+    ],
+    "concept": "The physical layer specifies the electrical, optical and mechanical details of sending raw bits.",
+    "why": "Connectors, voltages, bit timing and line coding are all physical-layer concerns. The data link layer works with frames, the network layer with packets and routing, and the presentation layer with data formats.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0046",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which OSI layer provides network services directly to user programs such as browsers and email clients?",
+    "options": [
+      "Application layer",
+      "Presentation layer",
+      "Session layer",
+      "Transport layer"
+    ],
+    "concept": "The application layer is the top layer, where protocols such as HTTP, SMTP and DNS serve programs directly.",
+    "why": "User programs talk to application-layer protocols. The presentation and session layers sit below it and serve it, and the transport layer serves the layers above rather than users directly.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0047",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "When an IP packet arrives at a host, how does the IP layer know whether to hand its payload to TCP, UDP or ICMP?",
+    "options": [
+      "From the Protocol field in the IP header",
+      "From the destination port number",
+      "From the EtherType field in the IP header",
+      "From the Type of Service field"
+    ],
+    "concept": "Each layer's header names the protocol of the layer above so the receiver can demultiplex: EtherType in Ethernet, Protocol in IPv4 (Next Header in IPv6), ports in TCP/UDP.",
+    "why": "The IPv4 Protocol field (6 = TCP, 17 = UDP, 1 = ICMP) tells IP which handler gets the payload. Ports are inside the TCP/UDP header, which IP does not parse to make this choice. EtherType is in the Ethernet header (and picks IPv4 vs IPv6), and Type of Service is for priority.",
+    "follow": [
+      "What value of EtherType indicates an IPv4 payload?"
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0048",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A load balancer must send requests for /api/* to one server pool and /static/* to another. At which OSI layer must it inspect traffic, at minimum?",
+    "options": [
+      "Application layer (layer 7)",
+      "Transport layer (layer 4)",
+      "Network layer (layer 3)",
+      "Data link layer (layer 2)"
+    ],
+    "concept": "The URL path is part of the HTTP request, so routing on it requires reading application-layer data.",
+    "why": "Only a layer 7 balancer parses HTTP and sees the path. A layer 4 balancer sees IP addresses and ports, which are identical for both paths; layers 3 and 2 see even less. (For HTTPS it must also terminate TLS to read the path.)",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0049",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In the four-layer TCP/IP model, which layer corresponds to the OSI network layer?",
+    "options": [
+      "Internet layer",
+      "Link layer",
+      "Transport layer",
+      "Application layer"
+    ],
+    "concept": "The TCP/IP layers are Link (network access), Internet, Transport and Application; IP lives in the Internet layer.",
+    "why": "The Internet layer handles IP addressing and routing, matching OSI layer 3. The Link layer covers OSI layers 1 and 2, while Transport and Application sit above.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0050",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "At which layers does a network interface card (NIC) operate?",
+    "options": [
+      "Physical and data link layers",
+      "Network and transport layers",
+      "Data link and network layers",
+      "Physical layer only"
+    ],
+    "concept": "A NIC converts frames to signals on the medium and also handles MAC addressing, framing and CRC.",
+    "why": "The NIC has a MAC address and builds and checks frames (data link) and drives the cable or radio (physical). IP and TCP processing happen in the operating system, and a NIC does far more than a purely physical device.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  }
+]

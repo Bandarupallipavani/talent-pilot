@@ -1,0 +1,968 @@
+[
+  {
+    "id": "javascript-0053",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which keyword declares a block-scoped variable that cannot be reassigned?",
+    "options": [
+      "const",
+      "let",
+      "var",
+      "static"
+    ],
+    "concept": "const creates a block-scoped binding that cannot be reassigned after initialisation.",
+    "why": "const is block-scoped and forbids reassignment. let is block-scoped but can be reassigned. var is function-scoped and can be reassigned and redeclared. static is only used inside classes, not for variables.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0054",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A variable is declared with `var` inside an `if` block in a function. Where is it visible?",
+    "options": [
+      "Anywhere in the enclosing function",
+      "Only inside the if block",
+      "Only after the if block ends",
+      "In every function of the file"
+    ],
+    "concept": "var is function-scoped: blocks such as if and for do not limit it.",
+    "why": "var ignores block boundaries, so the variable belongs to the whole enclosing function (and is hoisted to its top). It is not limited to the block like let or const, and it does not leak into other functions.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0055",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(x);\nvar x = 5;\n```",
+    "options": [
+      "undefined",
+      "5",
+      "ReferenceError",
+      "null"
+    ],
+    "concept": "var declarations are hoisted and initialised to undefined; the assignment stays in place.",
+    "why": "The declaration var x is processed before the code runs and x starts as undefined. The assignment x = 5 happens on the second line, after the log. There is no error because x exists. A let or const would throw a ReferenceError here.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0056",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconst arr = [1, 2];\narr.push(3);\nconsole.log(arr.length);\n```",
+    "options": [
+      "3",
+      "2",
+      "TypeError",
+      "SyntaxError"
+    ],
+    "concept": "const fixes the binding, not the contents of the object it refers to.",
+    "why": "arr still points to the same array, and push only mutates that array, so the length becomes 3. A TypeError happens only when you try to reassign arr itself, such as arr = [].",
+    "mistakes": [
+      "Thinking const makes arrays or objects immutable."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0057",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What happens when this line runs?\n```js\nconst x;\n```",
+    "options": [
+      "SyntaxError: missing initializer in const",
+      "x is created with the value undefined",
+      "x is created with the value null",
+      "ReferenceError when x is first read"
+    ],
+    "concept": "A const declaration must be initialised in the same statement.",
+    "why": "Because a const can never be assigned later, the language requires an initialiser. Without one the script fails to parse with a SyntaxError. A let without an initialiser would be undefined.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0058",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(sum(2, 3));\n\nfunction sum(a, b) {\n  return a + b;\n}\n```",
+    "options": [
+      "5",
+      "undefined",
+      "TypeError: sum is not a function",
+      "ReferenceError"
+    ],
+    "concept": "Function declarations are hoisted together with their body.",
+    "why": "A function declaration is fully available from the start of its scope, so calling sum before the line where it is written works and returns 5. Only function expressions assigned to variables behave differently.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0059",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\ntry { a(); } catch (e) { console.log(e.name); }\ntry { b(); } catch (e) { console.log(e.name); }\n\nvar a = function () {};\nconst b = function () {};\n```",
+    "options": [
+      "TypeError then ReferenceError",
+      "ReferenceError then ReferenceError",
+      "TypeError then TypeError",
+      "Nothing; both calls succeed"
+    ],
+    "concept": "Only the variable of a function expression is hoisted; var starts as undefined while const is in the TDZ.",
+    "why": "a is a hoisted var whose value is still undefined, so calling it throws TypeError: a is not a function. b is a const in the temporal dead zone, so even reading it throws a ReferenceError. Neither function body is hoisted because these are expressions, not declarations.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0060",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which snippet throws a SyntaxError?",
+    "options": [
+      "let a = 1; let a = 2;",
+      "var a = 1; var a = 2;",
+      "let a = 1; a = 2;",
+      "var a = 1; let b = a;"
+    ],
+    "concept": "let and const cannot be redeclared in the same scope; var can.",
+    "why": "Declaring the same let name twice in one scope is an early SyntaxError. Redeclaring a var is allowed (the second just assigns). Reassigning a let is fine, and reading a var into a new let is fine.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0061",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does this print?\n```js\nlet x = 1;\nif (true) {\n  let x = 2;\n  console.log(x);\n}\nconsole.log(x);\n```",
+    "options": [
+      "2 then 1",
+      "2 then 2",
+      "1 then 1",
+      "SyntaxError for declaring x twice"
+    ],
+    "concept": "A let inside a block creates a new variable that shadows the outer one only inside that block.",
+    "why": "The inner let x is a separate variable scoped to the if block, so it logs 2 there. Outside the block the outer x is untouched and logs 1. Redeclaring in a nested block is allowed; only the same scope is a conflict.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0062",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfor (var i = 0; i < 3; i++) {}\nconsole.log(i);\n\nfor (let j = 0; j < 3; j++) {}\nconsole.log(typeof j);\n```",
+    "options": [
+      "3 then undefined",
+      "2 then undefined",
+      "3 then number",
+      "undefined then undefined"
+    ],
+    "concept": "A var loop counter leaks out of the loop; a let counter is scoped to the loop.",
+    "why": "var i belongs to the enclosing scope and keeps its final value, 3 (the value that made the condition false). j exists only inside the loop, so outside it typeof j sees an undeclared name and returns \"undefined\".",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0063",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nlet x = 1;\nfunction f() {\n  console.log(x);\n  let x = 2;\n}\nf();\n```",
+    "options": [
+      "ReferenceError",
+      "1",
+      "undefined",
+      "2"
+    ],
+    "concept": "A let declaration shadows the outer variable for the whole block, and the inner one is in the TDZ until its line runs.",
+    "why": "Inside f, the name x refers to the local let x from the first line of the function, because declarations are hoisted. It is not yet initialised, so reading it throws ReferenceError: Cannot access 'x' before initialization. The outer x = 1 is not used.",
+    "mistakes": [
+      "Expecting the outer x to be read until the inner declaration."
+    ],
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0064",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this runs?\n```js\nconsole.log(typeof y);\nconsole.log(typeof z);\nlet z = 1;\n```",
+    "options": [
+      "It logs \"undefined\", then throws a ReferenceError",
+      "It logs \"undefined\" twice",
+      "It logs \"undefined\", then logs \"number\"",
+      "It throws a ReferenceError on the first line"
+    ],
+    "concept": "typeof is safe for undeclared names but not for let/const variables in their TDZ.",
+    "why": "y was never declared, so typeof y returns \"undefined\" without error. z is declared later with let, so on the second line it is in the temporal dead zone and even typeof throws a ReferenceError.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0065",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(typeof foo);\nvar foo = 1;\nfunction foo() {}\nconsole.log(typeof foo);\n```",
+    "options": [
+      "function then number",
+      "undefined then number",
+      "number then function",
+      "function then function"
+    ],
+    "concept": "When a function declaration and a var share a name, the function is the initial value; later assignments overwrite it.",
+    "why": "Hoisting registers both, and the function declaration provides the starting value, so the first typeof is \"function\". The line var foo = 1 then runs as an assignment, so the second typeof is \"number\". The function declaration line does nothing at run time.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0066",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nvar a = 1;\nfunction f() {\n  console.log(a);\n  var a = 2;\n}\nf();\n```",
+    "options": [
+      "undefined",
+      "1",
+      "2",
+      "ReferenceError"
+    ],
+    "concept": "A var declared anywhere inside a function is hoisted to the top of that function and shadows outer variables.",
+    "why": "The local var a is hoisted to the start of f with the value undefined, so it hides the global a. The log runs before the local assignment, so it prints undefined, not 1.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0067",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nvar x = 10;\nfunction f() {\n  if (false) {\n    var x = 20;\n  }\n  return x;\n}\nconsole.log(f());\n```",
+    "options": [
+      "undefined",
+      "10",
+      "20",
+      "ReferenceError"
+    ],
+    "concept": "Hoisting happens at parse time, so a var declaration inside a block that never runs still creates a local variable.",
+    "why": "var x is hoisted to the top of f even though the if body never executes. The local x shadows the global one and is never assigned, so f returns undefined.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0068",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfunction f(a = b, b = 1) {\n  return a;\n}\ntry { console.log(f()); } catch (e) { console.log(e.name); }\nconsole.log(f(5));\n```",
+    "options": [
+      "ReferenceError then 5",
+      "undefined then 5",
+      "1 then 5",
+      "NaN then 5"
+    ],
+    "concept": "Default parameters are evaluated left to right in their own scope, so a parameter is in the TDZ until it is initialised.",
+    "why": "With no arguments, the default for a reads b, but b is declared after a and is still in the TDZ, so a ReferenceError is thrown. With f(5), a gets 5 and its default is never evaluated, so it returns 5.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0069",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\ntry {\n  const p = new Point();\n} catch (e) {\n  console.log(e.name);\n}\nclass Point {}\n```",
+    "options": [
+      "ReferenceError",
+      "TypeError",
+      "undefined",
+      "SyntaxError"
+    ],
+    "concept": "Class declarations are hoisted like let: they exist from the start of the scope but stay in the TDZ.",
+    "why": "Unlike function declarations, a class cannot be used before its declaration line. Point is in the temporal dead zone, so new Point() throws a ReferenceError.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0070",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In a browser classic script (not a module), what does this print?\n```js\nvar a = 1;\nlet b = 2;\nconsole.log(window.a, window.b);\n```",
+    "options": [
+      "1 undefined",
+      "1 2",
+      "undefined undefined",
+      "undefined 2"
+    ],
+    "concept": "Top-level var and function declarations in a classic script become properties of the global object; let and const do not.",
+    "why": "var a at the top level creates window.a. let b creates a global variable that lives in a separate declarative scope, so window.b is undefined. In an ES module neither would be on window.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0071",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this function do in non-strict code, and what changes in strict mode?\n```js\nfunction f() {\n  y = 5;\n}\nf();\nconsole.log(y);\n```",
+    "options": [
+      "Prints 5; strict mode throws a ReferenceError",
+      "Throws a ReferenceError in both modes",
+      "Prints undefined; strict mode prints 5",
+      "Prints 5 in both modes"
+    ],
+    "concept": "Assigning to an undeclared variable creates an accidental global in sloppy mode and is an error in strict mode.",
+    "why": "In sloppy mode y = 5 creates a global property y, so the log prints 5. Strict mode (and modules and classes) forbids implicit globals, so the assignment throws ReferenceError: y is not defined.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0072",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when this runs?\n```js\nconst user = { name: \"A\" };\nuser.name = \"B\";\nconsole.log(user.name);\nuser = { name: \"C\" };\n```",
+    "options": [
+      "It logs \"B\", then throws a TypeError",
+      "It throws a TypeError before logging",
+      "It logs \"C\"",
+      "It logs \"B\" and runs without error"
+    ],
+    "concept": "const prevents reassignment of the variable, but the object it points to can still be mutated.",
+    "why": "Changing user.name mutates the object, which is allowed, so \"B\" is logged. Assigning a new object to user reassigns the const binding, which throws TypeError: Assignment to constant variable. Use Object.freeze to stop mutation.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0073",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfunction read() {\n  return value;\n}\ntry { console.log(read()); } catch (e) { console.log(e.name); }\nlet value = 5;\nconsole.log(read());\n```",
+    "options": [
+      "ReferenceError then 5",
+      "undefined then 5",
+      "5 then 5",
+      "ReferenceError then ReferenceError"
+    ],
+    "concept": "The TDZ is about time: a function may mention a let variable as long as it is called after the declaration has run.",
+    "why": "The first call happens while value is still in the TDZ, so it throws a ReferenceError (caught and logged). After let value = 5 runs, the same function reads 5. Where read is written does not matter; when it runs does.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0074",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when this code is loaded?\n```js\nswitch (1) {\n  case 1:\n    let msg = \"one\";\n    break;\n  case 2:\n    let msg = \"two\";\n    break;\n}\n```",
+    "options": [
+      "SyntaxError: msg has already been declared",
+      "It runs without error and msg is \"one\"",
+      "It throws a ReferenceError only at case 2",
+      "It runs without error and msg is undefined"
+    ],
+    "concept": "The whole switch body is one block, so let declarations in different case clauses share a scope.",
+    "why": "case labels do not create blocks. Both let msg declarations are in the same block, which is an early SyntaxError, so nothing runs. Wrap each case body in braces to give it its own scope.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0075",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the temporal dead zone (TDZ)?",
+    "options": [
+      "The time from entering a scope until a let or const line runs",
+      "The time a var variable holds undefined before its assignment",
+      "The minimum delay before a setTimeout callback may run",
+      "The code in a function body that follows a return statement"
+    ],
+    "concept": "A let, const or class variable exists from the start of its scope but cannot be accessed until its declaration is evaluated.",
+    "why": "During the TDZ, any read or write of the variable throws a ReferenceError. A var in the same situation is readable and holds undefined, so that is not the TDZ. Timer delays and unreachable code are unrelated.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0076",
+    "subtopic": "Variables, Hoisting and TDZ",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement about `let` declarations is true?",
+    "options": [
+      "They are hoisted but not initialised until the declaration runs",
+      "They are not hoisted at all, unlike var declarations",
+      "They are hoisted and initialised to undefined, like var",
+      "They are hoisted to the global scope of the program"
+    ],
+    "concept": "let, const and class are hoisted to the top of their block but stay uninitialised (in the TDZ).",
+    "why": "The engine knows about a let variable from the start of its block, which is why an inner let shadows an outer variable even before its line. It is not initialised to undefined (that is var), and it is never moved to the global scope.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0077",
+    "subtopic": "Scope and Closures",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a closure in JavaScript?",
+    "options": [
+      "A function together with the scope it was created in",
+      "A function that runs immediately after it is defined",
+      "A function that has been removed from memory",
+      "An object whose fields are all private"
+    ],
+    "concept": "A closure lets a function keep using variables from its outer scope after that scope has finished executing.",
+    "why": "Every function keeps a reference to the environment where it was created; that pairing is a closure. A function that runs immediately is an IIFE. Closures are about scope access, not about memory removal or private class fields.",
+    "tip": "Give the one-line definition and then the makeCounter example.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0078",
+    "subtopic": "Scope and Closures",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does \"lexical scope\" mean?",
+    "options": [
+      "Scope is decided by where code is written",
+      "Scope is decided by where a function is called",
+      "Variables are looked up in the caller's scope",
+      "All variables share a single global table"
+    ],
+    "concept": "JavaScript resolves variable names using the nesting of the source code, not the call stack.",
+    "why": "A function can see variables of the blocks and functions it is written inside. Where it is later called has no effect on what it can see; that would be dynamic scope, which JavaScript does not use (except for this).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0079",
+    "subtopic": "Scope and Closures",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does an IIFE such as `(function () { /* ... */ })();` do?",
+    "options": [
+      "Runs a function at once, giving it a private scope",
+      "Delays a function until the page has loaded",
+      "Makes a function callable only once per page",
+      "Exports a function from the module automatically"
+    ],
+    "concept": "An immediately invoked function expression runs as soon as it is defined and keeps its variables out of the outer scope.",
+    "why": "The parentheses turn the function into an expression, and the trailing () calls it straight away. Its local variables stay private. It does not wait for page load, does not limit later calls and has nothing to do with exports.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0080",
+    "subtopic": "Scope and Closures",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```js\nfunction makeAdder(x) {\n  return (y) => x + y;\n}\nconst add5 = makeAdder(5);\nconsole.log(add5(3));\n```",
+    "options": [
+      "8",
+      "5",
+      "NaN",
+      "undefined"
+    ],
+    "concept": "The returned arrow function closes over x, so it remembers the value passed to makeAdder.",
+    "why": "makeAdder(5) returns a function that still has access to x = 5 after makeAdder returned. Calling it with 3 computes 5 + 3 = 8.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0081",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nlet n = 1;\nconst get = () => n;\nn = 2;\nconsole.log(get());\n```",
+    "options": [
+      "2",
+      "1",
+      "undefined",
+      "ReferenceError"
+    ],
+    "concept": "Closures capture variables, not snapshots of their values.",
+    "why": "get refers to the variable n itself. By the time get() runs, n has been reassigned to 2, so it returns 2. A closure never stores a copy of the value from when it was created.",
+    "mistakes": [
+      "Thinking a closure freezes the value at creation time."
+    ],
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0082",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "This loop logs `3 3 3`. Which single change makes it log `0 1 2`?\n```js\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}\n```",
+    "options": [
+      "Replace var with let in the loop header",
+      "Replace setTimeout with setInterval",
+      "Increase the delay to 100 ms",
+      "Declare i with const before the loop"
+    ],
+    "concept": "let in a for header creates a new binding for each iteration, so each callback closes over its own value.",
+    "why": "With let, each iteration gets its own i, and each timer callback remembers the value of its iteration. setInterval or a longer delay would still read the single shared var. A const counter cannot be incremented, so the loop would throw.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0083",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfor (var i = 0; i < 3; i++) {\n  (function (j) {\n    setTimeout(() => console.log(j), 0);\n  })(i);\n}\n```",
+    "options": [
+      "0 1 2",
+      "3 3 3",
+      "undefined undefined undefined",
+      "0 0 0"
+    ],
+    "concept": "Before let existed, an IIFE created a new scope per iteration that captured the current value as a parameter.",
+    "why": "Each IIFE call receives the current i as its own parameter j. The timer callback closes over that j, which never changes, so the logs are 0, 1 and 2 even though i itself ends at 3.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0084",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconst x = \"global\";\nfunction show() {\n  console.log(x);\n}\nfunction run() {\n  const x = \"local\";\n  show();\n}\nrun();\n```",
+    "options": [
+      "global",
+      "local",
+      "undefined",
+      "ReferenceError"
+    ],
+    "concept": "Scope is lexical: a function sees the variables where it was defined, not where it is called.",
+    "why": "show is defined at the top level, so its x is the global one. Calling it from inside run does not give it access to run's local x. It prints \"global\".",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0085",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nfunction createAccount() {\n  let balance = 100;\n  return {\n    deposit(n) { balance += n; return balance; },\n  };\n}\nconst acc = createAccount();\nacc.deposit(50);\nconsole.log(acc.balance, acc.deposit(0));\n```",
+    "options": [
+      "undefined 150",
+      "150 150",
+      "100 150",
+      "undefined 100"
+    ],
+    "concept": "Closures give private state: the variable lives in the factory's scope, not on the returned object.",
+    "why": "balance is a local variable of createAccount, not a property of the returned object, so acc.balance is undefined. deposit still closes over balance, which became 150 after the first deposit.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0086",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nlet a = 1;\n{\n  let a = 2;\n  {\n    a = 3;\n  }\n  console.log(a);\n}\nconsole.log(a);\n```",
+    "options": [
+      "3 then 1",
+      "2 then 3",
+      "3 then 3",
+      "2 then 1"
+    ],
+    "concept": "An assignment updates the nearest variable of that name in the scope chain.",
+    "why": "The innermost block has no declaration, so a = 3 updates the nearest a, the block-level one that held 2. The outer a is untouched and still 1.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0087",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nlet count = 0;\nfunction make() {\n  return () => ++count;\n}\nconst c1 = make();\nconst c2 = make();\nc1(); c1(); c2();\nconsole.log(count);\n```",
+    "options": [
+      "3",
+      "2",
+      "1",
+      "0"
+    ],
+    "concept": "Closures share state when the captured variable lives outside the factory.",
+    "why": "count is declared outside make, so both returned functions close over the same variable. Three increments in total give 3. If count were declared inside make, each counter would have its own.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0088",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why can a long-lived closure cause a memory leak?",
+    "options": [
+      "It keeps its outer variables reachable while it lives",
+      "It copies all global variables into its own heap",
+      "It stops the call stack from unwinding",
+      "It turns off garbage collection for the page"
+    ],
+    "concept": "Anything a live closure can reach cannot be garbage collected.",
+    "why": "A closure holds a reference to its outer scope. If an event listener or timer closure stays registered and captures a large object, that object stays in memory. Closures do not copy globals, block the call stack or disable garbage collection.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0089",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfunction once(fn) {\n  let called = false, result;\n  return (...args) => {\n    if (!called) { called = true; result = fn(...args); }\n    return result;\n  };\n}\nconst init = once((x) => x * 2);\nconsole.log(init(5), init(10));\n```",
+    "options": [
+      "10 10",
+      "10 20",
+      "10 undefined",
+      "20 20"
+    ],
+    "concept": "A closure can keep a flag and a cached result between calls.",
+    "why": "The first call runs fn(5) and stores 10. On the second call called is already true, so fn is not run again and the stored 10 is returned, even though the argument is 10.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0090",
+    "subtopic": "Scope and Closures",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nlet msg = \"hello\";\nsetTimeout(() => console.log(msg), 0);\nmsg = \"bye\";\n```",
+    "options": [
+      "bye",
+      "hello",
+      "undefined",
+      "hello then bye"
+    ],
+    "concept": "A callback reads its captured variables when it runs, not when it is scheduled.",
+    "why": "The timer callback runs after the synchronous code, by which time msg has been reassigned. Because the closure refers to the variable, it logs \"bye\".",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0091",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfunction f() {\n  const a = 1;\n  return function g() {\n    const b = 2;\n    return function h() {\n      return a + b + c;\n    };\n  };\n}\nconst c = 3;\nconsole.log(f()()());\n```",
+    "options": [
+      "6",
+      "3",
+      "ReferenceError",
+      "NaN"
+    ],
+    "concept": "Name lookup walks the scope chain outward, and a global declared later is fine as long as it is initialised before the call.",
+    "why": "h finds b in g, a in f and c in the global scope. By the time h is called, c has been initialised to 3, so the result is 1 + 2 + 3 = 6. No TDZ error happens because the read occurs after const c runs.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0092",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfunction counter() {\n  let c = 0;\n  return {\n    inc() { c++; return this; },\n    get value() { return c; },\n  };\n}\nconst a = counter();\nconsole.log(a.inc().inc().value);\n```",
+    "options": [
+      "2",
+      "1",
+      "0",
+      "undefined"
+    ],
+    "concept": "Methods that return this allow chaining, and a getter can expose closed-over state.",
+    "why": "Each inc() increments the private c and returns the same object, so two chained calls make c 2. The value getter reads c through the closure and returns 2.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0093",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfunction make() {\n  let n = 0;\n  return [() => ++n, () => n];\n}\nconst [inc1, get1] = make();\nconst [inc2] = make();\ninc1(); inc1(); inc2();\nconsole.log(get1());\n```",
+    "options": [
+      "2",
+      "3",
+      "1",
+      "0"
+    ],
+    "concept": "Functions created in the same call share one scope; separate calls create separate scopes.",
+    "why": "inc1 and get1 come from the same make() call and share its n. inc2 comes from a second call with its own n. Only inc1 changed the first n, twice, so get1() returns 2.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0094",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfor (var i = 0; i < 3; i++) {\n  setTimeout((k) => console.log(k), 0, i);\n}\n```",
+    "options": [
+      "0 1 2",
+      "3 3 3",
+      "undefined undefined undefined",
+      "0 0 0"
+    ],
+    "concept": "Extra arguments to setTimeout are passed to the callback, evaluated when setTimeout is called.",
+    "why": "setTimeout(fn, delay, arg) evaluates i at scheduling time and passes it as k. Each callback receives its own copy (0, 1, 2) even though the shared var i becomes 3.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0095",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nlet i = 0;\nconst fns = [];\nfor (let i = 0; i < 2; i++) {\n  fns.push(() => i);\n}\nconsole.log(i, fns[0](), fns[1]());\n```",
+    "options": [
+      "0 0 1",
+      "2 0 1",
+      "0 2 2",
+      "2 2 2"
+    ],
+    "concept": "The loop's let i is a separate per-iteration variable that shadows the outer i.",
+    "why": "The outer i is never touched by the loop and stays 0. Each loop iteration has its own i, so the two closures return 0 and 1.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0096",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nvar name = \"outer\";\n(function () {\n  console.log(name);\n  var name = \"inner\";\n  console.log(name);\n})();\n```",
+    "options": [
+      "undefined then inner",
+      "outer then inner",
+      "inner then inner",
+      "ReferenceError"
+    ],
+    "concept": "A var inside an IIFE is hoisted to the top of that function and shadows the outer variable.",
+    "why": "Inside the IIFE, the local var name exists from the start with the value undefined, so the first log prints undefined instead of \"outer\". After the assignment, the second log prints \"inner\".",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0097",
+    "subtopic": "Scope and Closures",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which of these creates a new scope for `let` and `const` declarations?",
+    "options": [
+      "Any block, such as an if or for body",
+      "Only a function body",
+      "Only a module file",
+      "Only a class body"
+    ],
+    "concept": "let and const are block-scoped: any pair of braces that forms a block creates a scope for them.",
+    "why": "if, for, while, switch and plain { } blocks all create scopes for let and const. Functions, modules and classes also create scopes, but they are not the only ones. Only var ignores blocks.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0098",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconst counter = (function () {\n  let count = 0;\n  return { inc: () => ++count, reset: () => (count = 0) };\n})();\ncounter.inc();\ncounter.inc();\nconst { inc } = counter;\ninc();\nconsole.log(counter.inc());\n```",
+    "options": [
+      "4",
+      "3",
+      "1",
+      "TypeError"
+    ],
+    "concept": "The module pattern uses an IIFE to keep state private; functions that use closures (not this) still work when detached.",
+    "why": "All calls go to the same count inside the IIFE. inc uses the closure, not this, so destructuring it does not break it. After three increments the fourth call returns 4.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0099",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconst fns = {};\nfor (var k of [\"a\", \"b\"]) {\n  fns[k] = function () { return k; };\n}\nconsole.log(fns.a(), fns.b());\n```",
+    "options": [
+      "b b",
+      "a b",
+      "undefined undefined",
+      "a a"
+    ],
+    "concept": "for...of with var reuses one function-scoped variable; with let or const each iteration gets its own.",
+    "why": "The functions are called after the loop has finished, when the single var k holds \"b\". Both functions read that same variable. Writing for (const k of ...) would give a b.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0100",
+    "subtopic": "Scope and Closures",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nvar a = 1;\nfunction outer() {\n  a = 2;\n  return function () { return a; };\n  function a() {}\n}\nconst g = outer();\nconsole.log(g(), a);\n```",
+    "options": [
+      "2 1",
+      "2 2",
+      "1 1",
+      "1 2"
+    ],
+    "concept": "A function declaration is hoisted even after a return, creating a local variable that shadows the global.",
+    "why": "function a() {} is hoisted to the top of outer, so inside outer the name a is local. a = 2 overwrites that local, which the returned closure reads, giving 2. The global a is never touched and stays 1.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0101",
+    "subtopic": "Scope and Closures",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nfunction createCounters() {\n  const result = [];\n  for (var i = 0; i < 3; i++) {\n    let j = i;\n    result.push(() => j + i);\n  }\n  return result.map((f) => f());\n}\nconsole.log(createCounters());\n```",
+    "options": [
+      "[ 3, 4, 5 ]",
+      "[ 0, 2, 4 ]",
+      "[ 3, 3, 3 ]",
+      "[ 6, 6, 6 ]"
+    ],
+    "concept": "In one closure, a block-scoped let is captured per iteration while a var is shared across iterations.",
+    "why": "Each iteration creates a new j holding 0, 1 and 2. All closures share the one var i, which is 3 when they run. So the results are 0+3, 1+3 and 2+3.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0102",
+    "subtopic": "Scope and Closures",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconst fns = [];\nfor (let i = 0; i < 3; i++) {\n  fns.push(() => i);\n  i++;\n}\nconsole.log(fns.map((f) => f()).join(\",\"));\n```",
+    "options": [
+      "1,3",
+      "0,2",
+      "0,1,2",
+      "2,4"
+    ],
+    "concept": "Each iteration's let binding is copied into the next iteration before the update expression runs; changes in the body affect the current binding.",
+    "why": "Iteration 1 has i = 0; the closure captures that binding, then i++ makes it 1. The next binding starts at 1, the loop's i++ makes it 2, the second closure captures it and the body makes it 3. The next copy becomes 4 and the loop ends. The closures read 1 and 3.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0103",
+    "subtopic": "Scope and Closures",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In what order are the numbers logged?\n```js\nfor (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 100 - i * 40);\n}\n```",
+    "options": [
+      "2 1 0",
+      "0 1 2",
+      "3 3 3",
+      "2 2 2"
+    ],
+    "concept": "Timer callbacks run in order of their due time, and let gives each one its own i.",
+    "why": "The delays are 100, 60 and 20 ms for i = 0, 1 and 2. The 20 ms timer fires first and logs its own i, 2, then 1, then 0. With let, each callback keeps the value of its own iteration.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  }
+]

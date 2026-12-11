@@ -1,0 +1,367 @@
+{
+  "topic": "JavaScript",
+  "title": "JavaScript",
+  "summary": "Types and coercion, equality, scope and closures, this, prototypes and classes, the event loop, promises and async/await, arrays and objects, collections and generators, modules, functional patterns and DOM events. JavaScript rounds lean heavily on 'what does this print' questions, so the lesson focuses on the exact rules that decide the output.",
+  "sections": [
+    {
+      "subtopic": "Types and Coercion",
+      "summary": "The eight types, what typeof reports, and how JavaScript converts values with + and other operators.",
+      "body": "JavaScript has **eight types**. Seven are primitives: `undefined`, `null`, `boolean`, `number`, `bigint`, `string` and `symbol`. Everything else (plain objects, arrays, functions, dates, maps) is an `object`. Primitives are immutable and are copied by value; objects are passed around as references, so two variables can point at the same object.\n\n### What typeof reports\n\n```js\ntypeof undefined   // \"undefined\"\ntypeof null        // \"object\"  (a historic bug that was never fixed)\ntypeof 42          // \"number\"\ntypeof 42n         // \"bigint\"\ntypeof \"hi\"        // \"string\"\ntypeof Symbol()    // \"symbol\"\ntypeof []          // \"object\"  (use Array.isArray to detect arrays)\ntypeof function(){} // \"function\"\ntypeof NaN         // \"number\"\n```\n\n`typeof` on a variable that was never declared returns `\"undefined\"` instead of throwing, which made it the classic way to feature-detect globals.\n\n### Implicit conversion (coercion)\n\nOperators convert their operands when the types do not match. The rules tests probe most:\n\n- **Binary `+`**: if either operand is a string after converting objects to primitives, it concatenates. Otherwise it adds numbers. So `\"5\" + 3` is `\"53\"` but `\"5\" - 3` is `2`, because `-`, `*`, `/` and `%` always convert to numbers.\n- **Unary `+`** converts to a number: `+\"42\"` is `42`, `+\"\"` and `+\" \"` are `0`, `+\"12px\"` is `NaN`, `+true` is `1`, `+null` is `0`, `+undefined` is `NaN`, `+[]` is `0`.\n- **Objects to primitives**: JavaScript calls `valueOf()` and then `toString()` (a `Date` tries `toString()` first). An array's `toString()` joins its elements with commas, so `[1,2] + [3]` is `\"1,23\"`, `[] + []` is `\"\"` and `[] + {}` is `\"[object Object]\"`.\n- Evaluation is left to right: `1 + 2 + \"3\"` is `\"33\"`, but `\"1\" + 2 + 3` is `\"123\"`.\n\n### Numbers, NaN and BigInt\n\nAll `number` values are 64-bit IEEE-754 floats, so `0.1 + 0.2` is `0.30000000000000004` and integers are only exact up to `Number.MAX_SAFE_INTEGER` (2^53 - 1). Compare floats with a tolerance such as `Number.EPSILON`.\n\n`NaN` (\"not a number\") is the result of failed numeric conversion. It is the only value not equal to itself. The global `isNaN(\"abc\")` converts first and returns `true`; `Number.isNaN(\"abc\")` returns `false` because it only answers true for the actual `NaN` value. Dividing by zero is not an error: `1 / 0` is `Infinity` and `-1 / 0` is `-Infinity`.\n\n`BigInt` (`10n`) holds integers of any size. You cannot mix BigInt and number in arithmetic: `1n + 1` throws a `TypeError`. Convert explicitly with `BigInt(1)` or `Number(1n)`.\n\n### Explicit conversion\n\n`Number(\"12px\")` is `NaN`, but `parseInt(\"12px\")` is `12` because `parseInt` reads digits until the first invalid character. `parseInt` also takes a radix: `parseInt(\"ff\", 16)` is `255`. `String(null)` is `\"null\"`, and `String(value)` is safer than `value.toString()`, which throws on `null` and `undefined`.",
+      "key_points": [
+        "There are 8 types: 7 primitives plus object; functions and arrays are objects.",
+        "typeof null is \"object\" and typeof a function is \"function\".",
+        "+ concatenates if either side is a string; -, *, / always convert to numbers.",
+        "NaN is a number, is not equal to itself, and is detected with Number.isNaN.",
+        "0.1 + 0.2 !== 0.3 because numbers are binary floating point.",
+        "Mixing BigInt and number in arithmetic throws a TypeError.",
+        "parseInt stops at the first invalid character; Number() rejects the whole string."
+      ],
+      "example": "```js\nconsole.log(1 + \"2\");        // \"12\"\nconsole.log(\"3\" * \"4\");      // 12\nconsole.log(true + true);    // 2\nconsole.log([] + {});        // \"[object Object]\"\nconsole.log(null + 1);       // 1   (null becomes 0)\nconsole.log(undefined + 1);  // NaN (undefined becomes NaN)\nconsole.log(typeof (1 / 0)); // \"number\" (Infinity)\n```",
+      "mistakes": [
+        "Using typeof x === \"object\" to detect objects and forgetting that null passes too.",
+        "Expecting \"5\" - 2 to concatenate like \"5\" + 2.",
+        "Using the global isNaN, which converts strings first.",
+        "Comparing floating-point sums with === instead of a tolerance.",
+        "Calling value.toString() on a value that may be null or undefined."
+      ],
+      "interview_tips": [
+        "When asked about typeof null, call it a legacy bug and show the safe check: value !== null && typeof value === \"object\".",
+        "Explain + by saying 'string wins'; explain other arithmetic operators by saying 'numbers win'."
+      ]
+    },
+    {
+      "subtopic": "Equality and Truthiness",
+      "summary": "How == and === differ, which values are falsy, and how &&, || and ?? choose their result.",
+      "body": "### Strict versus loose equality\n\n`===` (strict equality) compares type and value with **no conversion**: `1 === \"1\"` is `false`. `==` (loose equality) converts operands first, following a fixed algorithm:\n\n1. `null == undefined` is `true`, and neither is loosely equal to anything else. So `null == 0` and `undefined == \"\"` are both `false`.\n2. Number versus string: the string is converted to a number. `\"42\" == 42` is `true` and `\"\" == 0` is `true`.\n3. A boolean is converted to a number first: `true == 1` and `\"1\" == true` are `true`, but `\"true\" == true` is `false` because `\"true\"` becomes `NaN`.\n4. Object versus primitive: the object is converted to a primitive (`valueOf`, then `toString`). So `[1] == 1` is `true` and `[] == \"\"` is `true`.\n5. Two objects are equal only if they are the **same reference**: `{} == {}` and `[] === []` are both `false`.\n\nThe famous `[] == ![]` is `true`: `![]` is `false` (an array is truthy), `false` becomes `0`, `[]` becomes `\"\"` and then `0`.\n\nRelational operators (`<`, `>=`) use a different rule from `==`. They convert `null` to `0`, so `null >= 0` is `true` while `null == 0` is `false`. Any comparison with `NaN` is `false`, including `NaN == NaN`.\n\n`Object.is(a, b)` is like `===` with two fixes: `Object.is(NaN, NaN)` is `true` and `Object.is(0, -0)` is `false`. `Array.prototype.includes`, `Map` and `Set` use \"SameValueZero\", which treats `NaN` as equal to itself but `0` and `-0` as equal.\n\n### Truthy and falsy\n\nIn a boolean context (`if`, `!`, `&&`, `||`, the ternary), a value is converted to a boolean. Exactly these values are **falsy**: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` and `NaN`. Everything else is truthy, including `\"0\"`, `\"false\"`, `\" \"`, `[]`, `{}` and every function. `!!value` and `Boolean(value)` show the result.\n\n### Logical operators return operands\n\n`&&` and `||` do not return booleans; they return one of their operands and short-circuit:\n\n- `a || b` returns `a` if `a` is truthy, else `b`. `0 || 10` is `10`.\n- `a && b` returns `a` if `a` is falsy, else `b`. `\"x\" && 5` is `5` and `null && f()` never calls `f`.\n- `a ?? b` (nullish coalescing) returns `b` only when `a` is `null` or `undefined`. `0 ?? 10` is `0` and `\"\" ?? \"def\"` is `\"\"`.\n\nUse `??` for defaults when `0`, `\"\"` or `false` are valid values. Mixing `??` with `||` or `&&` without parentheses is a `SyntaxError`. The assignment forms `||=`, `&&=` and `??=` assign only when the same condition holds.",
+      "key_points": [
+        "=== never converts types; == follows a conversion algorithm.",
+        "null == undefined is true, but null == 0 is false.",
+        "Objects are equal only when they are the same reference.",
+        "The falsy values are false, 0, -0, 0n, \"\", null, undefined and NaN.",
+        "[] and {} are truthy, and so is the string \"0\".",
+        "|| falls back on any falsy value; ?? falls back only on null and undefined.",
+        "Object.is treats NaN as equal to NaN and 0 as different from -0."
+      ],
+      "example": "```js\nconsole.log(\"0\" == false);    // true  (\"0\" -> 0, false -> 0)\nconsole.log(\"0\" ? \"yes\" : \"no\"); // \"yes\" (non-empty string is truthy)\nconsole.log(null == 0, null >= 0); // false true\nconsole.log(NaN === NaN, Object.is(NaN, NaN)); // false true\nconst count = 0;\nconsole.log(count || 5, count ?? 5); // 5 0\n```",
+      "mistakes": [
+        "Thinking an empty array or empty object is falsy.",
+        "Using || for a default when 0 or an empty string is a valid value.",
+        "Expecting null >= 0 and null == 0 to agree.",
+        "Comparing two arrays or objects with === to check their contents.",
+        "Assuming && and || always return true or false."
+      ],
+      "interview_tips": [
+        "Say you use === by default and == only for the x == null idiom, which matches both null and undefined.",
+        "List the falsy values from memory; interviewers often ask for all of them."
+      ]
+    },
+    {
+      "subtopic": "Variables, Hoisting and TDZ",
+      "summary": "var, let and const, what hoisting really does, and why let and const throw before their declaration.",
+      "body": "### var, let and const\n\n- `var` is **function-scoped** (or global). It ignores blocks, can be redeclared, and at the top level of a classic script it becomes a property of the global object (`window.x`).\n- `let` is **block-scoped**, cannot be redeclared in the same scope, and does not create a global-object property.\n- `const` is block-scoped like `let` and must be initialised. It makes the **binding** constant, not the value: `const arr = []; arr.push(1)` is fine, but `arr = []` throws a `TypeError`.\n\n### Hoisting\n\nBefore any code in a scope runs, the engine registers every declaration in that scope. This is called hoisting. What differs is how each declaration starts out:\n\n- `var` declarations are hoisted and **initialised to `undefined`**. Only the declaration moves, not the assignment.\n- **Function declarations** are hoisted with their whole body, so you can call them above where they are written.\n- `let`, `const` and `class` declarations are hoisted but left **uninitialised**. From the start of the block until the declaration line runs, the variable is in the **temporal dead zone (TDZ)**, and any access throws a `ReferenceError`.\n\n```js\nconsole.log(a); // undefined\nvar a = 1;\n\nconsole.log(b); // ReferenceError: Cannot access 'b' before initialization\nlet b = 2;\n```\n\nThe TDZ is about time, not position. A function that reads a `let` variable may be defined above the declaration as long as it is *called* after the declaration runs. Even `typeof` throws inside the TDZ, although it is safe on a name that was never declared.\n\n### Function expressions\n\nOnly the variable of a function expression is hoisted. With `var f = function () {}`, calling `f()` early throws `TypeError: f is not a function`, because `f` is `undefined`. With `let` or `const` it throws a `ReferenceError` instead.\n\nWhen a function declaration and a `var` share a name, the function is what the name holds at the start; a later assignment to the `var` then overwrites it.\n\n### Shadowing and scope traps\n\nA `let` inside a block shadows an outer variable of the same name, and the inner one is in its TDZ until declared, so this throws:\n\n```js\nlet x = 1;\n{ console.log(x); let x = 2; } // ReferenceError\n```\n\nAssigning to an undeclared name in sloppy mode silently creates a global variable. In strict mode (and in ES modules and class bodies, which are always strict) it throws a `ReferenceError`. Prefer `const` by default, `let` when you must reassign, and avoid `var` in new code.",
+      "key_points": [
+        "var is function-scoped; let and const are block-scoped.",
+        "var is hoisted as undefined; function declarations are hoisted with their body.",
+        "let, const and class are hoisted but sit in the TDZ until their declaration runs.",
+        "Accessing a variable in the TDZ throws ReferenceError, even with typeof.",
+        "const prevents reassignment, not mutation of the object it holds.",
+        "Calling a var function expression before assignment throws TypeError, not ReferenceError.",
+        "Top-level var in a classic script becomes a property of window; let does not."
+      ],
+      "example": "```js\nconsole.log(typeof greet, typeof hello); // \"function\" \"undefined\"\nfunction greet() { return \"hi\"; }\nvar hello = () => \"hello\";\n\nif (true) { var v = 1; let l = 2; }\nconsole.log(v);            // 1\nconsole.log(typeof l);     // \"undefined\" (l is out of scope here)\n```",
+      "mistakes": [
+        "Saying let and const are not hoisted at all.",
+        "Believing const makes an object immutable.",
+        "Expecting a var declared inside an if block to be invisible outside it.",
+        "Confusing the TypeError of an early function-expression call with a ReferenceError."
+      ],
+      "interview_tips": [
+        "Define hoisting as 'declarations are processed before execution', then explain how var, function and let/const differ in initial state.",
+        "Mention the TDZ by name; interviewers often use it to separate strong candidates."
+      ]
+    },
+    {
+      "subtopic": "Scope and Closures",
+      "summary": "Lexical scope, the scope chain, and how closures keep variables alive after a function returns.",
+      "body": "### Lexical scope and the scope chain\n\nJavaScript uses **lexical (static) scope**: where a function is *written* decides which variables it can see, not where it is called. Each function call and each block creates a new scope. When code reads a name, the engine looks in the current scope, then the enclosing one, and so on up to the global scope. If the name is not found, it throws a `ReferenceError`.\n\n```js\nconst x = \"global\";\nfunction outer() {\n  const x = \"outer\";\n  function inner() { return x; }\n  return inner;\n}\nfunction caller() { const x = \"caller\"; return outer()(); }\ncaller(); // \"outer\": inner sees where it was defined, not where it was called\n```\n\n### What a closure is\n\nA **closure** is a function together with a reference to the scope it was created in. Because the inner function keeps that reference, the outer variables stay alive after the outer function has returned:\n\n```js\nfunction makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst c1 = makeCounter();\nc1(); c1();          // 2\nconst c2 = makeCounter();\nc2();                // 1: each call of makeCounter creates a new count\n```\n\nClosures capture **variables, not values**. If the variable changes later, the closure sees the new value.\n\n### The loop classic\n\n```js\nfor (var i = 0; i < 3; i++) setTimeout(() => console.log(i));  // 3 3 3\nfor (let j = 0; j < 3; j++) setTimeout(() => console.log(j));  // 0 1 2\n```\n\nWith `var` there is one `i` for the whole function, and the callbacks run after the loop has set it to 3. `let` in a `for` header creates a fresh binding for each iteration, so each callback closes over its own copy. Before ES6 the fix was an IIFE (`(function (k) { ... })(i)`), or passing `i` as the third argument of `setTimeout`.\n\n### Uses of closures\n\n- **Private state**: data that only the returned functions can touch (the module pattern, counters, bank accounts).\n- **Function factories**: `makeAdder(5)` returns a function that adds 5.\n- **Callbacks and event handlers** that remember configuration.\n- **once, memoize, debounce and throttle**, which keep a flag, cache or timer id between calls.\n\n### Pitfalls\n\nClosures keep their whole captured scope reachable, so a long-lived closure (an event listener, a timer) that references a large object prevents it from being garbage collected until the closure itself is released. Also, every call to the outer function creates new inner functions and new state; two counters made by the same factory never share a count unless the variable lives outside the factory.\n\nAn **IIFE** (immediately invoked function expression), `(function () { ... })()`, creates a private scope at once. It was the standard way to avoid polluting the global scope before block scope and modules existed.",
+      "key_points": [
+        "Scope is lexical: decided by where code is written, not where it is called.",
+        "A closure is a function plus the scope it was created in.",
+        "Closures capture variables by reference, so they see later updates.",
+        "for (let ...) creates a new binding per iteration; for (var ...) shares one.",
+        "Each call of a factory function creates independent closed-over state.",
+        "Closures enable private state, function factories, memoize, debounce and once."
+      ],
+      "example": "```js\nfunction once(fn) {\n  let done = false, result;\n  return function (...args) {\n    if (!done) { done = true; result = fn.apply(this, args); }\n    return result;\n  };\n}\nconst init = once(() => { console.log(\"init ran\"); return 42; });\nconsole.log(init(), init()); // logs \"init ran\" once, then 42 42\n```",
+      "mistakes": [
+        "Thinking a closure copies the value of a variable at creation time.",
+        "Expecting var in a loop to give each callback its own index.",
+        "Assuming a function sees the variables of the place it is called from.",
+        "Forgetting that long-lived closures can keep large objects in memory."
+      ],
+      "interview_tips": [
+        "Define a closure in one sentence, then write makeCounter on the whiteboard; it is the expected example.",
+        "For the var loop question, explain both fixes: let and an IIFE."
+      ]
+    },
+    {
+      "subtopic": "The this Keyword",
+      "summary": "The four binding rules for this, call/apply/bind, and why arrow functions behave differently.",
+      "body": "In a normal function, `this` is not fixed when the function is written; it is decided **each time the function is called**, by how it is called. Check these rules in order of priority:\n\n1. **new binding**: `new Foo()` creates a fresh object and calls `Foo` with `this` set to it.\n2. **Explicit binding**: `fn.call(obj, a, b)`, `fn.apply(obj, [a, b])` or a function created by `fn.bind(obj)` uses `obj` as `this`.\n3. **Implicit binding**: `obj.method()` sets `this` to the object before the dot, `obj`. For `a.b.c()` it is `a.b`.\n4. **Default binding**: a plain call `fn()` gives `this === undefined` in strict mode, or the global object (`window`, `globalThis`) in sloppy mode.\n\n### Losing this\n\nImplicit binding happens only at the moment of the call. Taking a method off its object loses it:\n\n```js\nconst user = { name: \"Asha\", hi() { return this?.name; } };\nconst f = user.hi;\nf();                    // undefined: plain call, default binding\nsetTimeout(user.hi, 0); // also loses this\nsetTimeout(() => user.hi(), 0); // fine: called as a method\n```\n\nThe same happens when you pass a method as a callback to `forEach`, an event listener or a promise `then`. Fix it with `bind`, an arrow wrapper, or a class field arrow function.\n\n### call, apply and bind\n\n- `call(thisArg, ...args)` invokes immediately with arguments listed one by one.\n- `apply(thisArg, argsArray)` invokes immediately with arguments as an array.\n- `bind(thisArg, ...args)` does not invoke; it returns a new function with `this` (and optionally leading arguments) permanently fixed. Binding a bound function again cannot change its `this`, but calling a bound function with `new` ignores the bound `this`.\n\n### Arrow functions\n\nArrow functions have **no own `this`**. They use the `this` of the scope they were defined in (lexical `this`), and `call`, `apply` and `bind` cannot change it. That makes them ideal for callbacks inside methods:\n\n```js\nclass Timer {\n  constructor() { this.ticks = 0; }\n  start() { setInterval(() => this.ticks++, 1000); } // this is the Timer\n}\n```\n\nIt also makes them wrong as object methods: in `const o = { n: 1, get: () => this.n }`, `this` is the outer `this` (the module or global one), not `o`, because an object literal does not create a scope. Arrow functions also have no `arguments`, no `prototype` and cannot be used with `new`.\n\n### Other contexts\n\n- Class bodies and ES modules are strict, so a detached method call gives `undefined`.\n- At the top level of an ES module, `this` is `undefined`; in a CommonJS module it is `module.exports`; in a browser classic script it is `window`.\n- In a DOM listener added with `addEventListener` and a regular function, `this` is the element the listener is attached to (`event.currentTarget`).",
+      "key_points": [
+        "this is decided at call time for normal functions.",
+        "Priority: new, then explicit (call/apply/bind), then implicit (obj.m()), then default.",
+        "Default binding gives undefined in strict mode and the global object in sloppy mode.",
+        "Assigning a method to a variable or passing it as a callback loses implicit this.",
+        "bind returns a new permanently bound function; call and apply invoke immediately.",
+        "Arrow functions take this from their enclosing scope and ignore call/apply/bind.",
+        "An arrow function used as an object-literal method does not see the object as this."
+      ],
+      "example": "```js\n\"use strict\";\nconst counter = {\n  count: 0,\n  inc() { this.count++; return this.count; },\n};\nconst inc = counter.inc;\nconsole.log(counter.inc());          // 1\nconsole.log(inc.call(counter));      // 2\nconst bound = inc.bind({ count: 10 });\nconsole.log(bound());                // 11\ntry { inc(); } catch (e) { console.log(e.name); } // TypeError (this is undefined)\n```",
+      "mistakes": [
+        "Thinking this refers to the function itself or to where the function was defined.",
+        "Writing object methods as arrow functions and expecting this to be the object.",
+        "Passing obj.method directly to setTimeout or an event listener.",
+        "Expecting a second bind to override the first one."
+      ],
+      "interview_tips": [
+        "Answer 'what is this?' with 'it depends on how the function is called' and list the four rules in priority order.",
+        "When asked to fix lost this, offer bind, an arrow wrapper and a class field arrow, and name one trade-off."
+      ]
+    },
+    {
+      "subtopic": "Prototypes and Classes",
+      "summary": "How the prototype chain works, what new does, and how ES6 classes map onto prototypes.",
+      "body": "### The prototype chain\n\nEvery object has a hidden link, `[[Prototype]]`, to another object or `null`. When you read `obj.prop` and `obj` has no own property `prop`, the engine follows the link and looks there, then that object's prototype, until it reaches `null`. That chain is how objects share methods. Read the link with `Object.getPrototypeOf(obj)` (the legacy accessor is `obj.__proto__`).\n\nWriting is different from reading: `obj.prop = 1` creates or updates an **own** property on `obj` and shadows any inherited one; it does not change the prototype.\n\n- `Object.create(proto)` makes a new object whose prototype is `proto`. `Object.create(null)` makes an object with no prototype at all, which is handy for dictionaries.\n- `Object.hasOwn(obj, key)` (or `hasOwnProperty`) checks own properties only; the `in` operator also checks the chain.\n- `for...in` walks enumerable inherited properties too, while `Object.keys` returns own enumerable keys only.\n\n### Constructor functions and new\n\nEvery normal function has a `prototype` property. `new F(args)` does four things:\n\n1. creates an empty object whose `[[Prototype]]` is `F.prototype`;\n2. calls `F` with `this` set to that object;\n3. if `F` returns an object, that object is the result;\n4. otherwise the new object is the result (a returned primitive is ignored).\n\nMethods placed on `F.prototype` are shared by every instance instead of being copied into each one. `F.prototype.constructor` points back to `F`. `obj instanceof F` checks whether `F.prototype` appears anywhere in `obj`'s prototype chain.\n\nThe chain for an array is `arr -> Array.prototype -> Object.prototype -> null`, which is why arrays have both `map` and `hasOwnProperty`. Note the distinction: `F.prototype` is the object that instances will inherit from, not `F`'s own prototype (that is `Function.prototype`).\n\n### ES6 classes\n\n`class` is mostly syntax over the same model: methods go on `Class.prototype`, `static` members go on the class itself and `extends` links both chains. The differences that tests check:\n\n- Class declarations are hoisted but stay in the TDZ, so using a class before its declaration throws a `ReferenceError`.\n- A class must be called with `new`; calling it as a function throws a `TypeError`.\n- Class bodies are always strict mode, and class methods are non-enumerable.\n- In a derived class, the constructor must call `super()` before using `this`, or a `ReferenceError` is thrown. If you omit the constructor, a default one forwards all arguments to `super`.\n- `super.method()` calls the parent's version from an overriding method.\n- Class fields (`count = 0;`) are created on each instance, and `#private` fields are truly private: accessing `obj.#x` outside the class body is a `SyntaxError`, and `#x in obj` checks for them.\n- `get` and `set` define accessor properties; `static { }` blocks run once when the class is evaluated.\n\n```js\nclass Animal {\n  constructor(name) { this.name = name; }\n  speak() { return `${this.name} makes a sound`; }\n}\nclass Dog extends Animal {\n  speak() { return `${super.speak()} and barks`; }\n}\nnew Dog(\"Rex\").speak(); // \"Rex makes a sound and barks\"\nObject.getPrototypeOf(Dog.prototype) === Animal.prototype; // true\n```",
+      "key_points": [
+        "Property reads walk the prototype chain; writes create own properties.",
+        "new links the new object to F.prototype, runs F with this, and returns the object.",
+        "A constructor that returns an object replaces the newly created instance.",
+        "instanceof checks whether F.prototype is anywhere in the object's chain.",
+        "Classes are prototype-based; methods live on Class.prototype.",
+        "Derived constructors must call super() before touching this.",
+        "Classes are in the TDZ before their declaration and must be called with new.",
+        "#private fields cannot be accessed outside the class body."
+      ],
+      "example": "```js\nfunction Person(name) { this.name = name; }\nPerson.prototype.greet = function () { return \"Hi \" + this.name; };\n\nconst p = new Person(\"Ravi\");\nconsole.log(p.greet());                                     // \"Hi Ravi\"\nconsole.log(Object.getPrototypeOf(p) === Person.prototype); // true\nconsole.log(p.hasOwnProperty(\"greet\"));                     // false\nconsole.log(p instanceof Object);                           // true\n```",
+      "mistakes": [
+        "Confusing F.prototype with the prototype of F itself.",
+        "Defining methods inside the constructor, which creates a copy per instance.",
+        "Assuming assigning obj.prop changes the shared prototype value.",
+        "Using this in a derived constructor before calling super().",
+        "Saying JavaScript classes work like Java classes with copied members."
+      ],
+      "interview_tips": [
+        "Draw the chain instance -> Class.prototype -> Object.prototype -> null; it answers most prototype questions.",
+        "If asked to implement inheritance without class, use Object.create(Parent.prototype) and call Parent.call(this, ...)."
+      ]
+    },
+    {
+      "subtopic": "Event Loop",
+      "summary": "The call stack, task and microtask queues, and how to predict the order of async logs.",
+      "body": "JavaScript runs your code on **one thread** with one **call stack**. Slow operations (timers, network, file I/O) are handed to the host environment (the browser or Node's libuv), which later queues a callback. The **event loop** moves queued callbacks onto the stack, but only when the stack is empty.\n\n### Two kinds of queues\n\n- **Tasks (macrotasks)**: `setTimeout`, `setInterval`, I/O callbacks, UI events, `MessageChannel` and, in Node, `setImmediate`.\n- **Microtasks**: promise reactions (`then`, `catch`, `finally`), the continuation after `await`, `queueMicrotask` and `MutationObserver`.\n\nOne turn of the loop is:\n\n1. Run one task to completion (the initial script counts as the first task).\n2. Run **all** microtasks, including any that are queued while draining.\n3. In a browser, render if needed.\n4. Take the next task.\n\nSo every microtask queued by the current code runs before any timer callback, however small the delay.\n\n```js\nconsole.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nPromise.resolve().then(() => console.log(\"3\"));\nqueueMicrotask(() => console.log(\"4\"));\nconsole.log(\"5\");\n// 1 5 3 4 2\n```\n\n### Rules for predicting output\n\n- Synchronous code first, top to bottom. The executor function passed to `new Promise` runs **synchronously**.\n- Then microtasks in the order they were queued. A `then` callback is queued only when its promise settles, so chained `then`s interleave with other chains one step at a time.\n- In an `async` function, code before the first `await` runs synchronously; the rest resumes as a microtask.\n- Then timers in order of their due time (equal delays run in the order they were set). A microtask queued inside a timer callback runs before the next timer.\n\n### Timers are a minimum\n\n`setTimeout(fn, 100)` means \"not earlier than 100 ms\". If the stack is busy with a long loop, the callback waits. Browsers clamp deeply nested timers to at least 4 ms. A long synchronous task blocks everything: clicks, rendering and timers.\n\nA microtask that keeps queuing microtasks starves the loop, because the queue must be empty before the next task or render. Splitting heavy work with `setTimeout` lets the page stay responsive; splitting it with promises does not.\n\n### Node specifics\n\nNode has extra phases (timers, poll for I/O, check for `setImmediate`, close callbacks). `process.nextTick` callbacks run before promise microtasks. In the main module, whether `setTimeout(fn, 0)` or `setImmediate` runs first is not guaranteed; inside an I/O callback, `setImmediate` always runs first. Since Node 11, microtasks run after each individual timer callback, matching browsers.",
+      "key_points": [
+        "The event loop only runs a queued callback when the call stack is empty.",
+        "After each task, the whole microtask queue is drained.",
+        "Promise callbacks and await continuations are microtasks; setTimeout is a task.",
+        "The new Promise executor runs synchronously.",
+        "setTimeout's delay is a minimum, not a guarantee.",
+        "In Node, process.nextTick runs before promise microtasks.",
+        "Endless microtasks starve rendering and timers."
+      ],
+      "example": "```js\nasync function run() {\n  console.log(\"A\");\n  await null;\n  console.log(\"B\");\n}\nsetTimeout(() => console.log(\"C\"), 0);\nrun();\nnew Promise((res) => { console.log(\"D\"); res(); }).then(() => console.log(\"E\"));\nconsole.log(\"F\");\n// A D F B E C\n```",
+      "mistakes": [
+        "Thinking setTimeout(fn, 0) runs immediately or before promise callbacks.",
+        "Assuming the Promise executor is asynchronous.",
+        "Forgetting that code after await is deferred even if the awaited value is not a promise.",
+        "Believing async code runs on another thread in parallel with your loop."
+      ],
+      "interview_tips": [
+        "Narrate output questions in three passes: synchronous logs, then microtasks, then timers.",
+        "Mention that rendering happens between tasks, which is why a long loop freezes the UI."
+      ]
+    },
+    {
+      "subtopic": "Promises and async/await",
+      "summary": "Callbacks, promise states and chaining, the combinators, and correct error handling with async/await.",
+      "body": "### From callbacks to promises\n\nA **callback** is a function passed to another function to be called later. Node's style is the **error-first callback**: `fs.readFile(path, (err, data) => { ... })`. Nesting many dependent callbacks gives \"callback hell\" (deep indentation, error handling repeated at every level), and a buggy library might call your callback twice or never. Promises fix that.\n\nA **promise** is an object for a value that will be available later. It is **pending**, then settles once, either **fulfilled** with a value or **rejected** with a reason. After settling it never changes: calling `resolve` or `reject` again is ignored.\n\n```js\nconst p = new Promise((resolve, reject) => {\n  setTimeout(() => resolve(42), 100);\n});\np.then((v) => console.log(v)); // 42\n```\n\n### Chaining\n\n`then` always returns a **new** promise. Whatever its callback returns becomes that promise's value; if the callback returns a promise, the chain waits for it (flattening); if it throws, the new promise is rejected. A rejection skips `then` fulfilment handlers until a `catch` (or the second argument of `then`) handles it. `catch` itself returns a promise that is fulfilled with the handler's return value, so the chain continues normally after it unless the handler throws again. `finally` runs on both outcomes, receives no argument and passes the original value or error through.\n\nA common bug is forgetting `return` inside `then`: the next step then receives `undefined` and does not wait.\n\n### Combinators\n\n- `Promise.all([...])`: fulfils with an array of values in input order; rejects as soon as any input rejects.\n- `Promise.allSettled([...])`: waits for all and gives `{status, value}` or `{status, reason}` objects; never rejects.\n- `Promise.race([...])`: settles like the first input to settle, fulfilled or rejected.\n- `Promise.any([...])`: fulfils with the first fulfilment; rejects with an `AggregateError` only if all reject.\n- `Promise.withResolvers()` (ES2024, Node 22+) returns `{promise, resolve, reject}`.\n\n### async and await\n\nAn `async` function **always returns a promise**: a returned value becomes the fulfilment value and a thrown error becomes the rejection. `await expr` pauses the function until the promise settles, then gives its value or throws its reason, so ordinary `try/catch/finally` works.\n\n- Sequential awaits run one after another. For independent work, start everything first and `await Promise.all([...])`.\n- `array.forEach(async (x) => await f(x))` does not wait for anything; use `for...of` with `await`, or `Promise.all(array.map(f))`.\n- `return await p` inside `try` lets the local `catch` handle the rejection; a bare `return p` does not.\n- `await` is allowed at the top level of ES modules.\n\nAn unhandled rejection is reported by the runtime; since Node 15 it terminates the process by default. Always end chains with `catch` or wrap awaits in `try/catch`.",
+      "key_points": [
+        "A promise settles once: fulfilled or rejected, then it never changes.",
+        "then returns a new promise; returning a promise from a handler flattens it.",
+        "A throw inside then rejects the next promise; catch recovers unless it rethrows.",
+        "Promise.all rejects fast; allSettled never rejects; any rejects with AggregateError.",
+        "An async function always returns a promise.",
+        "Independent awaits should run in parallel with Promise.all.",
+        "forEach does not wait for async callbacks."
+      ],
+      "example": "```js\nconst wait = (ms, v, fail) =>\n  new Promise((res, rej) => setTimeout(() => (fail ? rej(new Error(v)) : res(v)), ms));\n\nasync function main() {\n  try {\n    const [a, b] = await Promise.all([wait(50, \"a\"), wait(10, \"b\")]);\n    console.log(a, b);                         // a b (input order)\n    await wait(5, \"boom\", true);\n  } catch (e) {\n    console.log(\"caught\", e.message);          // caught boom\n  } finally {\n    console.log(\"done\");\n  }\n}\nmain();\n```",
+      "mistakes": [
+        "Forgetting to return a promise inside then, which breaks the chain.",
+        "Awaiting independent requests one by one and making the code slow.",
+        "Using forEach with async callbacks and expecting it to wait.",
+        "Wrapping an existing promise in new Promise unnecessarily.",
+        "Assuming a try/catch around a call catches a rejection that is not awaited."
+      ],
+      "interview_tips": [
+        "Be ready to write a promisify helper or a sleep(ms) function from scratch.",
+        "When comparing all, allSettled, race and any, state what each does when one input rejects."
+      ]
+    },
+    {
+      "subtopic": "Array Methods",
+      "summary": "map, filter, reduce, sort and friends: what each returns, which ones mutate, and common pitfalls.",
+      "body": "### The everyday methods\n\n- `map(fn)` returns a **new array** of the same length with each element transformed.\n- `filter(fn)` returns a new array of the elements for which `fn` returns a truthy value.\n- `reduce(fn, initial)` folds the array into one value. The callback gets `(accumulator, element, index, array)`.\n- `forEach(fn)` runs `fn` for side effects and returns `undefined`. You cannot `break` out of it; use `for...of`, `some` or `every` if you need to stop early.\n- `find` returns the first matching **element** (or `undefined`); `findIndex` returns its index (or `-1`); `findLast` and `findLastIndex` (ES2023) search from the end.\n- `some` is true if any element matches; `every` is true if all match. On an empty array `some` is `false` and `every` is `true`.\n- `includes(x)` returns a boolean and finds `NaN`; `indexOf(x)` uses `===`, so `[NaN].indexOf(NaN)` is `-1`.\n- `flat(depth)` flattens nested arrays (default depth 1) and `flatMap` maps then flattens one level.\n\n### Which methods mutate\n\n`push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill` and `copyWithin` change the original array. `push` and `unshift` return the new **length**, not the array. `slice`, `concat`, `map`, `filter` and the ES2023 methods `toSorted`, `toReversed`, `toSpliced` and `with` return new arrays and leave the original alone.\n\n`slice(start, end)` copies a portion (end excluded). `splice(start, deleteCount, ...items)` removes and/or inserts in place and returns the removed elements.\n\n### sort pitfalls\n\nWithout a comparator, `sort` converts elements to **strings** and compares UTF-16 code units, so `[10, 9, 1, 100].sort()` gives `[1, 10, 100, 9]`. Pass a comparator that returns a negative, zero or positive number: `(a, b) => a - b` for ascending numbers, `(a, b) => a.name.localeCompare(b.name)` for strings. Returning a boolean is a bug. `sort` sorts in place and returns the same array, and it has been required to be stable since ES2019. `undefined` elements always go to the end.\n\n### reduce pitfalls\n\nWithout an initial value, `reduce` uses the first element as the accumulator and starts at index 1. On an empty array with no initial value it throws a `TypeError`. Always pass an initial value when building objects or when the array may be empty:\n\n```js\nconst words = [\"a\", \"bb\", \"a\"];\nconst counts = words.reduce((acc, w) => {\n  acc[w] = (acc[w] || 0) + 1;\n  return acc;            // forgetting this return is a classic bug\n}, {});\n// { a: 2, bb: 1 }\n```\n\n### Other details\n\n- `map` skips holes in sparse arrays but keeps them in the result; `Array(3)` has three holes, so `Array(3).map(() => 0)` is still empty. Use `Array.from({ length: 3 }, (_, i) => i)` or `Array(3).fill(0)`.\n- Setting `arr.length = 0` empties the array in place.\n- `Array.isArray` is the reliable array check; `typeof` returns `\"object\"`.\n- `arr.at(-1)` returns the last element.",
+      "key_points": [
+        "map, filter, slice and concat return new arrays; sort, reverse and splice mutate.",
+        "Default sort compares elements as strings; use (a, b) => a - b for numbers.",
+        "reduce on an empty array without an initial value throws TypeError.",
+        "forEach returns undefined and cannot be stopped with break.",
+        "push returns the new length, not the array.",
+        "includes finds NaN; indexOf does not.",
+        "toSorted, toReversed, toSpliced and with (ES2023) are non-mutating versions."
+      ],
+      "example": "```js\nconst orders = [\n  { id: 1, amt: 250, paid: true },\n  { id: 2, amt: 100, paid: false },\n  { id: 3, amt: 400, paid: true },\n];\nconst total = orders\n  .filter((o) => o.paid)\n  .map((o) => o.amt)\n  .reduce((sum, a) => sum + a, 0);\nconsole.log(total); // 650\nconsole.log([3, 20, 100].sort());               // [100, 20, 3]\nconsole.log([3, 20, 100].sort((a, b) => a - b)); // [3, 20, 100]\n```",
+      "mistakes": [
+        "Sorting numbers without a comparator.",
+        "Forgetting to return the accumulator in reduce.",
+        "Using map for side effects and ignoring the returned array.",
+        "Expecting sort to return a sorted copy and leave the original unchanged.",
+        "Writing return inside forEach and expecting the loop to stop."
+      ],
+      "interview_tips": [
+        "Know how to implement map, filter and reduce yourself; writing a polyfill is a common interview task.",
+        "Say which methods mutate before you use them in an answer about immutability or React state."
+      ]
+    },
+    {
+      "subtopic": "Objects and Copying",
+      "summary": "Destructuring, spread, shallow versus deep copies, freezing and the details of object keys.",
+      "body": "### Destructuring\n\n```js\nconst user = { name: \"Meera\", age: 21, address: { city: \"Pune\" } };\nconst { name, age: years, role = \"student\", address: { city } } = user;\nconst [first, , third = 0, ...rest] = [10, 20];\n```\n\nDefaults apply **only when the value is `undefined`**, not when it is `null`. Destructuring `null` or `undefined` itself throws a `TypeError`. Swapping works with `[a, b] = [b, a]`. Function parameters can be destructured too: `function f({ id, tags = [] } = {})`.\n\n### Spread and rest\n\n`{ ...obj }` copies an object's **own enumerable** properties into a new object; later properties win, so `{ ...defaults, ...options }` overrides defaults. `[...arr]` copies an array. Rest collects the remaining properties or elements: `const { password, ...safe } = user`.\n\n### Shallow versus deep copy\n\nSpread, `Object.assign`, `Array.from` and `slice` make **shallow** copies: the top level is new, but nested objects are still shared.\n\n```js\nconst copy = { ...user };\ncopy.address.city = \"Delhi\";\nuser.address.city; // \"Delhi\": the nested object is shared\n```\n\nFor a deep copy use `structuredClone(value)` (browsers and Node 17+). It handles nested objects, arrays, `Date`, `Map`, `Set` and circular references, but throws on functions and DOM nodes, and it does not keep class prototypes. The older `JSON.parse(JSON.stringify(x))` trick drops functions, `undefined` and symbol-keyed values, turns `Date` objects into strings and `NaN` or `Infinity` into `null`, and throws on circular references.\n\n### Freezing and sealing\n\n- `Object.freeze(obj)`: no adding, deleting or changing properties. It is **shallow**; nested objects stay mutable.\n- `Object.seal(obj)`: no adding or deleting, but existing properties can still be changed.\n- `Object.preventExtensions(obj)`: no adding; deleting and changing are allowed.\n\nA forbidden write is silently ignored in sloppy mode and throws a `TypeError` in strict mode.\n\n### Keys and property order\n\nProperty keys are strings or symbols. Any other key is converted to a string, so `obj[{}]` and `obj[{a: 1}]` both use the key `\"[object Object]\"` and overwrite each other; use a `Map` for object keys. `obj[1]` and `obj[\"1\"]` are the same property.\n\nOwn keys are listed in a defined order: integer-like keys in ascending numeric order first, then other string keys in insertion order, then symbols. `Object.keys`, `values` and `entries` return own enumerable string-keyed properties; `Object.fromEntries` builds an object from pairs.\n\n### Useful operators\n\n- Optional chaining `a?.b?.c` returns `undefined` instead of throwing when a link is `null` or `undefined`; `fn?.()` calls only if `fn` exists.\n- `delete obj.key` removes an own property and returns `true` (even if the property did not exist).\n- `Object.defineProperty` creates properties that are non-writable, non-enumerable and non-configurable by default.\n- `JSON.stringify` skips properties whose values are functions, `undefined` or symbols, and calls `toJSON` if present.",
+      "key_points": [
+        "Destructuring defaults apply only for undefined, not null.",
+        "Spread and Object.assign are shallow copies; nested objects stay shared.",
+        "structuredClone makes deep copies, handles cycles, but cannot clone functions.",
+        "JSON round-tripping loses functions, undefined, Dates and fails on cycles.",
+        "Object.freeze is shallow; writes fail silently in sloppy mode and throw in strict mode.",
+        "Non-string keys are converted to strings; all plain objects become \"[object Object]\".",
+        "Integer-like keys are ordered numerically before other string keys."
+      ],
+      "example": "```js\nconst base = { theme: \"light\", sizes: [1, 2] };\nconst shallow = { ...base, theme: \"dark\" };\nconst deep = structuredClone(base);\nshallow.sizes.push(3);\nconsole.log(base.sizes);  // [1, 2, 3]  shared with shallow\nconsole.log(deep.sizes);  // [1, 2]     independent copy\nconst { theme = \"x\", missing = \"default\" } = { theme: null };\nconsole.log(theme, missing); // null \"default\"\n```",
+      "mistakes": [
+        "Treating a spread copy as a deep copy and mutating nested data.",
+        "Expecting Object.freeze to freeze nested objects.",
+        "Using objects as keys in a plain object.",
+        "Expecting a destructuring default to replace null.",
+        "Relying on JSON.parse(JSON.stringify(x)) for objects with Dates or functions."
+      ],
+      "interview_tips": [
+        "When asked for a deep copy, mention structuredClone first, then the JSON trick and its limits.",
+        "If asked to write deepClone yourself, handle arrays, plain objects, Dates and cycles with a WeakMap."
+      ]
+    },
+    {
+      "subtopic": "Collections, Iterators and Generators",
+      "summary": "Map, Set, WeakMap and WeakSet, the iteration protocol, and how generators pause and resume.",
+      "body": "### Map and Set\n\nA `Map` stores key-value pairs where **keys can be any value**, including objects and functions. It remembers insertion order, has a `size` property, and is iterable directly: `for (const [k, v] of map)`. Use it instead of a plain object when keys are not strings, when you add and remove keys often, or when you need the count.\n\n```js\nconst m = new Map([[\"a\", 1]]);\nm.set({ id: 1 }, \"obj\").set(\"b\", 2); // set returns the map, so calls chain\nm.size;              // 3\nm.get(\"a\");          // 1\nm.has(\"z\");          // false\n```\n\nA `Set` stores **unique values** in insertion order. `[...new Set(arr)]` removes duplicates. Both use SameValueZero equality: `NaN` matches `NaN`, and two different objects with the same contents are two different keys. `map.get({ id: 1 })` with a new object literal returns `undefined`. Recent engines (ES2025, Node 22+) also add set operations such as `union`, `intersection` and `difference`.\n\n### WeakMap and WeakSet\n\n`WeakMap` keys and `WeakSet` values must be objects (ES2023 also allows non-registered symbols). They hold them **weakly**: if nothing else references the key object, it can be garbage collected along with its entry. For that reason they have no `size` and are not iterable. Use them to attach private data or cache results per object without causing memory leaks, for example data per DOM node.\n\n### The iteration protocol\n\nAn object is **iterable** if it has a `[Symbol.iterator]` method that returns an **iterator**: an object with a `next()` method returning `{ value, done }`. Arrays, strings, `Map`, `Set`, `arguments` and NodeLists are iterable; plain objects are not, so `for (const x of {})` and `[...{}]` throw a `TypeError`. `for...of`, spread, array destructuring, `Array.from` and `Promise.all` all consume iterables.\n\n`for...in` is different: it loops over enumerable **string keys** (including inherited ones), so on an array it gives indexes as strings. Use `for...of` for values.\n\n### Generators\n\nA generator function (`function*`) returns a generator object without running its body. Each `next()` runs the body until the next `yield`, which hands out a value and pauses. When the body returns, `next()` gives `{ value: returnValue, done: true }`.\n\n```js\nfunction* ids() {\n  let id = 1;\n  while (true) {\n    const reset = yield id++;\n    if (reset) id = 1;\n  }\n}\nconst g = ids();\ng.next().value;      // 1\ng.next().value;      // 2\ng.next(true).value;  // 1: the argument becomes the result of the paused yield\n```\n\nThe value passed to the first `next()` is discarded because no `yield` is waiting yet. `yield* other` delegates to another iterable. `g.return(v)` finishes the generator early. Generators are lazy, so they can describe infinite sequences, and `for...of` ignores the final returned value (it stops when `done` is `true`). Async generators (`async function*`) are consumed with `for await...of`.",
+      "key_points": [
+        "Map keys can be any type; object keys are always strings or symbols.",
+        "Map and Set preserve insertion order and have a size property.",
+        "Set removes duplicates using SameValueZero, so NaN equals NaN.",
+        "WeakMap keys must be objects; WeakMaps are not iterable and have no size.",
+        "An iterable has [Symbol.iterator]() returning an object with next() -> {value, done}.",
+        "Plain objects are not iterable; for...of on them throws TypeError.",
+        "A generator pauses at each yield; next(v) resumes it and v becomes the yield's result."
+      ],
+      "example": "```js\nconst range = {\n  from: 1, to: 3,\n  *[Symbol.iterator]() {\n    for (let i = this.from; i <= this.to; i++) yield i;\n  },\n};\nconsole.log([...range]);                    // [1, 2, 3]\nconsole.log([...new Set([1, 1, NaN, NaN])]); // [1, NaN]\n```",
+      "mistakes": [
+        "Expecting map.get with a new object literal to find an entry added with another literal.",
+        "Using for...in to read array values.",
+        "Trying to read size or loop over a WeakMap.",
+        "Expecting a generator body to run when the generator function is called.",
+        "Expecting for...of to include a generator's return value."
+      ],
+      "interview_tips": [
+        "When comparing Map with objects, mention key types, ordering, size and performance with frequent additions and removals.",
+        "Explain WeakMap through a use case: caching per object or private data, with no memory leak."
+      ]
+    },
+    {
+      "subtopic": "Modules",
+      "summary": "ES modules versus CommonJS: syntax, loading, live bindings and how Node decides which one a file is.",
+      "body": "### ES modules (ESM)\n\nES modules are the standard module system for browsers and Node:\n\n```js\n// math.js\nexport const PI = 3.14;\nexport function area(r) { return PI * r * r; }\nexport default class Circle {}\n\n// app.js\nimport Circle, { area, PI as pi } from \"./math.js\";\nimport * as math from \"./math.js\";\n```\n\nKey properties:\n\n- `import` and `export` are **static**: they must be at the top level and their specifiers must be string literals, so tools can analyse the dependency graph and remove unused exports (tree shaking).\n- Imports are hoisted: the imported modules are loaded and run before the importing module's body.\n- Imports are **live, read-only bindings**. If the exporting module changes an exported `let`, importers see the new value, but an importer cannot assign to an imported name (`TypeError`).\n- Module code is always **strict mode**, top-level `this` is `undefined`, and top-level variables are local to the module, not globals.\n- Each module is evaluated **once**, however many times it is imported; later imports share the same instance.\n- **Top-level await** is allowed.\n- `import()` is the dynamic form: it can be used anywhere and returns a promise of the module namespace object. It is how code splitting and lazy loading work.\n\nIn browsers, a module is loaded with `<script type=\"module\">`, which is deferred by default.\n\n### CommonJS (CJS)\n\nCommonJS is Node's original system:\n\n```js\n// math.js\nconst PI = 3.14;\nmodule.exports = { PI, area: (r) => PI * r * r };\n\n// app.js\nconst { area } = require(\"./math\");\n```\n\n- `require` is a **normal function call**, so it can appear anywhere (inside an `if`) and takes any computed string.\n- Loading is **synchronous**, and the result is cached after the first `require`.\n- The importer gets the value of `module.exports` at that moment. Destructuring a primitive copies it, so later changes inside the module are not seen.\n- `exports` is just a shortcut for `module.exports`; assigning `exports = {...}` breaks the link and exports nothing new.\n- Each file is wrapped in a function that provides `require`, `module`, `exports`, `__filename` and `__dirname`; top-level `this` is `module.exports`.\n\n### How Node chooses\n\nNode treats `.mjs` files as ESM and `.cjs` files as CommonJS. For `.js`, it uses the `\"type\"` field of the nearest `package.json` (`\"module\"` or `\"commonjs\"`); recent Node versions also detect ESM syntax in files with no `\"type\"` set. ESM files can import CommonJS modules (the default import is `module.exports`). Node 22.12 and later can also `require()` an ES module, as long as that module does not use top-level await.\n\nIn ESM there is no `__dirname` or `require`; use `import.meta.url`, `import.meta.dirname` (Node 20.11+) or `createRequire`. ESM imports must include the file extension in Node (`\"./math.js\"`).",
+      "key_points": [
+        "ESM uses import/export; CommonJS uses require and module.exports.",
+        "ESM imports are static, hoisted and live read-only bindings.",
+        "require is synchronous and dynamic; ESM loading is asynchronous and static.",
+        "Modules are evaluated once and cached.",
+        "ESM is strict, has top-level await and top-level this is undefined.",
+        "Dynamic import() returns a promise and enables lazy loading.",
+        "Node picks the format from .mjs/.cjs or the package.json \"type\" field."
+      ],
+      "example": "```js\n// counter.mjs\nexport let count = 0;\nexport function inc() { count++; }\n\n// main.mjs\nimport { count, inc } from \"./counter.mjs\";\ninc();\nconsole.log(count); // 1: live binding sees the update\n```",
+      "mistakes": [
+        "Assigning exports = {...} in CommonJS and expecting it to export.",
+        "Using __dirname or require inside an ES module.",
+        "Omitting the file extension in a relative ESM import in Node.",
+        "Thinking an importer can reassign an imported binding.",
+        "Putting import statements inside if blocks instead of using import()."
+      ],
+      "interview_tips": [
+        "Compare ESM and CJS on syntax, loading time, static vs dynamic, live bindings and tree shaking.",
+        "Mention dynamic import() when asked how to lazy-load a route or a heavy library."
+      ]
+    },
+    {
+      "subtopic": "Functional Patterns",
+      "summary": "Higher-order functions, currying, memoization, debounce and throttle, as asked in coding rounds.",
+      "body": "Functions in JavaScript are **first-class values**: they can be stored in variables, passed as arguments and returned from other functions. A **higher-order function** takes or returns a function (`map`, `setTimeout`, `debounce`). Most \"implement this utility\" interview questions combine a higher-order function with a closure.\n\n### Currying and partial application\n\n**Currying** turns `f(a, b, c)` into `f(a)(b)(c)`: a chain of one-argument functions. **Partial application** fixes some arguments now and takes the rest later, for example `const double = multiply.bind(null, 2)`. A generic curry uses the function's `length` (its count of declared parameters before any default or rest):\n\n```js\nfunction curry(fn) {\n  return function curried(...args) {\n    if (args.length >= fn.length) return fn.apply(this, args);\n    return (...more) => curried.apply(this, [...args, ...more]);\n  };\n}\nconst add3 = curry((a, b, c) => a + b + c);\nadd3(1)(2)(3); add3(1, 2)(3); add3(1)(2, 3); // all 6\n```\n\n### Memoization\n\n**Memoization** caches results by input so repeated calls with the same arguments skip the work. It only suits **pure** functions (same input, same output, no side effects).\n\n```js\nfunction memoize(fn) {\n  const cache = new Map();\n  return function (n) {\n    if (!cache.has(n)) cache.set(n, fn.call(this, n));\n    return cache.get(n);\n  };\n}\n```\n\nFor several arguments, build a key such as `JSON.stringify(args)`. For object arguments, a `WeakMap` avoids leaks. Memoizing a recursive function only helps if the recursive calls go through the memoized version.\n\n### Debounce\n\n**Debounce** delays running a function until calls have **stopped** for a given time. Every new call cancels the pending timer and starts a new one. Typical uses: search-as-you-type, auto-save, window resize handling.\n\n```js\nfunction debounce(fn, wait) {\n  let timer;\n  return function (...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn.apply(this, args), wait);\n  };\n}\n```\n\nIf a user types 10 characters 100 ms apart with a 300 ms debounce, the function runs once, 300 ms after the last key. A \"leading\" debounce runs on the first call instead and ignores the rest of the burst.\n\n### Throttle\n\n**Throttle** runs a function **at most once per interval**, however often it is triggered. Typical uses: scroll and mousemove handlers, rate-limiting button clicks, analytics pings.\n\n```js\nfunction throttle(fn, interval) {\n  let last = 0;\n  return function (...args) {\n    const now = Date.now();\n    if (now - last >= interval) {\n      last = now;\n      fn.apply(this, args);\n    }\n  };\n}\n```\n\nRemember the difference: during a continuous stream of events for 2 seconds, a 500 ms throttle fires about 4 times, while a 500 ms debounce fires once, after the stream ends.\n\n### Composition\n\n`compose(f, g)(x)` is `f(g(x))` (right to left); `pipe(f, g)(x)` is `g(f(x))` (left to right). Both are usually written with `reduce` or `reduceRight`. Pure functions and immutable data make these patterns predictable and easy to test.",
+      "key_points": [
+        "A higher-order function takes or returns a function.",
+        "Currying turns f(a, b, c) into f(a)(b)(c); partial application fixes some arguments.",
+        "fn.length counts declared parameters before the first default or rest parameter.",
+        "Memoize only pure functions; cache by argument key in a Map.",
+        "Debounce waits for a pause in calls; throttle limits to one call per interval.",
+        "Debounce suits search inputs; throttle suits scroll and resize streams.",
+        "Keep this and arguments with fn.apply(this, args) inside wrappers."
+      ],
+      "example": "```js\nconst pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);\nconst compose = (...fns) => (x) => fns.reduceRight((v, f) => f(v), x);\nconst inc = (x) => x + 1, dbl = (x) => x * 2;\nconsole.log(pipe(inc, dbl)(5));    // 12\nconsole.log(compose(inc, dbl)(5)); // 11\n```",
+      "mistakes": [
+        "Mixing up debounce and throttle.",
+        "Creating the debounced function inside the event handler, so each call gets a new timer.",
+        "Losing this and arguments by calling fn() directly inside the wrapper.",
+        "Memoizing functions that depend on time, randomness or external state."
+      ],
+      "interview_tips": [
+        "Write debounce from memory; it is one of the most common JavaScript coding questions.",
+        "Explain debounce versus throttle with a concrete event: typing in search versus scrolling."
+      ]
+    },
+    {
+      "subtopic": "DOM Events",
+      "summary": "Capturing and bubbling, target versus currentTarget, delegation, and stopping or preventing events.",
+      "body": "### The three phases\n\nWhen you click a button inside a `div`, the browser dispatches one event that travels through the tree:\n\n1. **Capturing phase**: from `window` down through `document`, `html`, `body` and every ancestor to the target's parent.\n2. **Target phase**: listeners on the target itself.\n3. **Bubbling phase**: back up from the target's parent to `window`.\n\n`addEventListener(type, handler)` listens in the bubbling phase by default. Pass `true` or `{ capture: true }` to listen during capturing. So for a click on a button inside a `div` with a capture listener and a bubble listener on the `div`, the order is: `div` capture, button, `div` bubble.\n\n```js\nparent.addEventListener(\"click\", () => console.log(\"parent capture\"), true);\nchild.addEventListener(\"click\", () => console.log(\"child\"));\nparent.addEventListener(\"click\", () => console.log(\"parent bubble\"));\n// clicking child logs: parent capture, child, parent bubble\n```\n\nNot every event bubbles. `focus` and `blur` do not (use `focusin` and `focusout`, which do), nor do `mouseenter`, `mouseleave` and `load` on elements. `mouseover` and `mouseout` bubble.\n\n### target versus currentTarget\n\n- `event.target` is the element where the event started (the innermost element clicked).\n- `event.currentTarget` is the element whose listener is running now. In a regular function listener, `this` equals `currentTarget`; in an arrow function listener, `this` is not the element.\n\n### Stopping and preventing\n\n- `event.stopPropagation()` stops the event from moving to further elements, but other listeners on the **same** element still run.\n- `event.stopImmediatePropagation()` also skips the remaining listeners on the current element.\n- `event.preventDefault()` cancels the browser's **default action** (following a link, submitting a form, checking a checkbox) but does **not** stop propagation. They are independent.\n- With `{ passive: true }`, a listener promises not to call `preventDefault`, which lets the browser scroll without waiting; browsers treat some touch and wheel listeners on the window and document as passive by default.\n\n### Event delegation\n\nInstead of attaching a listener to every list item, attach one to the parent and inspect `event.target`. It uses less memory and works for items added later:\n\n```js\nlist.addEventListener(\"click\", (e) => {\n  const item = e.target.closest(\"li\");\n  if (!item || !list.contains(item)) return;\n  console.log(\"clicked\", item.dataset.id);\n});\n```\n\nUse `closest` because the click may land on a child element inside the `li`, such as a `span` or an icon.\n\n### Listener management\n\n- `removeEventListener` needs the **same function reference** and the same capture flag that were used to add it, so anonymous functions cannot be removed.\n- Adding the same function twice with the same options is ignored.\n- `{ once: true }` removes the listener after its first call; `{ signal }` with an `AbortController` removes listeners in bulk.\n- An `onclick` property holds only one handler (assigning again replaces it), while `addEventListener` can add many.\n- `DOMContentLoaded` fires when the HTML is parsed; `load` fires after images, styles and other resources have loaded.\n- `new CustomEvent(\"name\", { detail, bubbles: true })` with `dispatchEvent` creates your own events; custom events do not bubble unless `bubbles` is true.",
+      "key_points": [
+        "Events go capture (down), target, then bubble (up).",
+        "addEventListener listens in the bubble phase unless capture is true.",
+        "target is where the event started; currentTarget is the element handling it now.",
+        "stopPropagation stops other elements; stopImmediatePropagation also stops same-element listeners.",
+        "preventDefault cancels the default action but not propagation.",
+        "Delegation uses one parent listener and e.target.closest() to find the item.",
+        "removeEventListener needs the same function reference and capture flag.",
+        "focus, blur, mouseenter and mouseleave do not bubble."
+      ],
+      "example": "```js\n// <form id=\"f\"><a id=\"link\" href=\"/next\">Next</a></form>\nlink.addEventListener(\"click\", (e) => {\n  e.preventDefault();             // the browser will not navigate\n  console.log(\"link clicked\");\n});\nf.addEventListener(\"click\", (e) => {\n  console.log(\"form saw\", e.target.id); // still runs: the event bubbled\n});\n```",
+      "mistakes": [
+        "Thinking preventDefault stops bubbling, or that stopPropagation prevents the default action.",
+        "Using e.target in delegation without closest, and breaking when a child element is clicked.",
+        "Trying to remove a listener that was added as an anonymous function.",
+        "Expecting this to be the element inside an arrow-function listener.",
+        "Expecting focus events to bubble to a delegated parent listener."
+      ],
+      "interview_tips": [
+        "Explain delegation with its two benefits: fewer listeners and support for elements added later.",
+        "When asked about the event flow, draw the path down to the target and back up."
+      ]
+    }
+  ]
+}

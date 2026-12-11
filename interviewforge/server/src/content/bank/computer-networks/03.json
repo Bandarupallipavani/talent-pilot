@@ -1,0 +1,39 @@
+[
+  {
+    "id": "computer-networks-0101",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which delay depends mainly on how congested a router's output link is?",
+    "options": [
+      "Queuing delay",
+      "Propagation delay",
+      "Transmission delay",
+      "Processing delay"
+    ],
+    "concept": "Queuing delay is the time a packet waits in a router's buffer for the packets ahead of it; it grows with traffic load.",
+    "why": "Queuing delay varies with congestion. Propagation delay depends on distance and medium, transmission delay on packet size and bit rate, and processing delay on the router's work per packet (header checks, lookup).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0102",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "If you double the frame size while keeping the same link, which delay changes?",
+    "options": [
+      "Transmission delay only",
+      "Propagation delay only",
+      "Both transmission and propagation delay",
+      "Neither delay"
+    ],
+    "concept": "Transmission delay scales with frame length; propagation delay depends only on distance and signal speed.",
+    "why": "Doubling L doubles Tt = L / B. Tp = d / v ignores frame size entirely, so only transmission delay changes.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  }
+]

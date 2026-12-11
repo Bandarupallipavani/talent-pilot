@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.log
+server/test/fixtures/browser-test-account.env
+web/public/pyodide/
+dsa/build/
+backups/

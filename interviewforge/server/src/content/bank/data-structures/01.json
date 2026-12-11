@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "data-structures-0001",
+    "subtopic": "Complexity Analysis",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the time complexity of this function in terms of `n`?\n```python\ndef f(n):\n    i = 1\n    while i < n:\n        i = i * 2\n```",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(sqrt n)"
+    ],
+    "concept": "A loop whose control variable doubles each time runs about log2(n) times.",
+    "why": "`i` takes the values 1, 2, 4, 8, ... and stops once it reaches n, which takes about log2(n) steps, so O(log n). O(n) would need `i` to grow by a constant each time; O(sqrt n) needs a condition like `i * i < n`; there is no inner loop to make it O(n log n).",
+    "mistakes": [
+      "Treating every while loop as O(n) without looking at how the variable changes."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0002",
+    "subtopic": "Complexity Analysis",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the time complexity of this code?\n```python\nfor i in range(n):\n    j = 1\n    while j < n:\n        j *= 2\n```",
+    "options": [
+      "O(n log n)",
+      "O(n^2)",
+      "O(log n)",
+      "O(n)"
+    ],
+    "concept": "Nested loops multiply: an outer loop of n iterations times an inner doubling loop of log n iterations.",
+    "why": "The outer loop runs n times and, each time, the inner loop doubles `j` until it reaches n, about log2(n) steps. n times log n gives O(n log n). It is not O(n^2) because the inner loop does not step by one, and not O(log n) because the outer loop still runs n times.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0003",
+    "subtopic": "Complexity Analysis",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What is the time complexity of this code?\n```python\nfor i in range(1, n + 1):\n    for j in range(i, n + 1, i):\n        pass\n```",
+    "options": [
+      "O(n log n)",
+      "O(n^2)",
+      "O(n)",
+      "O(n sqrt n)"
+    ],
+    "concept": "The inner loop runs about n / i times, and the sum n/1 + n/2 + ... + n/n is n times the harmonic number, about n ln n.",
+    "why": "For each i the inner loop steps by i, so it runs roughly n / i times. Summing over i gives n(1 + 1/2 + ... + 1/n), which is O(n log n). It looks quadratic because of the two loops, but the step size grows with i, so most outer iterations do very little work.",
+    "mistakes": [
+      "Assuming any two nested loops over n give O(n^2)."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0004",
+    "subtopic": "Complexity Analysis",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Using the Master theorem (or its extended form), what does the recurrence `T(n) = 2T(n/2) + n log n` solve to?",
+    "options": [
+      "Θ(n log² n)",
+      "Θ(n log n)",
+      "Θ(n²)",
+      "Θ(n log log n)"
+    ],
+    "concept": "Compare f(n) with n^(log_b a). When f(n) = Θ(n^(log_b a) · log^k n), the extended case 2 gives Θ(n^(log_b a) · log^(k+1) n).",
+    "why": "Here a = 2, b = 2, so n^(log_b a) = n, and f(n) = n log n is that times log^1 n. The extended case 2 adds one more log factor: Θ(n log² n). Θ(n log n) is the answer for f(n) = n (merge sort); f(n) = n log n is not polynomially larger than n, so case 3 does not apply and the answer is not Θ(f(n)) either.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "data-structures-0005",
+    "subtopic": "Arrays and Strings",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Why does reading `a[i]` from an array take O(1) time regardless of `i`?",
+    "options": [
+      "Its address is computed directly as base + i × element size",
+      "The array keeps a hidden index that maps each i to a pointer",
+      "The processor scans all memory cells in parallel for the slot",
+      "Arrays are kept sorted, so the position of i is known in advance"
+    ],
+    "concept": "Arrays are contiguous blocks of equal-size elements, so the address of any element is one arithmetic calculation.",
+    "why": "Because elements are stored back to back and have the same size, element i is at base + i × size, which is computed in constant time. There is no hidden index structure, no parallel search of memory, and arrays are not required to be sorted for index access.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0006",
+    "subtopic": "Arrays and Strings",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "An `int` array `A[10][20]` is stored in row-major order starting at address 1000, with 4-byte integers and 0-based indices. What is the address of `A[5][7]`?",
+    "options": [
+      "1428",
+      "1300",
+      "1344",
+      "1107"
+    ],
+    "concept": "In row-major order, A[i][j] of an R x C array is at base + (i × C + j) × size.",
+    "why": "Offset = (5 × 20 + 7) × 4 = 107 × 4 = 428, so the address is 1428. 1300 comes from column-major order ((7 × 10 + 5) × 4). 1344 comes from treating the indices as 1-based ((4 × 20 + 6) × 4). 1107 forgets to multiply by the element size.",
+    "mistakes": [
+      "Using the number of rows instead of the number of columns as the multiplier for row-major order."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0007",
+    "subtopic": "Arrays and Strings",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A dynamic array doubles its capacity whenever it is full. What is the amortized time per append over a long sequence of appends?",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "concept": "Amortized cost spreads the occasional expensive resize over all the cheap appends.",
+    "why": "A resize copies all n elements, but with doubling the copies over n appends total 1 + 2 + 4 + ... < 2n, so the average per append is O(1). A single append can be O(n) when it triggers a resize, which is why O(n) is a tempting but wrong answer for the amortized cost. O(log n) and O(n log n) do not come from this analysis.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0008",
+    "subtopic": "Arrays and Strings",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A badly written dynamic array grows by a fixed 10 slots each time it is full, instead of multiplying its capacity. What is the total time to append n elements starting from an empty array?",
+    "options": [
+      "O(n^2), because a full copy happens every 10 appends",
+      "O(n), the same as with doubling the capacity",
+      "O(n log n), because copies get rarer over time",
+      "O(n), because each resize adds only 10 slots"
+    ],
+    "concept": "Geometric growth is what makes appends amortized O(1); additive growth does not.",
+    "why": "Resizes happen at sizes 10, 20, 30, ..., and each copies the whole array, so the total copying is 10 + 20 + ... + n, about n^2 / 20, which is O(n^2). Doubling would give O(n). Copies do not get rarer with a fixed step; they happen every 10 appends forever. The size of the step does not matter, the cost of each copy does.",
+    "mistakes": [
+      "Thinking any growth strategy gives amortized O(1)."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0009",
+    "subtopic": "Linked Lists",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In a singly linked list with only a head pointer, what is the time complexity of inserting a new node at the beginning?",
+    "options": [
+      "O(1)",
+      "O(n)",
+      "O(log n)",
+      "O(n) amortized"
+    ],
+    "concept": "Inserting at the head only rewires a constant number of pointers.",
+    "why": "Set `new.next = head` and `head = new`: two pointer assignments, no traversal, so O(1). O(n) is the cost of inserting at the end when there is no tail pointer. There is no halving involved, so O(log n) does not apply.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0010",
+    "subtopic": "Linked Lists",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which technique detects a cycle in a singly linked list using only O(1) extra space?",
+    "options": [
+      "Moving a slow and a fast pointer until they meet",
+      "Storing every visited node in a hash set",
+      "Sorting the node addresses and checking for repeats",
+      "Counting nodes until a null pointer is reached"
+    ],
+    "concept": "Floyd's tortoise-and-hare algorithm detects cycles in O(n) time and O(1) space.",
+    "why": "If there is a cycle, the fast pointer (two steps) eventually laps the slow pointer (one step) and they meet; otherwise fast reaches null. A hash set works but uses O(n) space. Sorting addresses also needs O(n) space and the list of nodes. Counting until null never finishes when there is a cycle.",
+    "follow": [
+      "How do you find the node where the cycle starts?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0011",
+    "subtopic": "Linked Lists",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```python\nclass N:\n    def __init__(self, v, nx=None):\n        self.v, self.nx = v, nx\n\nh = N(1, N(2, N(3, N(4, N(5, N(6))))))\nslow = fast = h\nwhile fast and fast.nx:\n    slow = slow.nx\n    fast = fast.nx.nx\nprint(slow.v)\n```",
+    "options": [
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "concept": "Slow and fast pointers find the middle of a list; for an even length this version stops at the second middle node.",
+    "why": "Trace: (slow, fast) moves from (1, 1) to (2, 3), then (3, 5), then (4, None), because fast.nx (6) has no next. The loop stops with slow at 4. 3 is the first middle, which you get with the condition `fast.nx and fast.nx.nx`. 5 and 6 come from moving slow too far.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0012",
+    "subtopic": "Linked Lists",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A singly linked list keeps both a head and a tail pointer. What is the time complexity of deleting the last node?",
+    "options": [
+      "O(n), since the node before the tail must be found",
+      "O(1), because the tail pointer gives direct access",
+      "O(1) amortized, because the tail pointer is cached",
+      "O(log n), because only half of the list is scanned"
+    ],
+    "concept": "In a singly linked list you cannot go backwards, so finding the node before the tail needs a walk from the head.",
+    "why": "Removing the tail means the second-to-last node must become the new tail and get `next = null`. Only the head lets you reach it, so you walk n - 1 nodes: O(n). The tail pointer makes *inserting* at the end O(1), not deleting. A doubly linked list would make this O(1) through `tail.prev`.",
+    "mistakes": [
+      "Assuming a tail pointer makes every operation at the end O(1)."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0013",
+    "subtopic": "Stacks",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Using the usual precedence (`*` above `+` and `-`, all left-associative), what is the postfix form of `A + B * C - D`?",
+    "options": [
+      "A B C * + D -",
+      "A B + C * D -",
+      "- + A * B C D",
+      "A B C D * + -"
+    ],
+    "concept": "Postfix places each operator after its operands; higher-precedence operators are applied first, and equal precedence groups left to right.",
+    "why": "B * C is done first (`B C *`), then A is added (`A B C * +`), then D is subtracted: `A B C * + D -`. `A B + C * D -` is (A + B) * C - D. `- + A * B C D` is the prefix form of the correct expression, not the postfix. `A B C D * + -` means A - (B + C * D).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0014",
+    "subtopic": "Stacks",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the value of the postfix expression `8 2 3 * - 4 +`?",
+    "options": [
+      "6",
+      "2",
+      "14",
+      "18"
+    ],
+    "concept": "Evaluate postfix with a stack: push operands, and for an operator pop the right operand first, then the left.",
+    "why": "Push 8, 2, 3. `*` pops 3 and 2 and pushes 6. `-` pops 6 then 8 and pushes 8 - 6 = 2. Push 4. `+` gives 2 + 4 = 6. 2 comes from computing 6 - 8 instead of 8 - 6. 14 treats it as 8 + 2 × 3. 18 comes from (8 - 2) × 3.",
+    "mistakes": [
+      "Reversing the operand order for - and /."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0015",
+    "subtopic": "Stacks",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "The numbers 1, 2, 3, 4 are pushed onto a stack in that order, and pops may happen at any time. Which output sequence is impossible?",
+    "options": [
+      "4 2 3 1",
+      "3 2 4 1",
+      "2 4 3 1",
+      "1 3 2 4"
+    ],
+    "concept": "Once an element is popped, everything pushed before it and still on the stack must come out in reverse order.",
+    "why": "To output 4 first, 1, 2 and 3 must all be on the stack with 3 on top, so the next pop has to be 3, not 2. The others work: 3 2 4 1 (push 1 2 3, pop 3, pop 2, push 4, pop 4, pop 1); 2 4 3 1 (push 1 2, pop 2, push 3 4, pop 4, pop 3, pop 1); 1 3 2 4 (push 1, pop, push 2 3, pop 3, pop 2, push 4, pop).",
+    "tip": "Simulate each candidate quickly: push until the next wanted value is on top, and fail if it is buried.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0016",
+    "subtopic": "Stacks",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Using standard precedence where `^` (power) is higher than `*` and is right-associative, what is the postfix form of `A ^ B ^ C * D`?",
+    "options": [
+      "A B C ^ ^ D *",
+      "A B ^ C ^ D *",
+      "A B C D * ^ ^",
+      "A B C ^ D * ^"
+    ],
+    "concept": "Right-associative operators group from the right: A ^ B ^ C means A ^ (B ^ C).",
+    "why": "A ^ (B ^ C) is `A B C ^ ^`; multiplying by D gives `A B C ^ ^ D *`. `A B ^ C ^ D *` is (A ^ B) ^ C * D, the left-associative reading. `A B C D * ^ ^` makes * bind tighter than ^. `A B C ^ D * ^` computes A ^ ((B ^ C) * D).",
+    "mistakes": [
+      "Popping an equal-precedence ^ from the stack, which makes it left-associative."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0017",
+    "subtopic": "Queues and Deques",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A printer serves jobs in exactly the order they were submitted. Which data structure models this best?",
+    "options": [
+      "Queue",
+      "Stack",
+      "Binary search tree",
+      "Max-heap"
+    ],
+    "concept": "A queue is First-In-First-Out: the oldest element is removed first.",
+    "why": "Jobs are added at the rear and taken from the front, which is a FIFO queue. A stack would print the newest job first. A BST orders by key, not arrival. A max-heap serves the highest priority, which is a priority queue, not arrival order.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0018",
+    "subtopic": "Queues and Deques",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A circular queue uses an array of size `N` with this code (one slot is always left empty):\n```text\ninit:    front = rear = 0\nenqueue: rear = (rear + 1) % N; a[rear] = x\ndequeue: front = (front + 1) % N; x = a[front]\n```\nWhich condition means the queue is full?",
+    "options": [
+      "(rear + 1) % N == front",
+      "front == rear",
+      "rear == N - 1",
+      "(front + 1) % N == rear"
+    ],
+    "concept": "Leaving one slot unused lets 'full' and 'empty' be told apart without a separate counter.",
+    "why": "The queue is full when advancing rear would land on front: `(rear + 1) % N == front`. `front == rear` is the empty condition. `rear == N - 1` is the full test for a non-circular array queue and ignores the wrap-around. `(front + 1) % N == rear` means the queue holds exactly one element.",
+    "mistakes": [
+      "Using front == rear for both full and empty."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0019",
+    "subtopic": "Queues and Deques",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A queue is implemented with two stacks: enqueue pushes onto `in`; dequeue pops from `out`, first moving every element of `in` onto `out` if `out` is empty. What are the worst-case and amortized costs of dequeue?",
+    "options": [
+      "O(n) worst case, O(1) amortized",
+      "O(1) worst case, O(1) amortized",
+      "O(n) worst case, O(n) amortized",
+      "O(log n) worst case, O(1) amortized"
+    ],
+    "concept": "Each element is pushed and popped at most twice in total, so the expensive transfers average out.",
+    "why": "A dequeue that finds `out` empty moves all n elements, so it is O(n) on its own. But every element is moved from `in` to `out` only once, so over m operations the total work is O(m), giving O(1) amortized. Saying O(1) in the worst case ignores the transfer; O(n) amortized ignores that transfers are rare.",
+    "follow": [
+      "How would you implement a stack with two queues?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0020",
+    "subtopic": "Hashing",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A hash table has `m` slots and currently stores `n` keys. What is its load factor?",
+    "options": [
+      "n divided by m",
+      "m divided by n",
+      "n minus m",
+      "n multiplied by m"
+    ],
+    "concept": "The load factor α measures how full a hash table is.",
+    "why": "α = n / m, the average number of keys per slot. With chaining it can exceed 1; with open addressing it must stay below 1. The other expressions have no standard meaning for hash tables.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0021",
+    "subtopic": "Hashing",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A hash table of size 10 uses `h(k) = k mod 10` and linear probing. After inserting 12, 22 and 32, in which slot does 13 end up?",
+    "options": [
+      "5",
+      "3",
+      "4",
+      "6"
+    ],
+    "concept": "Linear probing tries the home slot, then the next slots in order (wrapping around), until it finds an empty one.",
+    "why": "12 goes to slot 2, 22 collides and goes to 3, 32 collides twice and goes to 4. 13's home slot is 3, which is taken, then 4 is taken, so it lands in 5. Slot 3 is its home slot but occupied; slot 4 is also occupied; 6 skips a free slot.",
+    "mistakes": [
+      "Forgetting that earlier collisions have filled slots beyond the home slot."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0022",
+    "subtopic": "Hashing",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which collision-resolution method suffers most from primary clustering, where runs of occupied slots keep growing?",
+    "options": [
+      "Linear probing",
+      "Separate chaining",
+      "Double hashing",
+      "Quadratic probing"
+    ],
+    "concept": "Primary clustering happens when keys that hash to different slots still join the same contiguous run.",
+    "why": "With linear probing, any key that hashes into a run extends it by one, so long runs grow faster. Quadratic probing avoids this but has secondary clustering (same home slot, same path). Double hashing gives different keys different step sizes. Chaining stores colliding keys in lists, so there are no runs in the table.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0023",
+    "subtopic": "Hashing",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In Java 8 and later, a `HashMap` created with `new HashMap<>()` has 16 buckets and a load factor of 0.75. When does the first resize happen?",
+    "options": [
+      "When the 13th entry is inserted",
+      "When the 12th entry is inserted",
+      "When the 16th entry is inserted",
+      "When the 17th entry is inserted"
+    ],
+    "concept": "The resize threshold is capacity × load factor, and HashMap resizes when the size goes past it.",
+    "why": "The threshold is 16 × 0.75 = 12. HashMap resizes when the size becomes greater than the threshold, which happens when the 13th entry is added; the table then doubles to 32 buckets. At the 12th entry the size equals the threshold, which is still allowed. 16 or 17 would mean waiting until the table is completely full.",
+    "companies": [
+      "product",
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0024",
+    "subtopic": "Binary Trees",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In which order does a preorder traversal of a binary tree visit nodes?",
+    "options": [
+      "Root, left subtree, right subtree",
+      "Left subtree, root, right subtree",
+      "Left subtree, right subtree, root",
+      "Level by level, from left to right"
+    ],
+    "concept": "The prefix in the traversal name says where the root goes: pre = first, in = middle, post = last.",
+    "why": "Preorder visits the root first, then recursively the left and right subtrees. Left-root-right is inorder; left-right-root is postorder; level by level is level-order (BFS) traversal.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0025",
+    "subtopic": "Binary Trees",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the postorder traversal of this binary tree?\n```text\n        1\n      /   \\\n     2     3\n    / \\     \\\n   4   5     6\n      /\n     7\n```",
+    "options": [
+      "4 7 5 2 6 3 1",
+      "4 2 7 5 1 3 6",
+      "1 2 4 5 7 3 6",
+      "7 4 5 2 6 3 1"
+    ],
+    "concept": "Postorder visits the left subtree, then the right subtree, then the root.",
+    "why": "For node 2: left 4, then the subtree at 5 (its left child 7, then 5), then 2 gives 4 7 5 2. For node 3: its right child 6, then 3. Finally the root 1: 4 7 5 2 6 3 1. `4 2 7 5 1 3 6` is inorder and `1 2 4 5 7 3 6` is preorder. Starting with 7 ignores that 4 is in the left subtree of 2 and comes first.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0026",
+    "subtopic": "Binary Trees",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A binary tree has 10 nodes with exactly two children. How many leaf nodes does it have?",
+    "options": [
+      "11",
+      "10",
+      "9",
+      "20"
+    ],
+    "concept": "In every binary tree, the number of leaves equals the number of nodes with two children plus one (n0 = n2 + 1).",
+    "why": "Counting edges two ways gives n0 = n2 + 1 regardless of how many one-child nodes there are, so there are 11 leaves. 10 and 9 are off by one, and 20 counts children rather than using the identity.",
+    "mistakes": [
+      "Thinking the one-child nodes change the leaf count."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0027",
+    "subtopic": "Binary Trees",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Height is measured in edges, so a tree with one node has height 0. What is the maximum number of nodes in a binary tree of height 4?",
+    "options": [
+      "31",
+      "15",
+      "16",
+      "32"
+    ],
+    "concept": "A binary tree of height h has at most 2^(h+1) - 1 nodes, when every level is full.",
+    "why": "Levels 0 to 4 hold at most 1 + 2 + 4 + 8 + 16 = 31 nodes, which is 2^5 - 1. 15 is the answer when height counts nodes (four levels). 16 is the number of nodes on the last level alone. 32 is 2^5 without subtracting 1.",
+    "mistakes": [
+      "Mixing up height in edges and height in nodes."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0028",
+    "subtopic": "Binary Trees",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "How many different binary trees can be formed with 3 nodes labelled A, B and C, where both the shape and the placement of labels matter?",
+    "options": [
+      "30",
+      "5",
+      "6",
+      "15"
+    ],
+    "concept": "There are Catalan(n) shapes of binary trees with n nodes, and each shape can be labelled in n! ways.",
+    "why": "Catalan(3) = 5 shapes, and each can be labelled in 3! = 6 ways, giving 30. 5 counts only unlabelled shapes. 6 counts only the labellings of one shape. 15 halves the answer, as if left and right children were the same, which they are not in a binary tree.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "data-structures-0029",
+    "subtopic": "Binary Search Trees",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the worst-case time to search for a key in a binary search tree with n nodes that is not kept balanced?",
+    "options": [
+      "O(n)",
+      "O(log n)",
+      "O(1)",
+      "O(n log n)"
+    ],
+    "concept": "BST operations take time proportional to the height, and an unbalanced BST can have height n - 1.",
+    "why": "If keys are inserted in sorted order, the BST becomes a chain, and a search may visit all n nodes: O(n). O(log n) holds only for balanced trees. O(1) would need hashing. No search walks more than the height, so O(n log n) is too high.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0030",
+    "subtopic": "Binary Search Trees",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The keys 45, 25, 65, 15, 35, 55, 75, 30 are inserted in that order into an empty binary search tree. What is its preorder traversal?",
+    "options": [
+      "45 25 15 35 30 65 55 75",
+      "15 25 30 35 45 55 65 75",
+      "45 25 65 15 35 55 75 30",
+      "15 30 35 25 55 75 65 45"
+    ],
+    "concept": "Insert each key by walking down from the root and attaching it as a leaf; then list root, left subtree, right subtree.",
+    "why": "45 is the root; 25 and 65 are its children; 15 and 35 are under 25; 55 and 75 are under 65; 30 becomes the left child of 35. Preorder: 45, then 25 15 35 30, then 65 55 75. The sorted list is the inorder. `45 25 65 15 35 55 75 30` is the level order (and the insertion order). The last option is the postorder.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0031",
+    "subtopic": "Binary Search Trees",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A node in a BST has a non-empty right subtree. Where is its inorder successor?",
+    "options": [
+      "The leftmost node of its right subtree",
+      "The rightmost node of its right subtree",
+      "The rightmost node of its left subtree",
+      "Its parent, if the node is a left child"
+    ],
+    "concept": "The inorder successor is the next larger key; with a right subtree, it is the smallest key in that subtree.",
+    "why": "All keys just above the node live in its right subtree, and the smallest of them is reached by going right once and then left as far as possible. The rightmost node of the right subtree is the largest key there. The rightmost node of the left subtree is the inorder predecessor. The parent is the answer only when there is no right subtree.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0032",
+    "subtopic": "Binary Search Trees",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Is this a valid binary search tree?\n```text\n      10\n     /  \\\n    5    15\n        /  \\\n       6    20\n```",
+    "options": [
+      "No, because 6 is in 10's right subtree but smaller than 10",
+      "Yes, each node is larger than its left child and smaller than its right child",
+      "No, because 15 has two children while 5 has none",
+      "Yes, because its inorder traversal is 5 10 6 15 20"
+    ],
+    "concept": "The BST property applies to whole subtrees, not just a parent and its children.",
+    "why": "Every key in 10's right subtree must be greater than 10, and 6 is not, so this is not a BST. Checking only parent-child pairs is the classic mistake that makes it look valid. Having unequal numbers of children is allowed. The inorder 5 10 6 15 20 is not sorted, which is itself proof that the tree is not a BST.",
+    "mistakes": [
+      "Validating with only node.left < node < node.right."
+    ],
+    "tip": "Validate with a (low, high) range passed down the recursion.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0033",
+    "subtopic": "AVL and Red-Black Trees",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In an AVL tree, which balance factors (height of left subtree minus height of right subtree) are allowed for every node?",
+    "options": [
+      "-1, 0 and +1",
+      "Only 0",
+      "-2 to +2",
+      "0 and +1"
+    ],
+    "concept": "An AVL tree keeps the heights of the two subtrees of every node within 1 of each other.",
+    "why": "The allowed values are -1, 0 and +1. A value of +2 or -2 triggers a rotation. Requiring 0 everywhere would force a perfect tree, which is impossible for most n. Allowing only 0 and +1 would forbid right-heavy nodes for no reason.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0034",
+    "subtopic": "AVL and Red-Black Trees",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The keys 10, 20, 30 are inserted in that order into an empty AVL tree. What restores the balance?",
+    "options": [
+      "A single left rotation at 10",
+      "A single right rotation at 10",
+      "A left rotation at 20, then a right rotation at 10",
+      "No rotation; the tree stays balanced"
+    ],
+    "concept": "Inserting into the right subtree of a right child (the RR case) is fixed with one left rotation.",
+    "why": "After inserting 30, node 10 has balance factor -2 with a right-heavy right child, the RR case. A left rotation at 10 makes 20 the root with children 10 and 30. A right rotation is for the LL case. A double rotation is for LR or RL. The chain 10-20-30 is unbalanced, so a rotation is required.",
+    "mistakes": [
+      "Naming the rotation after the heavy side: a right-heavy node needs a left rotation."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0035",
+    "subtopic": "AVL and Red-Black Trees",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Height is counted in edges (a single node has height 0). What is the minimum number of nodes in an AVL tree of height 4?",
+    "options": [
+      "12",
+      "7",
+      "15",
+      "20"
+    ],
+    "concept": "The sparsest AVL tree of height h has a root with subtrees of heights h-1 and h-2: N(h) = N(h-1) + N(h-2) + 1.",
+    "why": "With N(0) = 1 and N(1) = 2: N(2) = 4, N(3) = 7, N(4) = 12. 7 is N(3), 20 is N(5), and 15 is the size of a perfect tree of height 3, not a minimum AVL tree.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0036",
+    "subtopic": "Heaps and Priority Queues",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the time complexity of finding the maximum element in a max-heap of n elements?",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "concept": "In a max-heap the largest element is always at the root.",
+    "why": "The heap property puts the maximum at index 0, so reading it is O(1). Removing it (extract-max) costs O(log n) because of the sift-down. O(n) is the cost of finding the minimum in a max-heap, which can be at any leaf.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0037",
+    "subtopic": "Heaps and Priority Queues",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A binary heap is stored in an array with 0-based indexing. What are the indices of the children of the node at index `i`?",
+    "options": [
+      "2i + 1 and 2i + 2",
+      "2i and 2i + 1",
+      "i + 1 and i + 2",
+      "2i - 1 and 2i"
+    ],
+    "concept": "A complete binary tree maps level by level into an array, so child and parent positions are simple formulas.",
+    "why": "With 0-based indexing, the root is 0 and its children are 1 and 2, so node i has children 2i + 1 and 2i + 2 and parent (i - 1) / 2. `2i` and `2i + 1` are the formulas for 1-based indexing. `i + 1` and `i + 2` would describe consecutive cells, not a tree.",
+    "mistakes": [
+      "Mixing the 0-based and 1-based formulas."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0038",
+    "subtopic": "Heaps and Priority Queues",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "The max-heap `[40, 30, 20, 10, 25]` is stored in an array. What does the array look like after inserting 50?",
+    "options": [
+      "[50, 30, 40, 10, 25, 20]",
+      "[50, 40, 30, 10, 25, 20]",
+      "[40, 30, 50, 10, 25, 20]",
+      "[50, 30, 20, 10, 25, 40]"
+    ],
+    "concept": "Insertion appends the new key at the end and sifts it up, swapping with its parent while it is larger.",
+    "why": "50 goes to index 5, whose parent is index 2 (20): swap, giving 50 at index 2. Its new parent is index 0 (40): swap again. Result: [50, 30, 40, 10, 25, 20]. `[40, 30, 50, ...]` stops after one swap. `[50, 40, 30, ...]` rearranges nodes that were never on the path. The last option swaps 50 and 40 directly, skipping the parent chain.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0039",
+    "subtopic": "Tries",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the time complexity of searching for a word of length L in a trie that contains n words?",
+    "options": [
+      "O(L)",
+      "O(L log n)",
+      "O(n)",
+      "O(n × L)"
+    ],
+    "concept": "A trie follows one edge per character, so lookups depend on the word length, not on how many words are stored.",
+    "why": "Search walks at most L nodes from the root, one per character, so it is O(L). O(L log n) is the cost in a balanced BST of strings, where each of the log n comparisons can take O(L). O(n) and O(n × L) describe scanning every stored word.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0040",
+    "subtopic": "Tries",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A trie contains only the word \"apple\". Why must `search(\"app\")` return false?",
+    "options": [
+      "The node for \"app\" exists but is not marked as a word end",
+      "The path a-p-p does not exist in the trie",
+      "Tries only support searching for whole stored words",
+      "The search stops early because \"app\" is too short"
+    ],
+    "concept": "Each trie node needs an end-of-word flag, because the path for a prefix exists whenever a longer word was inserted.",
+    "why": "Inserting \"apple\" creates nodes for a, ap, app, appl and apple, but only the last is flagged as a word. search(\"app\") reaches an existing node that is not flagged, so it returns false; startsWith(\"app\") would return true. The path does exist, tries do support prefix queries, and length has nothing to do with it.",
+    "mistakes": [
+      "Returning true as soon as all characters are found."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0041",
+    "subtopic": "Graph Basics and Traversals",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How much space does an adjacency matrix need for a graph with V vertices and E edges?",
+    "options": [
+      "O(V^2)",
+      "O(V + E)",
+      "O(E)",
+      "O(E log V)"
+    ],
+    "concept": "An adjacency matrix has one cell for every ordered pair of vertices.",
+    "why": "A V x V matrix uses O(V^2) space no matter how few edges there are. O(V + E) is the adjacency list. O(E) is an edge list. O(E log V) is a time bound of some algorithms, not a representation's size.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0042",
+    "subtopic": "Graph Basics and Traversals",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A BFS starts at A and visits neighbours in alphabetical order. In what order are the vertices visited?\n```text\nA: B, C\nB: A, D, E\nC: A, F\nD: B\nE: B, F\nF: C, E\n```",
+    "options": [
+      "A B C D E F",
+      "A B D E F C",
+      "A C F E B D",
+      "A B C F D E"
+    ],
+    "concept": "BFS uses a queue, so it visits all vertices at distance 1 before any at distance 2.",
+    "why": "Start with A; enqueue B and C. Visit B, enqueue D and E. Visit C, enqueue F. Then D, E and F in queue order. `A B D E F C` is a DFS order. `A C F E B D` is a DFS that tries C first. `A B C F D E` visits C's child F before B's children D and E, which breaks queue order.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0043",
+    "subtopic": "Graph Basics and Traversals",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "An undirected graph has 7 edges. What is the sum of the degrees of all its vertices?",
+    "options": [
+      "14",
+      "7",
+      "21",
+      "It depends on the number of vertices"
+    ],
+    "concept": "The handshaking lemma: in an undirected graph, the sum of degrees is twice the number of edges.",
+    "why": "Each edge adds 1 to the degree of both endpoints, so the sum is 2 × 7 = 14, whatever the number of vertices. 7 counts each edge once. 21 has no basis. The vertex count does not matter because only edges contribute to degree.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0044",
+    "subtopic": "Graph Basics and Traversals",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "How many valid topological orderings does the DAG with edges A→C, B→C, C→D and C→E have?",
+    "options": [
+      "4",
+      "2",
+      "6",
+      "1"
+    ],
+    "concept": "Vertices with no path between them can appear in either relative order in a topological sort.",
+    "why": "C must come after A and B and before D and E. A and B can be in either order (2 ways), and D and E can be in either order (2 ways), giving 2 × 2 = 4: ABCDE, ABCED, BACDE, BACED. 2 counts only one of the free pairs. 1 assumes the order is unique. 6 has no such structure here.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "data-structures-0045",
+    "subtopic": "Shortest Paths, MST, Union-Find",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which single-source shortest-path algorithm works correctly when some edge weights are negative (but there is no negative cycle)?",
+    "options": [
+      "Bellman-Ford",
+      "Dijkstra",
+      "Prim's algorithm",
+      "Breadth-first search"
+    ],
+    "concept": "Bellman-Ford relaxes every edge V - 1 times, which handles negative weights.",
+    "why": "Bellman-Ford is correct with negative edges and can also detect negative cycles. Dijkstra finalises vertices greedily and can be wrong when a negative edge appears later. Prim's builds a minimum spanning tree, not shortest paths. BFS gives shortest paths only for unweighted graphs.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0046",
+    "subtopic": "Shortest Paths, MST, Union-Find",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How many edges does a minimum spanning tree of a connected graph with 10 vertices have?",
+    "options": [
+      "9",
+      "10",
+      "45",
+      "It depends on the edge weights"
+    ],
+    "concept": "Any spanning tree of a connected graph with V vertices has exactly V - 1 edges.",
+    "why": "A tree on 10 vertices always has 9 edges, so every spanning tree, minimum or not, has 9. 10 edges would create a cycle. 45 is the number of edges in a complete graph on 10 vertices. Weights decide which edges are chosen, not how many.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0047",
+    "subtopic": "Shortest Paths, MST, Union-Find",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A disjoint-set (union-find) structure uses both path compression and union by rank. What is the amortized cost per operation?",
+    "options": [
+      "O(α(n)), the inverse Ackermann function",
+      "O(log n)",
+      "O(1) in the worst case for every call",
+      "O(log log n)"
+    ],
+    "concept": "Together, the two optimisations make union-find nearly constant time per operation.",
+    "why": "With both optimisations, m operations cost O(m α(n)), and α(n) is at most 4 for any realistic n. Union by rank alone gives O(log n) per find. It is not worst-case O(1) per call: a single find can still walk a path before compressing it. O(log log n) is not the bound for this structure.",
+    "follow": [
+      "Why does union by rank alone keep the trees O(log n) tall?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0048",
+    "subtopic": "Shortest Paths, MST, Union-Find",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Dijkstra's algorithm, in the textbook form that finalises each vertex when it is removed from the priority queue and never updates a finalised vertex, is run from S on this directed graph:\n```text\nS -> A  weight 2\nS -> B  weight 5\nB -> A  weight -4\nA -> C  weight 1\n```\nWhat distance does it report for C, and what is the true shortest distance from S to C?",
+    "options": [
+      "Reports 3; the true distance is 2",
+      "Reports 2; the true distance is 2",
+      "Reports 3; the true distance is 3",
+      "Reports 1; the true distance is 2"
+    ],
+    "concept": "Dijkstra's greedy choice assumes that a finalised distance can never improve, which fails with negative edges.",
+    "why": "Dijkstra finalises A at 2 and then C at 3 before it processes B. When B (distance 5) relaxes B -> A, the path S-B-A-C of length 5 - 4 + 1 = 2 is never propagated to C, so it reports 3 while the true distance is 2. Bellman-Ford would find 2.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "data-structures-0049",
+    "subtopic": "Sorting and Searching",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these sorting algorithms is stable in its standard form?",
+    "options": [
+      "Merge sort",
+      "Quicksort",
+      "Heap sort",
+      "Selection sort"
+    ],
+    "concept": "A stable sort keeps equal keys in their original relative order.",
+    "why": "Merge sort is stable when the merge takes from the left half on ties. Standard quicksort and heap sort move elements across long distances and can reorder equal keys. Selection sort's swap can jump an element past an equal one, so it is not stable either.",
+    "mistakes": [
+      "Calling selection sort stable because it is simple."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0050",
+    "subtopic": "Sorting and Searching",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "For which input does insertion sort run in O(n) time?",
+    "options": [
+      "An array that is already sorted",
+      "An array sorted in reverse order",
+      "An array of random distinct values",
+      "An array whose two sorted halves are swapped"
+    ],
+    "concept": "Insertion sort does work proportional to the number of inversions, which is zero for sorted input.",
+    "why": "On sorted input, each new element is compared once with its left neighbour and stays put, so the whole sort is O(n). Reverse-sorted input is the worst case, O(n^2). Random input averages O(n^2). Swapping two sorted halves leaves about n^2 / 4 inversions, which is still quadratic.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "data-structures-0051",
+    "subtopic": "Sorting and Searching",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What is the maximum number of comparisons a binary search makes on a sorted array of 1000 elements (one three-way comparison per step)?",
+    "options": [
+      "10",
+      "9",
+      "11",
+      "500"
+    ],
+    "concept": "Binary search needs at most floor(log2 n) + 1 comparisons.",
+    "why": "floor(log2 1000) = 9, so the worst case is 9 + 1 = 10 comparisons; 2^10 = 1024 is the first power of two above 1000. 9 forgets the final comparison. 11 overshoots. 500 is about the average of linear search.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "data-structures-0052",
+    "subtopic": "Hashing",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A table of size 11 uses double hashing with `h1(k) = k mod 11`, `h2(k) = 7 - (k mod 7)` and probe `(h1(k) + i × h2(k)) mod 11` for i = 0, 1, 2, ... After inserting 22 and then 27, where does 44 go?",
+    "options": [
+      "Slot 10",
+      "Slot 5",
+      "Slot 1",
+      "Slot 2"
+    ],
+    "concept": "Double hashing steps by a key-dependent amount h2(k) on each collision.",
+    "why": "22 goes to slot 0 and 27 to slot 5 (27 mod 11 = 5). For 44: h1 = 0 (taken); h2 = 7 - (44 mod 7) = 7 - 2 = 5, so i = 1 tries slot 5 (taken by 27) and i = 2 tries slot 10, which is free. Slot 5 is the first probe, already occupied. Slot 1 would come from linear probing. Slot 2 uses the wrong h2.",
+    "companies": [
+      "product"
+    ]
+  }
+]

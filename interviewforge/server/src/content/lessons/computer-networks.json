@@ -1,0 +1,346 @@
+{
+  "topic": "Computer Networks",
+  "title": "Computer Networks",
+  "summary": "Computer networks covers how data moves between machines, from bits on a wire through framing, IP addressing and routing, TCP and UDP, up to DNS, HTTP and TLS. Placement tests lean on layer-by-layer facts and calculations (subnetting, CRC, sliding window efficiency, delays), while interviews ask you to explain mechanisms such as the TCP handshake, congestion control and what happens when you type a URL.",
+  "sections": [
+    {
+      "subtopic": "Network Basics & Physical Layer",
+      "summary": "Network types, topologies, transmission modes, switching techniques and how bits travel over a medium.",
+      "body": "A computer network is a set of devices (hosts, switches, routers) connected so they can exchange data. Tests usually start with how networks are classified and how bits physically move.\n\n### Network types and topologies\n\nBy size, a **PAN** covers a person (Bluetooth), a **LAN** a building or campus, a **MAN** a city and a **WAN** a country or the globe; the Internet is a network of networks.\n\nTopology is the layout of links:\n\n- **Bus**: every device taps one shared cable. Cheap, but a break in the backbone takes the whole segment down and collisions grow with load.\n- **Star**: every device connects to a central hub or switch. Easy to add devices and isolate faults, but the centre is a single point of failure. Most Ethernet LANs today are physically star.\n- **Ring**: each device connects to two neighbours and data circulates (often with a token). One break can stop a simple ring.\n- **Mesh**: devices connect directly to each other. A full mesh of `n` devices needs `n(n-1)/2` links and `n-1` ports per device, so it is very reliable but expensive.\n- **Tree** (hierarchy of stars) and **hybrid** topologies combine these.\n\n### Transmission modes and switching\n\n**Simplex** sends in one direction only (keyboard to computer, broadcast TV). **Half duplex** allows both directions but one at a time (walkie-talkie, a hub-based Ethernet). **Full duplex** allows both directions at once (phone call, switched Ethernet).\n\n**Circuit switching** reserves a dedicated path for the whole call before data flows (classic telephone network): guaranteed bandwidth, but idle capacity is wasted. **Packet switching** splits data into packets that share links and are forwarded independently (the Internet); it uses links efficiently but delay varies. Packet switching comes as **datagram** (each packet routed on its own, like IP) or **virtual circuit** (a path is set up first, like old ATM/Frame Relay). **Message switching** stores and forwards whole messages.\n\n### Physical layer essentials\n\nThe physical layer moves raw bits. **Guided media** are twisted pair (Ethernet cables), coaxial cable and optical fibre (light by total internal reflection, very high bandwidth, immune to electromagnetic interference). **Unguided media** are radio, microwave and infrared. Repeaters and hubs work here: a hub simply repeats bits to all ports.\n\nLine coding turns bits into signals. **Manchester** encoding puts a transition in the middle of every bit, which keeps sender and receiver clocks in sync; the signal rate (baud) is twice the bit rate. Classic 10 Mbps Ethernet used it.\n\nTwo limits are tested often. For a noiseless channel, **Nyquist** gives `max bit rate = 2 x B x log2(L)` for bandwidth `B` and `L` signal levels. For a noisy channel, **Shannon** gives `capacity = B x log2(1 + SNR)`, where SNR is a plain ratio; convert decibels with `SNR = 10^(dB/10)`.",
+      "key_points": [
+        "A full mesh of n nodes needs n(n-1)/2 links; each node needs n-1 ports.",
+        "Star is the most common LAN layout; its central device is a single point of failure.",
+        "Simplex is one way, half duplex is both ways in turn, full duplex is both ways at once.",
+        "Circuit switching reserves a path; packet switching shares links and forwards packets independently.",
+        "Nyquist: 2 B log2 L (noiseless). Shannon: B log2(1 + SNR) (noisy, SNR as a ratio).",
+        "Manchester encoding has a mid-bit transition, so baud rate is twice the bit rate."
+      ],
+      "example": "Shannon capacity of a telephone line with B = 3000 Hz and SNR = 30 dB:\n\n1. Convert: 30 dB means SNR = 10^(30/10) = 1000.\n2. C = 3000 x log2(1 + 1000) = 3000 x 9.97, about 29.9 kbps.\n\nNyquist for a noiseless 3000 Hz channel with 4 signal levels: 2 x 3000 x log2(4) = 12,000 bps.",
+      "mistakes": [
+        "Using the Shannon formula with SNR in decibels instead of converting it to a ratio first.",
+        "Saying a full mesh needs n(n-1) links; that counts every link twice.",
+        "Calling a hub a switch: a hub repeats bits to every port and has no idea of addresses.",
+        "Confusing bandwidth (capacity of the link) with throughput (what you actually achieve)."
+      ],
+      "interview_tips": [
+        "When asked about topologies, compare them on cost, fault tolerance and ease of adding devices instead of just defining them.",
+        "Mention that physical star with a switch at the centre is what almost every office LAN uses today."
+      ]
+    },
+    {
+      "subtopic": "OSI & TCP/IP Models",
+      "summary": "The seven OSI layers, the TCP/IP stack, what each layer does, its PDU, its addresses and its devices.",
+      "body": "Layered models split networking into jobs so each layer only talks to the layer above and below it, and to its peer layer on the other machine. The **OSI model** has seven layers; the Internet actually runs on the **TCP/IP model**.\n\n### The seven OSI layers (bottom to top)\n\n1. **Physical**: transmits raw bits over the medium; connectors, voltages, bit timing. PDU: bit. Devices: hub, repeater, cables.\n2. **Data Link**: node-to-node (hop-to-hop) delivery on one link: framing, MAC addressing, error detection, and access to the shared medium. PDU: frame. Devices: switch, bridge, NIC.\n3. **Network**: host-to-host delivery across networks: logical (IP) addressing, routing, forwarding, fragmentation. PDU: packet. Device: router.\n4. **Transport**: process-to-process delivery using port numbers; segmentation, reliability, flow control and congestion control (TCP) or plain delivery (UDP). PDU: segment (TCP) or datagram (UDP).\n5. **Session**: sets up, manages and ends sessions (dialog control, checkpoints for resuming).\n6. **Presentation**: translation of data formats, encryption and compression.\n7. **Application**: network services used by applications: HTTP, DNS, SMTP, FTP, SSH.\n\nA mnemonic from layer 1 upward: \"Please Do Not Throw Sausage Pizza Away\".\n\n### TCP/IP model\n\nTCP/IP merges layers. The four-layer version is **Link (Network Access)**, **Internet**, **Transport** and **Application**; its Application layer covers OSI 5, 6 and 7, and Link covers OSI 1 and 2. Many textbooks use a five-layer hybrid: Physical, Data Link, Network, Transport, Application. OSI is a reference model that was defined before its protocols; TCP/IP grew out of protocols that already worked.\n\n### Encapsulation\n\nGoing down the stack, each layer wraps the data from above with its own header: application data becomes a TCP segment, then an IP packet, then an Ethernet frame (which also adds a trailer, the FCS used for error detection), then bits. The receiver strips headers in reverse order (decapsulation). A router opens a frame only up to the IP header; a switch looks only at the frame header.\n\n### Addresses per layer\n\n- Port number (16 bits) identifies a process: transport layer.\n- IP address (32 or 128 bits) identifies a host interface across networks: network layer.\n- MAC address (48 bits) identifies an interface on the local link: data link layer.\n\nA packet keeps the same source and destination IP addresses end to end (unless NAT rewrites them), while the MAC addresses change at every hop.\n\n### Common protocol placements\n\nEthernet, Wi-Fi MAC, PPP: data link. IP, ICMP, OSPF: network. TCP, UDP: transport. HTTP, DNS, DHCP, SMTP, FTP, SSH: application (even though DNS and DHCP run over UDP). A **gateway** in the classic sense can work at all layers to translate between different protocol stacks.",
+      "key_points": [
+        "OSI from bottom: Physical, Data Link, Network, Transport, Session, Presentation, Application.",
+        "PDUs: bits, frames, packets, segments (TCP) or datagrams (UDP), data.",
+        "Data link is hop-to-hop, network is host-to-host, transport is process-to-process.",
+        "Hub/repeater = layer 1, switch/bridge = layer 2, router = layer 3.",
+        "Encryption, compression and format translation belong to the presentation layer.",
+        "TCP/IP application layer covers OSI session, presentation and application.",
+        "IP addresses stay the same end to end; MAC addresses change at each hop."
+      ],
+      "mistakes": [
+        "Saying routers work at layer 2 or switches at layer 3; a plain switch is layer 2 (layer 3 switches are a separate product).",
+        "Calling a transport PDU a packet and a network PDU a segment.",
+        "Thinking the data link layer adds only a header; Ethernet also adds a trailer (FCS).",
+        "Placing DNS or DHCP at the transport layer because they use UDP; they are application-layer protocols."
+      ],
+      "interview_tips": [
+        "Walk through one HTTP request going down the stack, naming the header added at each layer; this shows you understand encapsulation rather than a memorised list.",
+        "If asked which model is used in practice, say TCP/IP; OSI is the vocabulary everyone uses to describe it."
+      ]
+    },
+    {
+      "subtopic": "Error Detection & Correction",
+      "summary": "Parity, two-dimensional parity, CRC, checksums, Hamming distance and Hamming codes.",
+      "body": "Bits get flipped by noise, so the data link layer (and some upper layers) add redundant bits that let the receiver detect, or even correct, errors.\n\n### Parity\n\nA **single parity bit** makes the number of 1s even (even parity) or odd. It detects every error that flips an odd number of bits but misses any even number of flips. **Two-dimensional parity** adds a parity bit to every row and every column of a block; it detects all 1-, 2- and 3-bit errors and can correct a single-bit error (the bad row and column cross at the flipped bit), but some 4-bit patterns slip through.\n\n### CRC (cyclic redundancy check)\n\nCRC treats bits as a polynomial and uses modulo-2 division (XOR, no carries). With a generator of degree `r` (r+1 bits):\n\n1. Append `r` zeros to the data.\n2. Divide by the generator using XOR.\n3. The `r`-bit remainder is the CRC; send data followed by the remainder.\n4. The receiver divides the whole frame by the same generator; a zero remainder means no error was detected.\n\nA good generator detects all single-bit errors, all burst errors of length up to `r`, and all odd numbers of errors if it has `(x + 1)` as a factor. Ethernet uses a 32-bit CRC in its FCS trailer. CRC is strong and cheap in hardware, which is why link layers use it.\n\n### Checksum\n\nThe **Internet checksum** adds the data as 16-bit words in one's-complement arithmetic (wrap carries around) and sends the complement of the sum. The receiver adds everything including the checksum; all 1s means no error detected. IPv4 uses it for the header only (recomputed at every router because TTL changes); TCP and UDP use it over a pseudo-header, header and data. It is weaker than CRC: swapping two 16-bit words goes undetected.\n\n### Hamming distance and Hamming codes\n\nThe **Hamming distance** between two codewords is the number of bit positions where they differ (XOR them and count the 1s). For a code with minimum distance `d_min`:\n\n- it **detects** up to `s` errors if `d_min >= s + 1`;\n- it **corrects** up to `t` errors if `d_min >= 2t + 1`.\n\nA **Hamming code** places parity bits at positions 1, 2, 4, 8, ... so that the pattern of failing checks (the syndrome) gives the position of a single flipped bit. For `m` data bits you need the smallest `r` with `2^r >= m + r + 1`. Four data bits need three parity bits (Hamming(7,4)); seven data bits need four.\n\nDetection alone is usually paired with retransmission (ARQ). Correction (forward error correction) is used where retransmission is costly, such as satellite links, wireless and storage.",
+      "key_points": [
+        "Single parity detects only odd numbers of bit errors.",
+        "2D parity corrects any single-bit error and detects all 1-, 2- and 3-bit errors.",
+        "CRC with degree-r generator: append r zeros, divide with XOR, send the r-bit remainder.",
+        "CRC detects all bursts of length up to r.",
+        "Detect s errors: d_min >= s + 1. Correct t errors: d_min >= 2t + 1.",
+        "Hamming code parity bits r: smallest r with 2^r >= m + r + 1.",
+        "IPv4 checksum covers only the header; TCP/UDP checksums cover header, data and a pseudo-header."
+      ],
+      "example": "CRC of data 100100 with generator 1101 (degree 3):\n\n```text\ndata + 000 = 100100000\n1001 XOR 1101 = 0100 -> bring down: 1000\n1000 XOR 1101 = 0101 -> 1010\n1010 XOR 1101 = 0111 -> 1110\n1110 XOR 1101 = 0011 -> 0110 -> leading 0, shift: 1100\n1100 XOR 1101 = 0001 -> remainder 001\ntransmitted frame = 100100 001\n```",
+      "mistakes": [
+        "Appending as many zeros as the generator has bits; append one fewer (the degree).",
+        "Using ordinary subtraction with borrows in CRC division instead of XOR.",
+        "Mixing up the detection rule (s + 1) with the correction rule (2t + 1).",
+        "Assuming a checksum or CRC can correct errors; they only detect them."
+      ],
+      "interview_tips": [
+        "If asked why Ethernet uses CRC but IP uses a checksum, say CRC is stronger and done in NIC hardware, while the checksum is simple to compute in software."
+      ]
+    },
+    {
+      "subtopic": "Delays & Sliding Window Protocols",
+      "summary": "Transmission and propagation delay, link utilisation, Stop-and-Wait, Go-Back-N and Selective Repeat.",
+      "body": "Flow control stops a fast sender from overwhelming a slow receiver, and ARQ protocols recover lost frames. Almost every numeric question in this area rests on two delays.\n\n### The delays\n\n- **Transmission delay** `Tt = L / B`: time to push all `L` bits of a frame onto a link of bandwidth `B`.\n- **Propagation delay** `Tp = d / v`: time for one bit to travel distance `d` at signal speed `v` (about 2 x 10^8 m/s in copper or fibre).\n- **Queuing** and **processing** delays add at routers. Total delay for one frame on one link is `Tt + Tp` (plus the others).\n\nKeep units straight: 1 KB in these problems is usually 1000 bytes (check the question), 1 Mbps is 10^6 bits per second, and bytes must be multiplied by 8. Define `a = Tp / Tt`.\n\nThe **bandwidth-delay product** `B x Tp` is the number of bits \"in flight\" on the link; `B x RTT` is how much a sender must have outstanding to keep the pipe full.\n\n### Stop-and-Wait\n\nThe sender sends one frame and waits for its ACK. One cycle takes `Tt + 2Tp` (ignoring ACK transmission time), so\n\n`efficiency = Tt / (Tt + 2Tp) = 1 / (1 + 2a)`, and throughput = efficiency x B.\n\nIt needs only sequence numbers 0 and 1 and wastes the link badly when `a` is large (long or fast links).\n\n### Sliding window\n\nWith a window of `W` frames the sender can send `W` frames before waiting:\n\n`efficiency = min(1, W / (1 + 2a))`. Full utilisation needs `W >= 1 + 2a`.\n\n**Go-Back-N (GBN)**: the receiver window is 1 and accepts frames only in order; ACKs are cumulative. On a timeout or loss the sender resends the lost frame **and every frame after it**. With `k`-bit sequence numbers the sender window can be at most `2^k - 1`.\n\n**Selective Repeat (SR)**: the receiver buffers out-of-order frames and ACKs each one; only the lost frame is resent. Sender and receiver windows are each at most `2^(k-1)`, so sequence numbers must be at least twice the window. The price is buffering and more complex logic at the receiver.\n\nWhy the limits? If the window were as large as the sequence space, a receiver could not tell a retransmitted old frame from a new frame with the same number after all ACKs were lost.\n\n**Piggybacking** carries an ACK inside a data frame going the other way, saving bandwidth on two-way links. In GBN, if frame `i` is lost and the sender has sent up to frame `i + W - 1`, it must resend `W` frames.",
+      "key_points": [
+        "Tt = L / B; Tp = d / v; a = Tp / Tt.",
+        "Stop-and-Wait efficiency = 1 / (1 + 2a).",
+        "Window W gives efficiency min(1, W / (1 + 2a)); W >= 1 + 2a fills the pipe.",
+        "GBN: sender window <= 2^k - 1, receiver window 1, cumulative ACKs, resend from the lost frame onward.",
+        "SR: both windows <= 2^(k-1), receiver buffers out-of-order frames, resend only the lost one.",
+        "Bandwidth-delay product = bits in flight on the link."
+      ],
+      "example": "Link: 8 Mbps, frames of 1000 bytes, propagation delay 4.5 ms.\n\n1. Tt = 8000 bits / 8 x 10^6 bps = 1 ms. a = 4.5 / 1 = 4.5.\n2. Stop-and-Wait efficiency = 1 / (1 + 9) = 10%, throughput 0.8 Mbps.\n3. Window for 100% utilisation: W = 1 + 2a = 10 frames.\n4. GBN needs 2^k - 1 >= 10, so k = 4 bits. SR needs 2^(k-1) >= 10, so k = 5 bits.",
+      "mistakes": [
+        "Forgetting to convert bytes to bits (multiply by 8).",
+        "Using 1 + a instead of 1 + 2a: the sender waits a full round trip for the ACK.",
+        "Giving SR a window of 2^k - 1; that is the GBN limit.",
+        "Mixing milliseconds and microseconds halfway through a calculation."
+      ],
+      "interview_tips": [
+        "State the formula before plugging numbers in; interviewers give credit for the method even if arithmetic slips.",
+        "Explain the trade-off: GBN is simpler with little receiver memory, SR wastes less bandwidth on lossy links."
+      ]
+    },
+    {
+      "subtopic": "MAC, Ethernet & Switching",
+      "summary": "Multiple access (ALOHA, CSMA/CD, CSMA/CA), Ethernet frames, MAC addresses, switches, STP and VLANs.",
+      "body": "When many stations share one medium, the **MAC (medium access control)** sublayer of the data link layer decides who transmits when. The other sublayer, **LLC**, handles flow and error control towards the network layer.\n\n### Random access\n\n- **Pure ALOHA**: send whenever you have data; vulnerable time is `2 x Tfr`; maximum throughput is `1/(2e)`, about 18.4%, at load G = 0.5.\n- **Slotted ALOHA**: send only at slot starts; vulnerable time `Tfr`; maximum throughput `1/e`, about 36.8%, at G = 1.\n- **CSMA**: listen before sending (carrier sense). Collisions still happen because of propagation delay.\n- **CSMA/CD** (classic half-duplex Ethernet): keep listening while sending; on a collision, send a jam signal, stop, and retry after **binary exponential backoff**: after the n-th collision pick K at random from 0 to `2^min(n,10) - 1` and wait K slot times; give up after 16 attempts. A collision must be detected while still sending, so `Tt >= 2 x Tp`, which gives the **minimum frame size** `L_min = 2 x Tp x B` (512 bits = 64 bytes for 10 Mbps Ethernet).\n- **CSMA/CA** (Wi-Fi, 802.11): a radio cannot hear collisions while transmitting, and of the **hidden terminal** problem, so stations avoid them: wait inter-frame spaces and random backoff, optionally reserve the channel with **RTS/CTS**, and expect an ACK for every frame.\n\nControlled access (polling, token passing) and channelisation (FDMA, TDMA, CDMA) avoid collisions entirely.\n\n### Ethernet and MAC addresses\n\nA **MAC address** is 48 bits, written as six hex bytes; the first 24 bits are the vendor's OUI. `FF:FF:FF:FF:FF:FF` is broadcast, and a 1 in the least significant bit of the first byte marks a multicast address. An Ethernet II frame carries destination MAC, source MAC, EtherType, a payload of 46 to 1500 bytes (the 1500-byte **MTU**), and a 4-byte CRC (FCS); frames are 64 to 1518 bytes, plus 4 with a VLAN tag. Modern switched, full-duplex Ethernet has no collisions, so CSMA/CD is effectively unused.\n\n### Hubs, switches and routers\n\nA hub repeats bits to every port: all ports share one **collision domain**. A switch (multi-port bridge) **learns** which MAC lives on which port by reading source addresses, forwards a frame only to the port of its destination, and **floods** frames to unknown or broadcast destinations. Each switch port is its own collision domain, but all ports are one **broadcast domain**. Routers separate broadcast domains.\n\nRedundant switch links create loops where broadcast frames circulate forever (Ethernet has no TTL). The **Spanning Tree Protocol (STP, 802.1D)** blocks some ports to make a loop-free tree.\n\n### VLANs\n\nA **VLAN** splits one physical switch into several logical LANs, each its own broadcast domain. An **access port** belongs to one VLAN; a **trunk port** carries many VLANs by inserting a 4-byte **802.1Q tag** with a 12-bit VLAN ID (4096 values, 4094 usable). Traffic between VLANs must be routed, by a router or a layer 3 switch.",
+      "key_points": [
+        "Pure ALOHA max 18.4% at G = 0.5; slotted ALOHA max 36.8% at G = 1.",
+        "CSMA/CD minimum frame: L = 2 x Tp x B (64 bytes for classic Ethernet).",
+        "CSMA/CA is used by Wi-Fi because wireless stations cannot detect collisions while sending.",
+        "MAC address = 48 bits; first 24 bits are the OUI; all-ones is broadcast.",
+        "Ethernet payload 46 to 1500 bytes; frame 64 to 1518 bytes without a VLAN tag.",
+        "Switch: one collision domain per port, one broadcast domain overall; routers split broadcast domains.",
+        "802.1Q tag is 4 bytes with a 12-bit VLAN ID; inter-VLAN traffic needs layer 3."
+      ],
+      "mistakes": [
+        "Saying a switch separates broadcast domains; only VLANs or routers do that.",
+        "Thinking Wi-Fi uses CSMA/CD.",
+        "Assuming a switch drops frames for unknown destinations; it floods them.",
+        "Calling the 1500-byte MTU the maximum frame size; it is the maximum payload."
+      ],
+      "interview_tips": [
+        "For hidden terminal questions, draw A and C both in range of B but not of each other; RTS/CTS lets B tell both who may send.",
+        "Explain switch learning step by step: read source MAC, record port, look up destination, forward or flood."
+      ]
+    },
+    {
+      "subtopic": "IPv4 Addressing & Subnetting",
+      "summary": "IPv4 classes, private ranges, subnet masks, CIDR, host counts, network and broadcast addresses, VLSM and supernetting.",
+      "body": "An IPv4 address is 32 bits written as four decimal octets, such as `192.168.10.77`. It has a **network part** and a **host part**; the subnet mask (or the `/n` prefix length) says how many leading bits are the network part.\n\n### Classful addressing (still asked)\n\n- Class A: first octet 1 to 126 (0 and 127 are special), leading bit 0, default mask /8.\n- Class B: 128 to 191, leading bits 10, /16.\n- Class C: 192 to 223, leading bits 110, /24.\n- Class D: 224 to 239, multicast. Class E: 240 to 255, reserved.\n\nPrivate ranges (not routed on the Internet, used behind NAT): `10.0.0.0/8`, `172.16.0.0/12` (172.16 to 172.31) and `192.168.0.0/16`. Other special blocks: `127.0.0.0/8` loopback, `169.254.0.0/16` link-local (assigned when DHCP fails), `0.0.0.0` \"this host\", `255.255.255.255` limited broadcast.\n\n### The subnetting toolkit\n\nFor a prefix `/n`:\n\n- addresses in the block = `2^(32 - n)`;\n- usable hosts = `2^(32 - n) - 2` (the all-zeros host part is the **network address**, the all-ones host part is the **broadcast address**);\n- **network address** = IP AND mask; **broadcast** = network address with all host bits set to 1.\n\nA fast method is the **block size**: in the octet where the mask is not 255 or 0, block size = 256 minus that mask octet. For /27 the mask is 255.255.255.224, block size 32, so subnets start at .0, .32, .64, .96 and so on. Borrowing `s` bits from the host part creates `2^s` subnets.\n\nExceptions: a /31 has two addresses, both usable on point-to-point links (RFC 3021), and a /32 is a single host route.\n\n### CIDR, VLSM and supernetting\n\n**CIDR** dropped fixed classes: any prefix length can be allocated, written `a.b.c.d/n`. **VLSM** gives different subnets different sizes inside one block (a /26 for a 50-host LAN, a /30 for a router link). Allocate the largest subnets first so blocks stay aligned.\n\n**Supernetting** (route aggregation) combines contiguous blocks into one shorter prefix so routers carry fewer routes. Four /24s `200.10.0.0` to `200.10.3.0` form `200.10.0.0/22`. Blocks can be combined only if they are contiguous, their count is a power of two, and the first block starts on a boundary of the combined size.",
+      "key_points": [
+        "Usable hosts in /n = 2^(32 - n) - 2 (except /31 and /32).",
+        "Network address = IP AND mask; broadcast = all host bits set to 1.",
+        "Block size = 256 minus the interesting mask octet.",
+        "Private ranges: 10/8, 172.16/12, 192.168/16.",
+        "Classes by first octet: A 1-126, B 128-191, C 192-223, D 224-239, E 240-255.",
+        "169.254.x.x means the host failed to get an address from DHCP.",
+        "Supernet only contiguous, power-of-two, aligned blocks."
+      ],
+      "example": "Find the subnet of 192.168.10.77/27.\n\n1. /27 mask = 255.255.255.224; block size = 256 - 224 = 32.\n2. Multiples of 32 in the last octet: 0, 32, 64, 96. 77 falls in 64-95.\n3. Network 192.168.10.64, broadcast 192.168.10.95.\n4. Usable hosts 192.168.10.65 to 192.168.10.94: 2^5 - 2 = 30 hosts.\n\n```bash\npython3 -c \"import ipaddress as i; n=i.ip_interface('192.168.10.77/27').network; print(n, n.broadcast_address)\"\n# 192.168.10.64/27 192.168.10.95\n```",
+      "mistakes": [
+        "Forgetting to subtract 2 for network and broadcast addresses.",
+        "Treating 172.32.x.x as private; the private block ends at 172.31.255.255.",
+        "Placing 127.x.x.x in class A for host use; it is loopback.",
+        "Starting subnets at arbitrary values instead of multiples of the block size."
+      ],
+      "interview_tips": [
+        "Show the binary for the interesting octet only; it is faster and interviewers can follow it.",
+        "When designing with VLSM, say you allocate the largest requirement first to keep blocks aligned."
+      ]
+    },
+    {
+      "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+      "summary": "The IPv4 header and fragmentation, IPv6 basics, and the helper protocols ICMP, ARP, NAT and DHCP.",
+      "body": "### IPv4 header and fragmentation\n\nThe IPv4 header is 20 bytes without options (up to 60). Fields worth knowing: **TTL** (decremented by each router; at 0 the packet is dropped and an ICMP Time Exceeded is sent), **Protocol** (1 = ICMP, 6 = TCP, 17 = UDP), **header checksum**, and the fragmentation fields **Identification**, **flags** (DF = don't fragment, MF = more fragments) and **fragment offset**, counted in units of 8 bytes.\n\nWhen a packet is larger than the next link's MTU, a router splits it (unless DF is set, in which case it drops it and sends ICMP \"fragmentation needed\", the basis of Path MTU Discovery). Each fragment's data except the last must be a multiple of 8 bytes, and **reassembly happens only at the destination**.\n\n### IPv6 basics\n\nIPv6 addresses are 128 bits, written as eight groups of four hex digits. Leading zeros in a group may be dropped and one run of all-zero groups may be replaced by `::` (only once). The header is a fixed 40 bytes with **no checksum**; options move to extension headers; routers never fragment (only the source does); **Hop Limit** replaces TTL. There is no broadcast: IPv6 uses multicast and anycast instead. `::1` is loopback, `fe80::/10` link-local, `2000::/3` global unicast. **NDP** (built on ICMPv6) replaces ARP, and **SLAAC** lets hosts configure their own addresses.\n\n### ICMP\n\nICMP carries error and diagnostic messages for IP and is itself carried inside IP packets. Echo Request (type 8) and Echo Reply (type 0) power `ping`; Time Exceeded (type 11) is what `traceroute` relies on; Destination Unreachable (type 3) reports unreachable networks, hosts or ports.\n\n### ARP\n\nTo send a frame on a LAN, a host needs the next hop's MAC address. **ARP** broadcasts \"who has 192.168.1.1?\" and the owner answers with a unicast reply; the result is kept in the ARP cache. If the destination is on another network, the host ARPs for its **default gateway**, not the remote host. ARP has no authentication, which enables **ARP spoofing**.\n\n### NAT\n\nNAT rewrites private source addresses to a public address at the edge router. **PAT/NAPT** (NAT overload) also rewrites ports, so many hosts share one public IP; the router keeps a translation table keyed by address and port. Unsolicited inbound connections need **port forwarding**. NAT saves IPv4 addresses but breaks pure end-to-end connectivity.\n\n### DHCP\n\nDHCP gives a host its IP address, subnet mask, default gateway and DNS servers for a lease period. The exchange is **DORA**: Discover (client broadcast), Offer, Request, Acknowledge. It runs over UDP: server port 67, client port 68. A **DHCP relay** on the router forwards broadcasts to a server on another subnet.",
+      "key_points": [
+        "IPv4 header: 20-60 bytes; TTL, protocol (1 ICMP, 6 TCP, 17 UDP), checksum, fragmentation fields.",
+        "Fragment offset is in 8-byte units; reassembly is done only by the destination.",
+        "IPv6: 128-bit addresses, fixed 40-byte header, no checksum, no router fragmentation, no broadcast.",
+        "ping uses ICMP Echo Request/Reply; traceroute relies on ICMP Time Exceeded.",
+        "ARP request is broadcast, reply is unicast; for remote hosts ARP resolves the gateway's MAC.",
+        "PAT maps many private hosts to one public IP using port numbers.",
+        "DHCP DORA over UDP 67 (server) / 68 (client)."
+      ],
+      "example": "A 4000-byte IPv4 packet (20-byte header, 3980 data bytes) must cross a link with MTU 1500.\n\n1. Max data per fragment = 1500 - 20 = 1480 (a multiple of 8).\n2. Fragments carry 1480, 1480 and 1020 data bytes.\n3. Offsets (in 8-byte units): 0, 185, 370. MF = 1, 1, 0.",
+      "mistakes": [
+        "Using :: twice in one IPv6 address.",
+        "Thinking routers reassemble fragments.",
+        "Saying a host ARPs for a remote server's MAC address across the Internet.",
+        "Thinking ICMP runs over TCP or UDP; it sits directly on IP."
+      ],
+      "interview_tips": [
+        "When asked how ping works, name the protocol (ICMP), the message types and what RTT and TTL in the output mean."
+      ]
+    },
+    {
+      "subtopic": "Routing Protocols",
+      "summary": "Routing versus forwarding, distance vector and link state, RIP, OSPF, BGP and longest prefix match.",
+      "body": "**Routing** is building the routing table (the control plane); **forwarding** is using it to send each packet out of the right interface (the data plane). Routers forward with **longest prefix match**: among all table entries that match the destination, the most specific (longest prefix) wins, and `0.0.0.0/0` (the default route) matches everything as a last resort.\n\nRoutes can be **static** (configured by hand; simple, no overhead, but no automatic recovery) or **dynamic** (learned from a routing protocol).\n\n### Distance vector\n\nEach router knows only its neighbours and the cost to reach each destination through them. Periodically it sends its whole distance vector to its neighbours, and each router updates its table with **Bellman-Ford**: `D(x, y) = min over neighbours v of { c(x, v) + D(v, y) }`.\n\nIt is simple but converges slowly, and bad news travels slowly: after a link failure two routers can keep pointing at each other and raise their costs step by step, the **count-to-infinity** problem. Fixes include **split horizon** (don't advertise a route back to the neighbour you learned it from), **poison reverse** (advertise it back with infinite cost), **hold-down timers** and a small maximum metric.\n\n**RIP** is the classic distance vector protocol: metric is hop count, 16 means unreachable (so the maximum usable distance is 15 hops), updates every 30 seconds, over UDP port 520. It suits small networks.\n\n### Link state\n\nEvery router floods **link state advertisements (LSAs)** describing its own links to all routers in the area, so every router builds the same full map of the topology and runs **Dijkstra's** shortest-path algorithm on it. Convergence is fast and there is no count-to-infinity, at the cost of more memory and CPU.\n\n**OSPF** is the main link state protocol: metric is cost (by default derived from link bandwidth), it scales using **areas** around the backbone **area 0**, uses hello packets to find neighbours, and runs directly over IP (protocol number 89). IS-IS is the other link state protocol, popular with ISPs.\n\n### Interior versus exterior\n\nAn **autonomous system (AS)** is a network under one administration, such as an ISP. RIP and OSPF are **interior gateway protocols** used inside an AS. **BGP** (Border Gateway Protocol, version 4) is the **exterior gateway protocol** that connects ASes and holds the Internet together. It is a **path vector** protocol: each route carries the list of ASes it passes through (AS_PATH), which prevents loops and lets operators apply policies (business relationships) rather than pure shortest paths. BGP runs over TCP port 179; eBGP runs between ASes, iBGP inside one.",
+      "key_points": [
+        "Forwarding uses longest prefix match; 0.0.0.0/0 is the default route.",
+        "Distance vector: share whole table with neighbours, Bellman-Ford, count-to-infinity.",
+        "Split horizon and poison reverse reduce count-to-infinity.",
+        "RIP: hop count, max 15 (16 = infinity), every 30 s, UDP 520.",
+        "Link state: flood LSAs, every router has the full map, Dijkstra.",
+        "OSPF: cost metric, areas with backbone area 0, IP protocol 89.",
+        "BGP: path vector between autonomous systems, policy-based, TCP 179."
+      ],
+      "example": "Table entries: 10.0.0.0/8 via A, 10.1.0.0/16 via B, 10.1.2.0/24 via C, 0.0.0.0/0 via D.\n\n- 10.1.2.5 matches /8, /16 and /24: the /24 wins, so it goes to C.\n- 10.1.9.9 matches /8 and /16: goes to B.\n- 11.0.0.1 matches only the default: goes to D.",
+      "mistakes": [
+        "Saying distance vector routers know the whole topology; that is link state.",
+        "Choosing the route with the lowest metric over a longer matching prefix; prefix length is checked first.",
+        "Calling BGP an interior protocol or saying it picks only the shortest path.",
+        "Saying RIP allows 16 hops; 16 means unreachable."
+      ],
+      "interview_tips": [
+        "Compare distance vector and link state on what is shared, with whom, which algorithm runs and how fast it converges.",
+        "If asked why the Internet needs BGP, mention policy and scale: no single operator could run one shortest-path computation for every network."
+      ]
+    },
+    {
+      "subtopic": "TCP, UDP & Sockets",
+      "summary": "TCP versus UDP, ports, the TCP header, three-way handshake, teardown, sequence numbers and the socket API.",
+      "body": "The transport layer delivers data between **processes**, identified by **port numbers** (16 bits, 0 to 65535). Ports 0 to 1023 are well-known (HTTP 80, HTTPS 443, SSH 22, DNS 53), 1024 to 49151 are registered, and 49152 to 65535 are dynamic (ephemeral) ports that clients use for outgoing connections. A TCP connection is identified by the 4-tuple (source IP, source port, destination IP, destination port), so one server port can serve thousands of clients.\n\n### TCP versus UDP\n\n**TCP** is connection-oriented, reliable and ordered, treats data as a **byte stream**, and adds flow control and congestion control. Its header is 20 to 60 bytes. Use it when every byte must arrive: web pages, APIs, file transfer, email, SSH.\n\n**UDP** is connectionless with an 8-byte header (source port, destination port, length, checksum). It keeps message boundaries but offers no ordering, retransmission or congestion control. Use it when low latency matters more than perfect delivery, or when the application adds its own reliability: DNS queries, DHCP, VoIP, live video, online games and QUIC (HTTP/3).\n\n### Three-way handshake\n\n1. Client sends **SYN** with initial sequence number `x`.\n2. Server replies **SYN-ACK**: its own sequence number `y`, acknowledgement `x + 1`.\n3. Client sends **ACK** with acknowledgement `y + 1`. The connection is ESTABLISHED.\n\nSYN and FIN each consume one sequence number. Initial sequence numbers are random to resist spoofing and confusion with old connections. A flood of SYNs that are never completed fills the server's half-open queue (**SYN flood**); **SYN cookies** defend against it.\n\n### Sequence numbers and ACKs\n\nTCP numbers **bytes**, not segments. If a segment has sequence number 1000 and carries 500 bytes, it covers bytes 1000 to 1499, and the receiver's ACK is **1500**, the next byte it expects. ACKs are cumulative.\n\n### Teardown\n\nEach direction is closed separately: FIN, ACK, FIN, ACK (four segments; three if the second FIN rides on the ACK). The side that closes first ends in **TIME_WAIT** for 2 x MSL so delayed segments die out and its final ACK can be resent. The other side sits in **CLOSE_WAIT** until its application calls close. **RST** aborts a connection immediately.\n\n### Sockets\n\nA socket is an endpoint (IP address and port) that a program reads and writes. A TCP server calls `socket()`, `bind()`, `listen()` and then `accept()`, which blocks until a client connects and **returns a new socket** for that client; the listening socket keeps accepting others. A client calls `socket()` and `connect()`, which triggers the handshake. UDP programs skip listen/accept and use `sendto()` / `recvfrom()`.",
+      "key_points": [
+        "Ports: well-known 0-1023, registered 1024-49151, dynamic 49152-65535.",
+        "TCP header 20-60 bytes; UDP header 8 bytes.",
+        "Handshake: SYN(x), SYN-ACK(y, ack x+1), ACK(ack y+1).",
+        "TCP sequence numbers count bytes; ACK = next byte expected.",
+        "SYN and FIN consume one sequence number each.",
+        "The active closer waits in TIME_WAIT for 2 x MSL; the passive closer sits in CLOSE_WAIT.",
+        "accept() returns a new connected socket; the listening socket keeps listening."
+      ],
+      "example": "```python\n# minimal TCP echo server\nimport socket\nsrv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nsrv.bind((\"0.0.0.0\", 9000))\nsrv.listen()\nconn, addr = srv.accept()   # new socket per client\ndata = conn.recv(1024)\nconn.sendall(data)\nconn.close()\n```",
+      "mistakes": [
+        "Saying TCP numbers segments; it numbers bytes.",
+        "Thinking UDP is never used for important traffic; DNS, DHCP and QUIC all run on it.",
+        "Believing a server needs a new port for each client; the 4-tuple distinguishes connections.",
+        "Thinking TIME_WAIT is on the server side always; it is on whichever side closes first."
+      ],
+      "interview_tips": [
+        "When comparing TCP and UDP, finish with a use case for each and why.",
+        "Explain why the handshake needs three messages: both sides must announce and confirm their own initial sequence number."
+      ]
+    },
+    {
+      "subtopic": "TCP Flow & Congestion Control",
+      "summary": "Receiver window, slow start, congestion avoidance (AIMD), fast retransmit, fast recovery and RTO estimation.",
+      "body": "TCP limits how much unacknowledged data it keeps in flight for two different reasons.\n\n### Flow control: protect the receiver\n\nThe receiver advertises a **receive window (rwnd)** in every segment: how many more bytes its buffer can take. The sender keeps unacknowledged data within that window. The window field is 16 bits, so without options the maximum is 65,535 bytes; the **window scale** option (negotiated in the SYNs) multiplies it for fast, long links. If rwnd drops to 0, the sender stops and sends small **window probes** on a persist timer. **Nagle's algorithm** and receiver-side fixes avoid **silly window syndrome**, where tiny segments waste bandwidth.\n\nA single connection can never exceed `window / RTT`: with 65,535 bytes and a 100 ms RTT, that is about 5.2 Mbps whatever the link speed.\n\n### Congestion control: protect the network\n\nThe sender also keeps a **congestion window (cwnd)** and sends at most `min(cwnd, rwnd)`. Loss is taken as a sign of congestion.\n\n- **Slow start**: cwnd starts small (1 MSS in textbook problems; modern stacks start at 10 MSS) and grows by 1 MSS for every ACK, so it **doubles every RTT**, exponentially, until it reaches the **slow start threshold (ssthresh)**.\n- **Congestion avoidance**: above ssthresh, cwnd grows by about 1 MSS per RTT, linearly. This is the **additive increase** of **AIMD**.\n- **Timeout**: the worst signal. Set `ssthresh = cwnd / 2` and `cwnd = 1 MSS`, then slow start again (Tahoe and Reno both do this).\n- **Three duplicate ACKs**: one segment was lost but later ones arrived, so the network still delivers. **Fast retransmit** resends the missing segment immediately without waiting for the timer. **Reno** then does **fast recovery**: `ssthresh = cwnd / 2`, `cwnd = ssthresh` (plus 3 MSS while recovering), and continues in congestion avoidance. This halving is the **multiplicative decrease**. **Tahoe** instead drops cwnd to 1 MSS.\n\nThe result is the familiar sawtooth of cwnd over time. Linux uses **CUBIC** by default, which grows cwnd as a cubic function of time since the last loss; Google's **BBR** estimates bottleneck bandwidth and RTT instead of reacting to loss.\n\n### Retransmission timeout\n\nTCP keeps a smoothed RTT: `EstimatedRTT = 0.875 x EstimatedRTT + 0.125 x SampleRTT`, a deviation `DevRTT = 0.75 x DevRTT + 0.25 x |SampleRTT - EstimatedRTT|`, and sets `RTO = EstimatedRTT + 4 x DevRTT`. **Karn's algorithm** ignores RTT samples from retransmitted segments (you cannot tell which copy the ACK is for) and doubles the RTO after each timeout.",
+      "key_points": [
+        "Flow control uses rwnd (receiver's buffer); congestion control uses cwnd (network capacity).",
+        "Sender limit = min(cwnd, rwnd).",
+        "Slow start doubles cwnd each RTT until ssthresh; congestion avoidance adds 1 MSS per RTT.",
+        "Timeout: ssthresh = cwnd/2, cwnd = 1 MSS.",
+        "3 duplicate ACKs: fast retransmit; Reno halves cwnd (fast recovery), Tahoe resets to 1.",
+        "Max throughput of one connection is about window / RTT.",
+        "RTO = EstimatedRTT + 4 x DevRTT; Karn's algorithm skips retransmitted samples."
+      ],
+      "example": "ssthresh = 16 MSS, cwnd starts at 1 MSS, no losses:\n\n```text\nRTT:   1  2  3  4   5   6   7   8\ncwnd:  1  2  4  8  16  17  18  19\n```\n\nIf a timeout occurs when cwnd = 20, then ssthresh = 10 and cwnd = 1, and growth is 1, 2, 4, 8, 10, 11, ...",
+      "mistakes": [
+        "Mixing up flow control and congestion control.",
+        "Thinking slow start is slow; it is exponential growth, slow only compared with sending a full window at once.",
+        "Forgetting that ssthresh is set to half of cwnd at the moment of loss, not half of the old ssthresh.",
+        "Treating a timeout and three duplicate ACKs the same way in Reno."
+      ],
+      "interview_tips": [
+        "Draw the sawtooth: exponential climb, linear climb, halving on duplicate ACKs, collapse to 1 on timeout.",
+        "If asked why three duplicate ACKs and not one, say reordering can cause one or two, but three strongly suggests a loss."
+      ]
+    },
+    {
+      "subtopic": "DNS & Application Protocols",
+      "summary": "DNS resolution and records, and the email, file transfer and remote login protocols with their ports.",
+      "body": "### DNS\n\nDNS translates names such as `www.example.com` into IP addresses. It is a distributed, hierarchical database:\n\n- **Root servers** (13 named root server identities, A to M, each served by many anycast machines) know the TLD servers.\n- **TLD servers** (`.com`, `.in`, `.org`) know each domain's authoritative servers.\n- **Authoritative servers** hold the actual records for a zone.\n\nA lookup normally goes: browser cache, operating system cache and hosts file, then the **recursive resolver** (from the ISP or a public resolver). The client's query to the resolver is **recursive**: \"give me the final answer\". The resolver then asks root, TLD and authoritative servers **iteratively**: each one refers it onward. Answers are cached for their **TTL**, which is why DNS changes take time to spread.\n\nCommon records:\n\n- **A** (IPv4 address) and **AAAA** (IPv6 address);\n- **CNAME** (alias to another name), **MX** (mail server for the domain, with priority), **NS** (authoritative name servers);\n- **PTR** (reverse lookup, IP to name, under `in-addr.arpa`), **TXT** (text such as SPF and domain verification), **SOA** (zone authority information), **SRV** (service location).\n\nDNS mostly uses **UDP port 53** because queries are small and one round trip is enough. It uses **TCP 53** for zone transfers between servers and for responses too large for UDP. Encrypted variants are DNS over TLS (port 853) and DNS over HTTPS.\n\n### Email\n\n- **SMTP** sends mail: from the client to its mail server, and between mail servers. It is a push protocol on port 25 (server to server); clients submit on 587 (STARTTLS) or 465 (implicit TLS).\n- **POP3** (port 110, 995 with TLS) downloads mail to one device and usually deletes it from the server.\n- **IMAP** (port 143, 993 with TLS) keeps mail and folders on the server and syncs state across devices.\n\nWebmail uses HTTP between the browser and the provider; SMTP still moves mail between servers.\n\n### File transfer and remote login\n\n**FTP** uses two TCP connections: a control connection on port **21** that stays open for commands (this is called out-of-band control) and a separate data connection per file or listing. In **active** mode the server connects back to the client from port 20; in **passive** mode the client opens the data connection to a port the server gives, which works through NAT and firewalls. Plain FTP sends passwords in clear text; **SFTP** (file transfer over SSH, port 22) and **FTPS** (FTP over TLS) are secure. **TFTP** is a tiny UDP-based protocol (port 69) used for network booting.\n\n**SSH** (port 22) provides encrypted remote login, command execution, tunnelling and file transfer (scp, sftp). It replaced **Telnet** (port 23), which sends everything, including passwords, in plain text. SSH supports password and public-key authentication.\n\nOther ports to know: HTTP 80, HTTPS 443, DHCP 67/68, NTP 123, SNMP 161, LDAP 389, RDP 3389, MySQL 3306.",
+      "key_points": [
+        "Resolution order: browser cache, OS cache/hosts file, recursive resolver, then root, TLD, authoritative.",
+        "Client to resolver is recursive; resolver to root/TLD/authoritative is iterative.",
+        "A = IPv4, AAAA = IPv6, CNAME = alias, MX = mail server, NS = name server, PTR = reverse lookup.",
+        "DNS: UDP 53 for normal queries, TCP 53 for zone transfers and large responses.",
+        "SMTP sends (25/587); POP3 downloads (110); IMAP syncs on the server (143).",
+        "FTP: control on 21, data on separate connections (20 in active mode).",
+        "SSH 22 is encrypted; Telnet 23 is plain text."
+      ],
+      "mistakes": [
+        "Saying DNS uses only UDP.",
+        "Thinking POP3 or IMAP sends email; only SMTP sends.",
+        "Confusing SFTP (over SSH) with FTPS (FTP over TLS).",
+        "Thinking a CNAME stores an IP address; it points to another name."
+      ],
+      "interview_tips": [
+        "Explain DNS resolution as a story with caches first; interviewers look for the recursive versus iterative distinction.",
+        "Mention TTL and caching when asked why a DNS change has not taken effect yet."
+      ]
+    },
+    {
+      "subtopic": "HTTP, HTTPS & Typing a URL",
+      "summary": "HTTP versions, HTTPS and the TLS handshake, and the full sequence of events when you open a URL.",
+      "body": "### HTTP versions\n\nHTTP is a stateless request/response protocol; cookies and tokens add state on top.\n\n- **HTTP/1.0** opened a new TCP connection for every request by default.\n- **HTTP/1.1** made **persistent connections** (keep-alive) the default, made the `Host` header mandatory (so one IP can host many sites), and added chunked transfer. Responses on one connection still come back in order, so a slow response blocks those behind it (**head-of-line blocking**); browsers open about six parallel connections per host to cope.\n- **HTTP/2** keeps the same methods, headers and status codes but uses a **binary framing layer**: many requests and responses are **multiplexed** as independent streams over one TCP connection, headers are compressed with **HPACK**, and streams can be prioritised. Because it still runs over TCP, one lost packet stalls every stream (TCP-level head-of-line blocking).\n- **HTTP/3** runs over **QUIC**, which runs over **UDP**. QUIC provides reliable, encrypted streams with TLS 1.3 built in, recovers lost packets per stream (no cross-stream blocking), sets up a connection in one round trip (0-RTT on resumption), and survives IP changes through connection IDs (moving from Wi-Fi to mobile data). Header compression is **QPACK**.\n\n### HTTPS and TLS\n\nHTTPS is HTTP over **TLS**, usually on port 443. TLS gives confidentiality, integrity and server authentication. In a **TLS 1.3** handshake:\n\n1. **ClientHello**: supported versions and cipher suites, a random value, a key share (Diffie-Hellman public value), and the **SNI** (the hostname).\n2. **ServerHello**: chosen cipher suite and the server's key share. Both sides now compute the same shared secret with (EC)DHE.\n3. The server sends its **certificate** and a signature proving it holds the matching private key, then **Finished**.\n4. The client verifies the certificate chain and hostname, sends Finished, and encrypted application data flows.\n\nThat is **one round trip** for TLS 1.3, versus two for TLS 1.2. Asymmetric cryptography is used only to authenticate and agree on keys; the bulk data is encrypted with fast **symmetric** ciphers such as AES-GCM or ChaCha20. Ephemeral key exchange gives **forward secrecy**: stealing the server's private key later does not decrypt recorded sessions.\n\n### What happens when you type a URL\n\n1. The browser parses the URL (scheme, host, port, path) and may upgrade to HTTPS if the site is on its HSTS list.\n2. **DNS**: browser cache, OS cache, hosts file, then the recursive resolver, which walks root, TLD and authoritative servers if needed.\n3. To reach the resolver or any off-subnet server, the host sends frames to its **default gateway**, using **ARP** to learn the gateway's MAC address.\n4. **TCP handshake** with the server's IP on port 443 (or a QUIC handshake for HTTP/3).\n5. **TLS handshake**: certificate verification and key agreement.\n6. The browser sends the **HTTP request** (method, path, Host, cookies); load balancers and servers process it and return a response with a status code, headers and body.\n7. The browser parses HTML, builds the DOM and CSSOM, fetches CSS, JavaScript and images (reusing the connection), runs scripts and renders the page.\n\nCounting round trips for a fresh HTTPS page (ignoring DNS): TCP 1 + TLS 1.3 1 + HTTP request 1 = 3 RTTs before the first response byte; with TLS 1.2 it is 4; with HTTP/3 it is 2.",
+      "key_points": [
+        "HTTP/1.1: persistent connections by default, mandatory Host header.",
+        "HTTP/2: binary framing, multiplexed streams on one TCP connection, HPACK.",
+        "HTTP/3: QUIC over UDP, per-stream loss recovery, QPACK, connection migration.",
+        "TLS 1.3 handshake takes 1 RTT; TLS 1.2 takes 2.",
+        "Asymmetric crypto authenticates and agrees keys; symmetric crypto encrypts the data.",
+        "URL flow: DNS, ARP for the gateway, TCP, TLS, HTTP request/response, rendering."
+      ],
+      "mistakes": [
+        "Saying HTTP/2 removes all head-of-line blocking; TCP-level blocking remains until HTTP/3.",
+        "Thinking HTTPS encrypts all data with the server's public key.",
+        "Forgetting DNS, ARP or the TLS handshake when describing what happens after typing a URL.",
+        "Saying HTTP/3 is unreliable because it uses UDP; QUIC adds reliability itself."
+      ],
+      "interview_tips": [
+        "Answer the URL question in layers and keep going until stopped; mentioning caches, ARP and TLS shows depth.",
+        "When asked why HTTP/3 uses UDP, say TCP is built into operating systems and middleboxes, so a new transport is easier to deploy in user space over UDP."
+      ]
+    },
+    {
+      "subtopic": "Network Security Basics",
+      "summary": "Symmetric and asymmetric cryptography, hashes, digital signatures, certificates, firewalls and common attacks.",
+      "body": "Security goals are often summarised as the **CIA triad**: **confidentiality** (only intended parties can read), **integrity** (data is not altered unnoticed) and **availability** (services stay usable). Add **authentication** (who you are talking to) and **non-repudiation** (the sender cannot deny sending).\n\n### Symmetric versus asymmetric cryptography\n\n**Symmetric** encryption uses one shared secret key to encrypt and decrypt: AES, ChaCha20 (DES and 3DES are obsolete). It is fast, so it encrypts bulk data, but both sides must somehow share the key, and `n` users talking pairwise need `n(n-1)/2` keys.\n\n**Asymmetric** (public key) cryptography gives each party a key pair: a **public key** anyone may have and a **private key** only the owner keeps. RSA and elliptic curve algorithms are examples; **Diffie-Hellman** lets two parties agree on a shared secret over a public channel. It is slow, so in practice it is used to exchange or agree on a symmetric key (hybrid encryption, as in TLS). `n` users need only `2n` keys.\n\n- To send something **confidential** to Bob, encrypt with **Bob's public key**; only Bob's private key decrypts it.\n- To **sign**, Alice uses **her private key**; anyone verifies with **Alice's public key**.\n\n### Hashes, MACs and signatures\n\nA **cryptographic hash** (SHA-256) maps any input to a fixed-size digest; it is one-way and collision-resistant, and it gives integrity but no secrecy (MD5 and SHA-1 are broken for collisions). An **HMAC** mixes a shared secret key into the hash, proving integrity and that the sender knows the key, but because both sides share the key it gives no non-repudiation.\n\nA **digital signature** is created by hashing the message and signing the hash with the sender's **private key**. The receiver verifies it with the sender's public key. It gives integrity, authentication and non-repudiation, but not confidentiality.\n\n### Certificates and PKI\n\nHow do you know a public key really belongs to `bank.example`? A **digital certificate** (X.509) binds a public key to an identity and is signed by a **Certificate Authority (CA)**. Browsers trust a set of root CAs; servers present a chain (leaf, intermediate) that leads to one of them. The client checks the signatures, the validity dates, that the hostname matches, and revocation status (CRL or OCSP). A self-signed certificate is not trusted unless installed manually.\n\n### Firewalls and related defences\n\n- **Packet-filtering** firewalls check each packet's addresses, ports and protocol against rules; they are fast but stateless.\n- **Stateful** firewalls track connections, so they can allow replies to outgoing traffic and block unsolicited inbound packets.\n- **Application-level gateways (proxies)** and **web application firewalls** inspect layer 7 content.\n\nRules should default to deny. A **DMZ** holds public servers between the Internet and the internal network. An **IDS** detects and alerts; an **IPS** sits inline and blocks. A **VPN** builds an encrypted tunnel (IPsec at the network layer, or TLS-based).\n\nCommon attacks: **DoS/DDoS** (exhaust resources; SYN flood), **man-in-the-middle** (helped by ARP spoofing or DNS spoofing), **IP spoofing**, phishing and replay attacks.",
+      "key_points": [
+        "Symmetric: one shared key, fast (AES). Asymmetric: key pair, slow (RSA, ECC).",
+        "Confidentiality: encrypt with the receiver's public key. Signature: sign with the sender's private key.",
+        "Pairwise keys: symmetric n(n-1)/2, asymmetric 2n.",
+        "Hash = integrity; HMAC = integrity + shared-key authentication; signature adds non-repudiation.",
+        "A certificate binds a public key to a name and is signed by a CA.",
+        "Stateless packet filter vs stateful firewall vs application-layer proxy.",
+        "IDS alerts; IPS blocks inline."
+      ],
+      "example": "Toy RSA (never use numbers this small): p = 3, q = 11.\n\n1. n = 33, phi(n) = (3 - 1)(11 - 1) = 20.\n2. Pick e = 3 (coprime with 20). d = 7, because 3 x 7 = 21, which is 1 mod 20.\n3. Encrypt m = 4: c = 4^3 mod 33 = 64 mod 33 = 31.\n4. Decrypt: 31^7 mod 33 = 4.",
+      "mistakes": [
+        "Saying a digital signature encrypts the message for secrecy.",
+        "Encrypting with your own private key to keep a message secret; everyone has your public key.",
+        "Calling hashing encryption; hashes cannot be decrypted.",
+        "Thinking HTTPS means the site is trustworthy; it means the connection is encrypted to whoever owns that certificate."
+      ],
+      "interview_tips": [
+        "For signature questions, say which key signs and which key verifies before anything else.",
+        "Explain why TLS uses both kinds of crypto: asymmetric to agree on a key safely, symmetric because it is fast."
+      ]
+    },
+    {
+      "subtopic": "Network Commands",
+      "summary": "ping, traceroute, ip/ifconfig, netstat and ss, nslookup and dig, curl and other everyday troubleshooting tools.",
+      "body": "Interviewers for support, DevOps and backend roles often ask which command you would run to diagnose a problem. Work up the stack: is the interface up, can I reach the gateway, can I resolve the name, is the port open, does the application answer?\n\n### Interface and routing\n\n- `ip addr` (or the older `ifconfig`) shows interfaces and their addresses on Linux; `ipconfig` (and `ipconfig /all`) on Windows. `ip route` shows the routing table and default gateway.\n- `ip neigh` (or `arp -a`) shows the ARP cache.\n\n### Reachability\n\n- `ping host` sends ICMP Echo Requests and reports replies, round-trip time, TTL and packet loss. On Linux it runs until stopped; `ping -c 4 host` sends four. On Windows it sends four by default; `-n` sets the count. A failed ping does not prove the host is down: many firewalls drop ICMP.\n- `traceroute host` (Linux, UDP probes by default) and `tracert host` (Windows, ICMP Echo) send probes with TTL 1, 2, 3 and so on; each router that drops a probe because its TTL hit zero sends back ICMP Time Exceeded, revealing that hop. `* * *` means a hop did not answer. `mtr` combines ping and traceroute continuously.\n\n### Sockets and ports\n\n- `ss -tulpn` (modern) or `netstat -tulpn` (older) lists listening TCP and UDP sockets with numeric ports and the owning process: `-t` TCP, `-u` UDP, `-l` listening, `-p` process, `-n` numeric (no name lookups). `ss -tan` shows all TCP connections with their states (ESTABLISHED, TIME_WAIT, CLOSE_WAIT).\n- `nc -zv host 443` (netcat) or `telnet host 443` tests whether a TCP port accepts connections.\n- `tcpdump -i eth0 port 53` captures packets; Wireshark does the same with a GUI.\n\n### DNS\n\n- `nslookup example.com` queries the configured resolver; `nslookup example.com 8.8.8.8` asks a specific server.\n- `dig example.com` shows the full answer with sections and TTLs. `dig +short example.com` prints only the addresses, `dig MX example.com` asks for a record type, `dig @1.1.1.1 example.com` uses a chosen server, `dig +trace example.com` follows the delegation from the root, and `dig -x 8.8.8.8` does a reverse lookup. A status of `NXDOMAIN` means the name does not exist.\n- `ipconfig /flushdns` clears the Windows DNS cache.\n\n### HTTP\n\n`curl` is a command-line HTTP client: `curl -I url` sends a HEAD request and prints only headers, `curl -v url` shows the TLS handshake, request and response headers, `curl -L` follows redirects, `curl -X POST -d '{\"a\":1}' -H 'Content-Type: application/json' url` sends JSON, and `curl -o file url` saves the body. `wget` downloads files.",
+      "key_points": [
+        "ping uses ICMP Echo; TTL and RTT come from the replies; ICMP may be blocked.",
+        "traceroute raises TTL by one per probe and listens for ICMP Time Exceeded.",
+        "ss -tulpn lists listening TCP/UDP ports with processes; -n skips name resolution.",
+        "dig +short gives just the answer; dig +trace follows the delegation from the root.",
+        "curl -I sends HEAD; -v is verbose; -L follows redirects.",
+        "ip addr / ip route replace ifconfig / route on modern Linux."
+      ],
+      "example": "\"The site is not loading\" checklist:\n\n```bash\nip addr                      # do I have an address?\nping -c 3 192.168.1.1        # can I reach my gateway?\ndig +short example.com       # does the name resolve?\nnc -zv example.com 443       # is the port open?\ncurl -I https://example.com  # does the web server answer?\n```",
+      "mistakes": [
+        "Concluding a server is down because ping fails.",
+        "Thinking traceroute shows the return path; it shows the forward path only.",
+        "Forgetting -n and waiting on slow reverse DNS lookups in netstat or ss output.",
+        "Using nslookup or dig to test whether a web server is up; they only test DNS."
+      ],
+      "interview_tips": [
+        "Describe troubleshooting bottom-up: link, IP and gateway, DNS, port, application, naming one command at each step."
+      ]
+    }
+  ]
+}

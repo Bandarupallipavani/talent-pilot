@@ -1,0 +1,941 @@
+[
+  {
+    "id": "oop-0152",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which of these conversions must be written as an explicit cast in Java, given `class Dog extends Animal`?",
+    "options": [
+      "Animal to Dog",
+      "Dog to Animal",
+      "Dog to Object",
+      "int to long"
+    ],
+    "concept": "Downcasting (parent type to child type) needs an explicit cast; upcasting and widening primitive conversions are implicit.",
+    "why": "Every Dog is an Animal and every object is an Object, so those upcasts are automatic. `int` to `long` is a widening primitive conversion, also implicit. Not every Animal is a Dog, so `(Dog) animal` must be written and is checked at runtime.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0153",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Animal { }\nclass Dog extends Animal { }\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = new Dog();\n        System.out.println(a.getClass().getSimpleName());\n    }\n}\n```",
+    "options": [
+      "Dog",
+      "Animal",
+      "Object",
+      "Main$Dog"
+    ],
+    "concept": "A variable has a declared (compile-time) type, but the object it points to keeps its own runtime class.",
+    "why": "`a` is declared as Animal, but `getClass()` reports the class of the actual object, which was created with `new Dog()`. Dog is a top-level class here, not nested, so there is no `Main$` prefix.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0154",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Animal { }\nclass Dog extends Animal { }\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = new Animal();\n        Dog d = new Dog();\n        System.out.println((d instanceof Animal) + \" \" + (a instanceof Dog));\n    }\n}\n```",
+    "options": [
+      "true false",
+      "true true",
+      "false false",
+      "false true"
+    ],
+    "concept": "`instanceof` checks whether the object is an instance of the type or any of its subtypes.",
+    "why": "A Dog object is also an Animal, so the first test is true. A plain Animal object is not a Dog (a parent is not its child), so the second is false.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0155",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Logger { void log() { System.out.print(\"base \"); } }\nclass FileLogger extends Logger { void log() { super.log(); System.out.print(\"file \"); } }\nclass JsonFileLogger extends FileLogger { void log() { super.log(); System.out.print(\"json\"); } }\npublic class Main {\n    public static void main(String[] args) {\n        Logger lg = new JsonFileLogger();\n        lg.log();\n    }\n}\n```",
+    "options": [
+      "base file json",
+      "json",
+      "json file base",
+      "base"
+    ],
+    "concept": "Dynamic dispatch picks the most-derived override; each `super.log()` then calls the next version up the chain before printing.",
+    "why": "The object is a JsonFileLogger, so its `log()` runs. It first calls FileLogger.log(), which first calls Logger.log() and prints base, then file is printed, then json. The declared type Logger only matters for compiling the call.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0156",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Report {\n    void print() { System.out.print(\"[\" + header() + \"]\"); }\n    String header() { return \"Report\"; }\n}\nclass SalesReport extends Report {\n    String header() { return \"Sales\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new SalesReport().print();\n    }\n}\n```",
+    "options": [
+      "[Sales]",
+      "[Report]",
+      "[ReportSales]",
+      "Compile error: print() is not overridden"
+    ],
+    "concept": "A call to an overridable method from inside a base-class method is still dispatched on the actual object.",
+    "why": "`print()` is inherited from Report, but the `header()` call inside it is a virtual call on `this`, which is a SalesReport, so it returns Sales. A subclass does not need to override every method.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0157",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Python lets you call `speak()` on any object that has a `speak` method, whatever its class and with no common base class. What is this style called?",
+    "options": [
+      "Duck typing",
+      "Method hiding",
+      "Static binding",
+      "Multiple dispatch"
+    ],
+    "concept": "Duck typing: if it walks like a duck and quacks like a duck, treat it as a duck. Python checks for the method at call time.",
+    "why": "Python resolves `obj.speak()` at runtime by looking up the attribute on the object, so unrelated classes work as long as they have the method. Static binding is the opposite (compile-time). Method hiding is about static methods in Java. Multiple dispatch chooses by the types of all arguments, which Python does not do by default.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0158",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nimport java.util.*;\nclass Animal { }\nclass Dog extends Animal { }\npublic class Main {\n    public static void main(String[] args) {\n        List<Dog> dogs = new ArrayList<>();\n        List<Animal> animals = dogs;\n        System.out.println(animals.size());\n    }\n}\n```",
+    "options": [
+      "Compile error: List<Dog> cannot be converted to List<Animal>",
+      "It compiles and prints 0",
+      "It compiles but throws ClassCastException",
+      "It compiles with an unchecked warning and prints 0"
+    ],
+    "concept": "Generic types are invariant: even though Dog is an Animal, `List<Dog>` is not a subtype of `List<Animal>`.",
+    "why": "If the assignment were allowed, `animals.add(new Cat())` would put a Cat into a list of dogs. To accept lists of any Animal subtype, declare the parameter as `List<? extends Animal>`. There is no warning-only path here; it is a hard error.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0159",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when this program runs?\n```java\npublic class Main {\n    public static void main(String[] args) {\n        Object[] arr = new String[2];\n        arr[0] = \"ok\";\n        arr[1] = 42;\n        System.out.println(arr.length);\n    }\n}\n```",
+    "options": [
+      "It throws ArrayStoreException",
+      "It prints 2",
+      "Compile error: int cannot be converted to String",
+      "It throws ClassCastException"
+    ],
+    "concept": "Java arrays are covariant (`String[]` is an `Object[]`), so the type check for stores happens at runtime.",
+    "why": "The assignment `Object[] arr = new String[2]` compiles because arrays are covariant. Storing 42 (boxed to Integer) compiles because the declared element type is Object, but the JVM knows the real array is a String[] and throws ArrayStoreException. ClassCastException is for failed casts, not array stores.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0160",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when you compile and run this code?\n```java\nclass Dog { }\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog();\n        Runnable r = (Runnable) d;\n        System.out.println(\"cast ok\");\n    }\n}\n```",
+    "options": [
+      "It compiles, then throws ClassCastException",
+      "Compile error: Dog cannot be converted to Runnable",
+      "It prints cast ok",
+      "It compiles, then throws NullPointerException"
+    ],
+    "concept": "Casting a non-final class to an interface it doesn't implement compiles, because a subclass might implement it; the check happens at runtime.",
+    "why": "The compiler cannot rule out `d` holding some subclass of Dog that implements Runnable, so the cast compiles. At runtime the object is a plain Dog, so the cast fails with ClassCastException. If Dog were `final`, the compiler would know no subclass exists and would reject the cast.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0161",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    public static void main(String[] args) {\n        Object o = \"polymorph\";\n        if (o instanceof String s && s.length() > 5) {\n            System.out.println(s.substring(0, 4));\n        } else {\n            System.out.println(\"no\");\n        }\n    }\n}\n```",
+    "options": [
+      "poly",
+      "no",
+      "polym",
+      "Compile error: s is not in scope"
+    ],
+    "concept": "Pattern matching for instanceof (Java 16+) tests the type and binds a typed variable in one step; the variable is in scope wherever the test is known to be true.",
+    "why": "`o` refers to a String of length 9, so the test is true and `s` is bound. In `a && b`, `s` is in scope on the right side and in the if-body. `substring(0, 4)` returns the characters at indexes 0 to 3: poly.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0162",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In C++, what does declaring a member function `virtual` in a base class do?",
+    "options": [
+      "Calls through a base pointer or reference run the most-derived override",
+      "It makes the class abstract so it cannot be instantiated",
+      "It makes the function callable without creating an object",
+      "It forces every derived class to override the function"
+    ],
+    "concept": "`virtual` enables runtime (dynamic) dispatch through base-class pointers and references.",
+    "why": "Without `virtual`, `basePtr->f()` always calls Base::f, chosen at compile time. Abstractness needs a pure virtual function (`= 0`). Calling without an object is what `static` does. Overriding a plain virtual function is optional.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0163",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Base {\n    virtual void a() { std::cout << \"Base::a \"; }\n    void b() { std::cout << \"Base::b\"; }\n};\nstruct Derived : Base {\n    void a() override { std::cout << \"Derived::a \"; }\n    void b() { std::cout << \"Derived::b\"; }\n};\nint main() {\n    Base* p = new Derived;\n    p->a();\n    p->b();\n    delete p;\n}\n```",
+    "options": [
+      "Derived::a Base::b",
+      "Derived::a Derived::b",
+      "Base::a Base::b",
+      "Base::a Derived::b"
+    ],
+    "concept": "In C++ only virtual functions are dispatched on the actual object; non-virtual calls use the static type of the pointer.",
+    "why": "`a` is virtual, so the call goes through the vtable to Derived::a. `b` is not virtual, so `p->b()` is bound at compile time to Base::b because `p` is a `Base*`. Derived::b merely hides Base::b.",
+    "mistakes": [
+      "Assuming C++ member functions are virtual by default, as Java methods are"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0164",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a pure virtual function in C++?",
+    "options": [
+      "A virtual function declared with `= 0` that makes its class abstract",
+      "A virtual function that has no parameters and returns void",
+      "A virtual function that cannot be overridden by derived classes",
+      "A static function that is resolved entirely at compile time"
+    ],
+    "concept": "`virtual void draw() = 0;` declares a pure virtual function; a class with one cannot be instantiated.",
+    "why": "Pure virtual functions define an interface that derived classes must implement before they can be instantiated. Their parameters and return types can be anything. Preventing overriding is what `final` does. Static functions cannot be virtual at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0165",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this C++ code?\n```cpp\n#include <iostream>\nstruct Shape {\n    virtual double area() const = 0;\n};\nint main() {\n    Shape s;\n    std::cout << \"created\";\n}\n```",
+    "options": [
+      "Compile error: cannot declare a variable of abstract type Shape",
+      "It prints created",
+      "It compiles but crashes when area() is called",
+      "Link error: undefined reference to Shape::area"
+    ],
+    "concept": "A class with an unimplemented pure virtual function is abstract and cannot be instantiated, but pointers and references to it are fine.",
+    "why": "The compiler rejects `Shape s;` because Shape has a pure virtual function. `Shape* p` or `Shape& r` would be allowed. The error happens at compile time, not at link time or at runtime.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0166",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this C++ code?\n```cpp\n#include <iostream>\nstruct Shape {\n    virtual double area() const = 0;\n    virtual double perimeter() const = 0;\n};\nstruct Square : Shape {\n    double s = 2;\n    double area() const override { return s * s; }\n};\nint main() {\n    Square* q = new Square;\n    std::cout << q->area();\n}\n```",
+    "options": [
+      "Compile error: Square is abstract because perimeter() is not overridden",
+      "It prints 4",
+      "It prints 4, then crashes on exit",
+      "Link error: undefined reference to perimeter"
+    ],
+    "concept": "A derived class stays abstract until it overrides every inherited pure virtual function.",
+    "why": "Square implements area() but not perimeter(), so it still has a pure virtual function and `new Square` is rejected at compile time. To fix it, override perimeter() too.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0167",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Why should a C++ base class that is used polymorphically have a virtual destructor?",
+    "options": [
+      "So `delete basePtr` on a derived object runs the derived destructor too",
+      "So that derived classes cannot define their own destructor",
+      "So the object can be created through a base-class pointer",
+      "So the destructor runs at compile time instead of at runtime"
+    ],
+    "concept": "Deleting a derived object through a base pointer whose destructor is not virtual is undefined behaviour; in practice the derived destructor is skipped.",
+    "why": "With a virtual destructor, `delete p` dispatches to ~Derived, which then calls ~Base, so resources owned by the derived part are released. Derived classes can always define destructors. Creating objects via base pointers works without it. Destructors always run at runtime.",
+    "mistakes": [
+      "Thinking a virtual destructor is only needed when the base class has data members"
+    ],
+    "tip": "State the rule: if a class has any virtual function, give it a public virtual destructor (or a protected non-virtual one).",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0168",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Base {\n    virtual ~Base() { std::cout << \"~Base \"; }\n};\nstruct Derived : Base {\n    ~Derived() { std::cout << \"~Derived \"; }\n};\nint main() {\n    Base* p = new Derived;\n    delete p;\n}\n```",
+    "options": [
+      "~Derived ~Base",
+      "~Base",
+      "~Base ~Derived",
+      "~Derived"
+    ],
+    "concept": "With a virtual destructor, deleting through a base pointer runs the derived destructor first, then the base destructor.",
+    "why": "Because ~Base is virtual, `delete p` calls ~Derived. After its body finishes, the compiler-generated code calls ~Base automatically. Destruction order is the reverse of construction order: derived first, base last.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0169",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Can a constructor be declared `virtual` in C++?",
+    "options": [
+      "No, constructors cannot be virtual",
+      "Yes, and it is required for polymorphic classes",
+      "Yes, but only in abstract classes",
+      "Only if the destructor is also virtual"
+    ],
+    "concept": "Virtual dispatch needs an existing object with a vptr; when a constructor runs, the object's exact type is already known from `new T`.",
+    "why": "The compiler rejects a virtual constructor. To create objects polymorphically, C++ code uses a virtual `clone()` method or a factory instead. Destructors, unlike constructors, can and often should be virtual.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0170",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A C++ class `Widget` has three virtual functions, and a program creates 100 `Widget` objects. With the usual compiler implementation, how many vtables and vptrs exist for Widget?",
+    "options": [
+      "One vtable for the class, and one vptr in each of the 100 objects",
+      "100 vtables and 100 vptrs, one pair per object",
+      "One vtable and one vptr, both shared by all objects",
+      "Three vtables, one per virtual function, and no vptrs"
+    ],
+    "concept": "The vtable is per class (a static table of function pointers); the vptr is a hidden pointer stored in every object.",
+    "why": "All Widget objects share Widget's single vtable, which has one slot per virtual function. Each object needs its own vptr because a `Widget*` might point to an object of a derived class with a different vtable. That vptr is the per-object memory cost of virtual functions.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0171",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this C++ program print on a typical 64-bit Linux system (g++)?\n```cpp\n#include <iostream>\nstruct Plain { int x; void f() {} };\nstruct Poly  { int x; virtual void f() {} };\nint main() {\n    std::cout << sizeof(Plain) << \" \" << sizeof(Poly);\n}\n```",
+    "options": [
+      "4 16",
+      "4 8",
+      "4 4",
+      "8 16"
+    ],
+    "concept": "Adding a virtual function adds a hidden vptr to each object, which can also add alignment padding.",
+    "why": "Plain holds just an int (4 bytes); ordinary member functions take no space in objects. Poly also stores an 8-byte vptr, and the struct is padded to a multiple of 8, giving 8 + 4 + 4 padding = 16. The exact numbers are implementation-specific, but this is what g++ on x86-64 gives.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0172",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Animal {\n    virtual void speak() const { std::cout << \"Animal\"; }\n};\nstruct Dog : Animal {\n    void speak() const override { std::cout << \"Woof\"; }\n};\nvoid call(Animal a) { a.speak(); }\nint main() {\n    Dog d;\n    call(d);\n}\n```",
+    "options": [
+      "Animal",
+      "Woof",
+      "Compile error: cannot convert Dog to Animal",
+      "AnimalWoof"
+    ],
+    "concept": "Passing a derived object by value to a base-type parameter slices it: only the base part is copied, and the copy is a real Animal.",
+    "why": "`call` takes an Animal by value, so the Dog is copied into a brand-new Animal object whose vptr points to Animal's vtable. `a.speak()` therefore prints .... Taking the parameter as `const Animal&` or a pointer would preserve dynamic dispatch and print Woof.",
+    "mistakes": [
+      "Expecting virtual dispatch on an object passed by value"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0173",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Base {\n    virtual void show(int n = 1) { std::cout << \"Base \" << n; }\n};\nstruct Derived : Base {\n    void show(int n = 2) override { std::cout << \"Derived \" << n; }\n};\nint main() {\n    Base* p = new Derived;\n    p->show();\n    delete p;\n}\n```",
+    "options": [
+      "Derived 1",
+      "Derived 2",
+      "Base 1",
+      "Base 2"
+    ],
+    "concept": "The function body is chosen at runtime, but default arguments are filled in at compile time from the static type.",
+    "why": "`p` is a `Base*`, so the compiler supplies Base's default argument 1. Dispatch still runs Derived::show because show is virtual. The result mixes the two: Derived 1. This is why redefining default arguments in overrides is discouraged.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0174",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this C++ code?\n```cpp\nstruct Base {\n    virtual void draw() const {}\n};\nstruct Circle : Base {\n    void draw() override {}\n};\nint main() { Circle c; }\n```",
+    "options": [
+      "Compile error: draw() marked override does not override anything",
+      "It compiles; Circle::draw overrides Base::draw",
+      "It compiles; Circle::draw hides Base::draw silently",
+      "Compile error: Circle cannot be instantiated"
+    ],
+    "concept": "`override` asks the compiler to verify that the function really overrides a base virtual; a signature mismatch such as a missing `const` becomes an error.",
+    "why": "Base::draw is `const` and Circle::draw is not, so they are different functions. Without `override` this would compile and silently create a new, hiding function. With `override`, the compiler reports the mistake. Circle is not abstract, so instantiation is not the issue.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0175",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct A { virtual void f() { std::cout << \"A\"; } };\nstruct B : A { void f() { std::cout << \"B\"; } };\nstruct C : B { void f() { std::cout << \"C\"; } };\nint main() {\n    B* p = new C;\n    p->f();\n    delete p;\n}\n```",
+    "options": [
+      "C",
+      "B",
+      "A",
+      "Compile error: f is not virtual in B"
+    ],
+    "concept": "Once a function is virtual in a base class, every override with the same signature is virtual too, even without the keyword.",
+    "why": "B::f overrides the virtual A::f, so it is implicitly virtual, and so is C::f. Calling through a `B*` that points to a C therefore dispatches to C::f. The `virtual` keyword is not needed in derived classes, although `override` is good practice.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0176",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this C++ code?\n```cpp\nstruct A { virtual void f() {} };\nstruct B : A { void f() final {} };\nstruct C : B { void f() {} };\nint main() { C c; }\n```",
+    "options": [
+      "Compile error: C::f overrides a final function",
+      "It compiles; C::f hides B::f",
+      "It compiles; C::f overrides B::f",
+      "Compile error: final cannot be applied to member functions"
+    ],
+    "concept": "In C++11 and later, `final` on a virtual function stops further overriding; `final` on a class stops inheritance.",
+    "why": "B marks f as final, so a function with the same signature in C would override it, which the compiler rejects. It cannot silently become hiding because f is virtual. Member functions can be final as long as they are virtual.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0177",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Base { virtual void show() { std::cout << \"Base \"; } };\nstruct Derived : Base { void show() override { std::cout << \"Derived \"; } };\nint main() {\n    Derived d;\n    Base* p = &d;\n    p->show();\n    p->Base::show();\n}\n```",
+    "options": [
+      "Derived Base",
+      "Derived Derived",
+      "Base Base",
+      "Base Derived"
+    ],
+    "concept": "A qualified call such as `p->Base::show()` names the exact function and bypasses virtual dispatch.",
+    "why": "`p->show()` is a normal virtual call, so it reaches Derived::show. `p->Base::show()` explicitly asks for Base's version and is bound statically, the same way an override calls `Base::show()` to extend its parent.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0178",
+    "subtopic": "Virtual Functions and vtables",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In Java, which instance methods behave like C++ virtual functions (dispatched on the actual object at runtime)?",
+    "options": [
+      "All non-static methods that are not private or final",
+      "Only methods marked with the virtual keyword",
+      "Only abstract methods and interface methods",
+      "Only methods annotated with @Override"
+    ],
+    "concept": "Java has no `virtual` keyword: every instance method that can be overridden is dispatched dynamically.",
+    "why": "Static methods are hidden, private methods are not inherited, and final methods cannot be overridden, so those are bound at compile time. All other instance methods are virtual by default. `@Override` only asks the compiler to check the override; it doesn't change dispatch.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0179",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\nabstract class Shape {\n    abstract double area();\n}\npublic class Main {\n    public static void main(String[] args) {\n        Shape s = new Shape();\n        System.out.println(s.area());\n    }\n}\n```",
+    "options": [
+      "Compile error: Shape is abstract; cannot be instantiated",
+      "It prints 0.0",
+      "It throws AbstractMethodError at runtime",
+      "It prints null"
+    ],
+    "concept": "An abstract class cannot be instantiated with `new`; you create instances of concrete subclasses instead.",
+    "why": "The compiler rejects `new Shape()` outright. Declaring a variable of type Shape is fine, as long as it refers to a concrete subclass object. AbstractMethodError is a rare runtime error caused by inconsistent compiled classes, not by this code.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0180",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A Java interface declares `int MAX = 10;`. What modifiers does this field have implicitly?",
+    "options": [
+      "public static final",
+      "private static final",
+      "public final, as an instance field",
+      "protected static"
+    ],
+    "concept": "Interface fields are always constants: implicitly `public static final`.",
+    "why": "Interfaces cannot hold per-object state, so a field declared in one is shared (static), cannot be reassigned (final) and is visible to everyone (public). It must be initialised where it is declared.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0181",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In a Java interface, what modifiers does a method declared without a body, such as `void run();`, have implicitly?",
+    "options": [
+      "public abstract",
+      "package-private abstract",
+      "public default",
+      "protected abstract"
+    ],
+    "concept": "Interface methods without a body are implicitly `public abstract`.",
+    "why": "Even if you write no modifier, the method is public, which is why implementing classes must declare it `public`. `default` methods are the ones with a body. Interfaces never have protected or package-private abstract methods.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0182",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which of these can a Java abstract class have that an interface cannot?",
+    "options": [
+      "Constructors and non-final instance fields",
+      "Methods with a body",
+      "Static methods",
+      "Constants declared as static final"
+    ],
+    "concept": "Abstract classes can hold per-object state and constructors; interfaces cannot.",
+    "why": "Since Java 8, interfaces can have methods with bodies (default methods) and static methods, and they have always had constants. What they still cannot have is instance state (non-static fields) and constructors, which an abstract class can.",
+    "follow": [
+      "Why does an abstract class need a constructor if it can't be instantiated?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0183",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nabstract class Shape {\n    Shape() { System.out.print(\"Shape \"); }\n    abstract double area();\n}\nclass Circle extends Shape {\n    Circle() { System.out.print(\"Circle \"); }\n    double area() { return 3; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Shape s = new Circle();\n        System.out.print(s.area());\n    }\n}\n```",
+    "options": [
+      "Shape Circle 3.0",
+      "Circle 3.0",
+      "Shape Circle 3",
+      "Compile error: abstract classes cannot have constructors"
+    ],
+    "concept": "An abstract class's constructor runs as part of creating a subclass object, initialising the inherited part.",
+    "why": "`new Circle()` implicitly calls `super()`, so Shape's constructor prints first, then Circle's. `area()` returns a double, so 3 is printed as 3.0. Abstract classes can have constructors; they just cannot be called with `new` directly.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0184",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nclass Shape {\n    abstract double area();\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"hello\");\n    }\n}\n```",
+    "options": [
+      "Compile error: Shape must be declared abstract",
+      "It prints hello",
+      "It compiles with a warning, then prints hello",
+      "Compile error: abstract methods need a body"
+    ],
+    "concept": "A class that declares or inherits an unimplemented abstract method must itself be declared abstract.",
+    "why": "Shape has an abstract method but is not marked abstract, so the compiler rejects it even though Main never uses Shape. The opposite is wrong: abstract methods must not have a body.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0185",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\ninterface Task {\n    void run();\n}\nclass PrintTask implements Task {\n    void run() { System.out.println(\"running\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new PrintTask().run();\n    }\n}\n```",
+    "options": [
+      "Compile error: run() must be public in PrintTask",
+      "It prints running",
+      "Compile error: PrintTask must be abstract",
+      "It throws IllegalAccessError at runtime"
+    ],
+    "concept": "An implementing method cannot have weaker access than the interface method it implements, and interface methods are implicitly public.",
+    "why": "`void run()` in the class is package-private, which is weaker than the implicit `public` in Task, so the compiler reports an attempt to assign weaker access privileges. Adding `public` fixes it. The class does implement run(), so it does not need to be abstract.",
+    "mistakes": [
+      "Forgetting that interface methods are public even when the keyword is omitted"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0186",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\ninterface MathUtil {\n    static int twice(int x) { return 2 * x; }\n}\nclass Calc implements MathUtil { }\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Calc.twice(4));\n    }\n}\n```",
+    "options": [
+      "Compile error: twice is not found in Calc",
+      "It prints 8",
+      "It throws NoSuchMethodError at runtime",
+      "Compile error: interfaces cannot have static methods"
+    ],
+    "concept": "Static interface methods (Java 8+) belong to the interface only; they are not inherited by implementing classes.",
+    "why": "`twice` must be called as `MathUtil.twice(4)`. Unlike static methods of a superclass, static interface methods are not inherited, so `Calc.twice` does not exist and the compiler cannot find the symbol. Interfaces have been allowed static methods since Java 8.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0187",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which annotation asks the Java compiler to check that an interface has exactly one abstract method?",
+    "options": [
+      "@FunctionalInterface",
+      "@Override",
+      "@Interface",
+      "@SingleMethod"
+    ],
+    "concept": "A functional interface has exactly one abstract method and can be the target of a lambda; `@FunctionalInterface` makes the compiler verify this.",
+    "why": "The annotation is optional (any interface with one abstract method works with lambdas), but it turns an accidental second abstract method into a compile error. `@Override` checks overriding. The other two do not exist in the JDK.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0188",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\n@FunctionalInterface\ninterface Op {\n    int apply(int a, int b);\n}\npublic class Main {\n    public static void main(String[] args) {\n        Op add = (a, b) -> a + b;\n        Op mul = (a, b) -> a * b;\n        System.out.println(add.apply(2, 3) + mul.apply(2, 3));\n    }\n}\n```",
+    "options": [
+      "11",
+      "56",
+      "5 6",
+      "Compile error: interfaces cannot be instantiated"
+    ],
+    "concept": "A lambda supplies the body of a functional interface's single abstract method, creating an object that implements the interface.",
+    "why": "add.apply(2, 3) is 5 and mul.apply(2, 3) is 6. Both are ints, so `+` adds them to 11 rather than concatenating. The lambdas are objects implementing Op; nothing calls `new Op()`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0189",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Is this a valid functional interface, so that the annotation compiles?\n```java\n@FunctionalInterface\ninterface Checker {\n    boolean check(String s);\n    default Checker negate() { return s -> !check(s); }\n    boolean equals(Object o);\n}\n```",
+    "options": [
+      "Yes: default methods and redeclared Object methods don't count",
+      "No: it has two abstract methods, check and equals",
+      "No: functional interfaces cannot have default methods",
+      "No: an interface cannot redeclare equals"
+    ],
+    "concept": "Only abstract methods count toward a functional interface's single method, and abstract methods that match public Object methods are excluded.",
+    "why": "`negate` has a body, so it is not abstract. `equals(Object)` is a public method of Object that every implementation already has, so it doesn't count either. That leaves just `check`. This is exactly how `java.util.Comparator` declares `equals` and is still functional.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0190",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why did Java 9 allow `private` methods in interfaces?",
+    "options": [
+      "To share helper code between default methods without exposing it",
+      "To let interfaces hold private instance fields",
+      "To let implementing classes hide interface methods",
+      "To allow interfaces to declare private constructors"
+    ],
+    "concept": "Private interface methods are helpers for default (and static) methods; they are not part of the public contract.",
+    "why": "Before Java 9, two default methods that needed common code had to put it in another default method, which leaked into the API. Private methods fix that. Interfaces still cannot have instance fields or constructors, and implementing classes cannot reduce visibility.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0191",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile and run this code?\n```java\nabstract class Base {\n    void greet() { System.out.println(\"hi from base\"); }\n}\nclass Impl extends Base { }\npublic class Main {\n    public static void main(String[] args) {\n        Base b = new Impl();\n        b.greet();\n    }\n}\n```",
+    "options": [
+      "It prints hi from base",
+      "Compile error: Base has no abstract methods",
+      "Compile error: Impl must override greet()",
+      "It throws InstantiationException"
+    ],
+    "concept": "A class can be abstract without having any abstract methods; `abstract` then simply prevents direct instantiation.",
+    "why": "Base is legal and Impl is a concrete subclass with nothing to implement, so `new Impl()` works and the inherited greet() runs. HttpServlet is a well-known JDK-style example of an abstract class with no abstract methods.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0192",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which of these method declarations compiles inside an abstract Java class?",
+    "options": [
+      "protected abstract void save();",
+      "private abstract void save();",
+      "abstract static void save();",
+      "abstract final void save();"
+    ],
+    "concept": "An abstract method must be overridable, so it cannot be combined with modifiers that prevent overriding.",
+    "why": "A private method is not inherited, a static method is not overridden, and a final method cannot be overridden, so each conflicts with `abstract` and is a compile error. Protected (or public, or package-private) abstract methods are fine.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0193",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\ninterface Config {\n    int TIMEOUT = 30;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Config.TIMEOUT = 60;\n        System.out.println(Config.TIMEOUT);\n    }\n}\n```",
+    "options": [
+      "Compile error: cannot assign a value to final variable TIMEOUT",
+      "It prints 60",
+      "It prints 30",
+      "It throws UnsupportedOperationException"
+    ],
+    "concept": "Interface fields are implicitly `final`, so they cannot be reassigned anywhere.",
+    "why": "TIMEOUT is `public static final` even though none of those words are written. Assigning to it is rejected by the compiler. It is a compile-time rule, so nothing happens at runtime.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0194",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nabstract class Vehicle {\n    abstract void start();\n    abstract void stop();\n}\nclass Car extends Vehicle {\n    void start() { System.out.println(\"start\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Car().start();\n    }\n}\n```",
+    "options": [
+      "Compile error: Car is not abstract and does not override stop()",
+      "It prints start",
+      "It prints start, then throws AbstractMethodError",
+      "Compile error: Vehicle needs a constructor"
+    ],
+    "concept": "A concrete subclass must implement every inherited abstract method, or be declared abstract itself.",
+    "why": "Car implements start() but not stop(), so it still has an abstract method. Since Car is not declared abstract, the compiler rejects it. An abstract class needs no explicit constructor; the default one is enough.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0195",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\ninterface Shape {\n    double area();\n    String name();\n}\nabstract class NamedShape implements Shape {\n    public String name() { return getClass().getSimpleName(); }\n}\nclass Sq extends NamedShape {\n    public double area() { return 4; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Shape s = new Sq();\n        System.out.println(s.name() + \" \" + s.area());\n    }\n}\n```",
+    "options": [
+      "Sq 4.0",
+      "NamedShape 4.0",
+      "Shape 4.0",
+      "Compile error: NamedShape must implement area()"
+    ],
+    "concept": "An abstract class can implement an interface partially; the first concrete subclass must supply the rest.",
+    "why": "NamedShape is abstract, so it need not implement area(). Sq implements area(). `getClass()` returns the runtime class of the object, Sq, even though the code lives in NamedShape. area() returns a double, so 4 prints as 4.0.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0196",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "You are modelling `Dog`, `Cat` and `Cow`, which share fields like `name` and `age` plus a common `eat()` implementation, and each makes a different sound. Separately, unrelated classes `Car`, `Phone` and `Drone` must all support `charge()`. What is the best design?",
+    "options": [
+      "Abstract class Animal for the animals, interface Chargeable for charge()",
+      "Interface Animal for the animals, abstract class Chargeable for charge()",
+      "One abstract class with both eat() and charge() for all six classes",
+      "Separate interfaces for every class, with no shared types"
+    ],
+    "concept": "Use an abstract class for closely related types that share state and code; use an interface for a capability that unrelated classes can have.",
+    "why": "The animals share fields and an implementation, which only an abstract class can hold. Car, Phone and Drone are unrelated and may already extend other classes, so `charge()` belongs in an interface they can all implement. Putting everything in one class would give cars an `eat()` method.",
+    "tip": "Say it as: abstract class for an is-a family with shared state, interface for a can-do capability.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0197",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when this Python code runs?\n```python\nfrom abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n\nclass Square(Shape):\n    def __init__(self, s):\n        self.s = s\n\nsq = Square(2)\nprint(\"made\")\n```",
+    "options": [
+      "TypeError: Square cannot be instantiated without area()",
+      "It prints made",
+      "AttributeError when area() is looked up",
+      "NotImplementedError at class definition"
+    ],
+    "concept": "With `abc.ABC`, a subclass that doesn't override every `@abstractmethod` is still abstract, and instantiating it raises TypeError.",
+    "why": "Square never defines area, so `Square(2)` raises TypeError (Can't instantiate abstract class Square ...). The check happens at instantiation, not when the class is defined, and not when the method is called.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0198",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\nfrom abc import abstractmethod\n\nclass Shape:\n    @abstractmethod\n    def area(self): ...\n\ns = Shape()\nprint(type(s).__name__, s.area())\n```",
+    "options": [
+      "Shape None",
+      "TypeError: cannot instantiate abstract class Shape",
+      "Shape ...",
+      "AttributeError: area is abstract"
+    ],
+    "concept": "`@abstractmethod` is only enforced when the class's metaclass is ABCMeta (for example by inheriting from `abc.ABC`).",
+    "why": "Shape inherits from plain `object`, so the decorator is just a marker and nothing blocks instantiation. Calling area() runs the body `...`, an expression statement that does nothing, so it returns None. Inheriting from ABC would make `Shape()` raise TypeError.",
+    "mistakes": [
+      "Using @abstractmethod without inheriting from ABC and expecting it to be enforced"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0199",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "`Serializable` and `Cloneable` have no methods at all. What kind of interface are they?",
+    "options": [
+      "Marker interfaces",
+      "Functional interfaces",
+      "Sealed interfaces",
+      "Nested interfaces"
+    ],
+    "concept": "A marker interface has no methods; implementing it tags a class so that other code (like serialization or `Object.clone`) treats it specially.",
+    "why": "A functional interface needs exactly one abstract method, so an empty interface isn't one. Sealed and nested describe where an interface may be implemented or declared, not the lack of methods. Annotations now often do the job that marker interfaces used to.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0200",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when you compile this interface?\n```java\ninterface Identified {\n    String id();\n    default boolean equals(Object o) {\n        return o instanceof Identified other && id().equals(other.id());\n    }\n}\n```",
+    "options": [
+      "Compile error: a default method cannot override a method from Object",
+      "It compiles, and implementers get this equals automatically",
+      "It compiles, but Object.equals still wins at runtime with a warning",
+      "Compile error: interfaces cannot use instanceof patterns"
+    ],
+    "concept": "An interface may not declare a default method with the same signature as a public method of `java.lang.Object` (equals, hashCode, toString).",
+    "why": "Every class already inherits equals from Object, and a class method always wins over an interface default, so such a default could never be used. Java makes it an error rather than silently ignoring it. Pattern matching with instanceof is allowed in interfaces in Java 16+.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0201",
+    "subtopic": "Abstract Classes and Interfaces",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nabstract class Greeter {\n    abstract String greet(String name);\n}\npublic class Main {\n    public static void main(String[] args) {\n        Greeter g = new Greeter() {\n            String greet(String name) { return \"Hi \" + name; }\n        };\n        System.out.println(g.greet(\"Asha\"));\n    }\n}\n```",
+    "options": [
+      "Hi Asha",
+      "Compile error: Greeter is abstract; cannot be instantiated",
+      "Hi null",
+      "Compile error: lambdas are required for abstract classes"
+    ],
+    "concept": "An anonymous class can extend an abstract class inline by implementing its abstract methods.",
+    "why": "`new Greeter() { ... }` does not instantiate Greeter itself; it creates an unnamed concrete subclass that implements greet. Lambdas only work for functional interfaces, not for abstract classes, so an anonymous class is the way here.",
+    "companies": [
+      "service"
+    ]
+  }
+]

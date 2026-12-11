@@ -1,0 +1,181 @@
+name: Release
+
+# push to main      -> CI -> publish images (sha-<commit>, main) -> scan -> deploy to staging
+# push tag vX.Y.Z   -> CI -> publish images (vX.Y.Z, X.Y, sha-<commit>) -> scan -> staging -> production (approval)
+#
+# Deploys only run for environments listed in the repository variable DEPLOY_ENVIRONMENTS (e.g. "staging,production"),
+# so the pipeline can publish images before any server exists. See docs/DEPLOYMENT.md for the one-time setup.
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish images
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      prefix: ${{ steps.release.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Release tag and registry path
+        id: release
+        run: |
+          echo "prefix=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then echo "tag=$GITHUB_REF_NAME"; else echo "tag=sha-${GITHUB_SHA::7}"; fi >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta-api
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ steps.release.outputs.prefix }}/talentpilot-api
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=ref,event=tag
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=main,enable={{is_default_branch}}
+      - name: Build and push API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.meta-api.outputs.tags }}
+          labels: ${{ steps.meta-api.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - id: meta-web
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ steps.release.outputs.prefix }}/talentpilot-web
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=ref,event=tag
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=main,enable={{is_default_branch}}
+      - name: Build and push web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: frontend
+          push: true
+          build-args: BACKEND_URL=http://api:8000
+          tags: ${{ steps.meta-web.outputs.tags }}
+          labels: ${{ steps.meta-web.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - id: meta-forge
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ steps.release.outputs.prefix }}/interviewforge
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=ref,event=tag
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=main,enable={{is_default_branch}}
+      - name: Build and push InterviewForge image (practice area, served at /forge)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: interviewforge
+          push: true
+          build-args: |
+            VITE_BASE=/forge/
+            WITH_DOCKER_CLI=0
+          tags: ${{ steps.meta-forge.outputs.tags }}
+          labels: ${{ steps.meta-forge.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=forge
+          cache-to: type=gha,scope=forge,mode=max
+
+      # Nothing is deployed if any image has a High or Critical vulnerability that already has a fix.
+      - name: Scan API image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ steps.release.outputs.prefix }}/talentpilot-api:${{ steps.release.outputs.tag }}
+          only-fixed: true
+          severity-cutoff: high
+          fail-build: true
+          output-format: table
+      - name: Scan web image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ steps.release.outputs.prefix }}/talentpilot-web:${{ steps.release.outputs.tag }}
+          only-fixed: true
+          severity-cutoff: high
+          fail-build: true
+          output-format: table
+      - name: Scan InterviewForge image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ steps.release.outputs.prefix }}/interviewforge:${{ steps.release.outputs.tag }}
+          only-fixed: true
+          severity-cutoff: high
+          fail-build: true
+          output-format: table
+      - name: Summary
+        run: |
+          {
+            echo "### Images published"
+            echo "- \`${{ steps.release.outputs.prefix }}/talentpilot-api:${{ steps.release.outputs.tag }}\`"
+            echo "- \`${{ steps.release.outputs.prefix }}/talentpilot-web:${{ steps.release.outputs.tag }}\`"
+            echo "- \`${{ steps.release.outputs.prefix }}/interviewforge:${{ steps.release.outputs.tag }}\`"
+            echo
+            echo "Deploy or roll back any server to this release with \`./deploy.sh ${{ steps.release.outputs.tag }}\`,"
+            echo "or run the **Deploy** workflow with tag \`${{ steps.release.outputs.tag }}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  staging:
+    name: Deploy to staging
+    needs: publish
+    if: contains(vars.DEPLOY_ENVIRONMENTS, 'staging')
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+      tag: ${{ needs.publish.outputs.tag }}
+    secrets: inherit
+
+  production:
+    name: Deploy to production
+    needs: [publish, staging]
+    # Version tags only, after staging succeeded (or staging is not configured). The `production` environment should
+    # require a reviewer, so this waits for a person to approve the release.
+    if: >-
+      !failure() && !cancelled() && github.ref_type == 'tag' && needs.publish.result == 'success'
+      && contains(vars.DEPLOY_ENVIRONMENTS, 'production')
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      tag: ${{ needs.publish.outputs.tag }}
+    secrets: inherit

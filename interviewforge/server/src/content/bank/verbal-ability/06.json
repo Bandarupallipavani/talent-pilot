@@ -1,0 +1,499 @@
+[
+  {
+    "id": "verbal-ability-0276",
+    "subtopic": "Sentence completion",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fill in the blank: \"The new head of department was ____ with her praise; even excellent work earned only a brief nod.\"",
+    "options": [
+      "sparing",
+      "lavish",
+      "effusive",
+      "generous"
+    ],
+    "concept": "'Sparing' means using or giving very little of something.",
+    "why": "A brief nod for excellent work shows she gave very little praise, so 'sparing' fits. 'Lavish', 'effusive' and 'generous' all mean giving praise freely, which contradicts the second half of the sentence.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0277",
+    "subtopic": "Sentence completion",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Fill in the blank: \"The minister's statement was deliberately ____, allowing both supporters and opponents of the plan to claim that she was on their side.\"",
+    "options": [
+      "equivocal",
+      "unequivocal",
+      "emphatic",
+      "incendiary"
+    ],
+    "concept": "Equivocal means open to more than one interpretation, often on purpose to avoid commitment.",
+    "why": "If both sides could read her statement as support, it was ambiguous, which is what 'equivocal' means. 'Unequivocal' and 'emphatic' mean clear and forceful, so only one side could claim it. 'Incendiary' means likely to provoke anger, which does not explain why both sides were satisfied.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0278",
+    "subtopic": "Active & passive voice",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into passive voice: \"Ravi plays cricket.\"",
+    "options": [
+      "Cricket is played by Ravi.",
+      "Cricket was played by Ravi.",
+      "Cricket is being played by Ravi.",
+      "Cricket has been played by Ravi."
+    ],
+    "concept": "Simple present active becomes is/am/are + past participle in the passive.",
+    "why": "'Plays' is simple present, so the passive is 'is played'. 'Was played' changes it to past, 'is being played' to present continuous, and 'has been played' to present perfect.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0279",
+    "subtopic": "Active & passive voice",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into passive voice: \"The chef cooked a delicious meal.\"",
+    "options": [
+      "A delicious meal was cooked by the chef.",
+      "A delicious meal is cooked by the chef.",
+      "A delicious meal had been cooked by the chef.",
+      "A delicious meal was being cooked by the chef."
+    ],
+    "concept": "Simple past active becomes was/were + past participle in the passive.",
+    "why": "'Cooked' is simple past, so the passive is 'was cooked'. 'Is cooked' is present, 'had been cooked' is past perfect, and 'was being cooked' is past continuous; each changes the tense.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0280",
+    "subtopic": "Active & passive voice",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into passive voice: \"The professor was teaching the students.\"",
+    "options": [
+      "The students were being taught by the professor.",
+      "The students were taught by the professor.",
+      "The students had been taught by the professor.",
+      "The students are being taught by the professor."
+    ],
+    "concept": "Past continuous active becomes was/were being + past participle in the passive.",
+    "why": "'Was teaching' is past continuous, so the passive is 'were being taught' (plural to agree with 'students'). 'Were taught' drops the continuous sense, 'had been taught' is past perfect, and 'are being taught' changes past to present.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0281",
+    "subtopic": "Active & passive voice",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into passive voice: \"You should obey the traffic rules.\"",
+    "options": [
+      "The traffic rules should be obeyed by you.",
+      "The traffic rules should obeyed by you.",
+      "The traffic rules should have been obeyed by you.",
+      "The traffic rules must be obeyed by you."
+    ],
+    "concept": "With modal verbs, the passive is modal + be + past participle, and the modal itself does not change.",
+    "why": "'Should obey' becomes 'should be obeyed'. Leaving out 'be' is ungrammatical. 'Should have been obeyed' refers to the past, and 'must' changes the modal from advice to obligation.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0282",
+    "subtopic": "Active & passive voice",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Change into passive voice: \"She gave me a book.\"",
+    "options": [
+      "I was given a book by her.",
+      "I was given a book from her.",
+      "A book was gave to me by her.",
+      "I had been given a book by her."
+    ],
+    "concept": "A verb with two objects (give, send, show) can make either object the passive subject; the agent still takes 'by'.",
+    "why": "Making the person the subject gives 'I was given a book by her'; 'A book was given to me by her' would also be correct but is not offered. 'From her' replaces the agent marker 'by' wrongly. 'Was gave' uses the past tense instead of the participle 'given', and 'had been given' changes the tense.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0283",
+    "subtopic": "Active & passive voice",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Change into passive voice: \"It is time to close the shop.\"",
+    "options": [
+      "It is time for the shop to be closed.",
+      "It is time the shop is closed.",
+      "It was time for the shop to be closed.",
+      "It is time for closing the shop."
+    ],
+    "concept": "An active infinitive (to close) becomes a passive infinitive (to be closed), and the object becomes its subject with 'for'.",
+    "why": "'To close the shop' turns into 'for the shop to be closed', and the main verb 'is' stays in the present. 'The shop is closed' after 'It is time' is ungrammatical; it would need 'were closed'. 'It was time' changes the tense, and 'for closing the shop' is still active.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0284",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into indirect speech: He said, \"I am going to the market.\"",
+    "options": [
+      "He said that he was going to the market.",
+      "He said that I was going to the market.",
+      "He said that he is going to the market.",
+      "He said that he had gone to the market."
+    ],
+    "concept": "After a past reporting verb, present continuous becomes past continuous, and the pronoun changes to match the speaker.",
+    "why": "'I am going' becomes 'he was going'. 'I' would wrongly refer to the reporter, 'is going' keeps the original tense although the reporting verb is past, and 'had gone' changes the meaning to a completed action.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0285",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into indirect speech: She said, \"I can swim.\"",
+    "options": [
+      "She said that she could swim.",
+      "She said that she can swam.",
+      "She said that she will swim.",
+      "She said that she could have swum."
+    ],
+    "concept": "In reported speech after a past reporting verb, can becomes could.",
+    "why": "'I can swim' becomes 'she could swim'. 'Can swam' is ungrammatical, 'will swim' changes ability into a future plan, and 'could have swum' describes a missed past possibility.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0286",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into indirect speech: He said to me, \"Did you watch the match yesterday?\"",
+    "options": [
+      "He asked me if I had watched the match the previous day.",
+      "He asked me did I watch the match yesterday.",
+      "He asked me if I watched the match the next day.",
+      "He told me that I had watched the match the previous day."
+    ],
+    "concept": "Yes-no questions are reported with asked + if/whether, statement word order, a tense shift back and changed time words.",
+    "why": "'Did you watch' becomes 'if I had watched', and 'yesterday' becomes 'the previous day'. Keeping 'did I watch' keeps question order. 'The next day' is the shift for 'tomorrow', not 'yesterday'. 'Told me that' turns the question into a statement.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0287",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Change into indirect speech: He said, \"Thank you, friends.\"",
+    "options": [
+      "He thanked his friends.",
+      "He said thank you that friends.",
+      "He told his friends that thank you.",
+      "He requested his friends to thank them."
+    ],
+    "concept": "Greetings, wishes and thanks are reported with a matching verb (thanked, wished, greeted), not with 'said that'.",
+    "why": "'Thank you, friends' is reported simply as 'He thanked his friends.' 'Said thank you that friends' and 'told his friends that thank you' force the exclamation into a that-clause. 'Requested his friends to thank them' reverses who is thanking whom.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0288",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the correct direct speech form of: \"She told me that she would meet me there the next day.\"",
+    "options": [
+      "She said to me, \"I will meet you here tomorrow.\"",
+      "She said to me, \"I would meet you there the next day.\"",
+      "She said to me, \"I will meet you there yesterday.\"",
+      "She said to me, \"She will meet me here tomorrow.\""
+    ],
+    "concept": "Converting to direct speech reverses the usual changes: would becomes will, there becomes here and the next day becomes tomorrow, and pronouns return to the speaker's view.",
+    "why": "Reversing every change gives 'I will meet you here tomorrow'. Keeping 'would' and 'there the next day' leaves the reported form inside quotation marks. 'Yesterday' is the wrong time word, and 'She will meet me' keeps the reporter's pronouns instead of the speaker's.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0289",
+    "subtopic": "Para jumbles",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: She finally reached home at midnight, tired but relieved.\nQ: When she reached the bus stop, the last bus had just left.\nR: With no other option, she shared an auto-rickshaw with two colleagues who lived nearby.\nS: Meera left the office late on Friday evening.",
+    "options": [
+      "SQRP",
+      "SRQP",
+      "QSRP",
+      "SQPR"
+    ],
+    "concept": "In a narrative, follow the order of events and look for the sentence that introduces the character by name.",
+    "why": "S introduces Meera and the situation, Q follows when she reaches the stop, R gives her solution, and P ends the story with 'finally'. SRQP has her taking an auto before she finds the bus gone, QSRP uses 'she' before Meera is named, and SQPR puts the ending before the solution.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0290",
+    "subtopic": "Para jumbles",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: A plumber found that the float valve was broken and replaced it.\nQ: The residents complained to the society secretary.\nR: For a week, the building's water tank kept overflowing every morning.\nS: The secretary called a plumber the same day.",
+    "options": [
+      "RQSP",
+      "RSQP",
+      "QRSP",
+      "RQPS"
+    ],
+    "concept": "Problem, complaint, action and solution form the natural order of a short account.",
+    "why": "R states the problem, Q the complaint, S the secretary's response and P the fix. RSQP has the secretary act before anyone complains, QRSP complains before the problem is described, and RQPS has the plumber at work before he has been called.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0291",
+    "subtopic": "Para jumbles",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: Paying a shopkeeper now takes a few seconds and a phone.\nQ: A decade ago, most small purchases in Indian towns were made in cash.\nR: This shift has also given small traders a record of their sales, which helps them get loans.\nS: The spread of cheap smartphones and QR-code payments changed that quickly.",
+    "options": [
+      "QSPR",
+      "QPSR",
+      "SQPR",
+      "QSRP"
+    ],
+    "concept": "Time markers (a decade ago, now) and pointing words (that, this shift) fix the order.",
+    "why": "Q sets the past, S says 'changed that', referring to Q, P describes the present, and R adds a further effect of 'this shift'. QPSR puts 'now' before explaining the change, SQPR has 'that' with nothing to refer to, and QSRP mentions an extra effect with 'also' before the main effect in P.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0292",
+    "subtopic": "Para jumbles",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: In a code review, a teammate reads a change before it is merged.\nQ: It also spreads knowledge, since the reviewer learns how a new part of the system works.\nR: For these reasons, many teams do not allow any change to be merged without at least one review.\nS: The most obvious benefit is that mistakes are caught early.",
+    "options": [
+      "PSQR",
+      "PQSR",
+      "SPQR",
+      "PSRQ"
+    ],
+    "concept": "Definition first, then benefits in order (most obvious, also), then the conclusion.",
+    "why": "P defines a code review, S gives the first benefit, Q adds a second with 'also', and R concludes with 'for these reasons'. PQSR uses 'also' before any benefit is stated, SPQR mentions a benefit before saying what a review is, and PSRQ draws the conclusion before all the reasons are given.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0293",
+    "subtopic": "Para jumbles",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: Worse, such a stock reply tells the interviewer nothing about how the candidate actually works.\nQ: Asked about their greatest weakness, many candidates say they are \"too much of a perfectionist\".\nR: A better answer names a real weakness and explains what the candidate is doing to improve.\nS: Interviewers have heard this so often that it now sounds rehearsed.",
+    "options": [
+      "QSPR",
+      "QPSR",
+      "QRSP",
+      "SQPR"
+    ],
+    "concept": "'Worse' needs an earlier criticism, and 'this' needs an earlier answer to refer to.",
+    "why": "Q gives the common answer, S makes the first criticism, P adds a stronger one with 'Worse', and R offers the alternative. QPSR uses 'Worse' straight after Q, before any criticism. QRSP offers the better answer before explaining what is wrong with the first. SQPR has 'this' with nothing to refer to.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0294",
+    "subtopic": "Para jumbles",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "The first sentence is given. Arrange P, Q, R and S to complete the paragraph.\n1: For decades, the town's lake was its main source of drinking water.\nP: Alarmed by the dying fish, the council banned all construction within two hundred metres of the shore.\nQ: As new housing colonies came up around it, untreated sewage began to flow straight into the water.\nR: Within five years, the lake had turned green and its fish had begun to die.\nS: The ban came too late to undo the damage, but it stopped the lake from getting worse.",
+    "options": [
+      "QRPS",
+      "QPRS",
+      "RQPS",
+      "QRSP"
+    ],
+    "concept": "Follow the cause-effect chain and check what each sentence refers back to: 'the dying fish' and 'the ban'.",
+    "why": "Q gives the cause, R its effect, P the council's reaction to 'the dying fish' described in R, and S the result of 'the ban'. QPRS mentions dying fish before R reports them. RQPS gives 'within five years' with no starting point. QRSP refers to 'the ban' before it is announced.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0295",
+    "subtopic": "Para jumbles",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: Yet students who leave their phones in another room tend to score higher on memory tests than those whose phones are silenced but within reach.\nQ: So the simplest fix is not to silence the phone but to move it out of the room.\nR: Many students keep their phones face down on the desk while studying, believing this removes the distraction.\nS: One explanation is that part of the mind keeps watch for the phone simply because it is nearby.",
+    "options": [
+      "RPSQ",
+      "RSPQ",
+      "PRSQ",
+      "RPQS"
+    ],
+    "concept": "Belief, contrasting evidence ('Yet'), explanation, then the practical conclusion ('So').",
+    "why": "R states the common belief, P contrasts it with evidence, S explains that evidence and Q draws the conclusion. RSPQ offers 'one explanation' before there is a finding to explain. PRSQ starts with 'Yet', which needs an earlier statement. RPQS gives the fix before the reason for it.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0296",
+    "subtopic": "Reading comprehension",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nThe college placement cell has announced its schedule for the coming season. Registration opens on 1 July and closes on 15 July. Only students with no active backlogs may register. Pre-placement talks will be held in the main auditorium during the last week of July, and the first company is expected to visit the campus in the second week of August. Students must carry two printed copies of their résumé and their college ID card to every interview.\n\nAccording to the passage, which students may register?",
+    "options": [
+      "Students who have no active backlogs",
+      "Students who have attended the pre-placement talks",
+      "Students who have scored at least sixty per cent",
+      "Students who register by the middle of August"
+    ],
+    "concept": "Detail questions are answered from what the passage states, not from what seems likely.",
+    "why": "The passage says 'Only students with no active backlogs may register.' The talks come after registration closes, so attending them cannot be a condition. No percentage cut-off is mentioned. Registration closes on 15 July, not in August.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0297",
+    "subtopic": "Reading comprehension",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nNeem trees are common across India and are valued for much more than their shade. Their twigs have long been used to clean teeth, and their dried leaves are placed among stored grain and woollen clothes to keep insects away. Because the tree grows well in poor, dry soil and needs little water once it is established, it is often planted along highways and in drought-prone districts.\n\nWhy, according to the passage, is neem often planted in drought-prone districts?",
+    "options": [
+      "It needs little water once established",
+      "Its leaves keep insects away from grain",
+      "Its twigs are used to clean teeth",
+      "It gives shade along the highways"
+    ],
+    "concept": "Match the question to the sentence that gives the reason, signalled here by 'Because'.",
+    "why": "The last sentence links planting in drought-prone areas to the tree's ability to grow in dry soil with little water. The insect-repelling leaves and the twigs are true uses of neem but are not given as reasons for planting it in dry districts, and shade is mentioned only in passing.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0298",
+    "subtopic": "Reading comprehension",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nMany first-year students believe the best way to learn programming is to watch tutorials. Videos feel productive: the instructor writes clean code, everything works, and the viewer nods along. But understanding someone else's solution is not the same as producing one. Real learning begins when the video is paused and the student has to write the program alone, make mistakes, read the error messages and fix them. An hour spent struggling with a small problem often teaches more than three hours of watching.\n\nWhich statement best expresses the main idea of the passage?",
+    "options": [
+      "Programming is learnt by writing code, not only watching",
+      "Programming tutorials are usually full of mistakes",
+      "Students should stop watching programming videos",
+      "Error messages are the hardest part of programming"
+    ],
+    "concept": "The main idea is the point that the whole passage supports, not a detail or an exaggeration of it.",
+    "why": "The passage contrasts passive watching with actively writing and debugging code and favours the second. It never says tutorials contain mistakes; their code 'works'. It does not tell students to stop watching altogether, only that watching is not enough. Error messages are mentioned as part of the practice, not as the main topic.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0299",
+    "subtopic": "Reading comprehension",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nThe old bridge over the river had been declared unsafe years ago, but the new one was still unfinished. Every monsoon the contractor promised it would open \"after the rains\", and every year the deadline slipped. Residents grew so used to these assurances that when the bridge finally opened in March, many refused to believe the news until they had walked across it themselves.\n\nAs used in the passage, \"slipped\" most nearly means:",
+    "options": [
+      "was pushed back",
+      "was brought forward",
+      "was cancelled",
+      "was announced"
+    ],
+    "concept": "Vocabulary-in-context questions ask what the word means in this sentence, not its most common meaning.",
+    "why": "The bridge kept failing to open on time, so each deadline was moved later: it was pushed back. 'Brought forward' is the opposite. The deadline was not cancelled, since a new one was promised every year, and 'announced' misses the idea of delay.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0300",
+    "subtopic": "Reading comprehension",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nWhen a mobile operator cut the price of its basic data plan by thirty per cent, the number of subscribers to the plan rose by about a third within three months. The revenue from the plan, however, fell slightly over the same period. The operator's managers were not worried. They pointed out that most of the new subscribers were first-time internet users, and that about one in five of them had since moved to a more expensive plan.\n\nWhich of the following can be inferred from the passage?",
+    "options": [
+      "The managers expect upgrades to make up for the lost revenue",
+      "The price cut immediately increased the operator's profit",
+      "Most existing subscribers moved to costlier plans",
+      "The plan's revenue fell because many subscribers left it"
+    ],
+    "concept": "An inference must follow from the passage; it cannot add new facts or contradict stated ones.",
+    "why": "The managers are calm about falling revenue and point to new users upgrading, so they must expect those upgrades to bring in more money later. Profit is never mentioned. The upgrades came from the new subscribers, not existing ones. Subscribers increased, so revenue did not fall because people left; it fell because each paid less.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0301",
+    "subtopic": "Reading comprehension",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nThe principal of a college claims that her new rule banning mobile phones in the library has improved students' concentration. As evidence, she points out that since the rule was introduced at the start of this term, the average time a student spends in the library on each visit has risen from about forty minutes to over an hour. She now wants to extend the ban to the classrooms.\n\nWhich of the following, if true, most weakens the principal's argument?",
+    "options": [
+      "Students always spend longer in the library during exam weeks, and this term's exams began soon after the rule",
+      "Some students still bring their phones to the library but keep them switched off",
+      "Students who spend more time in the library tend to score higher marks",
+      "The library has more seats than are usually needed on a normal day"
+    ],
+    "concept": "To weaken an argument, find another explanation for the evidence that does not depend on the claimed cause.",
+    "why": "If exam season normally makes students stay longer, the longer visits may have nothing to do with the phone ban, which undermines the principal's evidence. Phones kept switched off are consistent with the rule working. Higher marks for frequent users, if anything, support the value of library time. The number of seats does not explain the change in visit length.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0302",
+    "subtopic": "Reading comprehension",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Read the passage and answer the question.\n\nAsk people why they shop at a particular grocery store and most will mention prices or freshness. Yet when one supermarket chain studied its own customers, the best single predictor of where people shopped was how far the store was from their home. The customers were not lying; they genuinely believed that price drove their choice. They had simply never noticed how much they valued saving a ten-minute walk. The lesson for anyone running a survey is uncomfortable: what people say about their reasons can be sincere and still be wrong.\n\nThe author says that the customers \"were not lying\" mainly in order to:",
+    "options": [
+      "stress that stated reasons can be sincere yet inaccurate",
+      "show that the survey questions were badly designed",
+      "prove that price matters more to shoppers than distance",
+      "suggest that shoppers mislead researchers on purpose"
+    ],
+    "concept": "Purpose questions ask why the author includes a detail, judged by how it supports the passage's conclusion.",
+    "why": "The remark sets up the final point that honest answers can still be mistaken. Nothing is said about how the questions were worded. The study found that distance, not price, best predicted behaviour, so the third option reverses the finding. 'Mislead on purpose' is exactly what 'not lying' rules out.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  }
+]

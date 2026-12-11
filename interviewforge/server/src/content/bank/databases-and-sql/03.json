@@ -1,0 +1,949 @@
+[
+  {
+    "id": "databases-and-sql-0109",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which category of SQL commands does `TRUNCATE` belong to?",
+    "options": [
+      "DDL (Data Definition Language)",
+      "DML (Data Manipulation Language)",
+      "DCL (Data Control Language)",
+      "TCL (Transaction Control Language)"
+    ],
+    "concept": "SQL commands are grouped into DDL (structure), DML (data), DCL (permissions) and TCL (transactions).",
+    "why": "TRUNCATE is classified as DDL: it deallocates the table's data pages instead of deleting rows one by one, takes no WHERE clause and in MySQL and Oracle commits implicitly. It looks like DML because it empties a table, which is why students pick DML, but DELETE is the DML command. DCL is GRANT/REVOKE and TCL is COMMIT/ROLLBACK/SAVEPOINT.",
+    "mistakes": [
+      "Calling TRUNCATE a DML command because it removes data."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0110",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which pair of commands make up DCL (Data Control Language)?",
+    "options": [
+      "GRANT and REVOKE",
+      "COMMIT and ROLLBACK",
+      "CREATE and ALTER",
+      "INSERT and UPDATE"
+    ],
+    "concept": "DCL controls who may do what in the database: it grants and takes back privileges.",
+    "why": "GRANT gives privileges and REVOKE removes them, so they form DCL. COMMIT and ROLLBACK are TCL, CREATE and ALTER are DDL, and INSERT and UPDATE are DML.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0111",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which of these is a TCL (Transaction Control Language) command?",
+    "options": [
+      "SAVEPOINT",
+      "GRANT",
+      "ALTER",
+      "MERGE"
+    ],
+    "concept": "TCL commands manage transactions: COMMIT, ROLLBACK, SAVEPOINT and SET TRANSACTION.",
+    "why": "SAVEPOINT marks a point inside a transaction that you can roll back to, so it is TCL. GRANT is DCL, ALTER is DDL and MERGE (upsert) is DML.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0112",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which statement adds a new column `phone` to an existing table `customer`?",
+    "options": [
+      "ALTER TABLE customer ADD phone VARCHAR(15);",
+      "UPDATE customer ADD phone VARCHAR(15);",
+      "INSERT INTO customer COLUMN phone VARCHAR(15);",
+      "MODIFY TABLE customer ADD phone VARCHAR(15);"
+    ],
+    "concept": "ALTER TABLE changes a table's structure: adding, dropping or modifying columns and constraints.",
+    "why": "ALTER TABLE ... ADD (ADD COLUMN in PostgreSQL and MySQL also works) is the DDL statement for adding a column. UPDATE changes values in existing rows, INSERT adds rows, and MODIFY TABLE is not an SQL statement (MySQL has MODIFY only as a clause inside ALTER TABLE).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0113",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `UPDATE emp SET salary = salary * 1.10;` do when run with no WHERE clause?",
+    "options": [
+      "Raises the salary of every row in emp by 10%",
+      "Fails, because UPDATE requires a WHERE clause",
+      "Updates only the first row it finds in emp",
+      "Updates only rows whose salary is not yet set"
+    ],
+    "concept": "Without WHERE, UPDATE and DELETE act on every row of the table.",
+    "why": "The WHERE clause is optional; leaving it out means the SET applies to all rows, a classic production accident. SQL does not require WHERE (only some client tools such as MySQL's safe-updates mode block it), it never picks just the first row, and rows with NULL salary stay NULL because NULL * 1.10 is NULL.",
+    "mistakes": [
+      "Running UPDATE or DELETE without first checking the WHERE clause with a SELECT."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0114",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A column is declared `code CHAR(10)` and you store the value 'abc'. How is it stored?",
+    "options": [
+      "Padded with spaces to a fixed length of 10 characters",
+      "As exactly 3 characters with a length prefix",
+      "Rejected, because the value is shorter than 10",
+      "Truncated to fit the first free block of 10 bytes"
+    ],
+    "concept": "CHAR(n) is fixed length; VARCHAR(n) is variable length up to n.",
+    "why": "CHAR(10) always occupies 10 characters, padding shorter values with trailing spaces. Storing just the 3 characters with a length prefix describes VARCHAR. Shorter values are not rejected, and nothing is truncated because 'abc' fits.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0115",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement about `DELETE` and `TRUNCATE` is correct?",
+    "options": [
+      "DELETE can use a WHERE clause and fires row triggers; TRUNCATE cannot",
+      "TRUNCATE can use a WHERE clause; DELETE always removes every row",
+      "Both are DML commands and can always be rolled back",
+      "TRUNCATE removes the table definition along with the rows"
+    ],
+    "concept": "DELETE is row-by-row DML; TRUNCATE is a DDL operation that empties the whole table at once.",
+    "why": "DELETE removes the rows that match its WHERE clause (or all rows), logs each one and fires DELETE triggers. TRUNCATE has no WHERE clause and does not fire DELETE triggers. TRUNCATE is DDL and in MySQL and Oracle commits implicitly, so it is not always reversible. Removing the table definition is what DROP does.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0116",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A 50-million-row `audit_log` table must be emptied quickly. The table must stay for new rows, no triggers need to fire and you don't need to undo it. Which statement fits best?",
+    "options": [
+      "TRUNCATE TABLE audit_log;",
+      "DELETE FROM audit_log;",
+      "DROP TABLE audit_log;",
+      "DELETE FROM audit_log WHERE 1 = 1;"
+    ],
+    "concept": "TRUNCATE empties a table quickly by deallocating its pages rather than deleting and logging each row.",
+    "why": "TRUNCATE is built for this: minimal logging, very fast, keeps the table structure. Both DELETE forms remove the rows one at a time and write a log record for each, which is slow on 50 million rows (WHERE 1 = 1 changes nothing). DROP TABLE removes the table itself, so new rows would have nowhere to go.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0117",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does `GRANT SELECT ON employee TO analyst WITH GRANT OPTION;` allow?",
+    "options": [
+      "analyst can read employee and also grant SELECT on it to others",
+      "analyst can read employee and grant any privilege on it to others",
+      "analyst can read and modify employee but cannot pass it on",
+      "analyst becomes the owner of the employee table"
+    ],
+    "concept": "WITH GRANT OPTION lets the grantee pass the same privilege on to other users.",
+    "why": "The grant gives only SELECT, and the grant option lets analyst give that same SELECT privilege to others. It does not let analyst hand out privileges they don't hold (such as UPDATE), it does not include modifying data, and ownership never moves with a GRANT.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0118",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`emp.dept_id` has a foreign key referencing `dept(id)`. You want to remove both tables. Which order works without errors or extra options?",
+    "options": [
+      "Drop emp first, then drop dept",
+      "Drop dept first, then drop emp",
+      "Either order works; foreign keys only check rows",
+      "Neither works until the foreign key's rows are deleted"
+    ],
+    "concept": "A table referenced by a foreign key cannot be dropped while the referencing constraint exists.",
+    "why": "Dropping emp (the child) removes its foreign key, after which dept is no longer referenced and can be dropped. Dropping dept first fails because emp's constraint still depends on it (PostgreSQL needs DROP ... CASCADE, MySQL needs foreign key checks off). Foreign keys block DDL too, not just row changes, and deleting rows is not needed when the child table is dropped first.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0119",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement correctly declares a composite primary key on `(order_id, product_id)`?",
+    "options": [
+      "CREATE TABLE order_item (order_id INT, product_id INT, qty INT, PRIMARY KEY (order_id, product_id));",
+      "CREATE TABLE order_item (order_id INT PRIMARY KEY, product_id INT PRIMARY KEY, qty INT);",
+      "CREATE TABLE order_item (order_id INT UNIQUE, product_id INT UNIQUE, qty INT);",
+      "CREATE TABLE order_item (order_id INT, product_id INT, qty INT, CONSTRAINT pk_oi UNIQUE (order_id, product_id));"
+    ],
+    "concept": "A composite key must be declared as a table-level constraint listing all its columns in parentheses.",
+    "why": "The table-level `PRIMARY KEY (order_id, product_id)` makes the pair unique and non-null. Marking two columns PRIMARY KEY inline is an error, since a table has only one primary key. Two separate UNIQUE columns would make each column unique on its own, which is far stricter and wrong for order lines. A composite UNIQUE constraint is valid but is not a primary key: it still allows NULLs in either column.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0120",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does `CREATE TABLE emp_backup AS SELECT * FROM emp;` copy?",
+    "options": [
+      "Rows and column types, without keys or indexes",
+      "Rows, column types, primary key and all indexes",
+      "Only the table structure, with no rows at all",
+      "Only a stored reference to emp, like a view"
+    ],
+    "concept": "CREATE TABLE ... AS SELECT (CTAS) builds a new table from a query result.",
+    "why": "CTAS creates columns from the query's output and inserts its rows, but constraints such as PRIMARY KEY, FOREIGN KEY, UNIQUE and indexes are not carried over (NOT NULL may be in some engines). To copy only the structure you add `WHERE 1 = 0` or use `CREATE TABLE ... LIKE` (MySQL). A query-backed reference that stores no rows is a view.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0121",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`emp.dept_id` references `dept(id)` with `ON UPDATE CASCADE`. What happens when you run `UPDATE dept SET id = 50 WHERE id = 10;`?",
+    "options": [
+      "Employees with dept_id 10 automatically get dept_id 50",
+      "The update fails because employees still reference id 10",
+      "Employees with dept_id 10 get dept_id set to NULL",
+      "Employees with dept_id 10 are deleted"
+    ],
+    "concept": "Referential actions decide what happens to child rows when the parent key changes: CASCADE, SET NULL, SET DEFAULT, RESTRICT or NO ACTION.",
+    "why": "ON UPDATE CASCADE propagates the new key value to every child row, so the references stay valid. Failing is the RESTRICT / NO ACTION behaviour, setting NULL is ON UPDATE SET NULL, and deleting rows is not an update action at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0122",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "With this table, which INSERT is rejected?\n\n```sql\nCREATE TABLE slot (start_hr INT, end_hr INT, CHECK (start_hr < end_hr));\n```",
+    "options": [
+      "INSERT INTO slot VALUES (14, 9);",
+      "INSERT INTO slot VALUES (9, NULL);",
+      "INSERT INTO slot VALUES (NULL, NULL);",
+      "INSERT INTO slot VALUES (9, 14);"
+    ],
+    "concept": "A CHECK constraint rejects a row only when its condition is FALSE. If a NULL makes it UNKNOWN, the row is accepted.",
+    "why": "14 < 9 is FALSE, so that row is rejected. 9 < NULL and NULL < NULL are UNKNOWN, which CHECK lets through; add NOT NULL if you need to block them. 9 < 14 is TRUE. Verified in SQLite; PostgreSQL and MySQL 8 behave the same.",
+    "mistakes": [
+      "Assuming a CHECK constraint rejects NULLs; only NOT NULL does that."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0123",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In PostgreSQL, `email VARCHAR(100) UNIQUE` is declared and you insert two rows with `email = NULL`. What happens?",
+    "options": [
+      "Both rows are inserted; NULLs are not considered equal for UNIQUE",
+      "The second insert fails with a unique violation",
+      "Both inserts fail because UNIQUE implies NOT NULL",
+      "The second NULL is silently converted to an empty string"
+    ],
+    "concept": "A UNIQUE constraint compares only non-NULL values in standard SQL, PostgreSQL, MySQL and SQLite.",
+    "why": "Since NULL = NULL is not TRUE, two NULLs don't clash and both rows go in (PostgreSQL 15+ can change this with UNIQUE NULLS NOT DISTINCT). SQL Server is the well-known exception that allows only one NULL. UNIQUE does not imply NOT NULL (that is what PRIMARY KEY adds), and no engine turns NULL into an empty string.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0124",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "In MySQL (InnoDB), you run:\n\n```sql\nSTART TRANSACTION;\nTRUNCATE TABLE cart;\nROLLBACK;\n```\n\nWhat is in `cart` afterwards?",
+    "options": [
+      "No rows; TRUNCATE committed implicitly",
+      "All the original rows; ROLLBACK undoes TRUNCATE",
+      "Only rows inserted before the transaction began",
+      "The original rows, with the counter still reset"
+    ],
+    "concept": "In MySQL and Oracle, DDL statements such as TRUNCATE cause an implicit commit.",
+    "why": "MySQL commits the open transaction before and after TRUNCATE, so the following ROLLBACK has nothing to undo and the table stays empty. In PostgreSQL the same script would restore the rows, since its TRUNCATE is transactional. A partial or mixed restore never happens.",
+    "follow": [
+      "Which other statements cause an implicit commit in MySQL?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0125",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In MySQL 8, table `t` has an AUTO_INCREMENT id and holds ids 1 to 5. Case 1: `DELETE FROM t;` then insert a row. Case 2: `TRUNCATE TABLE t;` then insert a row. What ids do the new rows get?",
+    "options": [
+      "Case 1 gets 6; case 2 gets 1",
+      "Both cases get 1",
+      "Both cases get 6",
+      "Case 1 gets 1; case 2 gets 6"
+    ],
+    "concept": "DELETE leaves the auto-increment counter alone; TRUNCATE recreates the table and resets it.",
+    "why": "After DELETE the counter remembers 5, so the next id is 6 (MySQL 8 persists the counter even across restarts). TRUNCATE drops and recreates the table internally, which resets the counter to 1. The other combinations reverse or ignore this difference.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0126",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "`id` is the PRIMARY KEY of `emp`, which is empty. In autocommit mode you run one statement:\n\n```sql\nINSERT INTO emp (id, name) VALUES (1, 'A'), (2, 'B'), (1, 'C');\n```\n\nHow many rows does `emp` contain afterwards?",
+    "options": [
+      "0",
+      "2",
+      "1",
+      "3"
+    ],
+    "concept": "A single SQL statement is atomic: if it fails part-way, all of its changes are undone.",
+    "why": "The third tuple violates the primary key, so the whole INSERT fails and the rows for ids 1 and 2 are rolled back with it, leaving 0 rows (verified in SQLite; PostgreSQL and InnoDB behave the same). 2 assumes the good rows are kept, 1 assumes a deduplication, and 3 ignores the constraint.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0127",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "User arun grants `SELECT ON orders` to bhavna `WITH GRANT OPTION`, and bhavna grants the same privilege to charan. arun then runs `REVOKE SELECT ON orders FROM bhavna CASCADE;`. Who can still read `orders` through these grants?",
+    "options": [
+      "Only arun; bhavna and charan both lose SELECT",
+      "arun and charan; only bhavna loses SELECT",
+      "All three; CASCADE only affects dependent tables",
+      "arun and bhavna; only charan loses SELECT"
+    ],
+    "concept": "Privileges granted through a grant option depend on the grantor. Revoking with CASCADE also removes the grants that depended on it.",
+    "why": "charan's privilege came from bhavna, whose privilege came from arun. When arun revokes bhavna's privilege with CASCADE, the dependent grant to charan is revoked too (with RESTRICT the revoke would fail instead). CASCADE here refers to dependent privileges, not tables, and the revoke target bhavna certainly loses the privilege.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0128",
+    "subtopic": "SQL Commands & Constraints",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`dept.head_emp_id` references `emp(id)` and `emp.dept_id` references `dept(id)`, and both columns are NOT NULL. Inserting the first department and its head employee keeps failing. Which approach solves it without dropping either foreign key?",
+    "options": [
+      "Declare one foreign key DEFERRABLE INITIALLY DEFERRED and insert both rows in one transaction",
+      "Insert both rows in one transaction; foreign keys are always checked only at COMMIT",
+      "Insert the employee first; foreign keys are not checked on INSERT",
+      "Swap the order of columns in the CREATE TABLE statements"
+    ],
+    "concept": "Circular foreign keys need a constraint check that waits until commit, or a nullable column filled in later.",
+    "why": "A deferred constraint (supported in PostgreSQL, Oracle and SQLite) is checked at COMMIT, so you can insert both rows and the references are valid by the time the check runs. By default constraints are checked immediately after each statement, not at COMMIT, and they are checked on INSERT. Column order has no effect. The other common fix is to make one column nullable and set it with an UPDATE.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0129",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `SELECT * FROM emp WHERE manager_id = NULL;` return?",
+    "options": [
+      "No rows, even if some managers are NULL",
+      "Rows where manager_id is NULL",
+      "Rows where manager_id is not NULL",
+      "A syntax error"
+    ],
+    "concept": "Comparing anything with NULL using = gives UNKNOWN, and WHERE keeps only TRUE rows.",
+    "why": "`manager_id = NULL` is UNKNOWN for every row, including rows whose manager_id is NULL, so the result is empty. Use `IS NULL` to find NULLs. The query is valid syntax, which is why the bug goes unnoticed.",
+    "mistakes": [
+      "Writing = NULL or <> NULL instead of IS NULL / IS NOT NULL."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0130",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Column `marks` holds 5, 10, 15, 20 and 25. How many rows does `WHERE marks BETWEEN 10 AND 20` return?",
+    "options": [
+      "3",
+      "1",
+      "2",
+      "4"
+    ],
+    "concept": "BETWEEN a AND b is inclusive on both ends: it means >= a AND <= b.",
+    "why": "10, 15 and 20 satisfy 10 <= marks <= 20, so 3 rows. 1 would exclude both ends, 2 would exclude one end, and 4 would include a value outside the range.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0131",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which name matches `WHERE name LIKE '_a%'`?",
+    "options": [
+      "Ravi",
+      "Asha",
+      "Kiran",
+      "Anand"
+    ],
+    "concept": "In LIKE, `_` matches exactly one character and `%` matches any run of characters, including none.",
+    "why": "The pattern needs any single first character followed by 'a': R-a-vi fits. Asha starts with A, but its second letter is s; Kiran and Anand have i and n second. The `_` is a common miss: it does not mean 'zero or more'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0132",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does `SELECT COALESCE(NULL, NULL, 'b', 'c');` return?",
+    "options": [
+      "'b'",
+      "NULL",
+      "'c'",
+      "'bc'"
+    ],
+    "concept": "COALESCE returns its first non-NULL argument.",
+    "why": "Arguments are checked from left to right; the first two are NULL, so 'b' is returned. COALESCE returns NULL only when every argument is NULL, it does not return the last value, and it never concatenates.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0133",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the default sort direction of `ORDER BY salary`?",
+    "options": [
+      "Ascending",
+      "Descending",
+      "Insertion order",
+      "Undefined unless ASC or DESC is given"
+    ],
+    "concept": "ORDER BY sorts ascending unless DESC is written.",
+    "why": "ASC is the default, so lower salaries come first. Descending needs DESC explicitly. Insertion order is never guaranteed in SQL, and the direction is well defined even without ASC.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0134",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which condition is equivalent to `dept IN ('HR', 'IT')`?",
+    "options": [
+      "dept = 'HR' OR dept = 'IT'",
+      "dept = 'HR' AND dept = 'IT'",
+      "dept BETWEEN 'HR' AND 'IT'",
+      "dept LIKE 'HR%IT'"
+    ],
+    "concept": "IN (list) is shorthand for a chain of equality tests joined by OR.",
+    "why": "IN is TRUE when the value equals any list element, which is the OR of equalities. AND would require one value to equal both strings, which is impossible. BETWEEN would also match strings that sort between 'HR' and 'IT', such as 'Infra'. The LIKE pattern matches strings that start with HR and end with IT.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0135",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the logical order in which SQL evaluates the clauses of a SELECT query?",
+    "options": [
+      "FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY",
+      "SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY",
+      "FROM, GROUP BY, WHERE, HAVING, SELECT, ORDER BY",
+      "FROM, WHERE, SELECT, GROUP BY, ORDER BY, HAVING"
+    ],
+    "concept": "SQL is written SELECT-first but logically evaluated FROM-first, which explains where aliases and aggregates may be used.",
+    "why": "Rows come from FROM, WHERE filters rows, GROUP BY forms groups, HAVING filters groups, SELECT computes output (and aliases), then ORDER BY sorts and LIMIT trims. The written order is not the evaluation order, WHERE runs before GROUP BY (which is why aggregates are not allowed in it), and HAVING comes before SELECT and ORDER BY.",
+    "tip": "Use this order to explain why an alias works in ORDER BY but not in WHERE.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0136",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Table `pay` has `bonus` values 100, 200 and NULL. What does `SELECT AVG(bonus) FROM pay;` return?",
+    "options": [
+      "150",
+      "100",
+      "NULL",
+      "200"
+    ],
+    "concept": "Aggregate functions other than COUNT(*) ignore NULLs.",
+    "why": "AVG adds the non-NULL values (300) and divides by their count (2), giving 150. 100 would treat NULL as 0 and divide by 3. One NULL does not make the aggregate NULL; that only happens in ordinary expressions like bonus + 1. 200 is the maximum, not the average.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0137",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Using this data:\n\n```sql\n-- emp(name, dept, salary, bonus)\n('Asha',  'IT',  60000, NULL)\n('Ravi',  'IT',  45000, 5000)\n('Meena', 'HR',  30000, NULL)\n('Kiran', 'HR',  52000, 2000)\n('Arjun', 'Ops', 40000, 1000)\n('Divya', 'IT',  70000, NULL)\n```\n\nHow many rows does this query return?\n\n```sql\nSELECT dept, COUNT(*) FROM emp\nGROUP BY dept\nHAVING COUNT(*) > 1;\n```",
+    "options": [
+      "2",
+      "3",
+      "1",
+      "6"
+    ],
+    "concept": "GROUP BY makes one row per group; HAVING then keeps only groups that satisfy its condition.",
+    "why": "There are three departments: IT (3 employees), HR (2) and Ops (1). HAVING COUNT(*) > 1 drops Ops, leaving 2 rows. 3 ignores HAVING, 1 confuses > 1 with > 2, and 6 counts employees instead of groups.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0138",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Column `dept` holds 'A', 'B', NULL, NULL and 'A' in five rows. How many rows does `SELECT dept, COUNT(*) FROM t GROUP BY dept;` return?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "5"
+    ],
+    "concept": "GROUP BY puts all NULLs into a single group, even though NULL = NULL is not TRUE.",
+    "why": "The groups are 'A' (2 rows), 'B' (1) and one NULL group (2), so 3 rows. 2 forgets the NULL group, 4 puts each NULL in its own group, and 5 ignores the grouping entirely.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0139",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Column `x` holds 1, 1, 2, NULL and NULL. What does `SELECT COUNT(DISTINCT x) FROM t;` return?",
+    "options": [
+      "2",
+      "3",
+      "5",
+      "4"
+    ],
+    "concept": "COUNT(DISTINCT col) counts distinct non-NULL values.",
+    "why": "The distinct non-NULL values are 1 and 2, so the answer is 2. 3 counts NULL as a distinct value, 5 is COUNT(*), and 4 would remove only one duplicate.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0140",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In PostgreSQL or MySQL, why does this query fail?\n\n```sql\nSELECT name, salary * 12 AS annual\nFROM emp\nWHERE annual > 600000;\n```",
+    "options": [
+      "WHERE runs before SELECT, so annual is not defined yet",
+      "An alias may not name an arithmetic expression",
+      "WHERE cannot compare a computed value with a constant",
+      "AS needs the alias to be written inside double quotes"
+    ],
+    "concept": "Column aliases are created in the SELECT step, which runs after FROM and WHERE.",
+    "why": "Because WHERE is evaluated before SELECT, `annual` is unknown there; repeat the expression (`WHERE salary * 12 > 600000`) or wrap the query in a subquery or CTE. Aliases on expressions are fine, WHERE can compare expressions, and AS needs no quotes. ORDER BY, which runs last, can use the alias. (SQLite is lenient and accepts it.)",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0141",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Rows are ordered by `salary DESC`. Which rows does `LIMIT 3 OFFSET 2` return?",
+    "options": [
+      "The 3rd, 4th and 5th highest-paid rows",
+      "The 2nd, 3rd and 4th highest-paid rows",
+      "The 3rd highest-paid row only",
+      "The first 3 rows, then skips 2"
+    ],
+    "concept": "OFFSET m skips the first m rows; LIMIT n then returns the next n.",
+    "why": "Skipping 2 rows leaves the 3rd row as the first one returned, and LIMIT 3 takes rows 3, 4 and 5. Starting at row 2 is an off-by-one error, returning only one row ignores LIMIT 3, and OFFSET is applied before LIMIT regardless of the order in which they are written.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0142",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`x` is NULL in a row. Which WHERE condition keeps that row?",
+    "options": [
+      "x IS NULL OR x = 1",
+      "x = NULL",
+      "x <> 1",
+      "NOT (x = 1)"
+    ],
+    "concept": "With NULL, comparisons are UNKNOWN; WHERE keeps only rows where the whole condition is TRUE.",
+    "why": "`x IS NULL` is TRUE, and TRUE OR UNKNOWN is TRUE, so the row is kept. `x = NULL` and `x <> 1` are UNKNOWN, and NOT UNKNOWN is still UNKNOWN, so the other three conditions all drop the row.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0143",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Using this data:\n\n```sql\n-- emp(name, dept, salary, bonus)\n('Asha',  'IT',  60000, NULL)\n('Ravi',  'IT',  45000, 5000)\n('Meena', 'HR',  30000, NULL)\n('Kiran', 'HR',  52000, 2000)\n('Arjun', 'Ops', 40000, 1000)\n('Divya', 'IT',  70000, NULL)\n```\n\nWhat does `SELECT name, salary + bonus AS total FROM emp;` show for Asha?",
+    "options": [
+      "NULL",
+      "60000",
+      "0",
+      "An error for that row"
+    ],
+    "concept": "Arithmetic with NULL yields NULL. COALESCE supplies a default.",
+    "why": "Asha's bonus is NULL, and 60000 + NULL is NULL. To get 60000, write `salary + COALESCE(bonus, 0)`. NULL is not treated as 0 in expressions (aggregates skip NULLs, but this is not an aggregate), and no error is raised.",
+    "mistakes": [
+      "Expecting NULL to behave like 0 in arithmetic."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0144",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does `ORDER BY dept ASC, salary DESC` produce?",
+    "options": [
+      "Rows sorted by dept A to Z, and within each dept by salary from high to low",
+      "Rows sorted by salary high to low, and within each salary by dept",
+      "Two separate sorted lists, one per column",
+      "An error, because a query can sort in only one direction"
+    ],
+    "concept": "With several ORDER BY keys, later keys break ties in earlier ones, and each key has its own direction.",
+    "why": "The first key decides the order; salary DESC only matters among rows with the same dept. The second option reverses the priority, a single ORDER BY never produces separate lists, and mixing ASC and DESC is allowed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0145",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using this data:\n\n```sql\n-- emp(name, dept, salary, bonus)\n('Asha',  'IT',  60000, NULL)\n('Ravi',  'IT',  45000, 5000)\n('Meena', 'HR',  30000, NULL)\n('Kiran', 'HR',  52000, 2000)\n('Arjun', 'Ops', 40000, 1000)\n('Divya', 'IT',  70000, NULL)\n```\n\nWhich names does this query return?\n\n```sql\nSELECT name FROM emp\nWHERE dept = 'IT' OR dept = 'HR' AND salary > 50000;\n```",
+    "options": [
+      "Asha, Ravi, Kiran, Divya",
+      "Asha, Kiran, Divya",
+      "Kiran",
+      "Asha, Ravi, Meena, Kiran, Divya"
+    ],
+    "concept": "AND binds more tightly than OR, so `a OR b AND c` means `a OR (b AND c)`.",
+    "why": "The condition is `dept = 'IT' OR (dept = 'HR' AND salary > 50000)`: all three IT employees plus Kiran. Asha, Kiran, Divya is what `(dept = 'IT' OR dept = 'HR') AND salary > 50000` would return, which is what the author probably meant; add parentheses. Kiran alone ignores the OR, and including Meena ignores the salary test.",
+    "mistakes": [
+      "Mixing AND and OR without parentheses."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0146",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Using this data:\n\n```sql\n-- emp(name, dept, salary, bonus)\n('Asha',  'IT',  60000, NULL)\n('Ravi',  'IT',  45000, 5000)\n('Meena', 'HR',  30000, NULL)\n('Kiran', 'HR',  52000, 2000)\n('Arjun', 'Ops', 40000, 1000)\n('Divya', 'IT',  70000, NULL)\n```\n\nWhich departments do these two queries return?\n\n```sql\n-- Q1\nSELECT dept FROM emp GROUP BY dept HAVING MIN(salary) > 35000;\n-- Q2\nSELECT DISTINCT dept FROM emp WHERE salary > 35000;\n```",
+    "options": [
+      "Q1: IT, Ops. Q2: IT, HR, Ops",
+      "Q1: IT, HR, Ops. Q2: IT, Ops",
+      "Both return IT, Ops",
+      "Both return IT, HR, Ops"
+    ],
+    "concept": "WHERE tests each row; HAVING with an aggregate tests a property of the whole group.",
+    "why": "Q1 keeps departments where every salary exceeds 35000: IT (min 45000) and Ops (40000), not HR (min 30000). Q2 keeps departments with at least one salary over 35000, and HR has Kiran at 52000, so all three appear. The two queries answer different questions: 'all employees' versus 'some employee'.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0147",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Using this data:\n\n```sql\n-- emp(name, dept, salary, bonus)\n('Asha',  'IT',  60000, NULL)\n('Ravi',  'IT',  45000, 5000)\n('Meena', 'HR',  30000, NULL)\n('Kiran', 'HR',  52000, 2000)\n('Arjun', 'Ops', 40000, 1000)\n('Divya', 'IT',  70000, NULL)\n```\n\nWhat does `SELECT COUNT(*) FROM emp WHERE bonus <> 1000;` return?",
+    "options": [
+      "2",
+      "5",
+      "3",
+      "6"
+    ],
+    "concept": "`<>` with a NULL operand is UNKNOWN, so rows with NULL in the column are filtered out.",
+    "why": "Only Ravi (5000) and Kiran (2000) have a bonus that is known and not 1000, so 2. The three NULL bonuses fail the test, which is the surprise. 5 treats NULL as 'not 1000', 3 counts the NULL rows only, and 6 is the table size.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0148",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "In PostgreSQL, what happens with this query?\n\n```sql\nSELECT dept, name, MAX(salary)\nFROM emp\nGROUP BY dept;\n```",
+    "options": [
+      "It fails: name must appear in GROUP BY or be used in an aggregate",
+      "It returns each dept with the name of its highest-paid employee",
+      "It returns each dept with the alphabetically first name",
+      "It returns one row per employee, ignoring GROUP BY"
+    ],
+    "concept": "In standard SQL every non-aggregated column in SELECT must appear in GROUP BY.",
+    "why": "After grouping by dept, a group has many names and no rule picks one, so PostgreSQL rejects the query. MySQL with ONLY_FULL_GROUP_BY off and SQLite accept it; SQLite does take the name from the MAX row, but MySQL returns an arbitrary one, so don't rely on either. Use a window function or a join to get the top earner's name.",
+    "follow": [
+      "How would you correctly get the highest-paid employee's name in each department?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0149",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Table `t` has a column `x` and no rows. What do `COUNT(x)` and `SUM(x)` return?",
+    "options": [
+      "COUNT(x) is 0 and SUM(x) is NULL",
+      "Both return 0",
+      "Both return NULL",
+      "COUNT(x) is NULL and SUM(x) is 0"
+    ],
+    "concept": "On an empty input, COUNT returns 0 while SUM, AVG, MIN and MAX return NULL.",
+    "why": "Counting nothing gives 0, but there is no sum of zero values in SQL, so SUM returns NULL; use COALESCE(SUM(x), 0) when you need 0. The other options swap or merge these two behaviours.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0150",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Table `pay` has `bonus` values 100, NULL, 200 and NULL. What do these return?\n\n```sql\nSELECT AVG(bonus), SUM(bonus) / COUNT(*) FROM pay;\n```",
+    "options": [
+      "150 and 75",
+      "75 and 75",
+      "150 and 150",
+      "NULL and 75"
+    ],
+    "concept": "AVG divides by the number of non-NULL values; COUNT(*) counts all rows.",
+    "why": "AVG(bonus) = 300 / 2 = 150 because NULLs are skipped. SUM(bonus) / COUNT(*) = 300 / 4 = 75 because COUNT(*) includes the NULL rows. If missing bonuses should count as 0, you need the second form (or AVG(COALESCE(bonus, 0))). A NULL in the column does not make AVG NULL.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0151",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`emp` has 10 rows. What does this query return?\n\n```sql\nSELECT COUNT(*) FROM emp HAVING COUNT(*) > 100;\n```",
+    "options": [
+      "An empty result with no rows",
+      "One row containing 10",
+      "One row containing 0",
+      "An error, because HAVING needs GROUP BY"
+    ],
+    "concept": "Without GROUP BY, an aggregate query treats the whole table as one group, and HAVING can filter that single group out.",
+    "why": "The single group has COUNT(*) = 10, which fails HAVING > 100, so the group and the only output row are removed. Returning 10 ignores HAVING, and returning 0 confuses an empty result with a count of zero. HAVING without GROUP BY is valid in standard SQL, PostgreSQL, MySQL and SQLite 3.39+.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0152",
+    "subtopic": "Filtering, Aggregation & GROUP BY",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Using this data:\n\n```sql\n-- emp(name, dept, salary, bonus)\n('Asha',  'IT',  60000, NULL)\n('Ravi',  'IT',  45000, 5000)\n('Meena', 'HR',  30000, NULL)\n('Kiran', 'HR',  52000, 2000)\n('Arjun', 'Ops', 40000, 1000)\n('Divya', 'IT',  70000, NULL)\n```\n\nHow many rows does `SELECT name FROM emp WHERE NOT (bonus > 1500);` return?",
+    "options": [
+      "1",
+      "4",
+      "3",
+      "2"
+    ],
+    "concept": "NOT does not turn UNKNOWN into TRUE: NOT UNKNOWN is still UNKNOWN.",
+    "why": "Only Arjun (1000) makes `bonus > 1500` FALSE, so NOT makes it TRUE. Ravi (5000) and Kiran (2000) make it TRUE, so NOT gives FALSE. The three NULL bonuses give UNKNOWN, and NOT UNKNOWN is still UNKNOWN, so they are dropped. 4 assumes NULL rows pass, 3 and 2 miscount the known values.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0153",
+    "subtopic": "Joins",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which join returns only the rows that have a matching row in both tables?",
+    "options": [
+      "INNER JOIN",
+      "LEFT OUTER JOIN",
+      "FULL OUTER JOIN",
+      "CROSS JOIN"
+    ],
+    "concept": "An inner join keeps only the pairs of rows for which the join condition is TRUE.",
+    "why": "INNER JOIN (or plain JOIN) drops rows without a partner on either side. LEFT JOIN keeps all left rows, FULL JOIN keeps all rows from both sides, and CROSS JOIN pairs every row with every row without any condition.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0154",
+    "subtopic": "Joins",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Table `colors` has 4 rows and table `sizes` has 5 rows. How many rows does `SELECT * FROM colors CROSS JOIN sizes;` return?",
+    "options": [
+      "20",
+      "9",
+      "5",
+      "4"
+    ],
+    "concept": "A CROSS JOIN is the Cartesian product: every row of one table paired with every row of the other.",
+    "why": "4 × 5 = 20 rows. 9 adds the counts as a UNION ALL would, and 5 or 4 would come from a one-to-one pairing, which a cross join never does.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0155",
+    "subtopic": "Joins",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which query is equivalent to `SELECT * FROM a RIGHT JOIN b ON a.id = b.a_id`, apart from column order?",
+    "options": [
+      "SELECT * FROM b LEFT JOIN a ON a.id = b.a_id",
+      "SELECT * FROM a LEFT JOIN b ON a.id = b.a_id",
+      "SELECT * FROM a INNER JOIN b ON a.id = b.a_id",
+      "SELECT * FROM a FULL JOIN b ON a.id = b.a_id"
+    ],
+    "concept": "A RIGHT JOIN B keeps every row of B, which is the same as B LEFT JOIN A.",
+    "why": "Swapping the tables and the join direction gives the same rows: all of b, with a's columns where they match. `a LEFT JOIN b` keeps all of a instead, INNER JOIN drops unmatched b rows, and FULL JOIN adds unmatched a rows.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0156",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`emp(id, name, manager_id)` stores each employee's manager as another row of emp. Which query lists every employee with their manager's name, including employees without a manager?",
+    "options": [
+      "SELECT e.name, m.name FROM emp e LEFT JOIN emp m ON e.manager_id = m.id;",
+      "SELECT e.name, m.name FROM emp e JOIN emp m ON e.manager_id = m.id;",
+      "SELECT e.name, m.name FROM emp e LEFT JOIN emp m ON e.id = m.manager_id;",
+      "SELECT name, manager_id FROM emp GROUP BY manager_id;"
+    ],
+    "concept": "A self join uses two aliases of the same table, one per role.",
+    "why": "Alias e is the employee and m the manager; e.manager_id = m.id finds each employee's manager, and LEFT JOIN keeps the top-level employee whose manager_id is NULL. The inner join drops that employee. Reversing the condition (e.id = m.manager_id) pairs each person with their reports instead. The GROUP BY query does not fetch any manager names.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0157",
+    "subtopic": "Joins",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "MySQL does not support `FULL OUTER JOIN`. How is it usually emulated?",
+    "options": [
+      "A LEFT JOIN combined by UNION with a RIGHT JOIN on the same condition",
+      "A CROSS JOIN filtered with WHERE on the join condition",
+      "An INNER JOIN combined by UNION ALL with a CROSS JOIN",
+      "A NATURAL JOIN with the USING clause"
+    ],
+    "concept": "A full outer join is the union of the left-join rows and the right-join rows.",
+    "why": "The LEFT JOIN gives all matches plus unmatched left rows, the RIGHT JOIN gives all matches plus unmatched right rows, and UNION removes the duplicated matched rows. (UNION ALL with a `WHERE a.id IS NULL` filter on the right-join half also works and avoids de-duplication.) A filtered CROSS JOIN is just an inner join, adding a CROSS JOIN produces junk pairs, and NATURAL/USING only changes how the condition is written.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0158",
+    "subtopic": "Joins",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "customer: (1, 'Asha'), (2, 'Ravi'), (3, 'Meena'). orders(id, customer_id, yr): (101, 1, 2023), (102, 1, 2024), (103, 2, 2023). How many rows do Q1 and Q2 return?\n\n```sql\n-- Q1\nSELECT c.name, o.id FROM customer c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.yr = 2024;\n-- Q2\nSELECT c.name, o.id FROM customer c\nLEFT JOIN orders o ON o.customer_id = c.id AND o.yr = 2024;\n```",
+    "options": [
+      "Q1: 1 row. Q2: 3 rows",
+      "Q1: 3 rows. Q2: 3 rows",
+      "Q1: 1 row. Q2: 1 row",
+      "Q1: 3 rows. Q2: 1 row"
+    ],
+    "concept": "In an outer join, a filter on the right table in WHERE runs after the join and removes the NULL-padded rows; in ON it only limits which rows match.",
+    "why": "Q1's WHERE throws away every row whose o.yr is not 2024, including the NULL-padded ones, leaving only (Asha, 102); the LEFT JOIN has become an inner join. In Q2 the year is part of the match condition, so Asha gets order 102 and Ravi and Meena are kept with NULL: 3 rows. Verified in SQLite.",
+    "mistakes": [
+      "Filtering the right table of a LEFT JOIN in WHERE."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]

@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "verbal-ability-0001",
+    "subtopic": "Synonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to DILIGENT.",
+    "options": [
+      "Hard-working",
+      "Lazy",
+      "Intelligent",
+      "Cautious"
+    ],
+    "concept": "Diligent describes steady, careful effort in one's work or duties.",
+    "why": "Diligent means showing persistent, careful effort, so hard-working is the match. Lazy is the opposite. Intelligent describes ability, not effort; a clever student can still be careless. Cautious means avoiding risk, which is a different quality.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0002",
+    "subtopic": "Synonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to EPHEMERAL.",
+    "options": [
+      "Short-lived",
+      "Eternal",
+      "Delicate",
+      "Invisible"
+    ],
+    "concept": "Ephemeral describes something that lasts only a very short time.",
+    "why": "Ephemeral means lasting a very short time (an ephemeral trend), so short-lived is correct. Eternal is its antonym. Delicate (easily broken) and invisible (cannot be seen) are qualities often linked with fleeting things such as bubbles, but neither means brief.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0003",
+    "subtopic": "Synonyms",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the word closest in meaning to PRAGMATIC.",
+    "options": [
+      "Practical",
+      "Idealistic",
+      "Dogmatic",
+      "Problematic"
+    ],
+    "concept": "A pragmatic person deals with things sensibly and realistically, based on practical considerations.",
+    "why": "Pragmatic means guided by practical results rather than theory, so practical is the synonym. Idealistic is close to its opposite. Dogmatic (insisting rigidly on one's beliefs) and problematic (causing difficulty) only look or sound similar.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0004",
+    "subtopic": "Synonyms",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the word closest in meaning to OBSEQUIOUS.",
+    "options": [
+      "Servile",
+      "Obscure",
+      "Defiant",
+      "Courteous"
+    ],
+    "concept": "Obsequious describes someone excessively eager to please or obey, in a fawning way.",
+    "why": "Obsequious means excessively obedient or flattering, which matches servile. Courteous is the tempting option, but courtesy is normal, sincere politeness, while obsequiousness is excessive and negative. Obscure only looks similar, and defiant is nearly the opposite.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0005",
+    "subtopic": "Antonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to TRANSPARENT.",
+    "options": [
+      "Opaque",
+      "Clear",
+      "Translucent",
+      "Visible"
+    ],
+    "concept": "Transparent means allowing light to pass so that objects behind can be seen clearly; opaque means letting no light through.",
+    "why": "The opposite of transparent is opaque, which lets no light pass. Clear is a synonym. Translucent lets some light through but blurs it, so it lies between the two and is not an opposite. Visible describes the object, not whether it can be seen through.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0006",
+    "subtopic": "Antonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to FRUGAL.",
+    "options": [
+      "Extravagant",
+      "Thrifty",
+      "Economical",
+      "Prudent"
+    ],
+    "concept": "Frugal means sparing and careful with money or resources; extravagant means spending far more than is necessary.",
+    "why": "Frugal means careful not to waste money, so its opposite is extravagant (spending lavishly). Thrifty and economical are synonyms of frugal, and prudent (sensible, careful) points the same way. The setter has placed three related words to trap students who read the question as 'find a related word'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0007",
+    "subtopic": "Antonyms",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to INVALUABLE.",
+    "options": [
+      "Worthless",
+      "Priceless",
+      "Valuable",
+      "Precious"
+    ],
+    "concept": "Invaluable means extremely useful or precious; the prefix in- here does not make the word negative.",
+    "why": "Invaluable means so valuable that its worth cannot be measured, so its opposite is worthless. Students who read 'in-' as 'not' pick valuable, but valuable is close to a synonym. Priceless and precious are synonyms too.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0008",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the correctly spelt word meaning \"to provide room or lodging for\".",
+    "options": [
+      "Accommodate",
+      "Accomodate",
+      "Acommodate",
+      "Accommadate"
+    ],
+    "concept": "Accommodate is spelt with a double c and a double m.",
+    "why": "The correct spelling is accommodate: double c, double m, and -date at the end. Accomodate drops one m, acommodate drops one c, and accommadate changes the vowel before -date.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0009",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the correct word for the blank: \"The loud music from the next room did not ____ her concentration.\"",
+    "options": [
+      "affect",
+      "effect",
+      "defect",
+      "infect"
+    ],
+    "concept": "Affect is usually a verb meaning to influence; effect is usually a noun meaning a result.",
+    "why": "The blank needs a verb meaning 'influence' after 'did not', so affect is correct. Effect as a verb means 'to bring about' (to effect a change), which does not fit. Defect (a fault, or to desert one's side) and infect (to pass on a disease) are wrong in meaning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0010",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Choose the correct word for the blank: \"Please order more ____ for the office: pens, files and printer paper.\"",
+    "options": [
+      "stationery",
+      "stationary",
+      "stationaries",
+      "stationeries"
+    ],
+    "concept": "Stationery (with -ery) means writing materials; stationary (with -ary) means not moving.",
+    "why": "Pens, files and paper are stationery. Stationary is an adjective meaning not moving (a stationary bus). Stationery is an uncountable noun, so it has no plural form; stationaries and stationeries are not standard words.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0011",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the correctly spelt word meaning \"careful and thorough in doing one's duty\".",
+    "options": [
+      "Conscientious",
+      "Conscientous",
+      "Concientious",
+      "Consciencious"
+    ],
+    "concept": "Conscientious (careful and thorough) keeps the 'science' inside it and ends in -tious.",
+    "why": "The correct form is conscientious: con + science + -tious. Conscientous drops the i before -ous; concientious drops the s of 'science'; consciencious uses c where t belongs in the ending.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0012",
+    "subtopic": "One-word substitution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "One word for: \"a person who does not believe in the existence of God\".",
+    "options": [
+      "Atheist",
+      "Agnostic",
+      "Theist",
+      "Sceptic"
+    ],
+    "concept": "An atheist denies that God exists; an agnostic holds that God's existence cannot be known.",
+    "why": "An atheist does not believe that God exists. An agnostic neither believes nor disbelieves, holding that it cannot be known. A theist believes in God. A sceptic doubts claims in general, not specifically God's existence.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0013",
+    "subtopic": "One-word substitution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "One word for: \"a place where bees are kept\".",
+    "options": [
+      "Apiary",
+      "Aviary",
+      "Granary",
+      "Aquarium"
+    ],
+    "concept": "Apiary comes from the Latin apis, bee; aviary comes from avis, bird.",
+    "why": "Bees are kept in an apiary. An aviary is a large enclosure for birds, a granary stores grain and an aquarium holds fish and other water creatures. Apiary and aviary are the pair most often confused.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0014",
+    "subtopic": "One-word substitution",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "One word for: \"handwriting that cannot be read\".",
+    "options": [
+      "Illegible",
+      "Ineligible",
+      "Inaudible",
+      "Indelible"
+    ],
+    "concept": "Illegible means not clear enough to be read.",
+    "why": "Illegible means impossible to read. Ineligible means not qualified (ineligible for the scholarship). Inaudible means cannot be heard, and indelible means cannot be erased (indelible ink). All four share the 'in-/il-' pattern, which is why they are grouped.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0015",
+    "subtopic": "One-word substitution",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "One word for: \"the killing of one's brother\".",
+    "options": [
+      "Fratricide",
+      "Patricide",
+      "Regicide",
+      "Genocide"
+    ],
+    "concept": "Words ending in -cide name a kind of killing; the first part names the victim.",
+    "why": "Frater is Latin for brother, so fratricide is the killing of one's brother. Patricide is killing one's father, regicide is killing a king, and genocide is the deliberate killing of a whole people or group.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0016",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the idiom \"to burn the midnight oil\" mean?",
+    "options": [
+      "To work or study late into the night",
+      "To waste resources carelessly",
+      "To celebrate a festival at night",
+      "To finish a task at the last moment"
+    ],
+    "concept": "The idiom comes from the days of oil lamps: to keep a lamp burning past midnight in order to work.",
+    "why": "Burning the midnight oil means working or studying late at night. Wasting resources is a literal reading of 'burning oil'. Finishing at the last moment is the meaning of 'at the eleventh hour', a different idiom. Nothing in it refers to celebrating.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0017",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "\"After years of not speaking, the two neighbours finally decided to bury the hatchet.\" What does \"bury the hatchet\" mean here?",
+    "options": [
+      "End their quarrel",
+      "Hide their valuables",
+      "File a court case",
+      "Plan their revenge"
+    ],
+    "concept": "To bury the hatchet means to stop quarrelling and make peace.",
+    "why": "To bury the hatchet is to end a quarrel and become friendly again, which fits 'after years of not speaking'. Hiding valuables is a literal reading of burying something. Filing a case and planning revenge are the opposite of making peace.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0018",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does the phrase \"a white elephant\" mean?",
+    "options": [
+      "A costly possession that is of little use",
+      "A rare and highly valuable gift",
+      "A person who holds an important position",
+      "A project that finishes ahead of time"
+    ],
+    "concept": "A white elephant is something that costs a lot to own or maintain but gives little benefit.",
+    "why": "A white elephant is a possession or project that is expensive to keep and not useful, such as a stadium that is never used. It is not a valuable gift; the point is that it is a burden. The other two options have no connection with the idiom.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0019",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does the idiom \"to bell the cat\" mean?",
+    "options": [
+      "To take on a risky task for the common good",
+      "To reveal a secret by mistake",
+      "To warn others about danger in advance",
+      "To punish a wrongdoer publicly"
+    ],
+    "concept": "From the fable in which mice agree that a bell should be tied to the cat but none dares to do it.",
+    "why": "To bell the cat is to undertake a dangerous task on behalf of others. Revealing a secret is 'let the cat out of the bag', a different idiom with the same animal. Warning others is what the bell would do, not what the idiom means; the idiom is about the person brave enough to tie it.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0020",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"Neither of the two answers ____ correct.\"",
+    "options": [
+      "is",
+      "are",
+      "were",
+      "have been"
+    ],
+    "concept": "Neither, used as a pronoun, is singular and takes a singular verb.",
+    "why": "Neither means 'not one of the two', so the verb is singular: 'Neither of the two answers is correct.' Are, were and have been are plural forms that wrongly agree with 'answers', the noun inside the of-phrase, instead of the subject 'neither'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0021",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"The manager, along with his team members, ____ attending the conference.\"",
+    "options": [
+      "is",
+      "are",
+      "were",
+      "have been"
+    ],
+    "concept": "Phrases such as along with, as well as and together with do not change the number of the subject.",
+    "why": "The subject is 'the manager' (singular); 'along with his team members' is an added phrase, not part of the subject, so the verb is 'is'. Are, were and have been all treat the subject as plural, as if 'along with' meant 'and'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0022",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Fill in the blank: \"Mathematics ____ my favourite subject.\"",
+    "options": [
+      "is",
+      "are",
+      "were",
+      "have"
+    ],
+    "concept": "Names of subjects ending in -ics, such as mathematics, physics and economics, are singular.",
+    "why": "Mathematics is the name of one subject, so it takes a singular verb: 'Mathematics is my favourite subject.' The final -s makes are and were tempting, but they are plural. Have does not form a correct sentence here at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0023",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fill in the blank: \"Neither the students nor the teacher ____ aware of the change in the timetable.\"",
+    "options": [
+      "was",
+      "were",
+      "are",
+      "have been"
+    ],
+    "concept": "With neither...nor and either...or, the verb agrees with the subject nearer to it.",
+    "why": "The nearer subject is 'the teacher' (singular), so the verb is 'was'. Were, are and have been would be right only if the nearer subject were plural, as in 'Neither the teacher nor the students were aware'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0024",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which phrase uses the article correctly?",
+    "options": [
+      "an honest officer",
+      "a honest officer",
+      "an useful tool",
+      "a hour later"
+    ],
+    "concept": "A or an is chosen by the first sound of the next word, not its first letter.",
+    "why": "Honest begins with a vowel sound because the h is silent, so 'an honest officer' is correct and 'a honest' is wrong. Useful begins with a 'yoo' (consonant) sound, so it needs 'a useful tool'. Hour has a silent h, so it needs 'an hour'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0025",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"She has been living in Pune ____ five years.\"",
+    "options": [
+      "for",
+      "since",
+      "from",
+      "by"
+    ],
+    "concept": "For is used with a period of time; since is used with a point in time.",
+    "why": "'Five years' is a period, so 'for five years' is correct. Since needs a starting point ('since 2021'). 'From five years' is an Indian English habit, but in standard English 'from' needs a 'to' or a starting point. By marks a deadline, not a duration.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0026",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which sentence is correct?",
+    "options": [
+      "We discussed the new project.",
+      "We discussed about the new project.",
+      "We discussed on the new project.",
+      "We discussed regarding the new project."
+    ],
+    "concept": "Discuss is a transitive verb and takes a direct object without a preposition.",
+    "why": "Discuss already means 'talk about', so it takes its object directly: 'We discussed the new project.' Adding about, on or regarding is a common error. (The noun takes a preposition: 'a discussion about the project'.)",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0027",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Fill in the blank: \"I ____ him at the railway station yesterday.\"",
+    "options": [
+      "met",
+      "have met",
+      "have been meeting",
+      "has met"
+    ],
+    "concept": "A finished past time such as yesterday takes the simple past, not the present perfect.",
+    "why": "Yesterday marks a finished time, so the simple past 'met' is needed. The present perfect (have met) connects the past with now and is not used with a finished-time word. 'Have been meeting' is wrong for the same reason, and 'has met' also fails agreement with 'I'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0028",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fill in the blank: \"Hardly had the meeting started ____ the power went off.\"",
+    "options": [
+      "when",
+      "than",
+      "then",
+      "that"
+    ],
+    "concept": "Hardly and scarcely pair with when (or before); no sooner pairs with than.",
+    "why": "The correct pattern is 'Hardly had X happened when Y happened.' Than belongs with 'no sooner', which is why it is the classic trap. Then and that do not complete the construction.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0029",
+    "subtopic": "Error spotting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"He is senior / than me / in the office / by two years.\"",
+    "options": [
+      "than me",
+      "He is senior",
+      "in the office",
+      "by two years"
+    ],
+    "concept": "Senior, junior, superior, inferior and prior are followed by to, not than.",
+    "why": "Words borrowed from Latin comparatives, such as senior and junior, take 'to': 'He is senior to me.' The other parts are correct; 'by two years' properly states the difference.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0030",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"Although she prepared well, / but she could not / clear the final round / No error\"",
+    "options": [
+      "but she could not",
+      "Although she prepared well,",
+      "clear the final round",
+      "No error"
+    ],
+    "concept": "Although and but both show contrast; using both in one sentence is incorrect.",
+    "why": "A sentence uses either 'although' or 'but', not both: 'Although she prepared well, she could not clear the final round.' The first and third parts are correct, so the error sits in 'but she could not'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0031",
+    "subtopic": "Error spotting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"Could you please / give me some informations / about the admission process? / No error\"",
+    "options": [
+      "give me some informations",
+      "Could you please",
+      "about the admission process?",
+      "No error"
+    ],
+    "concept": "Information is an uncountable noun and has no plural form.",
+    "why": "Information is uncountable, so it is never written 'informations'; the correct phrase is 'some information'. The other parts are correct. The same rule applies to advice, furniture, luggage and equipment.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0032",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"Between you and I, / the new manager / seems rather strict. / No error\"",
+    "options": [
+      "Between you and I,",
+      "the new manager",
+      "seems rather strict.",
+      "No error"
+    ],
+    "concept": "A pronoun that follows a preposition takes the object form: me, him, her, us, them.",
+    "why": "Between is a preposition, so both pronouns after it must be objects: 'between you and me'. 'You and I' is a hypercorrection that people use because it sounds formal. The rest of the sentence is correct.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0033",
+    "subtopic": "Error spotting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"The climate of Bengaluru / is more pleasant / than Chennai / in summer.\"",
+    "options": [
+      "than Chennai",
+      "The climate of Bengaluru",
+      "is more pleasant",
+      "in summer."
+    ],
+    "concept": "A comparison must compare like with like: climate with climate, not climate with a city.",
+    "why": "The sentence compares the climate of Bengaluru with the city of Chennai. It should be 'than that of Chennai' (or 'than Chennai's'). 'More pleasant' is the correct comparative form for pleasant, so that part is fine.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0034",
+    "subtopic": "Sentence improvement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets: \"I look forward to [meet] you next week.\"",
+    "options": [
+      "meeting",
+      "meet",
+      "have met",
+      "be meeting"
+    ],
+    "concept": "In 'look forward to', the word to is a preposition, so it is followed by a noun or an -ing form.",
+    "why": "'Look forward to' ends in a preposition, so the verb after it takes the -ing form: 'I look forward to meeting you.' Meet treats 'to' as an infinitive marker, a very common error. 'Have met' and 'be meeting' do not fit after a preposition.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0035",
+    "subtopic": "Sentence improvement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets: \"If I [would have known] about the strike, I would have left home earlier.\"",
+    "options": [
+      "had known",
+      "knew",
+      "would know",
+      "have known"
+    ],
+    "concept": "The third conditional uses if + past perfect, with would have + past participle in the main clause.",
+    "why": "For an unreal past condition the if-clause takes the past perfect: 'If I had known..., I would have left.' 'Would' does not belong in the if-clause. Knew and would know refer to the present or future, and 'have known' does not fit after 'If I' in this pattern.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0036",
+    "subtopic": "Sentence improvement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets: \"Unless you [do not leave] now, you will miss the last bus.\"",
+    "options": [
+      "leave",
+      "will leave",
+      "did not leave",
+      "No improvement"
+    ],
+    "concept": "Unless means 'if not', so it is not followed by another negative.",
+    "why": "'Unless you leave now' means 'if you do not leave now'. Adding 'do not' creates a double negative that reverses the meaning. 'Will leave' is wrong because a condition clause about the future uses the simple present, and 'did not leave' is both negative and in the wrong tense.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0037",
+    "subtopic": "Sentence improvement",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the best replacement for the part in square brackets: \"It is high time we [start] preparing for the placement season.\"",
+    "options": [
+      "started",
+      "will start",
+      "have started",
+      "No improvement"
+    ],
+    "concept": "After 'it is high time' + subject, the verb takes the past form even though the meaning is present.",
+    "why": "The fixed pattern is 'It is high time we started', where the past form signals that the action is already overdue. 'Start' is common in speech but is marked wrong in tests. 'Will start' and 'have started' do not fit this structure.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0038",
+    "subtopic": "Sentence completion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"Despite ____ hard, he could not finish the project on time.\"",
+    "options": [
+      "working",
+      "he worked",
+      "work",
+      "of working"
+    ],
+    "concept": "Despite is a preposition, so it is followed by a noun or an -ing form, never by a clause or 'of'.",
+    "why": "'Despite working hard' is correct. 'Despite he worked' uses a full clause, which needs 'although' instead. 'Despite work' changes the meaning and sounds incomplete, and 'despite of' is a common error that mixes despite with 'in spite of'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0039",
+    "subtopic": "Sentence completion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"The roads were flooded after the storm; ____, the exam was postponed.\"",
+    "options": [
+      "therefore",
+      "however",
+      "although",
+      "otherwise"
+    ],
+    "concept": "The connector must match the logical relation between the clauses: here, cause and effect.",
+    "why": "The flooding caused the postponement, so a result connector is needed: therefore. However signals contrast, which does not fit. Although cannot follow a semicolon to begin an independent clause like this, and otherwise means 'if not', which makes no sense here.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0040",
+    "subtopic": "Sentence completion",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fill in the blank: \"Though the plan seemed ____ on paper, it proved impractical once the team tried to carry it out.\"",
+    "options": [
+      "feasible",
+      "unworkable",
+      "expensive",
+      "confusing"
+    ],
+    "concept": "Though signals a contrast, so the blank must be opposite in direction to 'impractical'.",
+    "why": "The sentence contrasts how the plan seemed with how it turned out. Since it turned out impractical, it must have seemed feasible (workable). Unworkable and confusing agree with 'impractical' and remove the contrast. Expensive is a different idea and does not oppose impractical.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0041",
+    "subtopic": "Sentence completion",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the pair that best fills the blanks: \"The scientist's claims were at first met with ____, but her results were so ____ that even her critics came round.\"",
+    "options": [
+      "scepticism, compelling",
+      "enthusiasm, doubtful",
+      "approval, weak",
+      "indifference, vague"
+    ],
+    "concept": "In two-blank questions, the logic of the whole sentence (here a contrast followed by a result) must be satisfied by both words.",
+    "why": "'But' signals a change: initial doubt, then acceptance because the results were convincing. Scepticism and compelling fit both parts. Enthusiasm and approval do not contrast with critics coming round, and doubtful, weak or vague results would not win critics over.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0042",
+    "subtopic": "Active & passive voice",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into passive voice: \"She writes a letter.\"",
+    "options": [
+      "A letter is written by her.",
+      "A letter was written by her.",
+      "A letter is being written by her.",
+      "A letter has been written by her."
+    ],
+    "concept": "Simple present active becomes is/are + past participle in the passive.",
+    "why": "'Writes' is simple present, so the passive is 'is written'. 'Was written' changes the tense to the past, 'is being written' is present continuous and 'has been written' is present perfect. The tense must stay the same.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0043",
+    "subtopic": "Active & passive voice",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into passive voice: \"They are building a new bridge.\"",
+    "options": [
+      "A new bridge is being built by them.",
+      "A new bridge is built by them.",
+      "A new bridge has been built by them.",
+      "A new bridge was being built by them."
+    ],
+    "concept": "Present continuous active becomes is/are being + past participle.",
+    "why": "'Are building' is present continuous, so the passive needs 'is being built'. 'Is built' loses the continuous sense, 'has been built' is present perfect and 'was being built' moves the sentence into the past.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0044",
+    "subtopic": "Active & passive voice",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Change into passive voice: \"Who broke the window?\"",
+    "options": [
+      "By whom was the window broken?",
+      "Who was the window broken by them?",
+      "By whom the window was broken?",
+      "Who has broken the window?"
+    ],
+    "concept": "In the passive of a who-question, who becomes 'by whom' and question word order is kept.",
+    "why": "'Who broke' becomes 'By whom was the window broken?', with the auxiliary 'was' before the subject as a question needs. 'By whom the window was broken?' uses statement order. The option with 'by them' adds an agent that does not exist, and 'Who has broken the window?' is still active.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0045",
+    "subtopic": "Active & passive voice",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Change into passive voice: \"The audience laughed at the comedian.\"",
+    "options": [
+      "The comedian was laughed at by the audience.",
+      "The comedian was laughed by the audience.",
+      "The comedian is laughed at by the audience.",
+      "The comedian had been laughed at by the audience."
+    ],
+    "concept": "With a prepositional verb such as laugh at, look after or speak to, the preposition stays with the verb in the passive.",
+    "why": "'Laughed at' is past simple, so the passive is 'was laughed at', keeping the preposition. Dropping 'at' makes the sentence ungrammatical. 'Is laughed at' changes the tense to present, and 'had been laughed at' changes it to past perfect.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0046",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into indirect speech: He said, \"I am busy.\"",
+    "options": [
+      "He said that he was busy.",
+      "He said that I was busy.",
+      "He said that he is being busy.",
+      "He told that he was busy."
+    ],
+    "concept": "With a past reporting verb, the present tense moves back to the past, and I becomes he or she.",
+    "why": "'Am' shifts back to 'was', and 'I' (the speaker) becomes 'he'. 'I was busy' keeps the wrong pronoun. 'Is being busy' is an incorrect verb form. 'Told' needs an object (told me, told us), so 'He told that' is wrong.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0047",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into indirect speech: She said to me, \"Where do you live?\"",
+    "options": [
+      "She asked me where I lived.",
+      "She asked me where did I live.",
+      "She asked me where do I live.",
+      "She told me where I lived."
+    ],
+    "concept": "A reported question uses asked, keeps the question word and switches to statement word order.",
+    "why": "Reported questions drop the question form: 'where I lived', not 'where did I live'. 'Do' disappears and the tense shifts back to 'lived'. 'Told me where I lived' changes the meaning from a question to a statement.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0048",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Change into indirect speech, reported a week later: He said, \"I will come tomorrow.\"",
+    "options": [
+      "He said that he would come the next day.",
+      "He said that he will come the next day.",
+      "He said that he would come the previous day.",
+      "He said that he would have come the next day."
+    ],
+    "concept": "When the report is made later, will becomes would and tomorrow becomes the next day (or the following day).",
+    "why": "With the reporting verb in the past, 'will' becomes 'would' and 'tomorrow' becomes 'the next day'. 'Will come' is not backshifted, 'the previous day' is the change for 'yesterday', and 'would have come' adds a perfect form that changes the meaning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0049",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Change into indirect speech: She said to us, \"Let's go for a walk.\"",
+    "options": [
+      "She suggested that we should go for a walk.",
+      "She said to us that let us go for a walk.",
+      "She ordered us to go for a walk.",
+      "She suggested that we should have gone for a walk."
+    ],
+    "concept": "Let's (a suggestion) is reported with suggested or proposed + that ... should.",
+    "why": "'Let's' makes a suggestion, so it becomes 'She suggested that we should go for a walk.' Keeping 'let us' inside the reported clause is wrong. 'Ordered' changes a friendly suggestion into a command, and 'should have gone' wrongly moves the suggestion into the past.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0050",
+    "subtopic": "Para jumbles",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: She began by selling them to neighbours from her kitchen.\nQ: Meena had always loved baking millet biscuits.\nR: Within two years, her biscuits were being stocked by supermarkets across the state.\nS: Soon, local shops started placing regular orders.",
+    "options": [
+      "QPSR",
+      "QSPR",
+      "PQSR",
+      "QPRS"
+    ],
+    "concept": "The opener introduces the person or subject by name; pronouns and time words then fix the order.",
+    "why": "Q names Meena and the biscuits, so it opens. P ('She began by selling them') needs Q before it. S ('Soon, local shops') is the next step after neighbours, and R ('Within two years... supermarkets') is the final stage. Any order starting with P leaves 'She' and 'them' with nothing to refer to.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0051",
+    "subtopic": "Para jumbles",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: However, most of this fresh water is locked in ice caps or lies deep underground, so only a tiny share is easy for people to use.\nQ: Nearly three-quarters of the Earth's surface is covered by water.\nR: The remaining 3 per cent is fresh water.\nS: Of this vast amount, about 97 per cent is salt water in the oceans.",
+    "options": [
+      "QSRP",
+      "QRSP",
+      "SQRP",
+      "QSPR"
+    ],
+    "concept": "Words such as 'this vast amount', 'the remaining' and 'this fresh water' each point back to a specific earlier sentence.",
+    "why": "Q opens with the general fact. S ('Of this vast amount') refers to the water in Q. R ('The remaining 3 per cent') needs the 97 per cent of S before it. P ('this fresh water', 'However') must follow R. QRSP puts 'the remaining' before anything has been divided, and QSPR mentions 'this fresh water' before fresh water is introduced.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0052",
+    "subtopic": "Para jumbles",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: Each of these tests checks a single function in isolation.\nQ: As the codebase grows, teams usually add integration tests as well.\nR: Most software teams begin with unit tests.\nS: These verify that the separately tested pieces work correctly together.",
+    "options": [
+      "RPQS",
+      "RQSP",
+      "PRQS",
+      "RPSQ"
+    ],
+    "concept": "Each 'these' must refer to the nearest suitable noun that comes before it.",
+    "why": "R opens by naming unit tests. P ('these tests' that check one function in isolation) describes unit tests, so it follows R. Q introduces integration tests, and S ('These verify... work together') describes integration tests, so S follows Q. In RQSP, P would describe integration tests as checking a single function in isolation, which is wrong.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0053",
+    "subtopic": "Reading comprehension",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nThe library at Ravi's college opens at 8 a.m. and closes at 9 p.m. on weekdays. On Saturdays it closes at 2 p.m., and it stays shut on Sundays and public holidays. Students may borrow up to four books at a time for fourteen days. A book can be renewed once, online or at the desk, provided no other student has reserved it. Late returns are charged two rupees per book per day.\n\nAccording to the passage, when can a book NOT be renewed?",
+    "options": [
+      "When another student has reserved it",
+      "When it is renewed online rather than at the desk",
+      "When the student already holds four books",
+      "When the library closes early on a Saturday"
+    ],
+    "concept": "A detail question: the answer is stated in the passage and must be matched carefully.",
+    "why": "The passage says a book can be renewed 'provided no other student has reserved it', so a reservation blocks renewal. It explicitly allows renewal online or at the desk. The four-book limit applies to borrowing, not renewal, and Saturday timings are unrelated to renewal.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0054",
+    "subtopic": "Reading comprehension",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nThree years ago, a mid-sized city made its buses free for students. Critics warned that the scheme would drain the transport budget and that buses would become dangerously crowded. Neither fear came true in the way they expected. Ridership rose by about a fifth, but the city added buses on its busiest routes, and part of the cost was offset by lower spending on road repairs, since fewer parents drove their children to college. Officials now say the scheme pays for much of itself, though they admit that rural routes still need attention.\n\nWhich statement is best supported by the passage?",
+    "options": [
+      "The scheme cost less overall than its critics had feared.",
+      "The scheme has solved all of the city's transport problems.",
+      "Severe overcrowding developed on the busiest routes.",
+      "Spending on road repairs rose because of the scheme."
+    ],
+    "concept": "Choose the option the passage supports; reject options that are too extreme or contradicted by the text.",
+    "why": "The passage says the budget fears did not come true and that savings on road repairs offset part of the cost, so the scheme cost less than feared. 'Solved all problems' is too extreme, as rural routes still need attention. Extra buses were added on busy routes, and road repair spending fell, not rose.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0055",
+    "subtopic": "Reading comprehension",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Read the passage and answer the question.\n\nBefore approving the new hostel, the review committee went through the engineers' report line by line. They found the reasoning sound: every load estimate was backed by tests, and the design left a generous safety margin. What troubled them was not the building but the budget. The estimate assumed that steel prices would stay flat for two years, an assumption no one in the room was willing to defend. The committee therefore approved the design but asked for a revised cost plan.\n\nAs used in the passage, the word \"sound\" most nearly means",
+    "options": [
+      "logically valid",
+      "loud and clear",
+      "physically sturdy",
+      "peaceful and deep"
+    ],
+    "concept": "A vocabulary-in-context question asks for the meaning the word has in that sentence, not its most common meaning.",
+    "why": "'Sound' describes the reasoning, which was backed by tests, so it means valid or well-founded. 'Physically sturdy' is the sense in 'a sound building', a tempting trap because the passage is about a hostel, but here the word qualifies reasoning. 'Loud and clear' and 'peaceful and deep' (as in sound sleep) are other senses of the word.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0056",
+    "subtopic": "Reading comprehension",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Read the passage and answer the question.\n\nEvery few months a new productivity app promises to give us back our time. It sorts our tasks by colour, reminds us of deadlines we already know about and celebrates each finished chore with a burst of digital confetti. Somewhere along the way, managing the list has become a task in itself. The irony is hard to miss: the more tools we adopt to save time, the more time we spend tending the tools. Perhaps the most useful feature an app could offer is a reminder to close it.\n\nThe author's tone towards productivity apps is best described as",
+    "options": [
+      "gently ironic",
+      "strongly approving",
+      "neutral and technical",
+      "bitterly hostile"
+    ],
+    "concept": "Tone is judged from word choice: here, mild mockery such as 'digital confetti' and 'a reminder to close it'.",
+    "why": "The author points out the irony of time-saving tools that consume time and ends with a light joke, so the tone is gently ironic. The author is clearly not approving, and the playful language is not neutral or technical. 'Bitterly hostile' is too strong: there is no anger, only amused criticism.",
+    "companies": [
+      "service"
+    ]
+  }
+]

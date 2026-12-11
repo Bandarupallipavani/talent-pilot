@@ -1,0 +1,348 @@
+{
+  "topic": "OOP",
+  "title": "Object-Oriented Programming",
+  "summary": "Classes and objects, the four pillars, constructors, inheritance, polymorphism, abstract classes and interfaces, C++ virtual functions, object relationships, SOLID and the common design patterns. OOP is asked in almost every placement test and technical interview because it shows whether you can model a problem and reason about Java, C++ or Python code.",
+  "sections": [
+    {
+      "subtopic": "Classes, Objects and OOP Pillars",
+      "summary": "What a class and an object really are, and how the four pillars fit together.",
+      "body": "A **class** is a blueprint: it declares the data (fields) and behaviour (methods) that every object of that kind will have. An **object** is one concrete instance of that blueprint, created at runtime with its own copy of the instance fields. In Java, `new Car()` allocates the object on the heap and returns a **reference** to it; the variable `c` in `Car c = new Car();` holds that reference, not the object itself.\n\nDeclaring a class allocates no memory for instance fields. Memory is used only when objects are created. Two references can point to the same object, so a change made through one is visible through the other:\n\n```java\nCar a = new Car();\nCar b = a;          // no new object, just a second reference\nb.speed = 80;\nSystem.out.println(a.speed); // 80\n```\n\n### State, behaviour and identity\n\nEvery object has **state** (current field values), **behaviour** (methods) and **identity** (it is a distinct object even if its state equals another's). In Java `==` compares identity for references, while `equals()` is meant to compare state.\n\n### The four pillars\n\n1. **Encapsulation**: bundle data with the methods that operate on it and hide the data behind a controlled interface (private fields, public methods).\n2. **Abstraction**: expose *what* an object does and hide *how* it does it, usually through abstract classes and interfaces.\n3. **Inheritance**: a class reuses and extends another class (an \"is-a\" relationship).\n4. **Polymorphism**: one interface, many forms; the same call does different things depending on the actual object (overriding) or on the argument types (overloading).\n\nEncapsulation and abstraction are often confused. Encapsulation is about *hiding data and protecting invariants*; abstraction is about *hiding complexity behind a simple contract*. A private field with a validating setter is encapsulation; a `PaymentGateway` interface whose callers never see the bank-specific code is abstraction.\n\n### OOP versus procedural code\n\nProcedural code organises a program as functions acting on shared data. OOP groups data and the functions that own it, which improves modularity, reuse and maintainability. Java is not \"pure\" object-oriented because it has primitive types (`int`, `double`) and static members; Smalltalk is the classic pure OO language. Python treats everything, including integers and functions, as objects.",
+      "key_points": [
+        "A class is a blueprint; an object is an instance with its own state.",
+        "Declaring a class does not allocate memory for instance fields; creating objects does.",
+        "A Java variable of class type holds a reference; assigning it copies the reference, not the object.",
+        "The four pillars are encapsulation, abstraction, inheritance and polymorphism.",
+        "Encapsulation hides data; abstraction hides implementation complexity.",
+        "Java is not purely object-oriented because of primitives and static members."
+      ],
+      "example": "```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n    def inc(self):\n        self.count += 1\n\na = Counter()\nb = a          # same object\nb.inc()\nprint(a.count, a is b)   # 1 True\n```",
+      "mistakes": [
+        "Saying a class occupies memory for its fields before any object is created.",
+        "Thinking `Car b = a;` creates a copy of the object.",
+        "Using encapsulation and abstraction as synonyms.",
+        "Calling Java 100% object-oriented."
+      ],
+      "interview_tips": [
+        "Define each pillar in one line and give a real example (bank account for encapsulation, payment interface for abstraction).",
+        "When asked the difference between encapsulation and abstraction, contrast 'hiding data' with 'hiding complexity'."
+      ]
+    },
+    {
+      "subtopic": "Encapsulation and Access Modifiers",
+      "summary": "How access modifiers enforce encapsulation in Java, C++ and Python.",
+      "body": "Encapsulation means an object guards its own state. Fields are kept private and the outside world changes them only through methods that can validate input and keep the object consistent. A `BankAccount` with a public `balance` field can be set to a negative value by anyone; with a private field and a `withdraw()` method, the class can refuse an overdraft.\n\n```java\nclass BankAccount {\n    private double balance;\n    public void deposit(double amt) {\n        if (amt <= 0) throw new IllegalArgumentException();\n        balance += amt;\n    }\n    public double getBalance() { return balance; }\n}\n```\n\n### Java access levels (most to least restrictive)\n\n- `private`: visible only inside the same top-level class (nested classes share access).\n- default (no keyword, \"package-private\"): visible to classes in the same package.\n- `protected`: same package **plus** subclasses in other packages (through inheritance).\n- `public`: visible everywhere.\n\nA top-level class can only be `public` or package-private; `private` and `protected` are allowed only on members and nested classes. A file can contain at most one public top-level class and its name must match the file name. Interface methods are implicitly `public` (private interface methods have been allowed since Java 9).\n\nAccess in Java is **class-level, not object-level**: a method of `BankAccount` can read the private `balance` of another `BankAccount` object passed to it. That is why `equals()` can compare private fields directly.\n\n### C++ and Python\n\nC++ has `private`, `protected` and `public`. Members of a `class` are private by default; members of a `struct` are public by default, and that is the only difference between them. A `friend` function or class can access private members. Inheritance itself has an access level: `class D : private B` makes B's public members private in D.\n\nPython has no enforced access control. By convention a single underscore `_x` means \"internal\". A double underscore `__x` triggers **name mangling**: inside class `A` it becomes `_A__x`, which avoids accidental clashes in subclasses but does not truly hide anything. The `@property` decorator gives getter and setter behaviour while keeping attribute syntax.\n\n### Getters, setters and immutability\n\nGetters and setters are not encapsulation by themselves; a setter that accepts anything is no better than a public field. Good encapsulation exposes meaningful operations (`deposit`, `withdraw`) and avoids leaking mutable internals: returning a reference to an internal `List` lets callers modify it, so return a copy or an unmodifiable view.",
+      "key_points": [
+        "Java order: private < default (package) < protected < public.",
+        "protected = same package plus subclasses in other packages.",
+        "Top-level Java classes can only be public or package-private.",
+        "Access is checked per class, so an object can read another same-class object's private fields.",
+        "C++ class members default to private, struct members to public.",
+        "Python __x is name-mangled to _ClassName__x; it is convention, not enforcement."
+      ],
+      "example": "```python\nclass Account:\n    def __init__(self):\n        self.__balance = 100\n\na = Account()\nprint(a._Account__balance)   # 100: mangled name still reachable\nprint(hasattr(a, \"__balance\"))  # False\n```",
+      "mistakes": [
+        "Thinking default access is the same as public or protected.",
+        "Believing private fields are hidden from other objects of the same class.",
+        "Returning a mutable internal collection from a getter.",
+        "Assuming Python double underscore makes an attribute truly private."
+      ],
+      "interview_tips": [
+        "Explain encapsulation with an invariant the class protects, such as a balance that must never go negative.",
+        "Be ready to draw the Java access table: class, package, subclass, world."
+      ]
+    },
+    {
+      "subtopic": "Constructors and Destructors",
+      "summary": "Default, parameterized, copy constructors, chaining, and the order of construction and destruction.",
+      "body": "A **constructor** initialises a new object. It has the same name as the class (`__init__` in Python), has no return type, and runs automatically when the object is created. Constructors are not inherited and in Java cannot be `static`, `final` or `abstract`, though they can be `private` (used by Singleton and factory methods).\n\n### Kinds of constructors\n\n- **Default constructor**: if a class declares no constructor at all, the compiler supplies a no-argument one. As soon as you declare *any* constructor, the default one is no longer generated, so `new A()` fails if only `A(int)` exists.\n- **Parameterized constructor**: takes arguments to set the initial state.\n- **Copy constructor**: builds a new object from an existing one of the same class. C++ generates one automatically (memberwise, i.e. a shallow copy); Java has no built-in copy constructor, you write `A(A other)` yourself.\n- **Constructor overloading**: several constructors with different parameter lists.\n\n### Constructor chaining\n\nIn Java, `this(...)` calls another constructor of the same class and `super(...)` calls a parent constructor. Either must be the first statement (in Java 21 and earlier; Java 25 allows some statements before it that do not touch `this`), so a constructor can contain only one of them. If you write neither, the compiler inserts `super()` — which fails to compile if the parent has no no-arg constructor.\n\n### Order of execution\n\nConstruction runs **top-down**: the base part is built before the derived part. In Java, for `new C()` where C extends B extends A:\n\n1. Static initialisers run once, when each class is first loaded, parent first.\n2. For each object: A's field initialisers and instance blocks, then A's constructor body; then B's; then C's.\n\nInstance initialiser blocks run before the constructor body of their own class, after the `super(...)` call returns.\n\nDestruction runs **bottom-up**, the exact reverse. In C++, destructors run from derived to base, and local objects are destroyed in reverse order of creation when they go out of scope. Java has no destructors; the garbage collector reclaims memory, `finalize()` is deprecated, and resources are closed with try-with-resources (`AutoCloseable`). Python's `__del__` runs when the reference count drops to zero in CPython, but its timing is not guaranteed in general.\n\n### Calling overridable methods from a constructor\n\nIn Java, if a parent constructor calls a method that the child overrides, the **child's** version runs, before the child's fields are initialised, so it sees `0`, `false` or `null`. In C++ the same call inside a constructor uses the **base** version, because the object is not yet a derived object.",
+      "key_points": [
+        "A constructor has no return type and is not inherited.",
+        "The compiler adds a default constructor only if you declare none.",
+        "this(...) or super(...) must be the first statement, so you cannot use both.",
+        "If no explicit call is written, Java inserts super(); it fails if the parent lacks a no-arg constructor.",
+        "Constructors run base to derived; destructors run derived to base.",
+        "C++ local objects are destroyed in reverse order of construction.",
+        "C++'s implicit copy constructor does a shallow, memberwise copy."
+      ],
+      "example": "```java\nclass A { A() { System.out.print(\"A \"); } }\nclass B extends A {\n    { System.out.print(\"init-B \"); }\n    B() { System.out.print(\"B \"); }\n}\npublic class Main {\n    public static void main(String[] args) { new B(); } // A init-B B\n}\n```",
+      "mistakes": [
+        "Expecting the default constructor to exist after writing a parameterized one.",
+        "Writing a void return type, which turns the 'constructor' into an ordinary method.",
+        "Forgetting that a parent with only parameterized constructors forces subclasses to call super(args).",
+        "Assuming Java finalize() behaves like a C++ destructor."
+      ],
+      "interview_tips": [
+        "When tracing construction, write the chain on paper: static blocks once, then per object parent fields, parent constructor, child fields, child constructor.",
+        "Mention the rule of three in C++: if a class needs a custom destructor, it usually needs a custom copy constructor and copy assignment too."
+      ]
+    },
+    {
+      "subtopic": "this, super and Static Members",
+      "summary": "What this and super refer to, and how static members belong to the class.",
+      "body": "### this\n\n`this` is a reference to the current object. It is used to tell a field from a parameter with the same name (`this.name = name`), to pass the current object to another method, to return it for method chaining (`return this;` in builders), and as `this(...)` to call another constructor. `this` does not exist in a static context. In Python the equivalent is the explicit first parameter, conventionally `self`. In C++ `this` is a pointer, so members are reached with `this->x`.\n\n### super\n\n`super` refers to the parent-class part of the current object. `super.method()` calls the parent's version of an overridden method, `super.field` reads a hidden parent field, and `super(...)` calls a parent constructor. Java has no `super.super`; you can only go one level up. Python's `super()` follows the method resolution order (MRO), which matters in multiple inheritance. C++ has no `super` keyword; you name the base explicitly, as in `Base::show()`.\n\n### static members\n\nA **static** field belongs to the class, not to any object: there is one copy shared by all instances, created when the class is loaded. Static methods are called on the class (`Math.max`) and have no `this`, so they cannot access instance fields or call instance methods directly.\n\n```java\nclass Counter {\n    static int created = 0;   // shared\n    int id;                   // per object\n    Counter() { id = ++created; }\n}\n```\n\nAfter creating three counters, `Counter.created` is 3 and the ids are 1, 2, 3.\n\nRules tests love:\n\n- A static method cannot be overridden; a subclass static method with the same signature **hides** it. Which one runs depends on the reference's compile-time type.\n- You can call a static method through an instance reference (with a warning); it still uses the declared type, even if the reference is `null`.\n- Static blocks run once, when the class is initialised, in textual order with static field initialisers.\n- Top-level classes cannot be static; nested classes can. A static nested class does not need an outer instance; an inner (non-static) class does.\n- Local variables cannot be declared static in Java.\n\nIn Python, a class attribute is shared, but assigning `obj.attr = value` creates an instance attribute that shadows it for that object only. `@staticmethod` receives no implicit argument and `@classmethod` receives the class (`cls`), which makes classmethods useful as alternative constructors.",
+      "key_points": [
+        "this refers to the current object; it is unavailable in static methods.",
+        "super calls parent methods or constructors; there is no super.super in Java.",
+        "One copy of a static field is shared by all instances.",
+        "Static methods are hidden, not overridden; the reference type decides.",
+        "Static blocks run once when the class is initialised.",
+        "Python classmethods receive cls; staticmethods receive nothing implicit."
+      ],
+      "example": "```java\nclass P { static String who() { return \"P\"; } }\nclass C extends P { static String who() { return \"C\"; } }\npublic class Main {\n    public static void main(String[] args) {\n        P ref = new C();\n        System.out.println(ref.who()); // P : static methods are hidden\n    }\n}\n```",
+      "mistakes": [
+        "Accessing an instance field from a static method without an object.",
+        "Expecting a static method call through a subclass object to be polymorphic.",
+        "Thinking obj.attr = v in Python changes the class attribute for everyone.",
+        "Assuming a static nested class can access instance fields of the outer class."
+      ],
+      "interview_tips": [
+        "Say 'static members belong to the class, instance members belong to objects' and give a counter example.",
+        "If asked why main is static, answer: the JVM must call it before any object exists."
+      ]
+    },
+    {
+      "subtopic": "Inheritance and Diamond Problem",
+      "summary": "Kinds of inheritance, what is and isn't inherited, and how languages solve the diamond problem.",
+      "body": "**Inheritance** lets a subclass acquire the fields and methods of a superclass and add or change behaviour. It models an **is-a** relationship: a `Dog` is an `Animal`. In Java, a subclass inherits public and protected members (and package-private ones within the same package). Private members exist inside the object but are not accessible from the subclass. Constructors are never inherited.\n\n### Types of inheritance\n\n1. **Single**: B extends A.\n2. **Multilevel**: C extends B, B extends A.\n3. **Hierarchical**: B and C both extend A.\n4. **Multiple**: C extends both A and B.\n5. **Hybrid**: a combination, typically producing a diamond.\n\nJava classes support single, multilevel and hierarchical inheritance only. A class can `extend` one class but `implement` many interfaces, so multiple inheritance of *type* is allowed while multiple inheritance of *state* is not. C++ and Python support multiple inheritance of classes. Every Java class implicitly extends `java.lang.Object`.\n\n### The diamond problem\n\nB and C both inherit from A, and D inherits from both B and C. If B and C both override a method of A, which one does D get? And does D contain one copy of A's data or two?\n\n- **C++** gives D two separate A subobjects by default, so accessing an A member through D is ambiguous. Declaring `class B : virtual public A` and `class C : virtual public A` makes them share a single A subobject (**virtual inheritance**). With virtual inheritance, the most-derived class (D) is responsible for constructing A, and A's constructor runs once, before B and C.\n- **Java** avoids it for classes. With interfaces, if two interfaces give conflicting `default` methods with the same signature, the implementing class **must** override it, and can pick one with `B.super.hello()`. A method inherited from a class always beats an interface default (\"class wins\"), and a more specific interface beats a less specific one.\n- **Python** resolves methods with the **C3 linearisation** (MRO). For `class D(B, C)` the order is D, B, C, A, object. `D.__mro__` shows it, and `super()` follows it, so each class in a cooperative hierarchy runs once.\n\n### When not to inherit\n\nInheritance couples the child tightly to the parent's implementation (the \"fragile base class\" problem). Use it only for a true is-a relationship where the child can stand in for the parent everywhere (Liskov). For code reuse alone, prefer composition: hold a reference to a helper object and delegate to it.",
+      "key_points": [
+        "Java classes: single, multilevel and hierarchical inheritance; multiple only through interfaces.",
+        "Private members and constructors are not inherited (accessible) in Java.",
+        "Every Java class implicitly extends Object.",
+        "C++ virtual inheritance gives the diamond one shared base subobject.",
+        "Java default-method conflicts must be resolved by overriding; X.super.m() picks one.",
+        "Python resolves the diamond with C3 MRO: class D(B, C) gives D, B, C, A, object."
+      ],
+      "example": "```python\nclass A:\n    def hi(self): return \"A\"\nclass B(A):\n    def hi(self): return \"B\"\nclass C(A):\n    def hi(self): return \"C\"\nclass D(B, C):\n    pass\n\nprint(D().hi())                          # B\nprint([k.__name__ for k in D.__mro__])   # ['D', 'B', 'C', 'A', 'object']\n```",
+      "mistakes": [
+        "Saying Java supports multiple inheritance of classes.",
+        "Saying private members are not present in the subclass object at all; they exist but are not accessible.",
+        "Using inheritance purely for code reuse when there is no is-a relationship.",
+        "Assuming Python searches depth-first (D, B, A, C) in a diamond."
+      ],
+      "interview_tips": [
+        "Explain the diamond problem with a diagram, then give the fix in each language: virtual inheritance, interface default rules, MRO.",
+        "When asked why Java lacks multiple class inheritance, mention ambiguity and the complexity of sharing state."
+      ]
+    },
+    {
+      "subtopic": "Overloading and Overriding",
+      "summary": "Rules for overloading and overriding, and how Java picks an overload at compile time.",
+      "body": "### Overloading (compile-time polymorphism)\n\n**Overloading** means several methods in the same class (or inherited into it) share a name but differ in their **parameter list**: number, types or order of parameters. The compiler chooses which one to call from the argument types known at compile time, so it is also called static binding or early binding. The return type alone cannot distinguish overloads: `int f()` and `void f()` in one class is a compile error. Access modifiers and thrown exceptions don't matter for overloading either.\n\nWhen no exact match exists, Java picks an overload in phases:\n\n1. Exact match or primitive **widening** (`int` to `long`, `float` to `double`) and reference widening (subclass to superclass).\n2. **Boxing / unboxing** (`int` to `Integer`).\n3. **Varargs**.\n\nSo for `f(long)` and `f(Integer)`, the call `f(5)` picks `f(long)`: widening beats boxing. Within a phase the **most specific** method wins: given `f(Object)` and `f(String)`, `f(null)` calls `f(String)`. Given `f(String)` and `f(StringBuilder)`, `f(null)` is ambiguous and does not compile.\n\n### Overriding (runtime polymorphism)\n\n**Overriding** means a subclass provides a new implementation of an inherited instance method with the **same signature**. Rules in Java:\n\n- Same name and parameter types; the return type must be the same or a subtype (**covariant return**).\n- The access cannot be more restrictive (a public method cannot become protected).\n- It cannot throw new or broader **checked** exceptions; unchecked ones are free.\n- `final` methods cannot be overridden; `static` methods are hidden, not overridden; `private` methods are not inherited, so a same-named method in the child is a new method.\n- Use `@Override`: the compiler then reports an error if you did not actually override anything, for example `equals(Point p)` instead of `equals(Object o)`.\n\n```java\nclass Shape { Shape copy() { return new Shape(); } }\nclass Circle extends Shape {\n    @Override Circle copy() { return new Circle(); } // covariant return: legal\n}\n```\n\n### Side by side\n\n- Overloading: same class, different parameters, resolved at compile time, return type may differ freely.\n- Overriding: parent and child, same signature, resolved at runtime by the object's actual class.\n\nC++ overloading works similarly, but a function with the same name in a derived class **hides** all base overloads of that name unless you add `using Base::f;`. Python has no overloading: a second `def f` simply replaces the first; default arguments, `*args` or `functools.singledispatch` are used instead.",
+      "key_points": [
+        "Overloading: same name, different parameter list, chosen at compile time.",
+        "Return type alone cannot overload a method.",
+        "Overload resolution order: widening, then boxing, then varargs.",
+        "Overriding: same signature in a subclass, chosen at runtime.",
+        "An override may return a subtype, may not reduce access, may not add broader checked exceptions.",
+        "static, private and final methods are not overridden.",
+        "Python keeps only the last definition of a method name."
+      ],
+      "example": "```java\npublic class Main {\n    static void f(long x)    { System.out.println(\"long\"); }\n    static void f(Integer x) { System.out.println(\"Integer\"); }\n    static void f(int... x)  { System.out.println(\"varargs\"); }\n    public static void main(String[] args) {\n        f(5);   // long : widening wins over boxing and varargs\n    }\n}\n```",
+      "mistakes": [
+        "Believing a different return type is enough to overload.",
+        "Thinking boxing beats widening during overload resolution.",
+        "Writing equals(MyType o) and believing it overrides Object.equals.",
+        "Reducing visibility of an overriding method."
+      ],
+      "interview_tips": [
+        "Frame the answer as compile-time vs runtime polymorphism and list two rules for each.",
+        "Always mention @Override as the safeguard against accidental overloading."
+      ]
+    },
+    {
+      "subtopic": "Runtime Polymorphism and Casting",
+      "summary": "Dynamic dispatch, upcasting and downcasting, and what is bound at compile time vs runtime.",
+      "body": "**Runtime polymorphism** lets one reference type stand for many object types. When you call an overridden instance method, the JVM looks at the **actual class of the object** (not the declared type of the variable) and runs that class's version. This is **dynamic method dispatch**, also called late binding.\n\n```java\nAnimal a = new Dog();   // upcast: Dog is-an Animal\na.sound();              // Dog's sound(): decided at runtime\n```\n\n### What the compiler checks and what the JVM decides\n\nThe compiler uses the **declared (static) type** to decide whether a call is legal. `a.fetch()` fails to compile if `fetch()` exists only in `Dog`, even though the object is a Dog. At runtime, the JVM uses the **actual type** to pick which override runs.\n\nOnly overridden instance methods are dispatched dynamically. These are bound at compile time using the declared type:\n\n- **fields**: `a.name` reads Animal's field even if Dog declares its own `name` (field hiding);\n- **static methods** (hiding);\n- **private and final methods** (cannot be overridden);\n- **overload selection**: the compiler picks the overload from declared argument types, then dispatch chooses the override of that overload.\n\n### Upcasting and downcasting\n\n- **Upcasting** (child to parent) is implicit and always safe.\n- **Downcasting** (parent to child) needs an explicit cast. If the object is not actually of that type, Java throws `ClassCastException` at runtime. If the two types are unrelated classes, the cast does not even compile.\n\nGuard downcasts with `instanceof`. Since Java 16 pattern matching declares the variable in the test:\n\n```java\nif (a instanceof Dog d) {\n    d.fetch();\n}\n```\n\n`x instanceof T` is `false` when `x` is `null`, so it never throws.\n\n### Why it matters\n\nPolymorphism lets code depend on an abstraction: a `List<Shape>` can hold circles and squares, and `for (Shape s : shapes) total += s.area();` works for shape types written later, without changing the loop. This is the Open/Closed Principle in practice and replaces long `if-else` chains on a type code.\n\nIn C++, dispatch is dynamic only for `virtual` functions called through a pointer or reference; calling through an object by value uses the static type. Python is always dynamic: every attribute lookup happens at runtime, and **duck typing** means any object with the right method works, with no common base class required.",
+      "key_points": [
+        "The declared type decides what you may call; the actual object decides which override runs.",
+        "Fields, static, private and final methods are resolved at compile time.",
+        "Upcasting is implicit; downcasting needs a cast and may throw ClassCastException.",
+        "Casting between unrelated classes is a compile error.",
+        "null instanceof Anything is false.",
+        "Overload choice happens at compile time even when the call is later dispatched dynamically."
+      ],
+      "example": "```java\nclass A { String name = \"A\"; String get() { return name; } }\nclass B extends A { String name = \"B\"; String get() { return name; } }\npublic class Main {\n    public static void main(String[] args) {\n        A ref = new B();\n        System.out.println(ref.name + \" \" + ref.get()); // A B\n    }\n}\n```",
+      "mistakes": [
+        "Expecting fields to behave polymorphically like methods.",
+        "Calling a child-only method through a parent reference without casting.",
+        "Thinking an upcast changes the object's actual class.",
+        "Downcasting without an instanceof check."
+      ],
+      "interview_tips": [
+        "Use the phrase 'reference type decides what is visible, object type decides what runs'.",
+        "Show the Shape.area() loop as the standard example of why polymorphism helps."
+      ]
+    },
+    {
+      "subtopic": "Virtual Functions and vtables",
+      "summary": "How C++ virtual functions, pure virtual functions and vtables implement dynamic dispatch.",
+      "body": "In C++, member functions are bound statically by default. Marking a function `virtual` in the base class makes calls through a **base pointer or reference** dispatch to the most-derived override at runtime.\n\n```cpp\nstruct Base { virtual void show() { std::cout << \"Base\"; } };\nstruct Derived : Base { void show() override { std::cout << \"Derived\"; } };\nBase* p = new Derived;\np->show();   // Derived  (without virtual it would print Base)\n```\n\n### vtable and vptr\n\nThe usual implementation: each class with virtual functions has one **vtable**, a static table of function pointers, one per virtual function. Each object of such a class contains a hidden **vptr** pointing to its class's vtable, set by the constructor. A virtual call loads the vptr, indexes into the table and calls through the pointer. Costs: one extra pointer per object and an indirect call that the compiler usually cannot inline. The standard does not mandate vtables, but every major compiler uses them.\n\nBecause the constructor sets the vptr step by step, a virtual call **inside a constructor or destructor** dispatches to the class currently being constructed or destroyed, not to the derived override.\n\n### Pure virtual functions and abstract classes\n\n`virtual void draw() = 0;` declares a **pure virtual function**. A class with at least one is **abstract**: it cannot be instantiated, and a derived class stays abstract until it overrides every pure virtual function. A C++ \"interface\" is a class with only pure virtual functions and a virtual destructor.\n\n### Virtual destructors\n\nIf you `delete` a derived object through a base pointer and the base destructor is not virtual, the behaviour is **undefined**; typically only the base destructor runs and the derived part leaks. Rule: any class meant to be used polymorphically needs a `virtual` destructor. Constructors cannot be virtual.\n\n### Other traps\n\n- **Object slicing**: assigning or passing a `Derived` by value to a `Base` copies only the Base part; virtual calls on that copy use Base's version.\n- **Default arguments** are bound statically: `p->f()` uses the default value from the pointer's static type, even when the derived override runs.\n- `override` (C++11) makes the compiler check that you really override a base virtual function; `final` stops further overriding or derivation.\n- A derived function that differs only in parameter types does not override; it hides.\n\nJava instance methods are virtual by default (unless `static`, `private` or `final`), which is why Java needs no `virtual` keyword.",
+      "key_points": [
+        "virtual enables runtime dispatch through base pointers or references.",
+        "One vtable per class, one hidden vptr per object.",
+        "A pure virtual function (= 0) makes a class abstract.",
+        "Polymorphic base classes need a virtual destructor; constructors cannot be virtual.",
+        "Virtual calls inside constructors and destructors do not reach derived overrides.",
+        "Passing a derived object by value slices it to the base.",
+        "Default arguments come from the static type of the pointer."
+      ],
+      "example": "```cpp\n#include <iostream>\nstruct B { virtual ~B() { std::cout << \"~B \"; } };\nstruct D : B { ~D() override { std::cout << \"~D \"; } };\nint main() {\n    B* p = new D;\n    delete p;    // ~D ~B  (only ~B would run without the virtual destructor)\n}\n```",
+      "mistakes": [
+        "Forgetting virtual and wondering why the base version runs.",
+        "Deleting through a base pointer without a virtual destructor.",
+        "Thinking each object has its own copy of the vtable.",
+        "Expecting virtual behaviour on an object passed by value."
+      ],
+      "interview_tips": [
+        "Draw an object with its vptr pointing to a class vtable; interviewers like the picture.",
+        "Mention that Java methods are virtual by default when comparing with C++."
+      ]
+    },
+    {
+      "subtopic": "Abstract Classes and Interfaces",
+      "summary": "When to use an abstract class or an interface, and what modern Java interfaces can contain.",
+      "body": "**Abstraction** means showing only the essential operations and hiding the implementation. Java offers two tools.\n\n### Abstract classes\n\nAn abstract class is declared with `abstract`. It **cannot be instantiated**, but it can have constructors (run when a subclass is created), instance fields, concrete methods and abstract methods (no body). A subclass must implement every abstract method or be declared abstract itself. An abstract class may have zero abstract methods; that still prevents `new`. A method cannot be both `abstract` and `final`, `static` or `private`, because each of those prevents overriding.\n\n### Interfaces\n\nAn interface defines a contract. Its features by version:\n\n- Abstract methods: implicitly `public abstract`.\n- Fields: implicitly `public static final` constants.\n- Java 8: `default` methods (with a body, inherited by implementers) and `static` methods (called as `Iface.m()`, not inherited by implementers).\n- Java 9: `private` methods to share code between default methods.\n- No constructors and no instance state.\n\nA class can implement many interfaces but extend one class. An interface can `extend` multiple interfaces. Default methods were added so libraries could add methods to existing interfaces (like `forEach` on `Iterable`) without breaking every implementer.\n\nIf a class inherits the same default method from two interfaces, it must override it, and can call one with `A.super.m()`. A method from a superclass always takes precedence over an interface default.\n\n### Choosing\n\n- Use an **interface** to define a capability that unrelated classes can share (`Comparable`, `Runnable`, `PaymentMethod`) and when you need multiple inheritance of type.\n- Use an **abstract class** when closely related classes share state or code and you want to provide a partial implementation, such as a template method.\n\n```java\nabstract class Shape {\n    private final String name;\n    Shape(String name) { this.name = name; }\n    abstract double area();\n    String describe() { return name + \" area \" + area(); }\n}\n```\n\nA **functional interface** has exactly one abstract method (default and static methods don't count) and can be implemented by a lambda; `@FunctionalInterface` makes the compiler check this. A **marker interface** has no methods at all (`Serializable`, `Cloneable`) and only tags a class.\n\nC++ uses classes with pure virtual functions for both roles. Python uses `abc.ABC` with `@abstractmethod`: instantiating a class that still has abstract methods raises `TypeError`.",
+      "key_points": [
+        "Abstract classes cannot be instantiated but can have constructors, fields and concrete methods.",
+        "Interface fields are public static final; abstract methods are public abstract.",
+        "Java 8 added default and static interface methods; Java 9 added private ones.",
+        "A class extends one class but implements many interfaces.",
+        "Conflicting default methods must be overridden; the class's own hierarchy wins over interface defaults.",
+        "A functional interface has exactly one abstract method."
+      ],
+      "example": "```python\nfrom abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n\nclass Sq(Shape):\n    def __init__(self, s): self.s = s\n    def area(self): return self.s * self.s\n\nprint(Sq(3).area())   # 9\n# Shape() would raise TypeError: can't instantiate abstract class\n```",
+      "mistakes": [
+        "Saying abstract classes cannot have constructors.",
+        "Saying interfaces cannot contain any method bodies (outdated since Java 8).",
+        "Trying to call an interface static method through an implementing class or object.",
+        "Declaring a method abstract and final together."
+      ],
+      "interview_tips": [
+        "Answer 'abstract class vs interface' with state, constructors, multiple inheritance and the Java 8 changes.",
+        "Give a concrete pick: interface for a capability, abstract class for shared base code."
+      ]
+    },
+    {
+      "subtopic": "Object Methods, final and sealed",
+      "summary": "The equals/hashCode/toString contract, cloning, immutability, final and sealed.",
+      "body": "Every Java class inherits from `java.lang.Object`, which provides `equals`, `hashCode`, `toString`, `getClass`, `clone`, `wait`/`notify`/`notifyAll` and the deprecated `finalize`.\n\n### equals and hashCode\n\n`Object.equals` compares references, like `==`. Override it to compare state. The contract: reflexive, symmetric, transitive, consistent, and `x.equals(null)` is false. The key rule: **if two objects are equal, they must have the same hashCode**. Unequal objects may share a hash code (collisions are legal). If you override `equals` but not `hashCode`, a `HashSet` or `HashMap` will treat equal objects as different, because it looks in the bucket chosen by the hash code first.\n\n```java\n@Override public boolean equals(Object o) {\n    if (this == o) return true;\n    if (!(o instanceof Point p)) return false;\n    return x == p.x && y == p.y;\n}\n@Override public int hashCode() { return Objects.hash(x, y); }\n```\n\nThe parameter must be `Object`; `equals(Point p)` is an overload and collections will never call it. Also avoid mutating fields used in `hashCode` while the object is inside a hash-based collection.\n\n`toString` defaults to `ClassName@hexHashCode`. It is called automatically by string concatenation and `println`. Java **records** (Java 16) generate `equals`, `hashCode` and `toString` from their components.\n\n### clone\n\n`Object.clone()` is `protected` and throws `CloneNotSupportedException` unless the class implements the marker interface `Cloneable`. The default is a **shallow copy**: referenced objects are shared. A **deep copy** duplicates them too. Copy constructors or factory methods are generally preferred.\n\n### final\n\n- `final` variable: assigned once. A `final` reference cannot point elsewhere, but the object it points to can still change.\n- `final` method: cannot be overridden.\n- `final` class: cannot be extended (`String`, wrapper classes).\n\nAn **immutable class**: make it `final`, make fields `private final`, provide no setters, initialise everything in the constructor, and make defensive copies of mutable inputs and outputs. Immutable objects are thread-safe and safe as map keys.\n\n### sealed (Java 17)\n\nA `sealed` class or interface lists which classes may extend it: `sealed interface Shape permits Circle, Square {}`. Each permitted subclass must be declared `final`, `sealed` or `non-sealed`. This lets a `switch` over the type be exhaustive without a default branch. Kotlin and C# also have `sealed`; C++ uses `final` on classes and virtual functions.",
+      "key_points": [
+        "Equal objects must have equal hash codes; equal hash codes do not imply equality.",
+        "Override equals(Object), not equals(MyType).",
+        "Default toString is ClassName@hexHash; default equals is reference comparison.",
+        "Object.clone is protected, needs Cloneable, and copies shallowly.",
+        "A final reference cannot be reassigned, but the object can be mutated.",
+        "Sealed permitted subclasses must be final, sealed or non-sealed."
+      ],
+      "example": "```java\nimport java.util.*;\nclass P { int x; P(int x) { this.x = x; }\n  @Override public boolean equals(Object o) { return o instanceof P p && p.x == x; } }\npublic class Main {\n    public static void main(String[] args) {\n        Set<P> s = new HashSet<>();\n        s.add(new P(1)); s.add(new P(1));\n        System.out.println(s.size()); // almost always 2: hashCode not overridden\n    }\n}\n```",
+      "mistakes": [
+        "Overriding equals without hashCode, then seeing duplicates in a HashSet.",
+        "Believing final makes the referenced object immutable.",
+        "Expecting clone() to deep-copy nested objects.",
+        "Using == to compare strings or objects for equality."
+      ],
+      "interview_tips": [
+        "State the equals/hashCode contract in one sentence and explain what breaks in a HashMap.",
+        "List the steps to make a class immutable; this is a very common interview question."
+      ]
+    },
+    {
+      "subtopic": "Relationships, Coupling and UML",
+      "summary": "Association, aggregation, composition and dependency, coupling and cohesion, and reading UML class diagrams.",
+      "body": "Objects collaborate. The strength of the relationship matters in design questions.\n\n### Relationships, weakest to strongest\n\n- **Dependency** (\"uses\"): a class uses another temporarily, for example as a method parameter or local variable. UML: dashed arrow.\n- **Association** (\"knows\"): a long-lived link between independent objects, such as a `Teacher` and a `Student`. Either can exist without the other. UML: solid line, with optional arrowhead for direction and multiplicities like `1` and `0..*`.\n- **Aggregation** (\"has-a\", weak whole-part): the whole holds parts that can exist independently and can be shared. A `Department` has `Professor`s; closing the department does not destroy the professors. UML: line with a **hollow diamond** at the whole.\n- **Composition** (\"owns\", strong whole-part): the part's lifetime is bound to the whole and it belongs to one whole only. A `House` has `Room`s; destroy the house and the rooms go too. UML: **filled diamond** at the whole.\n\nIn code, composition usually means the whole creates its parts internally and never hands them out; aggregation means parts are passed in from outside.\n\n```java\nclass Car {                         // composition: engine created and owned\n    private final Engine engine = new Engine();\n}\nclass Team {                        // aggregation: players exist independently\n    private final List<Player> players;\n    Team(List<Player> players) { this.players = players; }\n}\n```\n\n**Inheritance** (generalisation) is drawn as a solid line with a **hollow triangle** pointing to the parent; **interface realisation** is a dashed line with a hollow triangle.\n\n### UML class box\n\nA class is a box in three compartments: name, attributes, operations. Visibility markers: `+` public, `-` private, `#` protected, `~` package. Abstract classes and methods are shown in *italics*, and static members are underlined. Example attribute: `- balance : double`; operation: `+ deposit(amt : double) : void`.\n\n### Coupling and cohesion\n\n**Coupling** is how much one module depends on another's internals. **Cohesion** is how closely the responsibilities within one module belong together. The goal is **low coupling and high cohesion**. A `ReportService` that formats, emails and stores reports has low cohesion; splitting it improves cohesion. A class that instantiates `MySqlDatabase` directly and reads its fields is tightly coupled; depending on a `Repository` interface loosens it.\n\n**Favour composition over inheritance**: composition gives looser coupling, can be changed at runtime and avoids deep, fragile hierarchies. The **Law of Demeter** (\"talk only to your immediate friends\") warns against chains like `order.getCustomer().getAddress().getCity()`.",
+      "key_points": [
+        "Dependency < association < aggregation < composition in strength.",
+        "Aggregation: parts can live independently (hollow diamond).",
+        "Composition: parts die with the whole (filled diamond).",
+        "Inheritance: hollow triangle on solid line; realisation: hollow triangle on dashed line.",
+        "UML visibility: + public, - private, # protected, ~ package.",
+        "Aim for low coupling and high cohesion."
+      ],
+      "example": "University and Department: composition (a department does not exist without its university).\nDepartment and Professor: aggregation (a professor can move to another department).\nProfessor and Course: association (they know each other but neither owns the other).\nCourse.enroll(Student s): dependency on Student through a parameter.",
+      "mistakes": [
+        "Swapping the hollow and filled diamonds.",
+        "Calling every has-a relationship composition.",
+        "Confusing cohesion (inside a module) with coupling (between modules).",
+        "Putting the diamond on the part's end instead of the whole's end."
+      ],
+      "interview_tips": [
+        "Use one domain (university, car) to explain all three relationships in sequence.",
+        "Say 'lifetime dependency' when distinguishing composition from aggregation."
+      ]
+    },
+    {
+      "subtopic": "SOLID and Dependency Injection",
+      "summary": "The five SOLID principles with code smells and fixes, and how dependency injection applies DIP.",
+      "body": "SOLID is a set of five design principles that keep object-oriented code easy to change.\n\n### S: Single Responsibility Principle\n\nA class should have **one reason to change**, meaning it serves one actor or concern. An `Invoice` class that calculates totals, prints PDFs and saves to the database changes for three different reasons. Split it into `Invoice`, `InvoicePrinter` and `InvoiceRepository`.\n\n### O: Open/Closed Principle\n\nSoftware entities should be **open for extension, closed for modification**. Adding a new payment type should mean adding a class, not editing a `switch` in existing tested code. Polymorphism and the Strategy pattern are the usual tools.\n\n### L: Liskov Substitution Principle\n\nObjects of a subtype must be usable anywhere the base type is expected **without breaking correctness**. Signs of violation: an override that throws `UnsupportedOperationException`, strengthens preconditions, weakens postconditions, or callers that check `instanceof` before calling. Classic examples: `Square extends Rectangle` where setting the width changes the height, and `Penguin extends Bird` with a `fly()` method.\n\n### I: Interface Segregation Principle\n\nClients should not be forced to depend on methods they do not use. Instead of one fat `Worker` interface with `work()` and `eat()`, which robots must implement awkwardly, split it into `Workable` and `Eatable`.\n\n### D: Dependency Inversion Principle\n\nHigh-level modules should not depend on low-level modules; **both should depend on abstractions**, and abstractions should not depend on details. `OrderService` should depend on a `PaymentGateway` interface, not on `RazorpayClient` directly.\n\n### Dependency Injection\n\n**Dependency injection (DI)** is a technique for applying DIP: an object receives its dependencies from outside instead of creating them with `new`.\n\n- **Constructor injection** (preferred): dependencies are required, can be `final`, and the object is never half-built.\n- **Setter injection**: for optional or changeable dependencies.\n- **Field injection** (e.g. `@Autowired` on a field): concise but hides dependencies and makes testing harder.\n\n```java\nclass OrderService {\n    private final PaymentGateway gateway;\n    OrderService(PaymentGateway gateway) { this.gateway = gateway; }\n}\n// production: new OrderService(new RazorpayGateway())\n// test:       new OrderService(new FakeGateway())\n```\n\nA DI container (Spring, Guice, Dagger) builds the object graph for you; this is **Inversion of Control**: the framework, not your code, controls object creation and wiring. DIP is the principle, DI the technique, IoC the broader idea.",
+      "key_points": [
+        "SRP: one reason to change.",
+        "OCP: extend with new code instead of modifying existing code.",
+        "LSP: subtypes must be substitutable without surprising callers.",
+        "ISP: many small client-specific interfaces beat one fat interface.",
+        "DIP: depend on abstractions, not concrete classes.",
+        "Constructor injection is preferred: required, immutable, testable dependencies."
+      ],
+      "example": "```java\n// OCP violation: every new shape edits this method\ndouble area(Object s) {\n    if (s instanceof Circle c) return Math.PI * c.r * c.r;\n    if (s instanceof Square q) return q.side * q.side;\n    throw new IllegalArgumentException();\n}\n// Fix: interface Shape { double area(); } and each shape implements it.\n```",
+      "mistakes": [
+        "Explaining SRP as 'a class should have only one method'.",
+        "Treating DIP and dependency injection as the same thing.",
+        "Thinking LSP is satisfied just because the subclass compiles.",
+        "Claiming OCP means code is never edited at all."
+      ],
+      "interview_tips": [
+        "For each letter, give one code smell and one fix; interviewers value examples over definitions.",
+        "Distinguish DIP (principle), DI (technique) and IoC (who controls creation)."
+      ]
+    },
+    {
+      "subtopic": "Creational Patterns",
+      "summary": "Singleton, Factory Method, Abstract Factory, Builder and Prototype, including thread-safe Singletons.",
+      "body": "Creational patterns control **how objects are created** so client code does not depend on concrete classes or messy construction logic.\n\n### Singleton\n\nEnsures a class has **one instance** with a global access point: private constructor, private static instance, public static accessor. Lazy initialisation with a plain null check is **not thread-safe**: two threads can both see `null` and create two instances.\n\nThread-safe options in Java:\n\n1. **Eager initialisation**: `private static final S INSTANCE = new S();` Class loading is thread-safe, but the object is created even if never used.\n2. **synchronized accessor**: correct but every call pays for the lock.\n3. **Double-checked locking**: check, lock, check again; the field **must be `volatile`**, otherwise another thread may see a partially constructed object.\n4. **Bill Pugh / holder idiom**: a static nested `Holder` class holds the instance; it is loaded only on first `getInstance()` call. Lazy, thread-safe, no locking.\n5. **Enum singleton**: `enum S { INSTANCE; }` is thread-safe and resists reflection and serialization attacks.\n\nA plain singleton can be broken by reflection (calling the private constructor), by serialization (add `readResolve`) and by cloning. Singletons are also criticised as hidden global state that makes testing hard; DI containers usually manage single instances instead.\n\n### Factory Method\n\nDefines a method for creating an object and lets **subclasses decide which class to instantiate**. A simpler, very common variant is a static factory such as `ShapeFactory.create(\"circle\")`, which hides `new` behind one place. JDK examples: `Calendar.getInstance()`, `List.of()`.\n\n### Abstract Factory\n\nProvides an interface for creating **families of related objects** without naming concrete classes. A `GUIFactory` with `createButton()` and `createCheckbox()` has `WindowsFactory` and `MacFactory` implementations, guaranteeing the widgets match. Factory Method creates one product; Abstract Factory creates a related set.\n\n### Builder\n\nConstructs a complex object **step by step**, ideal when a class has many optional parameters and the alternative is a **telescoping constructor** list. The builder's setters return `this` for chaining, and `build()` validates and returns an often immutable object. `StringBuilder` and Lombok's `@Builder` are familiar examples.\n\n```java\nPizza p = new Pizza.Builder(\"large\").cheese(true).olives(true).build();\n```\n\n### Prototype\n\nCreates new objects by **copying an existing instance** (cloning) instead of building from scratch, useful when construction is expensive or when you need copies of preconfigured objects. Watch shallow versus deep copies.",
+      "key_points": [
+        "Singleton: private constructor, static instance, static accessor.",
+        "Lazy singleton with a plain null check is not thread-safe.",
+        "Double-checked locking needs a volatile instance field.",
+        "Holder idiom and enum singletons are lazy (holder) or simple (enum) and thread-safe.",
+        "Factory Method: subclasses decide which product to create.",
+        "Abstract Factory: families of related products.",
+        "Builder solves telescoping constructors; Prototype creates by cloning."
+      ],
+      "example": "```java\nclass Config {\n    private Config() {}\n    private static class Holder {\n        static final Config INSTANCE = new Config();\n    }\n    static Config getInstance() { return Holder.INSTANCE; }\n}\n```",
+      "mistakes": [
+        "Forgetting volatile in double-checked locking.",
+        "Confusing Factory Method with Abstract Factory.",
+        "Using Builder for a class with two required fields and nothing optional.",
+        "Assuming a private constructor alone makes a Singleton unbreakable."
+      ],
+      "interview_tips": [
+        "Write double-checked locking from memory and explain why volatile is needed.",
+        "When asked 'where have you used Builder', mention StringBuilder, HTTP client builders or Lombok @Builder."
+      ]
+    },
+    {
+      "subtopic": "Structural and Behavioral Patterns",
+      "summary": "Adapter, Decorator, Facade, Proxy, Observer, Strategy, Command, Template Method and Iterator.",
+      "body": "### Structural patterns: how objects are composed\n\n- **Adapter**: converts one interface into another that the client expects, so incompatible classes can work together. A `PaymentAdapter` wraps a third-party SDK with a different method signature. JDK: `Arrays.asList`, `InputStreamReader` (bytes to characters).\n- **Decorator**: wraps an object to **add behaviour dynamically** while keeping the same interface, and decorators can be stacked. Java I/O is the textbook case: `new BufferedReader(new InputStreamReader(new FileInputStream(f)))`. It avoids an explosion of subclasses such as `MilkSugarCoffee`.\n- **Facade**: provides one **simple interface to a complex subsystem**. A `HomeTheaterFacade.watchMovie()` turns on the projector, amplifier and player. It simplifies; it does not change interfaces like an adapter does.\n- **Proxy**: a stand-in with the **same interface** that **controls access** to the real object: lazy loading (virtual proxy), access checks (protection proxy), remote calls (remote proxy), caching or logging. Spring AOP and Hibernate lazy loading use proxies.\n\nDecorator versus Proxy: both wrap with the same interface; a decorator adds responsibilities chosen by the client, a proxy manages access to the subject, often creating it itself.\n\n### Behavioral patterns: how objects communicate\n\n- **Observer**: one subject keeps a list of observers and **notifies all of them when its state changes** (publish-subscribe). Used in event listeners, UI frameworks and reactive streams. Forgetting to unsubscribe causes memory leaks.\n- **Strategy**: defines a family of interchangeable algorithms behind one interface and lets the client **choose at runtime**, such as `Comparator` for sorting or different discount rules. It replaces `if-else` chains and follows OCP.\n- **Command**: wraps a request as an object (`execute()`, often `undo()`), so requests can be queued, logged, scheduled or undone. Remote-control buttons and text-editor undo stacks are standard examples; `Runnable` is a simple command.\n- **Template Method**: a base class defines the **skeleton of an algorithm** in a (usually `final`) method and lets subclasses override specific steps. Uses inheritance, unlike Strategy, which uses composition.\n- **Iterator**: gives sequential access to a collection's elements **without exposing its internal structure** (`hasNext()`, `next()`). Java's for-each loop works on anything `Iterable`.\n\n```java\ninterface DiscountStrategy { double apply(double amt); }\nclass Checkout {\n    private DiscountStrategy strategy;\n    void setStrategy(DiscountStrategy s) { strategy = s; }\n    double total(double amt) { return strategy.apply(amt); }\n}\n// checkout.setStrategy(a -> a * 0.9);  // swap behaviour at runtime\n```\n\n### Telling similar patterns apart\n\n- Adapter changes the interface; Decorator keeps it and adds behaviour; Facade simplifies many interfaces; Proxy keeps it and controls access.\n- Strategy swaps a whole algorithm by composition; Template Method fixes the skeleton and varies steps by inheritance.\n- Observer is one-to-many notification; Command is a request turned into an object.",
+      "key_points": [
+        "Adapter converts an interface; Facade simplifies a subsystem.",
+        "Decorator adds behaviour without subclassing; Java I/O streams are decorators.",
+        "Proxy has the same interface and controls access (lazy, security, remote, caching).",
+        "Observer: subject notifies all registered observers on change.",
+        "Strategy: interchangeable algorithms chosen at runtime by composition.",
+        "Template Method: fixed skeleton in the base class, steps overridden by subclasses.",
+        "Command encapsulates a request, enabling queues and undo."
+      ],
+      "example": "```python\nclass Subject:\n    def __init__(self): self._obs = []\n    def attach(self, fn): self._obs.append(fn)\n    def set_price(self, p):\n        for fn in self._obs: fn(p)\n\ns = Subject()\ns.attach(lambda p: print(\"SMS\", p))\ns.attach(lambda p: print(\"Email\", p))\ns.set_price(99)   # SMS 99 / Email 99\n```",
+      "mistakes": [
+        "Calling any wrapper an Adapter, even when it keeps the same interface.",
+        "Mixing up Strategy (composition) and Template Method (inheritance).",
+        "Confusing Facade with Adapter.",
+        "Forgetting to unregister observers, causing leaks."
+      ],
+      "interview_tips": [
+        "For each pattern, name the problem, the structure in one line, and one real JDK or framework example.",
+        "If asked to compare two patterns, focus on intent, not on the class diagram, which may look the same."
+      ]
+    }
+  ]
+}

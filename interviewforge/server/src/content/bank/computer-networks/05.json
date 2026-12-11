@@ -1,0 +1,958 @@
+[
+  {
+    "id": "computer-networks-0155",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How are ARP requests and ARP replies normally sent on an Ethernet LAN?",
+    "options": [
+      "Request as a broadcast, reply as a unicast to the asker",
+      "Request as a unicast, reply as a broadcast",
+      "Both as broadcasts so every host can update its cache",
+      "Both as unicasts sent to the default gateway"
+    ],
+    "concept": "The requester does not know the target's MAC, so it must broadcast; the target knows the requester's MAC from the request.",
+    "why": "The ARP request goes to FF:FF:FF:FF:FF:FF asking 'who has this IP?'. Only the owner answers, and it replies directly (unicast) to the sender's MAC, which was in the request. Replies are not broadcast in normal ARP (gratuitous ARP is a special case), and the gateway is not involved unless it is the target.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0156",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Host 192.168.1.10/24 sends its first packet to 8.8.8.8, and its ARP cache is empty. Which IP address does it put in its ARP request?",
+    "options": [
+      "The IP address of its default gateway",
+      "8.8.8.8, the destination's IP address",
+      "Its own IP address, to announce itself",
+      "The IP address of its DNS server"
+    ],
+    "concept": "For destinations outside the local subnet, the frame goes to the gateway, so the host needs the gateway's MAC.",
+    "why": "8.8.8.8 is not in 192.168.1.0/24, so the host sends the packet to its default gateway. ARP only works on the local link, so it resolves the gateway's IP to a MAC. The IP header still says 8.8.8.8; only the frame is addressed to the router. ARP cannot reach 8.8.8.8 across the Internet, and the DNS server is irrelevant here.",
+    "mistakes": [
+      "Saying the host ARPs for the remote server."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0157",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In what order are the four DHCP messages exchanged when a client obtains an address?",
+    "options": [
+      "Discover, Offer, Request, Acknowledge",
+      "Request, Offer, Discover, Acknowledge",
+      "Discover, Request, Offer, Acknowledge",
+      "Offer, Discover, Request, Acknowledge"
+    ],
+    "concept": "DHCP uses the DORA exchange: Discover, Offer, Request, Ack.",
+    "why": "The client broadcasts Discover, servers reply with an Offer, the client broadcasts a Request for one offer (telling other servers they were not chosen), and the chosen server confirms with an ACK. The other orders put a step before the information it depends on.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0158",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which transport protocol and ports does DHCP use?",
+    "options": [
+      "UDP, server port 67 and client port 68",
+      "TCP, server port 67 and client port 68",
+      "UDP, server port 53 and client port 54",
+      "TCP, server port 546 and client port 547"
+    ],
+    "concept": "DHCP runs over UDP because the client has no IP address yet and must broadcast.",
+    "why": "DHCP (inherited from BOOTP) uses UDP 67 on the server and UDP 68 on the client. TCP needs a connection between addressed hosts, which a client without an address cannot have. 53 is DNS. 546 and 547 are DHCPv6 ports, and they also use UDP.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0159",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A Windows laptop on a wired office network shows the address 169.254.23.7. What does this most likely mean?",
+    "options": [
+      "No DHCP server answered, so it gave itself a link-local address",
+      "It received a public address directly from the ISP",
+      "It is using the loopback interface",
+      "It has been placed in a private 169.254.0.0 VLAN by the switch"
+    ],
+    "concept": "169.254.0.0/16 is the IPv4 link-local range used by automatic private addressing (APIPA) when DHCP fails.",
+    "why": "When no DHCP server answers, the OS picks a random 169.254.x.x address so it can at least talk on the local link. This is a classic sign of a DHCP or cabling problem. It is not public, not loopback (127.0.0.0/8), and switches do not assign IP addresses.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0160",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why is a DHCP Discover message sent as a broadcast?",
+    "options": [
+      "The client has no IP address yet and does not know any server's address",
+      "Broadcasts are encrypted, so the lease details stay private",
+      "DHCP servers only accept packets sent to 255.255.255.255",
+      "Switches forward broadcast frames faster than unicast frames"
+    ],
+    "concept": "A new client has no configuration, so it broadcasts to reach whatever DHCP server is on its LAN.",
+    "why": "The client uses source 0.0.0.0 and destination 255.255.255.255 because it knows neither its own address nor a server's. Broadcasts are not encrypted, servers also handle unicast renewals, and switches do not forward broadcasts faster.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0161",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "The only DHCP server sits in the data centre on another subnet. How can hosts on a branch LAN still get addresses from it?",
+    "options": [
+      "Run a DHCP relay agent on the branch router",
+      "Hosts automatically send Discover messages to the data centre's subnet",
+      "Enable Spanning Tree so that broadcasts can cross the router",
+      "Give every host a static route to the DHCP server"
+    ],
+    "concept": "Routers do not forward broadcasts, so a relay agent converts local DHCP broadcasts into unicasts to a remote server.",
+    "why": "The relay (for example Cisco's ip helper-address) receives the client's broadcast, adds the LAN's gateway address so the server picks the right pool, and forwards it to the server. Hosts cannot know the server's address in advance, STP has nothing to do with routing broadcasts, and static routes are useless to a host with no address.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0162",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which ICMP messages does the ping command use?",
+    "options": [
+      "Echo Request and Echo Reply",
+      "Time Exceeded and Destination Unreachable",
+      "SYN and SYN-ACK",
+      "Router Solicitation and Router Advertisement"
+    ],
+    "concept": "ping sends ICMP Echo Request (type 8) and waits for Echo Reply (type 0).",
+    "why": "Each reply gives the round-trip time and the TTL it arrived with. Time Exceeded is what traceroute relies on, SYN and SYN-ACK are TCP flags, and router solicitation/advertisement are used for discovering routers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0163",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does a router do when it receives an IPv4 packet and decrementing the TTL makes it 0?",
+    "options": [
+      "Drops it and sends ICMP Time Exceeded to the source",
+      "Resets the TTL to 64 and forwards the packet onward",
+      "Forwards it once more and then discards it",
+      "Returns the packet to the source unchanged"
+    ],
+    "concept": "TTL limits how many routers a packet may cross, so routing loops cannot keep packets alive forever.",
+    "why": "Each router decrements TTL; at 0 the packet is dropped and ICMP Time Exceeded (type 11) goes back to the sender. traceroute exploits exactly this. Routers never refresh TTL, never forward an expired packet, and do not bounce the packet back.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0164",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How long is an IPv6 address?",
+    "options": [
+      "128 bits",
+      "64 bits",
+      "32 bits",
+      "48 bits"
+    ],
+    "concept": "IPv6 addresses are 128 bits, written as eight groups of four hexadecimal digits.",
+    "why": "IPv6 expanded the 32-bit IPv4 space to 128 bits. 64 bits is the usual size of the interface identifier half of an IPv6 address, 32 bits is IPv4 and 48 bits is a MAC address.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0165",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which is the correct shortest form of the IPv6 address 2001:0db8:0000:0000:0000:ff00:0042:8329?",
+    "options": [
+      "2001:db8::ff00:42:8329",
+      "2001:db8::ff:42:8329",
+      "2001:db8:0:0:ff00:42:8329",
+      "2001:db8:0:0:0:ff00:42:8329"
+    ],
+    "concept": "Drop leading zeros in each group and replace one run of all-zero groups with ::.",
+    "why": "Removing leading zeros gives 2001:db8:0:0:0:ff00:42:8329, and the three zero groups become ::. 2001:db8::ff:42:8329 drops trailing zeros, which changes the value (only leading zeros may go). 2001:db8:0:0:ff00:42:8329 has only seven groups, and 2001:db8:0:0:0:ff00:42:8329 is valid but not the shortest form.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0166",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which statement about IPv6 compared with IPv4 is correct?",
+    "options": [
+      "The IPv6 base header has no header checksum",
+      "Routers fragment IPv6 packets that exceed the next link's MTU",
+      "IPv6 hosts use ARP broadcasts to find MAC addresses",
+      "The IPv6 base header is 20 bytes long"
+    ],
+    "concept": "IPv6 simplified the header: fixed 40 bytes, no checksum, no router fragmentation and no broadcast.",
+    "why": "Link layers and TCP/UDP already check errors, so IPv6 dropped the header checksum and routers no longer recompute it at each hop. Only the source fragments IPv6 packets, using Path MTU Discovery. Neighbor Discovery replaces ARP, and the base header is 40 bytes, not 20.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0167",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In IPv6, which protocol replaces ARP for finding a neighbour's link-layer address?",
+    "options": [
+      "Neighbor Discovery (NDP) over ICMPv6",
+      "DHCPv6",
+      "Reverse ARP (RARP)",
+      "IGMP"
+    ],
+    "concept": "NDP uses ICMPv6 Neighbor Solicitation and Neighbor Advertisement messages sent to multicast groups.",
+    "why": "A host sends a Neighbor Solicitation to the target's solicited-node multicast address and gets a Neighbor Advertisement with the MAC. NDP also handles router discovery for SLAAC. DHCPv6 assigns addresses, RARP was an old IPv4 protocol, and IGMP manages IPv4 multicast groups.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0168",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fifty PCs in an office share one public IPv4 address using PAT (NAT overload). How does the router know which PC should receive each reply from the Internet?",
+    "options": [
+      "It maps each public source port it used back to a private IP and port",
+      "It reads the PC's MAC address, which is carried inside the reply",
+      "Each PC is given a different public IP address for that session",
+      "It forwards each reply to every PC and lets the right one keep it"
+    ],
+    "concept": "PAT rewrites source ports as well as addresses, and the port in the reply identifies the inside host.",
+    "why": "Outgoing 192.168.1.23:51000 might become 203.0.113.5:40001; the reply arrives for port 40001, the router looks it up and rewrites the destination back to 192.168.1.23:51000. MAC addresses never cross routers, PAT uses a single public address by definition, and broadcasting replies would be insecure and break TCP.",
+    "follow": [
+      "Why do hosts behind NAT need port forwarding to run a public server?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0169",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A developer runs a web server on 192.168.1.50 at home behind a NAT router. Friends on the Internet cannot reach it. What is the usual fix?",
+    "options": [
+      "Set up port forwarding on the router to 192.168.1.50",
+      "Point the server's default gateway at the ISP's DNS server instead",
+      "Give the server the address 169.254.1.50",
+      "Turn off ARP on every device on the home network"
+    ],
+    "concept": "NAT only creates mappings for connections started from inside; inbound connections need a static mapping.",
+    "why": "Unsolicited packets to the public IP match no translation entry, so the router drops them. Port forwarding (static NAT for one port) sends, say, public port 80 to 192.168.1.50:80. Gateways and DNS servers do not create mappings, 169.254.x.x is link-local and not reachable from outside, and disabling ARP would break the LAN.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0170",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "A 3000-byte IPv4 packet (20-byte header, no options) must cross a link with an MTU of 1000 bytes. What is the fragment offset field of the third fragment?",
+    "options": [
+      "244",
+      "1952",
+      "245",
+      "250"
+    ],
+    "concept": "Each fragment's data except the last must be a multiple of 8 bytes, and the offset field counts 8-byte units.",
+    "why": "Data per fragment = 1000 - 20 = 980, rounded down to a multiple of 8: 976. Fragments carry 976, 976, 976 and 52 bytes, at byte offsets 0, 976, 1952 and 2928. The third starts at byte 1952, so its offset field is 1952 / 8 = 244. 1952 forgets to divide by 8, 245 uses 980-byte fragments, and 250 ignores the header.",
+    "mistakes": [
+      "Forgetting to round fragment data down to a multiple of 8.",
+      "Writing the offset in bytes instead of 8-byte units."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0171",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An IPv4 fragment arrives with fragment offset 100, MF = 0 and total length 420 (20-byte header). What can the receiver conclude?",
+    "options": [
+      "It is the last fragment and carries data bytes 800 to 1199",
+      "It is the first fragment and carries data bytes 0 to 399",
+      "It is a middle fragment and carries data bytes 100 to 499",
+      "It is the last fragment and carries data bytes 100 to 499"
+    ],
+    "concept": "MF = 0 marks the last fragment; the offset times 8 gives the byte position of its data.",
+    "why": "MF = 0 with a non-zero offset means the last fragment. The data starts at 100 x 8 = 800 and is 420 - 20 = 400 bytes long, so it covers bytes 800 to 1199, and the original data was 1200 bytes. A first fragment has offset 0, and reading the offset in bytes (100) forgets the 8-byte unit.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0172",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A router must forward a 1500-byte IPv4 packet with the DF (Don't Fragment) bit set onto a link with an MTU of 1400. What happens?",
+    "options": [
+      "It is dropped and ICMP 'fragmentation needed' goes to the source",
+      "The router fragments it anyway because the MTU is smaller",
+      "The router truncates the packet to 1400 bytes and forwards it",
+      "The router queues it until a larger-MTU path appears"
+    ],
+    "concept": "DF forbids fragmentation; the resulting ICMP error drives Path MTU Discovery.",
+    "why": "With DF set, the router drops the packet and returns ICMP Destination Unreachable, code 4 (fragmentation needed), including the next-hop MTU. The sender then lowers its packet size. Ignoring DF, truncating data or waiting for another path are not things IP routers do.",
+    "follow": [
+      "Why do firewalls that block all ICMP break Path MTU Discovery?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0173",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the size of an IPv4 header without options, and its maximum size with options?",
+    "options": [
+      "20 bytes, up to 60 bytes",
+      "20 bytes, up to 40 bytes",
+      "40 bytes, up to 60 bytes",
+      "8 bytes, up to 20 bytes"
+    ],
+    "concept": "The 4-bit header length field counts 32-bit words: 5 (20 bytes) to 15 (60 bytes).",
+    "why": "Minimum IHL = 5 words = 20 bytes; maximum 15 words = 60 bytes, so options can add 40 bytes. 40 bytes is the fixed IPv6 header, and 8 bytes is the UDP header.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0174",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Where are fragmented IPv4 packets reassembled?",
+    "options": [
+      "Only at the final destination host",
+      "At every router along the path",
+      "At the router that fragmented them, before it forwards",
+      "At the first router after the small-MTU link"
+    ],
+    "concept": "Fragments may take different paths, so only the destination is guaranteed to see them all.",
+    "why": "Intermediate routers forward fragments independently and may even fragment them further; reassembly is the destination's job, using the Identification field, offsets and MF flag. Reassembling at routers would cost memory and fail when fragments take different routes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0175",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "An attacker on a LAN keeps sending unsolicited ARP replies saying the gateway's IP address belongs to the attacker's MAC address. What does this enable?",
+    "options": [
+      "A man-in-the-middle attack on traffic leaving the LAN",
+      "A DNS amplification attack against the gateway",
+      "A SYN flood that exhausts the gateway's TCP backlog",
+      "Theft of the gateway's DHCP lease pool"
+    ],
+    "concept": "ARP has no authentication, so forged replies can poison caches (ARP spoofing).",
+    "why": "Hosts accept the fake mapping and send gateway-bound frames to the attacker, who can read or alter them and forward them on. DNS amplification abuses open resolvers, a SYN flood targets TCP handshakes, and DHCP starvation is a different attack on the DHCP server.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0176",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Host A (192.168.1.10) pings host B (192.168.1.20) on the same LAN. Both ARP caches are empty. Which sequence appears on the wire first?",
+    "options": [
+      "ARP request (broadcast), ARP reply (unicast), ICMP Echo Request, ICMP Echo Reply",
+      "ICMP Echo Request (broadcast), ARP request, ARP reply, ICMP Echo Reply",
+      "DNS query, ARP request, ICMP Echo Request, ICMP Echo Reply",
+      "ARP request to the gateway, ARP reply, ICMP Echo Request, ICMP Echo Reply"
+    ],
+    "concept": "Before any IP packet can be framed, the sender needs the destination's MAC on the local link.",
+    "why": "A must resolve 192.168.1.20 with a broadcast ARP request; B replies by unicast (and learns A's mapping from the request). Then the ICMP Echo Request and Reply flow. Pinging an IP address needs no DNS, ICMP is never broadcast to find a MAC, and the gateway is not involved for a same-subnet destination.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0177",
+    "subtopic": "IPv4/IPv6, ICMP, ARP, NAT & DHCP",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Behind one PAT router, hosts 192.168.1.5 and 192.168.1.6 both open connections from source port 50000 to the same server 198.51.100.9:443. How can the router keep the two connections apart?",
+    "options": [
+      "It maps them to different public source ports on its single public address",
+      "It cannot, so the second connection fails until the first closes",
+      "It puts each host's private IP in an IP option field",
+      "It sends both from port 50000 and uses TCP sequence numbers to tell them apart"
+    ],
+    "concept": "PAT changes source ports when needed so that every inside (IP, port) pair gets a unique public (IP, port).",
+    "why": "The router might use 203.0.113.5:50000 for the first and 203.0.113.5:50001 for the second; the server's replies carry those ports, and the table maps them back. Without port rewriting the two flows would have identical 4-tuples and collide. NAT does not add IP options, and sequence numbers are not used to demultiplex.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0178",
+    "subtopic": "Routing Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which metric does RIP use, and what is the largest usable value?",
+    "options": [
+      "Hop count, at most 15 hops",
+      "Bandwidth-based cost, at most 65,535",
+      "Hop count, at most 255 hops",
+      "Delay, at most 16 milliseconds"
+    ],
+    "concept": "RIP is a distance vector protocol that counts routers; 16 means unreachable.",
+    "why": "RIP picks the path with the fewest hops, regardless of link speed, and treats 16 as infinity, so networks wider than 15 hops cannot use it. Bandwidth-based cost is OSPF, 255 is the IPv4 TTL ceiling, and delay is not RIP's metric.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0179",
+    "subtopic": "Routing Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which algorithm does OSPF use to compute its routing table?",
+    "options": [
+      "Dijkstra's shortest path first",
+      "Bellman-Ford",
+      "Kruskal's minimum spanning tree",
+      "Path vector selection"
+    ],
+    "concept": "OSPF is a link state protocol: every router has the full map and runs Dijkstra on it.",
+    "why": "Each OSPF router builds the link state database from flooded LSAs and runs Dijkstra (SPF) with itself as the root. Bellman-Ford is used by distance vector protocols like RIP, Kruskal builds spanning trees and is not a routing protocol algorithm, and path vector is BGP's approach.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0180",
+    "subtopic": "Routing Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which protocol exchanges routes between different autonomous systems on the Internet?",
+    "options": [
+      "BGP",
+      "OSPF",
+      "RIP",
+      "EIGRP"
+    ],
+    "concept": "BGP is the exterior gateway protocol of the Internet; the others are interior protocols.",
+    "why": "BGP-4 connects ISPs and large networks, each an autonomous system. OSPF, RIP and EIGRP (Cisco's protocol) route within a single AS.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0181",
+    "subtopic": "Routing Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement correctly describes link state routing compared with distance vector routing?",
+    "options": [
+      "Every router learns the full topology and computes paths itself",
+      "Each router sends its entire routing table only to its neighbours",
+      "It is prone to the count-to-infinity problem",
+      "It converges more slowly after a link failure"
+    ],
+    "concept": "Link state floods link information to all routers; distance vector shares distance tables with neighbours.",
+    "why": "In link state, LSAs from every router reach every router, so each builds the same map and runs Dijkstra, which gives fast, loop-free convergence. Sending the whole table to neighbours, count-to-infinity and slow convergence are traits of distance vector.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0182",
+    "subtopic": "Routing Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which family of routing protocols suffers from the count-to-infinity problem?",
+    "options": [
+      "Distance vector protocols such as RIP",
+      "Link state protocols such as OSPF",
+      "Path vector protocols such as BGP",
+      "Static routing"
+    ],
+    "concept": "Routers that only know neighbours' distances can keep feeding each other stale routes after a failure.",
+    "why": "After a link fails, two distance vector routers can each believe the other still has a path, raising their metrics step by step until they reach 'infinity'. Link state routers see the whole topology, BGP's AS_PATH detects loops, and static routes are not exchanged at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0183",
+    "subtopic": "Routing Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does split horizon do in a distance vector protocol?",
+    "options": [
+      "Never advertises a route back to the neighbour it came from",
+      "Splits the network into areas around a single backbone area",
+      "Divides the routing table between two routers",
+      "Sends updates to half the neighbours at a time"
+    ],
+    "concept": "Split horizon prevents simple two-router loops by not telling a neighbour about routes learned from it.",
+    "why": "If B learned network X from A, B does not advertise X back to A, so A cannot later think it can reach X through B. Poison reverse goes further, advertising such routes back with an infinite metric. Areas belong to OSPF, and the other options are not real mechanisms.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0184",
+    "subtopic": "Routing Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A router's table holds 172.16.0.0/16 via A, 172.16.4.0/22 via B, 172.16.5.0/24 via C and 0.0.0.0/0 via D. Where does it send a packet for 172.16.6.9?",
+    "options": [
+      "Next hop B",
+      "Next hop C",
+      "Next hop A",
+      "Next hop D"
+    ],
+    "concept": "Routers choose the matching entry with the longest prefix.",
+    "why": "172.16.6.9 matches /16 (any 172.16.x.x) and /22 (172.16.4.0 to 172.16.7.255) but not 172.16.5.0/24. The longest match is /22, so it goes to B. C only covers 172.16.5.x, A is a less specific match, and D is used only when nothing else matches.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0185",
+    "subtopic": "Routing Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the route 0.0.0.0/0 in a routing table?",
+    "options": [
+      "The default route, used when nothing more specific matches",
+      "A route that drops all packets",
+      "The route to the router's own loopback interface",
+      "A route used only for limited broadcast traffic"
+    ],
+    "concept": "A /0 prefix matches every address, so it is the least specific entry: the gateway of last resort.",
+    "why": "Hosts and edge routers usually have a default route pointing to their upstream router. Because longest prefix match prefers anything more specific, the default is used only as a last resort. It does not drop traffic (a null route does), and it is not loopback or broadcast-specific.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0186",
+    "subtopic": "Routing Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the difference between routing and forwarding in a router?",
+    "options": [
+      "Routing builds the table; forwarding uses it for each packet",
+      "Routing works on frames and forwarding works on packets",
+      "Routing happens per packet; forwarding happens once when the router boots",
+      "Routing is done by switches and forwarding by routers"
+    ],
+    "concept": "The control plane (routing) decides paths; the data plane (forwarding) applies them to each packet at line rate.",
+    "why": "Routing protocols run in the background to compute the table. Forwarding looks up each arriving packet's destination (longest prefix match) and sends it out. Both are layer 3, forwarding is per packet while routing updates are occasional, and switches do layer 2 switching.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0187",
+    "subtopic": "Routing Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In distance vector routing, router A has neighbours B (link cost 2) and C (link cost 5). B reports a distance of 7 to network D and C reports a distance of 3. What does A record for D?",
+    "options": [
+      "Cost 8 via C",
+      "Cost 9 via B",
+      "Cost 3 via C",
+      "Cost 7 via B"
+    ],
+    "concept": "Bellman-Ford: D_A(D) = min over neighbours v of (cost(A, v) + D_v(D)).",
+    "why": "Via B: 2 + 7 = 9. Via C: 5 + 3 = 8. The minimum is 8 via C. Choosing the neighbour with the cheapest link (B) or the smallest advertised distance alone ignores the other half of the sum.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0188",
+    "subtopic": "Routing Protocols",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Links and costs: A-B 4, A-C 1, C-B 2, B-D 1, C-D 5. What is the shortest path from A to D found by Dijkstra's algorithm?",
+    "options": [
+      "A-C-B-D with cost 4",
+      "A-B-D with cost 5",
+      "A-C-D with cost 6",
+      "A-C-B-D with cost 3"
+    ],
+    "concept": "Dijkstra finalises the closest unvisited node each round and relaxes its neighbours.",
+    "why": "From A: C = 1, B = 4. Finalise C (1): B improves to 1 + 2 = 3, D = 1 + 5 = 6. Finalise B (3): D improves to 3 + 1 = 4. Finalise D at 4 via A-C-B-D. A-B-D costs 5 and A-C-D costs 6; cost 3 is B's distance, not D's.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0189",
+    "subtopic": "Routing Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which transport does BGP use for its sessions between routers?",
+    "options": [
+      "TCP port 179",
+      "UDP port 520",
+      "IP protocol 89 directly",
+      "UDP port 179"
+    ],
+    "concept": "BGP relies on TCP for reliable, ordered delivery of its route updates.",
+    "why": "BGP peers open a TCP connection to port 179, so BGP needs no reliability logic of its own. UDP 520 is RIP and IP protocol 89 is OSPF.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0190",
+    "subtopic": "Routing Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which routing protocol's messages are carried directly inside IP packets, with no TCP or UDP header?",
+    "options": [
+      "OSPF",
+      "RIP",
+      "BGP",
+      "DHCP"
+    ],
+    "concept": "OSPF uses IP protocol number 89 and implements its own reliability for LSAs.",
+    "why": "OSPF packets sit right on IP (protocol 89) and acknowledge LSAs themselves. RIP uses UDP port 520, BGP uses TCP port 179, and DHCP is not a routing protocol at all (it uses UDP 67/68).",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0191",
+    "subtopic": "Routing Protocols",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In OSPF, which area must all other areas connect to?",
+    "options": [
+      "Area 0, the backbone",
+      "Area 1, the root area",
+      "The stub area",
+      "Area 255, the border area"
+    ],
+    "concept": "OSPF's two-level hierarchy has a backbone area 0 that joins every other area.",
+    "why": "Inter-area traffic passes through area 0 via area border routers. There is no special 'root' area 1 or area 255, and stub areas are leaf areas that restrict external routes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0192",
+    "subtopic": "Routing Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Why is BGP called a path vector protocol rather than a distance vector protocol?",
+    "options": [
+      "Each route carries the list of autonomous systems on its path",
+      "It floods link state advertisements to every router on the Internet",
+      "It always picks the path with the fewest router hops",
+      "It sends a vector of link bandwidths along with every route"
+    ],
+    "concept": "BGP advertisements carry AS_PATH; routers reject paths containing their own AS and choose routes by policy.",
+    "why": "Because the full AS path is visible, a router that sees its own AS number in a route knows it is a loop and discards it, avoiding count-to-infinity. Operators then prefer routes by business policy (customer over peer over provider), not just shortest paths. Flooding LSAs is link state, and BGP does not count router hops or bandwidth.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0193",
+    "subtopic": "Routing Protocols",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Routers A, B and C form a line A-B-C with cost 1 per link, running distance vector without split horizon. The B-C link fails. A had told B its distance to C is 2. What distance to C does B install first?",
+    "options": [
+      "3, via A",
+      "Infinity, immediately",
+      "2, via A",
+      "1, via A"
+    ],
+    "concept": "Without split horizon, B believes A's stale route (which actually went through B) and adds its link cost.",
+    "why": "B loses its direct route and sees A's advertisement of 2. It sets 1 + 2 = 3 via A. A then updates to 4 via B, B to 5, and so on until infinity: count-to-infinity. With split horizon, A would not have advertised C to B. Keeping 2 or 1 ignores the link cost.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0194",
+    "subtopic": "Routing Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A router has 10.0.0.0/8 learned with metric 1 and 10.1.0.0/16 learned with metric 100 from the same protocol. Which route does it use for 10.1.2.3?",
+    "options": [
+      "10.1.0.0/16, because the longer prefix is checked first",
+      "10.0.0.0/8, because its metric is much lower",
+      "Both, load-balancing equally",
+      "Neither; it uses the default route"
+    ],
+    "concept": "Metrics only break ties between routes for the same prefix; forwarding picks the longest matching prefix.",
+    "why": "Both routes are installed because they are different prefixes. For 10.1.2.3, the /16 is the more specific match and is used even though its metric is worse. Equal-cost load balancing applies to the same prefix with equal metrics, and the default route is used only when nothing matches.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0195",
+    "subtopic": "Routing Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why does OSPF divide a large network into areas?",
+    "options": [
+      "To keep LSA flooding and SPF runs local to each area",
+      "To give each area its own autonomous system number",
+      "To allow routers in different areas to use RIP",
+      "To guarantee that every path crosses at most 15 routers"
+    ],
+    "concept": "Areas keep detailed link state inside an area and pass only summaries between areas.",
+    "why": "A topology change in one area triggers SPF only there, and routers hold a smaller link state database. Areas stay within one AS, OSPF does not need RIP between areas, and the 15-hop limit is RIP's.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0196",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How long is the UDP header?",
+    "options": [
+      "8 bytes",
+      "20 bytes",
+      "16 bytes",
+      "4 bytes"
+    ],
+    "concept": "UDP's header has four 2-byte fields: source port, destination port, length and checksum.",
+    "why": "4 x 2 bytes = 8 bytes. 20 bytes is the minimum TCP (and IPv4) header. 16 and 4 bytes do not match any of these headers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0197",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which application is the best fit for UDP rather than TCP?",
+    "options": [
+      "A live voice call",
+      "Downloading a software installer",
+      "Sending an email with attachments",
+      "Logging in to a server over SSH"
+    ],
+    "concept": "UDP suits real-time traffic that would rather lose a packet than wait for a retransmission.",
+    "why": "In a voice call, a retransmitted packet would arrive too late to play, so low delay beats reliability; RTP over UDP is standard. File downloads, email and SSH must receive every byte in order, so they use TCP.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0198",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A client sends SYN with sequence number 1000. The server's initial sequence number is 5000. What does the server's SYN-ACK contain?",
+    "options": [
+      "Sequence number 5000, acknowledgement number 1001",
+      "Sequence number 1001, acknowledgement number 5000",
+      "Sequence number 5000, acknowledgement number 1000",
+      "Sequence number 5001, acknowledgement number 1001"
+    ],
+    "concept": "The SYN consumes one sequence number, so it is acknowledged with ISN + 1.",
+    "why": "The server uses its own ISN (5000) as the sequence number and acknowledges the client's SYN with 1000 + 1 = 1001, the next byte it expects. The client then sends ACK 5001. Acknowledging 1000 forgets that SYN consumes a number, and the server's sequence starts at its ISN, not ISN + 1.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0199",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A TCP segment has sequence number 2000 and carries 1460 bytes of data. What acknowledgement number does the receiver send if this segment arrives correctly and all earlier bytes have been received?",
+    "options": [
+      "3460",
+      "3459",
+      "2001",
+      "1461"
+    ],
+    "concept": "TCP acknowledgements are cumulative and name the next byte expected.",
+    "why": "The segment carries bytes 2000 to 3459, so the next expected byte is 3460. 3459 is the last byte received, 2001 treats the segment as one unit, and 1461 ignores the starting sequence number.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0200",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which side of a TCP connection enters the TIME_WAIT state, and for how long?",
+    "options": [
+      "The side that sends the first FIN, for 2 x MSL",
+      "The server side always, for one RTT",
+      "The side that sends the last FIN, for 2 x MSL",
+      "Both sides, until the application calls close()"
+    ],
+    "concept": "The active closer waits twice the maximum segment lifetime before releasing the connection.",
+    "why": "The endpoint that closes first goes through FIN_WAIT states and ends in TIME_WAIT, so it can resend the final ACK if needed and so old duplicate segments expire before the same 4-tuple is reused. It is not tied to the server role or to an RTT, and the passive closer goes through CLOSE_WAIT and LAST_ACK instead.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0201",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "`ss -tan` on a production server shows thousands of connections stuck in CLOSE_WAIT. What is the most likely cause?",
+    "options": [
+      "The application never calls close() after the peer's FIN",
+      "The network is dropping the final ACK of the handshake",
+      "The server is the active closer and is waiting 2 x MSL",
+      "Clients are sending SYNs that never complete"
+    ],
+    "concept": "CLOSE_WAIT means the peer has closed its side and the local application has not yet closed its side.",
+    "why": "After the remote FIN, the kernel ACKs it and waits for the application to close. Sockets piling up in CLOSE_WAIT signal a leak in the code, such as a missing close in an error path. The active closer waits in TIME_WAIT, and half-open handshakes show up as SYN_RECV.",
+    "follow": [
+      "How is TIME_WAIT different, and when is a large number of TIME_WAIT sockets a problem?"
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0202",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In the sockets API, what does accept() return on a TCP server?",
+    "options": [
+      "A new socket for that client; the listener keeps listening",
+      "The same listening socket, now connected to the client",
+      "Only the client's IP address, to be used with sendto()",
+      "A UDP socket for sending the reply"
+    ],
+    "concept": "Each accepted connection gets its own socket; the listening socket only queues new connections.",
+    "why": "accept() takes a completed connection from the backlog and returns a new file descriptor for it (plus the client's address). The server reads and writes on that socket and can keep calling accept() for more clients. sendto() is for UDP, and the listening socket is never turned into a connected one.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0203",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How can one web server listening on port 443 handle thousands of simultaneous client connections?",
+    "options": [
+      "Each connection has a unique 4-tuple of IPs and ports",
+      "The server assigns each client a new listening port above 49151",
+      "TCP multiplexes all clients into a single connection",
+      "Each client must use a different destination IP address"
+    ],
+    "concept": "Connections are demultiplexed by the full (source IP, source port, destination IP, destination port) tuple.",
+    "why": "All clients connect to the same server IP and port 443, but each has a different source IP or source port, so every 4-tuple is unique and the kernel keeps a separate socket per connection. The server does not move clients to new ports, and TCP does not merge connections.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0204",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "How does a SYN flood attack overwhelm a server, and which defence lets the server avoid storing state for half-open connections?",
+    "options": [
+      "It fills the half-open connection queue; SYN cookies avoid storing that state",
+      "It exhausts bandwidth with huge packets; TCP window scaling limits their size",
+      "It resets established connections; using UDP instead of TCP stops it",
+      "It guesses sequence numbers; a longer TIME_WAIT blocks it"
+    ],
+    "concept": "Each SYN makes the server allocate state and wait for an ACK that never comes.",
+    "why": "Attackers send many SYNs, often from spoofed addresses, and never complete the handshake, so the SYN backlog fills and real clients are refused. With SYN cookies, the server keeps no state; it encodes connection details in its ISN and rebuilds them when a valid ACK arrives. Window scaling, UDP and TIME_WAIT do not address this.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0205",
+    "subtopic": "TCP, UDP & Sockets",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A client's initial sequence number is 100. After the handshake it sends three segments of 500 bytes each. What is the sequence number of the third segment?",
+    "options": [
+      "1101",
+      "1100",
+      "1001",
+      "1601"
+    ],
+    "concept": "The SYN consumes one sequence number, so the first data byte is ISN + 1.",
+    "why": "Data starts at 101. Segment 1 covers 101 to 600, segment 2 covers 601 to 1100, so segment 3 starts at 1101. 1100 forgets that SYN consumes a number, 1001 skips only one segment, and 1601 is the sequence number after the third segment.",
+    "companies": [
+      "product"
+    ]
+  }
+]

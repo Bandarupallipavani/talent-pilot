@@ -1,0 +1,941 @@
+[
+  {
+    "id": "oop-0202",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "If a Java class does not override `toString()`, what does `System.out.println(obj)` print for one of its objects?",
+    "options": [
+      "The class name, an @ sign and the hash code in hex",
+      "The values of all the object's fields",
+      "The memory address of the object in decimal",
+      "An empty string"
+    ],
+    "concept": "`Object.toString()` returns `getClass().getName() + \"@\" + Integer.toHexString(hashCode())`.",
+    "why": "Without an override you get something like `Point@1b6d3586`. Java never prints fields automatically (records do, because they generate toString). The hex number is the identity hash code, which is not a memory address.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0203",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `Object.equals(Object o)` compare if a class does not override it?",
+    "options": [
+      "Whether both references point to the same object",
+      "Whether all fields of the two objects are equal",
+      "Whether the two objects have the same hashCode",
+      "Whether the two objects belong to the same class"
+    ],
+    "concept": "The default `equals` is identity comparison, exactly like `==` on references.",
+    "why": "To compare state (field values) you must override equals. Equal hash codes do not imply equality, and being the same class is not enough; the default only returns true for the very same object.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0204",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "According to the `equals`/`hashCode` contract in Java, if `a.equals(b)` is true, what must be true?",
+    "options": [
+      "They return the same hashCode()",
+      "They are the same object (a == b)",
+      "They return different hashCode() values",
+      "They return the same toString()"
+    ],
+    "concept": "Equal objects must have equal hash codes; the reverse is not required.",
+    "why": "Hash-based collections look in the bucket chosen by hashCode before calling equals, so equal objects with different hash codes would be lost. Equality does not require the same object (`a == b`), and toString is not part of the contract.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0205",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program typically print?\n```java\nimport java.util.*;\nclass Emp {\n    int id;\n    Emp(int id) { this.id = id; }\n    @Override public boolean equals(Object o) {\n        return o instanceof Emp e && e.id == id;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Set<Emp> set = new HashSet<>();\n        set.add(new Emp(7));\n        set.add(new Emp(7));\n        System.out.println(set.size());\n    }\n}\n```",
+    "options": [
+      "2",
+      "1",
+      "0",
+      "Compile error: hashCode() must be overridden too"
+    ],
+    "concept": "Overriding equals without hashCode breaks hash-based collections, because equal objects usually land in different buckets.",
+    "why": "Each Emp keeps Object's identity hashCode, so the two equal objects almost always get different hash codes. HashSet checks the hash first and never even calls equals, so both are stored and the size is 2. The compiler does not enforce the contract.",
+    "mistakes": [
+      "Overriding equals and forgetting hashCode"
+    ],
+    "tip": "Mention that IDEs and records generate both together, and that Objects.hash(...) is the easy way to write hashCode.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0206",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    public static void main(String[] args) {\n        String a = new String(\"java\");\n        String b = \"java\";\n        System.out.println((a == b) + \" \" + a.equals(b));\n    }\n}\n```",
+    "options": [
+      "false true",
+      "true true",
+      "false false",
+      "true false"
+    ],
+    "concept": "`==` compares references; `String.equals` compares characters.",
+    "why": "`new String(...)` always creates a new object on the heap, separate from the pooled literal, so `==` is false. String overrides equals to compare content, so equals is true. Always use equals to compare strings.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0207",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nrecord Point(int x, int y) { }\npublic class Main {\n    public static void main(String[] args) {\n        Point p = new Point(1, 2);\n        Point q = new Point(1, 2);\n        System.out.println(p.equals(q) + \" \" + p);\n    }\n}\n```",
+    "options": [
+      "true Point[x=1, y=2]",
+      "false Point[x=1, y=2]",
+      "true Point@1b6d3586",
+      "true (1, 2)"
+    ],
+    "concept": "Java records (Java 16+) automatically generate equals, hashCode and toString based on their components.",
+    "why": "Two records with equal components are equal, so equals returns true. The generated toString has the form `Name[comp=value, ...]`. A normal class would give false and `Point@hash`.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0208",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nimport java.util.*;\nclass Key {\n    int v;\n    Key(int v) { this.v = v; }\n    @Override public boolean equals(Object o) { return o instanceof Key k && k.v == v; }\n    @Override public int hashCode() { return Integer.hashCode(v); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Set<Key> set = new HashSet<>();\n        Key k = new Key(1);\n        set.add(k);\n        k.v = 2;\n        System.out.println(set.contains(k) + \" \" + set.contains(new Key(1)) + \" \" + set.size());\n    }\n}\n```",
+    "options": [
+      "false false 1",
+      "true false 1",
+      "true true 1",
+      "false true 1"
+    ],
+    "concept": "Mutating a field used by hashCode while the object is inside a HashSet or HashMap strands it in the wrong bucket.",
+    "why": "k was stored in the bucket for hash 1. After `k.v = 2`, `contains(k)` looks in the bucket for hash 2 and finds nothing. `contains(new Key(1))` looks in the right bucket, finds k, but `equals` compares 1 with 2 and fails. The element is still there, so size is 1. Use immutable keys.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0209",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does declaring a Java class `final` do?",
+    "options": [
+      "It prevents any class from extending it",
+      "It makes all of its fields constants",
+      "It prevents objects of it from being created",
+      "It makes all of its methods static"
+    ],
+    "concept": "A final class cannot be subclassed; `String`, `Integer` and other wrappers are final.",
+    "why": "Final on a class says nothing about fields (they are final only if declared so), does not stop instantiation (that is abstract or a private constructor), and does not make methods static. It does mean none of its methods can be overridden, since no subclass can exist.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0210",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        final List<String> names = new ArrayList<>();\n        names.add(\"Ravi\");\n        names.add(\"Meera\");\n        System.out.println(names);\n    }\n}\n```",
+    "options": [
+      "[Ravi, Meera]",
+      "Compile error: cannot modify final variable names",
+      "It throws UnsupportedOperationException",
+      "[]"
+    ],
+    "concept": "`final` on a reference variable stops reassignment of the variable, not changes to the object it points to.",
+    "why": "`names = new ArrayList<>()` would be a compile error, but calling `add` mutates the same list object, which is allowed. UnsupportedOperationException comes from unmodifiable lists such as `List.of(...)`, not from final.",
+    "mistakes": [
+      "Confusing a final reference with an immutable object"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0211",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nclass Account {\n    final double rate() { return 0.04; }\n}\nclass Savings extends Account {\n    double rate() { return 0.06; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Savings().rate());\n    }\n}\n```",
+    "options": [
+      "Compile error: rate() in Savings cannot override final rate()",
+      "It prints 0.06",
+      "It prints 0.04",
+      "It compiles; Savings.rate() hides Account.rate()"
+    ],
+    "concept": "A final method cannot be overridden in a subclass.",
+    "why": "Declaring a method with the same signature in the subclass is an attempted override, which the compiler rejects because the parent's method is final. Hiding applies only to static methods.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0212",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Why does `class MyString extends String { }` fail to compile?",
+    "options": [
+      "String is declared final",
+      "String has no public constructor",
+      "String is an interface, not a class",
+      "String is in the java.lang package"
+    ],
+    "concept": "`java.lang.String` is a final class, so it cannot be extended.",
+    "why": "String is final to guarantee immutability and security (strings are used as map keys, class names and file paths). It does have public constructors, it is a class, and being in java.lang doesn't block inheritance.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0213",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nclass Order {\n    final int id;\n    Order(int id) { this.id = id; }\n    Order() { }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Order(5).id);\n    }\n}\n```",
+    "options": [
+      "Compile error: id might not have been initialized in Order()",
+      "It prints 5",
+      "It prints 0 for objects made with Order()",
+      "Compile error: final fields must be assigned where declared"
+    ],
+    "concept": "A blank final instance field must be assigned exactly once in every constructor (or in an initializer).",
+    "why": "The no-arg constructor leaves `id` unassigned, so the compiler rejects the class even though main never calls it. Final fields don't have to be assigned at the declaration; assigning them in the constructor is the usual pattern for immutable classes.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0214",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In Java 17, what does `sealed interface Shape permits Circle, Square { }` do?",
+    "options": [
+      "Only Circle and Square may directly implement Shape",
+      "Shape cannot have any implementations at all",
+      "Circle and Square become final automatically",
+      "Shape's methods cannot be overridden"
+    ],
+    "concept": "A sealed class or interface lists the only types allowed to extend or implement it directly.",
+    "why": "Sealing restricts the hierarchy so the compiler knows every direct subtype. It doesn't forbid implementations, and the permitted classes must declare themselves final, sealed or non-sealed explicitly; they do not become final automatically.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0215",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when you compile this code (Java 17+)?\n```java\nsealed interface Shape permits Circle, Square { }\nfinal class Circle implements Shape { }\nclass Square implements Shape { }\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"ok\");\n    }\n}\n```",
+    "options": [
+      "Compile error: Square must be declared final, sealed or non-sealed",
+      "It prints ok",
+      "Compile error: Circle cannot be final",
+      "Compile error: permits must list classes in another file"
+    ],
+    "concept": "Every permitted subclass of a sealed type must say how it continues the hierarchy: final, sealed or non-sealed.",
+    "why": "Circle is final, which is fine. Square has none of the three modifiers, so the compiler rejects it. `non-sealed class Square` would reopen that branch for extension. Permitted classes may be in the same file.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0216",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this program print (Java 21)?\n```java\nsealed interface Shape permits Circle, Rect { }\nrecord Circle(double r) implements Shape { }\nrecord Rect(double w, double h) implements Shape { }\npublic class Main {\n    static double area(Shape s) {\n        return switch (s) {\n            case Circle c -> 3 * c.r() * c.r();\n            case Rect r -> r.w() * r.h();\n        };\n    }\n    public static void main(String[] args) {\n        System.out.println(area(new Circle(1)) + area(new Rect(2, 3)));\n    }\n}\n```",
+    "options": [
+      "9.0",
+      "Compile error: the switch expression does not cover all possible input values",
+      "3.06.0",
+      "Compile error: records cannot implement sealed interfaces"
+    ],
+    "concept": "Because a sealed type's subtypes are known, a pattern-matching switch over them is exhaustive without a default branch.",
+    "why": "Shape permits only Circle and Rect and both are handled, so the switch compiles with no default. The areas are 3.0 and 6.0, and `+` between two doubles adds them to 9.0. Records are implicitly final, so they can implement sealed interfaces.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0217",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Box implements Cloneable {\n    int[] data = {1, 2, 3};\n    @Override public Box clone() throws CloneNotSupportedException {\n        return (Box) super.clone();\n    }\n}\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Box a = new Box();\n        Box b = a.clone();\n        b.data[0] = 99;\n        System.out.println(a.data[0] + \" \" + (a == b));\n    }\n}\n```",
+    "options": [
+      "99 false",
+      "1 false",
+      "99 true",
+      "1 true"
+    ],
+    "concept": "`Object.clone()` makes a shallow copy: a new object whose reference fields point to the same objects as the original.",
+    "why": "`b` is a new Box, so `a == b` is false. But `b.data` and `a.data` reference the same array, so writing 99 through b is visible through a. A deep copy would clone the array too, for example `copy.data = data.clone()`.",
+    "follow": [
+      "How would you change clone() to make a deep copy?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0218",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this program runs?\n```java\nclass Sheep {\n    String name = \"Dolly\";\n    Sheep copy() throws CloneNotSupportedException {\n        return (Sheep) super.clone();\n    }\n}\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        System.out.println(new Sheep().copy().name);\n    }\n}\n```",
+    "options": [
+      "It throws CloneNotSupportedException",
+      "It prints Dolly",
+      "Compile error: clone() has protected access",
+      "It prints null"
+    ],
+    "concept": "`Object.clone()` throws CloneNotSupportedException unless the class implements the marker interface Cloneable.",
+    "why": "Calling `super.clone()` from inside the subclass is allowed even though clone is protected, so it compiles. At runtime Object.clone checks for Cloneable, does not find it, and throws. Adding `implements Cloneable` makes it print Dolly.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0219",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Two Java objects return the same value from `hashCode()`. What can you conclude?",
+    "options": [
+      "Nothing certain: they may or may not be equal",
+      "They are equal according to equals()",
+      "They are the same object in memory",
+      "At least one class overrides hashCode() wrongly"
+    ],
+    "concept": "Equal hash codes are allowed for unequal objects (a collision); only the other direction is guaranteed.",
+    "why": "There are far more possible objects than int values, so collisions are unavoidable and legal. `\"Aa\".hashCode()` and `\"BB\".hashCode()` are both 2112, for example. Only `a.equals(b)` implies equal hash codes, not the reverse.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0220",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A class `CIString` overrides `equals` so that `new CIString(\"Hi\").equals(\"hi\")` returns true by comparing case-insensitively with a plain String. But `\"hi\".equals(new CIString(\"Hi\"))` returns false. Which part of the equals contract is broken?",
+    "options": [
+      "Symmetry",
+      "Reflexivity",
+      "Consistency",
+      "Non-nullity"
+    ],
+    "concept": "The equals contract requires symmetry: `a.equals(b)` must give the same result as `b.equals(a)`.",
+    "why": "String.equals knows nothing about CIString, so the two directions disagree. Reflexivity is about `x.equals(x)`, consistency about repeated calls giving the same result, and non-nullity about `x.equals(null)` being false. The fix is to only compare CIString with CIString.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0221",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which `Object` method does Java call automatically when an object is used in string concatenation, as in `\"Order: \" + order`?",
+    "options": [
+      "toString()",
+      "hashCode()",
+      "getClass()",
+      "valueOf()"
+    ],
+    "concept": "String concatenation and `println` convert objects with `toString()` (via `String.valueOf`, which handles null).",
+    "why": "Overriding toString therefore changes what concatenation and printing show. hashCode only appears inside the default toString. valueOf is a static method on String, not an Object method.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0222",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this Python code runs?\n```python\nclass Point:\n    def __init__(self, x):\n        self.x = x\n    def __eq__(self, other):\n        return isinstance(other, Point) and self.x == other.x\n\nprint(Point(1) == Point(1))\ns = {Point(1)}\nprint(len(s))\n```",
+    "options": [
+      "It prints True, then raises TypeError: unhashable type",
+      "It prints True, then 1",
+      "It prints False, then 1",
+      "It prints True, then 2"
+    ],
+    "concept": "In Python, a class that defines `__eq__` without `__hash__` gets `__hash__ = None`, so its instances cannot go into sets or be dict keys.",
+    "why": "The equality check works and prints True. Adding the object to a set needs a hash, but defining `__eq__` removed the inherited one, so Python raises TypeError. This is Python's way of enforcing the same rule as Java's equals/hashCode contract.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0223",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\nclass Book:\n    def __init__(self, title):\n        self.title = title\n    def __repr__(self):\n        return f\"Book({self.title!r})\"\n\nprint(Book(\"OOP\"))\n```",
+    "options": [
+      "Book('OOP')",
+      "<__main__.Book object at 0x...>",
+      "Book(title='OOP')",
+      "OOP"
+    ],
+    "concept": "`print()` uses `__str__`, and when a class defines only `__repr__`, `object.__str__` falls back to it.",
+    "why": "Book has no `__str__`, so print uses `__repr__`. The `!r` conversion formats the title with repr, which adds quotes: Book('OOP'). The default `<... object at 0x...>` would appear only if neither method were defined.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0224",
+    "subtopic": "Object Methods, final and sealed",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which set of steps makes a Java class properly immutable?",
+    "options": [
+      "Final class, private final fields, no setters, defensive copies of mutable fields",
+      "Public final fields and a constructor that sets them",
+      "Private fields with getters and setters, and a final class",
+      "Static fields only, so no instance state can change"
+    ],
+    "concept": "An immutable class prevents subclassing, keeps its state private and final, exposes no mutators and never leaks mutable internals.",
+    "why": "Public final fields leak references to mutable objects such as lists or dates. Setters allow change by definition. Static fields are shared state, not immutability. Making the class final stops a subclass from adding mutable behaviour.",
+    "follow": [
+      "Why are immutable objects automatically thread-safe?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0225",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which pair is the best example of composition?",
+    "options": [
+      "House and its Rooms",
+      "Department and its Professors",
+      "Teacher and Student",
+      "Driver and Car"
+    ],
+    "concept": "In composition, the part cannot exist without the whole and belongs to only one whole.",
+    "why": "Rooms are created with the house and destroyed with it. Professors exist outside a department and can move, which is aggregation. Teacher and Student, and Driver and Car, are plain associations between independent objects.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0226",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A `Team` holds `Player` objects, but players exist on their own and can move to another team when the team is disbanded. Which relationship is this?",
+    "options": [
+      "Aggregation",
+      "Composition",
+      "Inheritance",
+      "Realization"
+    ],
+    "concept": "Aggregation is a weak whole-part (has-a) relationship where parts have their own lifetime.",
+    "why": "Because players survive the team, the relationship is not composition. A Team is not a kind of Player, so it is not inheritance. Realization is a class implementing an interface.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0227",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In a UML class diagram, what does a line with a filled (solid black) diamond at one end represent?",
+    "options": [
+      "Composition",
+      "Aggregation",
+      "Inheritance",
+      "Dependency"
+    ],
+    "concept": "The filled diamond sits at the whole and marks composition: strong ownership with a shared lifetime.",
+    "why": "A hollow diamond is aggregation, a hollow triangle is inheritance (generalisation), and a dashed arrow is dependency.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0228",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In a UML class diagram, what does a solid line ending in a hollow triangle pointing at class `Vehicle` from class `Car` mean?",
+    "options": [
+      "Car inherits from Vehicle",
+      "Car is composed of Vehicles",
+      "Car implements the Vehicle interface",
+      "Car uses Vehicle temporarily"
+    ],
+    "concept": "A solid line with a hollow triangle is generalisation (inheritance); the triangle points to the parent.",
+    "why": "Implementing an interface (realization) uses a dashed line with a hollow triangle. Composition uses a filled diamond and temporary use (dependency) a dashed open arrow.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0229",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In UML, class `EmailSender` is connected to `<<interface>> Notifier` by a dashed line with a hollow triangle at Notifier. What does this mean?",
+    "options": [
+      "EmailSender implements Notifier",
+      "EmailSender extends Notifier as a subclass",
+      "EmailSender depends on Notifier temporarily",
+      "EmailSender contains a Notifier"
+    ],
+    "concept": "Realization (a class implementing an interface) is drawn as a dashed line with a hollow triangle at the interface.",
+    "why": "Class inheritance uses the same triangle on a solid line. A plain dependency is a dashed line with an open arrowhead, and containment would be an aggregation or composition diamond.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0230",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In a UML class diagram, what does the attribute `# balance: double` mean?",
+    "options": [
+      "A protected attribute named balance of type double",
+      "A private attribute named balance of type double",
+      "A static attribute named balance of type double",
+      "A derived attribute computed from other fields"
+    ],
+    "concept": "UML visibility markers: `+` public, `-` private, `#` protected, `~` package.",
+    "why": "The `#` marks protected. Private would be `-`. Static attributes are shown underlined, and derived attributes are prefixed with `/`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0231",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which relationship does this code show between `Laptop` and `Battery`?\n```java\nclass Battery { }\nclass Laptop {\n    private final Battery battery;\n    Laptop() { this.battery = new Battery(); }\n}\n```",
+    "options": [
+      "Composition",
+      "Aggregation",
+      "Dependency",
+      "Inheritance"
+    ],
+    "concept": "When the whole creates its part internally, keeps it private and never shares it, the part's lifetime is bound to the whole: composition.",
+    "why": "Nobody else can hold this Battery, and it becomes unreachable when the Laptop does. Aggregation would receive the part from outside, so it could outlive the whole. Dependency is temporary use, and there is no extends.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0232",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which relationship does this code show between `Playlist` and `Song`?\n```java\nimport java.util.List;\nclass Song { }\nclass Playlist {\n    private final List<Song> songs;\n    Playlist(List<Song> songs) { this.songs = songs; }\n}\n```",
+    "options": [
+      "Aggregation",
+      "Composition",
+      "Realization",
+      "Dependency"
+    ],
+    "concept": "When parts are created elsewhere and passed in, they can be shared and outlive the whole: aggregation.",
+    "why": "The same Song objects can appear in several playlists and still exist after a playlist is deleted. Composition would create and own the songs. Dependency would only use a Song briefly, such as a method parameter, rather than keeping it in a field.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0233",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`ReportPrinter` has a method `void print(Report r)` that uses the Report only during the call and does not store it. What is the relationship from ReportPrinter to Report?",
+    "options": [
+      "Dependency",
+      "Association",
+      "Aggregation",
+      "Composition"
+    ],
+    "concept": "A dependency (\"uses\") is the weakest relationship: one class uses another temporarily, as a parameter, local variable or return type.",
+    "why": "Association, aggregation and composition all keep a reference to the other object in a field, giving a lasting link. Here the Report is only a parameter, so UML shows a dashed arrow from ReportPrinter to Report.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0234",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which combination describes a well-designed object-oriented system?",
+    "options": [
+      "Low coupling and high cohesion",
+      "High coupling and high cohesion",
+      "Low coupling and low cohesion",
+      "High coupling and low cohesion"
+    ],
+    "concept": "Coupling measures how much classes depend on each other; cohesion measures how closely a class's responsibilities belong together.",
+    "why": "Low coupling means a change in one class rarely forces changes in others. High cohesion means each class has one focused job. Together they make code easier to change, test and reuse.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0235",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A class `Helpers` has methods `sendEmail()`, `parseDate()`, `calculateTax()` and `resizeImage()`. What is its main design problem?",
+    "options": [
+      "Low cohesion: unrelated responsibilities share one class",
+      "High coupling: it depends on too many other classes",
+      "Tight encapsulation: its methods hide too much",
+      "Deep inheritance: it inherits too many methods"
+    ],
+    "concept": "A class whose methods have nothing to do with each other has low (coincidental) cohesion.",
+    "why": "Nothing in the description says Helpers depends on many classes or has a deep hierarchy. Its problem is that it changes for four unrelated reasons; splitting it into focused classes raises cohesion and follows SRP.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0236",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which order lists object relationships from weakest to strongest?",
+    "options": [
+      "Dependency, association, aggregation, composition",
+      "Association, dependency, composition, aggregation",
+      "Aggregation, composition, association, dependency",
+      "Composition, aggregation, association, dependency"
+    ],
+    "concept": "Dependency (uses briefly) < association (knows) < aggregation (has, parts independent) < composition (owns, shared lifetime).",
+    "why": "Each step adds commitment: from temporary use, to a lasting reference, to a whole-part link, to ownership of the part's lifetime. The other orders mix up which links are temporary and which control lifetime.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0237",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In a UML class diagram, a `Customer` is linked to `Order` with multiplicity `1` at the Customer end and `0..*` at the Order end. What does this mean?",
+    "options": [
+      "Each customer has zero or more orders; each order has exactly one customer",
+      "Each customer has exactly one order; each order has zero or more customers",
+      "Each customer has at least one order; each order has one customer",
+      "Customers and orders are unrelated unless an order exists"
+    ],
+    "concept": "A multiplicity is written at the far end and says how many of those objects relate to one object at the near end.",
+    "why": "`0..*` next to Order means one customer can have any number of orders, including none. `1` next to Customer means each order belongs to exactly one customer. `1..*` would mean at least one.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0238",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A `Car` needs an engine. Which design best models the relationship?",
+    "options": [
+      "Car has a private Engine field",
+      "Car extends Engine",
+      "Engine extends Car",
+      "Car and Engine both extend Vehicle"
+    ],
+    "concept": "Use inheritance only for is-a relationships; a car has an engine, so use composition.",
+    "why": "A Car is not a kind of Engine, so `Car extends Engine` would expose engine methods like `ignite()` as if they were car methods and tie the classes together. An Engine is not a Car either. Sharing a parent says nothing about one containing the other.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0239",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Among the classic types of coupling between modules, which is considered the loosest (most desirable)?",
+    "options": [
+      "Data coupling: modules share only the simple parameters they need",
+      "Content coupling: one module changes another's internal data",
+      "Common coupling: modules share global variables",
+      "Control coupling: one module passes a flag that steers another's logic"
+    ],
+    "concept": "From loosest to tightest: data, stamp, control, external, common, content coupling.",
+    "why": "Passing only needed data keeps modules independent. A control flag makes the caller know about the callee's logic. Shared globals let any module break the others. Content coupling, reaching into another module's internals, is the worst.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0240",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Code in `InvoiceService` contains `order.getCustomer().getAddress().getCity().toUpperCase()`. Which design guideline does this chain most clearly violate?",
+    "options": [
+      "The Law of Demeter",
+      "The Open/Closed Principle",
+      "The Interface Segregation Principle",
+      "The Liskov Substitution Principle"
+    ],
+    "concept": "The Law of Demeter (principle of least knowledge): a method should talk only to its immediate collaborators, not to strangers reached through them.",
+    "why": "InvoiceService now depends on the structure of Order, Customer and Address; changing any of them can break it, which raises coupling. A fix is `order.shippingCity()`. The other principles are about extension, interface size and substitutability.",
+    "tip": "Call it 'train-wreck' code and say the fix is to ask the nearest object to do the work.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0241",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which type of cohesion is considered the strongest (best)?",
+    "options": [
+      "Functional: every part contributes to one well-defined task",
+      "Coincidental: parts are grouped with no real relation",
+      "Logical: parts do similar kinds of things, chosen by a flag",
+      "Temporal: parts run at the same time, such as at startup"
+    ],
+    "concept": "Cohesion types from worst to best: coincidental, logical, temporal, procedural, communicational, sequential, functional.",
+    "why": "A functionally cohesive module does one thing, which is what SRP aims for. Coincidental cohesion is the worst. Logical and temporal cohesion group code by kind of operation or by timing, not by a single purpose.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0242",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which design gives `OrderService` the lowest coupling to the way notifications are sent?",
+    "options": [
+      "OrderService receives a Notifier interface through its constructor",
+      "OrderService creates a new SmtpEmailSender inside each method",
+      "OrderService calls a static method EmailUtil.send(...)",
+      "OrderService extends SmtpEmailSender to reuse send()"
+    ],
+    "concept": "Depending on an abstraction that is supplied from outside keeps a class loosely coupled to concrete implementations.",
+    "why": "With an injected Notifier, swapping email for SMS or a test fake needs no change in OrderService. Creating SmtpEmailSender, calling a static utility or extending the sender all hard-wire one concrete implementation into the class.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0243",
+    "subtopic": "Relationships, Coupling and UML",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In UML, how should a one-to-one optional relationship be shown where each `Passport` belongs to exactly one `Person`, and a person may have no passport?",
+    "options": [
+      "1 at the Person end and 0..1 at the Passport end",
+      "0..1 at the Person end and 1 at the Passport end",
+      "1 at both ends",
+      "0..* at the Passport end and 1..* at the Person end"
+    ],
+    "concept": "Each multiplicity is written next to the class it counts, as seen from one object at the other end.",
+    "why": "Seen from a Person, there are zero or one passports, so `0..1` goes beside Passport. Seen from a Passport, there is exactly one person, so `1` goes beside Person. Swapping them says passports may lack owners, and `0..*` allows many passports.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0244",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the Open/Closed Principle say?",
+    "options": [
+      "Classes should be open for extension but closed for modification",
+      "Classes should expose public fields but hide private methods",
+      "A class should open a resource in one method and close it in another",
+      "Every class should be open to inheritance unless declared final"
+    ],
+    "concept": "OCP: add new behaviour by adding code (new classes), not by editing existing, tested code.",
+    "why": "The usual way to follow it is polymorphism: new payment types become new implementations of an interface, and the code that uses the interface never changes. The other options misread 'open' and 'closed'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0245",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the Interface Segregation Principle say?",
+    "options": [
+      "Clients should not be forced to depend on methods they do not use",
+      "Each interface should be implemented by exactly one class",
+      "Interfaces should never extend other interfaces",
+      "An interface should be split into a separate file from its implementation"
+    ],
+    "concept": "ISP prefers several small, client-specific interfaces over one large general-purpose interface.",
+    "why": "Fat interfaces force implementers to provide dummy methods and couple clients to methods they don't call. Many classes can implement one interface, interfaces can extend others, and file layout is unrelated.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0246",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the Dependency Inversion Principle say?",
+    "options": [
+      "High-level and low-level modules should both depend on abstractions",
+      "Low-level modules should depend directly on high-level modules",
+      "Subclasses should be usable in place of their parent classes",
+      "Every dependency should be created inside the class that uses it"
+    ],
+    "concept": "DIP: business logic should not depend on concrete details like a MySQL repository; both should depend on an interface.",
+    "why": "The 'inversion' is that the detail now depends on an abstraction owned by the high-level policy, rather than the policy depending on the detail. Substitutability is LSP. Creating dependencies inside the class is exactly what DIP and DI avoid.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0247",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A class `Invoice` calculates totals, formats the invoice as a PDF and saves it to the database. Which SOLID principle does it violate, and what is the fix?",
+    "options": [
+      "SRP: split it into Invoice, InvoicePdfFormatter and InvoiceRepository",
+      "OCP: make Invoice final so nobody can change it",
+      "LSP: make Invoice extend a common Document class",
+      "ISP: give Invoice one interface with all three methods"
+    ],
+    "concept": "SRP: a class should have only one reason to change; here tax rules, PDF layout and database schema each give a separate reason.",
+    "why": "Splitting by responsibility means a PDF layout change touches only the formatter. Making the class final, adding a parent class or wrapping it in one big interface does not reduce the number of reasons to change.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0248",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "This method must be edited every time a new shape is added. Which principle does it violate?\n```java\ndouble area(Object shape) {\n    if (shape instanceof Circle c) return Math.PI * c.r * c.r;\n    else if (shape instanceof Rect r) return r.w * r.h;\n    throw new IllegalArgumentException();\n}\n```",
+    "options": [
+      "Open/Closed Principle",
+      "Single Responsibility Principle",
+      "Interface Segregation Principle",
+      "Law of Demeter"
+    ],
+    "concept": "Type-checking chains that grow with every new subtype violate OCP; polymorphism fixes them.",
+    "why": "Adding Triangle means modifying this tested method. Declaring `double area()` in a Shape interface lets each shape compute its own area, so new shapes are added without touching existing code. The method has one job, so SRP is not the main issue.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0249",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`Penguin extends Bird`, and `Bird` has a `fly()` method. Penguin overrides `fly()` to throw `UnsupportedOperationException`, and code that loops over birds calling `fly()` crashes. Which principle is violated?",
+    "options": [
+      "Liskov Substitution Principle",
+      "Open/Closed Principle",
+      "Dependency Inversion Principle",
+      "Single Responsibility Principle"
+    ],
+    "concept": "LSP: a subtype must honour the behaviour callers expect from the base type.",
+    "why": "Code written for Bird breaks when given a Penguin, so Penguin is not substitutable. The fix is to model the hierarchy correctly, for example a `FlyingBird` subtype or a separate `Flyer` interface, rather than throwing from an override.",
+    "mistakes": [
+      "Treating 'is-a in real life' as proof that inheritance is correct"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0250",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "An interface `Machine` has `print()`, `scan()` and `fax()`. A `BasicPrinter` can only print, so it implements `scan()` and `fax()` by throwing exceptions. Which principle is violated, and what is the fix?",
+    "options": [
+      "ISP: split it into Printer, Scanner and Fax interfaces",
+      "SRP: move print() into a separate utility class",
+      "DIP: make BasicPrinter depend on a concrete Scanner",
+      "OCP: add a boolean flag that turns scanning off"
+    ],
+    "concept": "ISP: no client should be forced to depend on, or implement, methods it does not use.",
+    "why": "With small interfaces, BasicPrinter implements only Printer, and a multifunction device implements all three. A flag adds conditionals and still exposes scan(). Depending on a concrete class goes against DIP rather than fixing ISP.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0251",
+    "subtopic": "SOLID and Dependency Injection",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is dependency injection?",
+    "options": [
+      "Supplying an object's dependencies from outside instead of creating them inside it",
+      "Copying one object's fields into another at runtime",
+      "Inheriting dependencies from a parent class automatically",
+      "Loading classes from a JAR file only when first used"
+    ],
+    "concept": "With DI, a class declares what it needs (usually through its constructor) and something else creates and passes those objects in.",
+    "why": "`new OrderService(repo, notifier)` is DI by hand; frameworks like Spring do it automatically. Copying fields is cloning, inheriting is not injection, and lazy class loading is a JVM feature.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  }
+]

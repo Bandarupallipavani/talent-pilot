@@ -1,0 +1,860 @@
+[
+  {
+    "id": "databases-and-sql-0258",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which mechanism mainly lets a DBMS guarantee durability?",
+    "options": [
+      "Forcing its log records to stable storage before confirming COMMIT",
+      "Writing every changed data page to disk as soon as it is modified",
+      "Holding exclusive locks on changed rows until the transaction ends",
+      "Checking all constraints at the end of the transaction"
+    ],
+    "concept": "Durability comes from write-ahead logging: a commit is confirmed only once its log records are safely on disk.",
+    "why": "If the log, including the commit record, is on stable storage, recovery can redo the changes after a crash even if the data pages were never written. Flushing every page immediately would work but is far too slow, and it is not how databases do it. Locks provide isolation, and constraint checks support consistency.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0259",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why don't databases run every transaction at SERIALIZABLE by default?",
+    "options": [
+      "It cuts concurrency: more blocking, and aborts that must be retried",
+      "SERIALIZABLE allows dirty reads in exchange for higher throughput",
+      "SERIALIZABLE transactions cannot be rolled back once they start",
+      "Only one SERIALIZABLE transaction can exist in the whole database"
+    ],
+    "concept": "Stronger isolation removes anomalies at the cost of concurrency and throughput.",
+    "why": "To make the result equal to some serial order, the engine must hold more locks for longer or abort transactions whose reads and writes conflict (as PostgreSQL's serializable snapshot isolation does), so throughput drops and applications must retry. SERIALIZABLE prevents dirty reads, it allows rollback like any level, and many serializable transactions can run concurrently.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0260",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which ACID property depends most on the application's own logic, so that the DBMS cannot fully guarantee it alone?",
+    "options": [
+      "Consistency",
+      "Atomicity",
+      "Isolation",
+      "Durability"
+    ],
+    "concept": "Consistency means each transaction moves the database between valid states; the DBMS enforces declared constraints, but business rules live in the transaction's code.",
+    "why": "If a transfer debits 500 and credits 400, no constraint may be violated and yet the books don't balance; only correct transaction logic prevents that. Atomicity and durability are provided by logging and recovery, and isolation by concurrency control, all inside the DBMS.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0261",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In PostgreSQL, a session runs `SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;` and then reads a row another transaction has updated but not committed. What does it see?",
+    "options": [
+      "The last committed value; PostgreSQL runs it as READ COMMITTED",
+      "The uncommitted new value, as the SQL standard allows at this level",
+      "An error, because PostgreSQL rejects READ UNCOMMITTED",
+      "Nothing: the read blocks until the other transaction ends"
+    ],
+    "concept": "PostgreSQL accepts all four level names but implements READ UNCOMMITTED as READ COMMITTED, so dirty reads never happen.",
+    "why": "Its MVCC design always reads committed versions, so the session sees the old committed value. The standard permits dirty reads at this level but doesn't require them. PostgreSQL accepts the setting without error, and MVCC readers don't wait for writers.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0262",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "T1 runs `SELECT COUNT(*) FROM emp WHERE dept = 'IT'` twice. Between the two, T2 inserts an IT employee and commits. Under the SQL standard's definitions, what is the lowest isolation level that guarantees both counts are equal?",
+    "options": [
+      "SERIALIZABLE",
+      "REPEATABLE READ",
+      "READ COMMITTED",
+      "READ UNCOMMITTED"
+    ],
+    "concept": "A new row entering a repeated range query is a phantom, which the standard rules out only at SERIALIZABLE.",
+    "why": "REPEATABLE READ protects rows already read from changing, but the standard still allows newly inserted matching rows to appear. READ COMMITTED and READ UNCOMMITTED allow phantoms too. In practice, the snapshots used by MySQL and PostgreSQL at REPEATABLE READ keep a plain SELECT's count stable, but the question asks for the standard's guarantee.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0263",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A PostgreSQL transaction at SERIALIZABLE fails at COMMIT with SQLSTATE 40001 ('could not serialize access'). What should the application do?",
+    "options": [
+      "Retry the whole transaction from the beginning",
+      "Retry only the COMMIT statement until it succeeds",
+      "Lower the isolation level for that session and commit again",
+      "Ignore it, because the changes were saved before the error"
+    ],
+    "concept": "Serialization failures are a normal outcome at SERIALIZABLE; the transaction was rolled back and must be re-run.",
+    "why": "The engine aborted the transaction to keep the schedule serializable, so none of its changes were kept. Re-running every statement lets it read fresh data. Re-issuing COMMIT does nothing because the transaction is already rolled back, and lowering the isolation level just accepts the anomaly the failure prevented.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0264",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Two checkout transactions each read `stock = 10` for a product and then write `UPDATE product SET stock = 9 WHERE id = 1`, so one sale is lost. Which change does NOT prevent this lost update?",
+    "options": [
+      "Running both transactions at READ COMMITTED",
+      "Using `UPDATE product SET stock = stock - 1 WHERE id = 1 AND stock > 0`",
+      "Reading the row with `SELECT ... FOR UPDATE` before updating it",
+      "Adding a version column and updating only `WHERE version = <value read>`"
+    ],
+    "concept": "A lost update happens when two transactions read, compute in the application and overwrite; it needs an atomic update, a row lock or an optimistic check.",
+    "why": "READ COMMITTED only stops dirty reads; both transactions still read 10 and write 9. The atomic UPDATE computes from the current value under the row's lock, so the two decrements stack to 8. FOR UPDATE makes the second reader wait for the first to commit, then read 9. The version check makes the second UPDATE match 0 rows, so the application retries.",
+    "tip": "Name all three fixes: atomic UPDATE, pessimistic locking (FOR UPDATE) and optimistic locking (version column).",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0265",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "At least one doctor must stay on call; Asha and Ravi are both on call. In PostgreSQL at REPEATABLE READ, two transactions start together: each counts on-call doctors, sees 2, and takes its own doctor off call. Both commit. What happened?",
+    "options": [
+      "Write skew: no doctor is on call; SERIALIZABLE would abort one of them",
+      "A dirty read: each saw the other's uncommitted change",
+      "A lost update: one UPDATE overwrote the other on the same row",
+      "Nothing wrong: snapshot isolation prevents all anomalies"
+    ],
+    "concept": "Write skew: two transactions read overlapping data, then update different rows, each keeping the rule true on its own but breaking it together.",
+    "why": "Each transaction read a snapshot with 2 doctors on call and updated a different row, so there was no write conflict to detect, and the result has nobody on call. PostgreSQL's SERIALIZABLE level tracks such read-write dependencies and aborts one transaction. There was no dirty read (snapshots only show committed data), and no lost update because the rows differ. Snapshot isolation does not prevent write skew.",
+    "follow": [
+      "How else could you prevent this without SERIALIZABLE?"
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0266",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Accounts A and B hold 500 each. T1 reads A, then T2 moves 100 from A to B and commits, then T1 reads B. What total does T1 compute at READ COMMITTED, and at REPEATABLE READ in PostgreSQL?",
+    "options": [
+      "1100 at READ COMMITTED; 1000 at REPEATABLE READ",
+      "1000 at both levels",
+      "900 at READ COMMITTED; 1000 at REPEATABLE READ",
+      "1100 at both levels"
+    ],
+    "concept": "At READ COMMITTED each statement sees a fresh snapshot; at REPEATABLE READ the whole transaction uses one snapshot.",
+    "why": "At READ COMMITTED T1 sees A = 500 (before the transfer) and B = 600 (after), so it adds up to 1100: a read skew. At REPEATABLE READ both reads use the snapshot taken at T1's first query, so it sees 500 + 500 = 1000. 900 would require reading A after the transfer and B before it, the reverse of the order here.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0267",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which pair of locks can two different transactions hold on the same data item at the same time?",
+    "options": [
+      "Shared and shared",
+      "Shared and exclusive",
+      "Exclusive and exclusive",
+      "Exclusive and shared, if the reader came first"
+    ],
+    "concept": "Shared (read) locks are compatible with each other; an exclusive (write) lock is compatible with no other lock.",
+    "why": "Many readers can hold S locks together because reading doesn't change the item. An X lock excludes every other lock, whichever came first, so S with X and X with X are never held together.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0268",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What are the two phases of two-phase locking (2PL)?",
+    "options": [
+      "A growing phase that acquires locks, then a shrinking one that releases",
+      "A read phase that takes shared locks, then a write phase that takes exclusive locks",
+      "A prepare phase on every node, then a commit phase on every node",
+      "A locking phase before commit, then an unlocking phase after a checkpoint"
+    ],
+    "concept": "Under 2PL, once a transaction releases any lock it may not acquire another.",
+    "why": "In the growing phase the transaction acquires locks (and may upgrade them); after its first release it is in the shrinking phase and only releases. 2PL is about when locks are taken, not whether they are read or write locks. Prepare and commit phases describe two-phase commit, a different protocol for distributed transactions, and checkpoints are part of recovery.",
+    "mistakes": [
+      "Confusing two-phase locking with two-phase commit"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0269",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How does a DBMS usually detect a deadlock?",
+    "options": [
+      "It finds a cycle in the wait-for graph",
+      "It sees a transaction running for over a minute",
+      "It finds a cycle in the ER diagram",
+      "It sees two transactions reading the same row"
+    ],
+    "concept": "In a wait-for graph, an edge Ti → Tj means Ti waits for a lock Tj holds; a cycle is a deadlock.",
+    "why": "A cycle means each transaction in it waits for the next, so none can proceed; the DBMS aborts a victim to break it. A long-running transaction isn't necessarily deadlocked (timeouts are only a rough fallback). ER diagrams describe schema design, and two readers share S locks without any conflict.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0270",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does the write-ahead logging (WAL) rule require?",
+    "options": [
+      "A change's log record reaches disk before the changed data page does",
+      "A data page is written to disk before its log record is created",
+      "The log is written only after the transaction commits",
+      "Every write is applied to all replicas before it is logged"
+    ],
+    "concept": "WAL: log first, data later, so recovery always has the information it needs to undo or redo.",
+    "why": "If a page reached disk without its log record and the system crashed, recovery could not undo it. Writing the data first is the exact violation WAL forbids. Logging only after commit would lose the undo information for uncommitted changes on disk. Replication is unrelated to the WAL rule.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0271",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the main purpose of a checkpoint in database recovery?",
+    "options": [
+      "To limit how much of the log must be processed after a crash",
+      "To lock all tables so that a backup can be taken",
+      "To delete committed transactions from the log immediately",
+      "To check every table's constraints for violations"
+    ],
+    "concept": "A checkpoint flushes modified pages and records a point in the log, so recovery can start near it instead of at the beginning.",
+    "why": "Changes made before the checkpoint are already on disk, so recovery only scans from the last checkpoint onward, which makes restarts fast. A checkpoint doesn't lock tables for backups or validate constraints, and while it allows older log segments to be recycled later, its purpose is shorter recovery.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0272",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which pair of operations from different transactions T1 and T2 is a conflict?",
+    "options": [
+      "W1(X) and R2(X)",
+      "R1(X) and R2(X)",
+      "W1(X) and W2(Y)",
+      "R1(Y) and W2(X)"
+    ],
+    "concept": "Two operations conflict when they come from different transactions, access the same item and at least one is a write.",
+    "why": "W1(X) and R2(X) touch X and one writes it, so their order changes what T2 reads. Two reads of X never conflict. W1(X) and W2(Y), and R1(Y) and W2(X), touch different items, so swapping them changes nothing.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0273",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the main advantage of MVCC (multi-version concurrency control), as used by PostgreSQL and InnoDB?",
+    "options": [
+      "Readers don't block writers and writers don't block readers",
+      "Two writers can update the same row at once without conflict",
+      "No transaction ever needs to be rolled back",
+      "Only one version of each row is ever stored, saving space"
+    ],
+    "concept": "MVCC keeps multiple row versions so each transaction reads a consistent snapshot without taking read locks.",
+    "why": "A reader sees the version that was committed as of its snapshot while a writer creates a new one, so neither waits for the other. Writers updating the same row still conflict: one waits or aborts. Rollbacks still happen, and MVCC stores extra versions, which is why PostgreSQL needs VACUUM.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0274",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "An application reads a row with `version = 7`, then runs this. The statement reports 0 rows updated. What does that mean?\n\n```sql\nUPDATE item SET qty = 4, version = version + 1\nWHERE id = 10 AND version = 7;\n```",
+    "options": [
+      "Another transaction changed the row first; re-read it and retry",
+      "The row was locked, and the UPDATE should be repeated unchanged",
+      "The new qty violated a constraint, so the update was rejected",
+      "The database rolled back the whole transaction automatically"
+    ],
+    "concept": "Optimistic concurrency control works without locks and detects conflicts at write time with a version check.",
+    "why": "Zero rows means no row still had version 7: someone updated it after our read, so our change would overwrite theirs. The application re-reads the latest row and retries or reports a conflict. A lock would make the UPDATE wait, not return 0. A constraint violation raises an error, and 0 rows affected is not an error, so nothing is rolled back automatically.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0275",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The system crashes. The log shows T1 with a commit record and T2 with updates but no commit record. What does recovery do?",
+    "options": [
+      "Redo T1 and undo T2",
+      "Undo T1 and redo T2",
+      "Redo both",
+      "Undo both"
+    ],
+    "concept": "After a crash, committed transactions are redone and uncommitted ones are undone, using the log.",
+    "why": "T1 committed, so durability requires its changes; any not yet on disk are redone. T2 never committed, so atomicity requires rolling back whatever reached disk. Redoing T2 would keep uncommitted work, and undoing T1 would lose committed work.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0276",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "T1 runs `UPDATE acct SET bal = bal - 10 WHERE id = 1` and then `... WHERE id = 2`. At the same time T2 updates id 2 first and then id 1. Both stall. What happens, and what is the usual fix?",
+    "options": [
+      "A deadlock; the DBMS aborts one, and the fix is to lock rows in the same order",
+      "A deadlock that lasts until an administrator kills both sessions",
+      "A lost update; the fix is to lower the isolation level",
+      "A phantom read; the fix is to add an index on id"
+    ],
+    "concept": "Acquiring locks in opposite orders creates a circular wait; consistent lock ordering removes it.",
+    "why": "T1 holds row 1 and waits for row 2 while T2 holds row 2 and waits for row 1: a cycle. Databases detect it and roll back one victim, which the application should retry; ordering updates by id avoids the cycle. No administrator is needed. Nothing is overwritten (so it isn't a lost update), and no range query is involved (so it isn't a phantom).",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0277",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does strict 2PL add to basic 2PL, and what does it achieve?",
+    "options": [
+      "X locks are held until commit or abort, preventing cascading aborts",
+      "All locks are taken before the first operation, which prevents deadlocks",
+      "Locks are released right after each write, which raises concurrency",
+      "Shared locks are banned, which makes every schedule serial"
+    ],
+    "concept": "Strict 2PL holds every exclusive lock until the transaction ends, so no other transaction can read uncommitted data.",
+    "why": "Under basic 2PL a transaction may release an X lock during its shrinking phase before committing; another transaction could then read that value and have to abort if the first one aborts. Strict 2PL closes that gap, making schedules cascadeless. Taking all locks up front is conservative 2PL, which avoids deadlocks. Releasing after each write breaks 2PL, and shared locks are still used.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0278",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "T2 reads a value written by T1, and T2 commits before T1 commits. If T1 then aborts, what is the problem?",
+    "options": [
+      "Not recoverable: T2 committed using data that never existed",
+      "There is no problem, because T2 committed first",
+      "Only T1 needs undoing; T2's read is automatically repeated",
+      "The schedule is deadlocked, because T2 waits for T1"
+    ],
+    "concept": "A schedule is recoverable only if each transaction commits after every transaction it read from has committed.",
+    "why": "T2 read T1's uncommitted write and committed, and a committed transaction can't be undone, so the database can't restore a correct state after T1 aborts. The fix is to delay T2's commit until T1 commits. The DBMS doesn't re-run T2's reads, and no circular wait exists, so it isn't a deadlock.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0279",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Under the wait-die scheme, T10 (timestamp 10) requests a lock held by T5 (timestamp 5). What happens?",
+    "options": [
+      "T10 dies: it is rolled back and later restarted with timestamp 10",
+      "T10 waits for T5, because waiting is always allowed",
+      "T5 is rolled back so that T10 gets the lock",
+      "T10 waits, and T5 is aborted if it then requests T10's locks"
+    ],
+    "concept": "Wait-die: an older transaction may wait for a younger one; a younger transaction requesting a lock from an older one is aborted.",
+    "why": "A smaller timestamp means older, so T10 is the younger requester and dies. It restarts with its original timestamp so that it eventually becomes old enough to wait instead of starving. Rolling back the holder T5 is wound-wait behaviour, where the older transaction wounds the younger holder. Waiting is allowed only for the older transaction.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0280",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A recovery scheme writes changes to the database only after the transaction's commit record is in the log (deferred update). Which recovery operations does it need after a crash?",
+    "options": [
+      "Only redo",
+      "Only undo",
+      "Both undo and redo",
+      "Neither"
+    ],
+    "concept": "With deferred update, uncommitted transactions never touch the database, so there is nothing to undo.",
+    "why": "Committed transactions may not have reached disk before the crash, so they are redone from the log; uncommitted ones changed nothing on disk. Immediate update, where changes can reach disk before commit, is the scheme that needs both undo and redo. Undo-only fits a scheme that forces all pages to disk at commit. Some recovery is always needed after a crash.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0281",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Is this schedule conflict serializable, and if so, to which serial order is it equivalent?\n\n```\nR1(A)  W1(A)  R2(A)  R3(B)  W2(B)  W3(C)\n```",
+    "options": [
+      "Yes, it is equivalent to T1, T3, T2",
+      "Yes, it is equivalent to T1, T2, T3",
+      "No, its precedence graph has a cycle",
+      "Yes, it is equivalent to T2, T1, T3"
+    ],
+    "concept": "Build the precedence graph from conflicting pairs; an acyclic graph means conflict serializable, and a topological order gives the serial schedule.",
+    "why": "W1(A) before R2(A) gives T1 → T2. R3(B) before W2(B) gives T3 → T2. No other pair conflicts (C is touched only by T3). The graph is acyclic, and T2 must come after both T1 and T3, so T1, T3, T2 works. T1, T2, T3 puts T2 before T3, and T2, T1, T3 puts T2 first, both against the edges.",
+    "tip": "List each conflicting pair with its edge before drawing the graph; that's where marks are lost.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0282",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does the precedence graph of this schedule tell you?\n\n```\nR1(X)  W2(X)  R2(Y)  W3(Y)  R3(Z)  W1(Z)\n```",
+    "options": [
+      "It has the cycle T1 → T2 → T3 → T1, so it is not conflict serializable",
+      "It has no cycle, so it is equivalent to T1, T2, T3",
+      "It has no edges, because each item is written only once",
+      "It has the cycle T1 → T3 → T1 only, so T2 can run in any order"
+    ],
+    "concept": "A cycle in the precedence graph, of any length, means the schedule is not conflict serializable.",
+    "why": "R1(X) before W2(X): T1 → T2. R2(Y) before W3(Y): T2 → T3. R3(Z) before W1(Z): T3 → T1. Together they form a three-transaction cycle. Edges come from read-write conflicts too, not only write-write. There is no edge T1 → T3, and the cycle includes T2.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0283",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "The log at the time of a crash (immediate update, with the checkpoint flushing all modified pages):\n\n```\n<T1 start> <T1, A, 10, 20> <T1 commit>\n<checkpoint>\n<T2 start> <T2, B, 5, 8> <T3 start> <T3, C, 1, 2>\n<T2 commit>\n-- crash --\n```\n\nWhat does recovery do?",
+    "options": [
+      "Redo T2 and undo T3; nothing for T1",
+      "Redo T1 and T2, and undo T3",
+      "Undo T2 and T3; nothing for T1",
+      "Redo T1, T2 and T3"
+    ],
+    "concept": "Recovery starts at the last checkpoint: work committed before it is already on disk, later committed work is redone, and uncommitted work is undone.",
+    "why": "T1 committed before the checkpoint, which flushed its changes, so it needs nothing. T2 committed after the checkpoint, so B = 8 is redone. T3 has no commit record, so C is restored to 1. Redoing T1 is harmless but unnecessary, which is exactly what the checkpoint saves. Undoing T2 would lose a committed transaction, and redoing T3 would keep uncommitted work.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0284",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "In this schedule, T2 reads T1's uncommitted write, but T1 commits before T2 does. How is it classified?\n\n```\nW1(A)  R2(A)  C1  C2\n```",
+    "options": [
+      "Recoverable but not cascadeless",
+      "Cascadeless but not recoverable",
+      "Both recoverable and cascadeless",
+      "Neither recoverable nor cascadeless"
+    ],
+    "concept": "Recoverable: a transaction commits only after those it read from commit. Cascadeless (stronger): transactions read only committed data.",
+    "why": "T2 commits after T1, so the schedule is recoverable. But T2 read A before T1 committed, so if T1 had aborted, T2 would have had to abort too: a cascading abort, so it isn't cascadeless. Every cascadeless schedule is recoverable, so 'cascadeless but not recoverable' is impossible.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0285",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "In PostgreSQL at REPEATABLE READ, T1 and T2 both run `UPDATE acct SET bal = bal - 10 WHERE id = 1`. T2's update waits for T1, and then T1 commits. What happens to T2?",
+    "options": [
+      "It fails with a serialization error and must be retried",
+      "It applies its update on top of T1's change, as READ COMMITTED would",
+      "It overwrites T1's change using the balance from its own snapshot",
+      "It keeps waiting until T1's snapshot is removed by VACUUM"
+    ],
+    "concept": "Under snapshot-based REPEATABLE READ, updating a row that a concurrent transaction changed and committed is an error, not a silent overwrite.",
+    "why": "T2's snapshot predates T1's commit, so applying T2's update would ignore a change it can't see; PostgreSQL aborts T2 with 'could not serialize access due to concurrent update', and the application must retry. At READ COMMITTED, T2 would instead re-read the new row version and apply −10 to it. MVCC never lets T2 silently overwrite T1's committed change, and VACUUM has nothing to do with lock waits.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0286",
+    "subtopic": "Concurrency Control & Recovery",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Under basic timestamp ordering, TS(T1) = 5 and TS(T2) = 10. T2 has written item X, so W-timestamp(X) = 10. Now T1 tries to read X. What happens?",
+    "options": [
+      "T1's read is rejected; T1 rolls back and restarts with a new timestamp",
+      "T1 reads X and its read timestamp becomes the new W-timestamp",
+      "T1 waits until T2 commits and then reads X",
+      "T2 is rolled back because an older transaction needs X"
+    ],
+    "concept": "Timestamp ordering forces conflicting operations into timestamp order; an older transaction can't read a value written by a younger one.",
+    "why": "Serially, T1 (older) should run before T2, so it must not see T2's write. Since TS(T1) < W-timestamp(X), the read is rejected and T1 restarts with a new, larger timestamp. Reads don't change the W-timestamp, the basic protocol never waits, and it aborts the requester, not the writer.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0287",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "An app must answer 'friends of friends who like the same pages' quickly over millions of users. Which kind of NoSQL database fits best?",
+    "options": [
+      "Graph database",
+      "Key-value store",
+      "Wide-column store",
+      "Document store"
+    ],
+    "concept": "Graph databases store nodes and edges directly, so traversing relationships is cheap.",
+    "why": "Multi-hop relationship queries become graph traversals instead of repeated self joins. A key-value store can only look up by key. Wide-column stores are built for huge write volumes partitioned by key, and document stores keep self-contained documents, so both handle many-hop relationships poorly.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0288",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does BASE stand for in NoSQL systems?",
+    "options": [
+      "Basically Available, Soft state, Eventually consistent",
+      "Batch processing, Atomic writes, Strong consistency, Encryption",
+      "Basically Atomic, Serializable, Eventually durable",
+      "Balanced, Available, Sharded, Elastic"
+    ],
+    "concept": "BASE is the looser alternative to ACID that many distributed NoSQL stores follow.",
+    "why": "BASE systems stay available, allow state to change as replicas sync (soft state) and promise that replicas converge once writes stop. Strong consistency, atomic serializable transactions and the other expansions describe ACID-like guarantees or are invented phrases.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0289",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What do the three letters of the CAP theorem stand for?",
+    "options": [
+      "Consistency, Availability, Partition tolerance",
+      "Concurrency, Atomicity, Persistence",
+      "Consistency, Atomicity, Performance",
+      "Capacity, Availability, Partitioning"
+    ],
+    "concept": "CAP: a distributed data store can't guarantee consistency, availability and partition tolerance all at once.",
+    "why": "CAP is about Consistency (every read sees the latest write), Availability (every request to a live node gets a response) and Partition tolerance (working despite lost messages between nodes). Atomicity and persistence belong to ACID-style discussions, and capacity and performance aren't part of the theorem.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0290",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Redis is mostly used as which type of data store?",
+    "options": [
+      "Key-value store",
+      "Graph database",
+      "Document store",
+      "Wide-column store"
+    ],
+    "concept": "Key-value stores map a key to a value, giving very fast lookups by key.",
+    "why": "Redis keeps keys mapped to values (strings, lists, hashes, sets) in memory, which makes it popular for caches, sessions and counters. Neo4j is a typical graph database, MongoDB a document store and Cassandra a wide-column store.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0291",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "How does MongoDB store data?",
+    "options": [
+      "As JSON-like (BSON) documents grouped into collections",
+      "As rows in tables with a fixed schema",
+      "As nodes and edges with properties",
+      "As key-value pairs with opaque values only"
+    ],
+    "concept": "MongoDB is a document store: each record is a nested document, and documents in a collection can have different fields.",
+    "why": "Documents are stored in BSON, a binary form of JSON, so a record can embed objects and arrays. Fixed-schema tables describe relational databases, nodes and edges describe graph databases, and opaque values describe key-value stores, which can't query inside the value.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0292",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does it mean to scale a database horizontally?",
+    "options": [
+      "Add more machines and spread the data and load across them",
+      "Move the database to one bigger machine with more CPU and RAM",
+      "Add more columns to the widest tables",
+      "Split one table into two tables with fewer columns each"
+    ],
+    "concept": "Horizontal scaling (scale out) adds nodes; vertical scaling (scale up) makes a single node more powerful.",
+    "why": "Scaling out partitions or replicates data across many servers, which most NoSQL systems are designed for. A bigger single machine is vertical scaling. Adding columns has nothing to do with scaling, and splitting columns into separate tables is vertical partitioning, a schema change.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0293",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is sharding?",
+    "options": [
+      "Splitting a table's rows across several servers by a shard key",
+      "Copying the same full dataset onto several servers",
+      "Splitting a table's columns into two tables",
+      "Compressing old rows into an archive table"
+    ],
+    "concept": "Sharding is horizontal partitioning across nodes: each node holds a different subset of rows.",
+    "why": "A shard key (such as user_id) decides which server stores each row, so storage and writes scale out. Copying the full data everywhere is replication, splitting columns is vertical partitioning, and archiving is unrelated.",
+    "follow": [
+      "How is sharding different from replication, and why do systems often use both?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0294",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A user updates their profile name on a social app, refreshes, and briefly sees the old name before the new one appears. Which consistency model explains this?",
+    "options": [
+      "Eventual consistency",
+      "Strong consistency",
+      "Serializability",
+      "Read committed isolation"
+    ],
+    "concept": "With eventual consistency, replicas converge over time, so a read just after a write may hit a replica that hasn't caught up.",
+    "why": "The write went to one replica and the refresh read another that was still behind; once replication finishes, every replica shows the new name. Strong consistency would always return the latest write. Serializability and READ COMMITTED describe transaction isolation on a single database, not replica lag.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0295",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A payments system moves money between accounts and must never show a partial transfer, even across several tables. Which choice fits best?",
+    "options": [
+      "A relational database with ACID transactions",
+      "An eventually consistent key-value store",
+      "A wide-column store tuned for write throughput",
+      "A document store holding each account as a separate document"
+    ],
+    "concept": "Multi-row, multi-table updates that must be all-or-nothing are where relational ACID transactions shine.",
+    "why": "A transfer must debit and credit atomically and be isolated from concurrent transfers, which a relational database provides directly. An eventually consistent store can expose intermediate states. Wide-column stores optimise for write volume, not cross-row transactions. Separate account documents need multi-document transactions, which many document stores support only in limited form.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0296",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which workload suits a wide-column store such as Cassandra best?",
+    "options": [
+      "Millions of sensor readings a minute, queried by device and time",
+      "A small HR database with many ad-hoc reports joining ten tables",
+      "Finding the shortest path between two people in a social network",
+      "A financial ledger needing multi-table ACID transactions"
+    ],
+    "concept": "Wide-column stores partition data by key and are built for very high write throughput and time-series access patterns.",
+    "why": "Sensor data partitioned by device and clustered by timestamp matches the model, and writes scale across many nodes. Ad-hoc multi-table joins and multi-table ACID transactions suit relational databases, and shortest-path queries suit graph databases.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0297",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In a document database, why are an order's line items usually embedded inside the order document instead of kept in a separate collection?",
+    "options": [
+      "The order and its items are read together in one lookup, with no join needed",
+      "Document databases cannot store more than one collection",
+      "Embedding guarantees the order can never be changed after it is saved",
+      "Separate collections can't hold numeric fields like price and quantity"
+    ],
+    "concept": "NoSQL designs model data around access patterns and denormalise data that is read together.",
+    "why": "An order is almost always shown with its items, so embedding them makes one read fetch everything, and an update to a single document is atomic. Document databases support many collections and numeric fields, and embedding doesn't make documents immutable.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0298",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How does the C in CAP differ from the C in ACID?",
+    "options": [
+      "CAP's C: reads see the latest write; ACID's C: constraints hold",
+      "They mean the same thing: data satisfies all integrity constraints",
+      "CAP's C means constraints hold; ACID's C means replicas agree",
+      "CAP's C is about concurrency control; ACID's C is about crash recovery"
+    ],
+    "concept": "The same word names two different guarantees: replica agreement (CAP) and valid states (ACID).",
+    "why": "In CAP, consistency means linearizability: all nodes act like one copy, so reads return the latest write. In ACID, consistency means each transaction moves the database from one valid state to another. The third option swaps the two meanings, and neither C refers to concurrency control or crash recovery.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0299",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "During a network partition, a CP system's node can't reach the others. A client asks it for a value. What does a CP system do?",
+    "options": [
+      "It returns an error or waits, rather than risk returning stale data",
+      "It returns its local copy, even if it might be out of date",
+      "It accepts the request and guarantees the latest value anyway",
+      "It shuts down every node in the cluster until the partition heals"
+    ],
+    "concept": "During a partition, CP systems give up availability to keep consistency; AP systems do the opposite.",
+    "why": "The isolated node can't confirm it has the latest write, so a CP system refuses or delays the request. Answering from a possibly stale local copy is AP behaviour. Guaranteeing the latest value while cut off is impossible, which is the point of CAP. Only the side that can't confirm consistency stops serving; the rest of the cluster keeps working.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0300",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An events table is sharded by `created_date`. Why do write-heavy workloads often suffer with this shard key?",
+    "options": [
+      "All of today's writes go to the same shard, creating a hot spot",
+      "Dates can't be used as shard keys because they aren't unique",
+      "Every write must be copied to every shard",
+      "Range queries on dates become impossible"
+    ],
+    "concept": "A good shard key spreads load evenly; a monotonically increasing key sends all new writes to one shard.",
+    "why": "Every new event has today's date, so one shard takes all the inserts while the others sit idle. Shard keys don't need to be unique; they only decide placement. Sharding doesn't copy every write to every shard, which is replication. Date-range queries actually become easier with this key; the problem is write balance. Hashing a key such as user_id spreads writes more evenly.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0301",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A replicated database accepts writes only on a leader that can reach a majority of nodes. A partition cuts the leader off with one replica, while the other three nodes stay connected. What happens, and how does CAP classify it?",
+    "options": [
+      "Old leader stops taking writes; the majority elects a new one: CP",
+      "Both sides keep accepting writes and merge them later: CP",
+      "Both sides keep accepting writes and merge them later: AP",
+      "The whole cluster stops all reads and writes until the partition heals: CA"
+    ],
+    "concept": "Majority-quorum systems choose consistency: the minority side becomes unavailable for writes so two leaders can't diverge.",
+    "why": "The old leader has 2 of 5 nodes, so it can't commit writes; the 3-node side elects a new leader and continues. Clients reaching the minority get errors, which gives up availability for consistency: CP. Accepting writes on both sides and merging later is AP behaviour, so the second option mislabels it. The majority keeps working, and 'CA' isn't a real choice for a system that has partitions.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0302",
+    "subtopic": "NoSQL & CAP",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "PACELC extends CAP. What extra trade-off does it describe?",
+    "options": [
+      "With no partition, a system still trades latency against consistency",
+      "With no partition, a system trades availability against partition tolerance",
+      "During a partition, a system trades latency against durability",
+      "With no partition, every system can be both consistent and fast"
+    ],
+    "concept": "PACELC: if Partition, choose Availability or Consistency; Else, choose Latency or Consistency.",
+    "why": "Normally, waiting for several replicas to confirm a write makes it consistent but slower, while answering from one replica is fast but may be stale. That 'else' trade-off is what PACELC adds. Availability against consistency is the partition case CAP already covers, durability isn't part of it, and claiming no trade-off without partitions is what PACELC denies.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]

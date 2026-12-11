@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  TalentPilot design tokens — "an operations ledger for placement work".
+  Warm paper neutrals, one deep-teal ink for primary action, and semantic status colours:
+  ok = eligible / done, warn = waiting on a human (approval, consent), bad = gap / failure.
+*/
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --line: #e2dfd6;
+  --line-strong: #cfcbc0;
+  --ink: #1b1e1d;
+  --ink-2: #4a4f4c;
+  --ink-3: #676a67;
+  --accent: #0f6b5c;
+  --accent-hover: #0c5a4d;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2efeb;
+  --ok: #1d7446;
+  --ok-soft: #e4f2e9;
+  --warn: #9a5800;
+  --warn-soft: #fbf0db;
+  --bad: #b42318;
+  --bad-soft: #fbe8e5;
+  --info: #2f5f98;
+  --info-soft: #e6eef8;
+  --shadow: 0 1px 2px rgb(27 30 29 / 0.06), 0 1px 1px rgb(27 30 29 / 0.04);
+  --shadow-lift: 0 2px 6px rgb(27 30 29 / 0.07), 0 22px 50px -18px rgb(27 30 29 / 0.26);
+  --overlay: rgb(20 22 21 / 0.45);
+  --dot: rgb(27 30 29 / 0.07);
+  --spot: rgb(255 255 255 / 0.9);
+  color-scheme: light;
+}
+
+.dark {
+  /* Same ledger under a desk lamp: the warm paper neutrals go to warm shadow (hue 80)
+     rather than the usual cool slate, so light and dark read as one product. */
+  --bg: #12100d;
+  --surface: #1f1c18;
+  --surface-2: #2a2621;
+  --line: #36322d;
+  --line-strong: #4e4a43;
+  --ink: #efece8;
+  --ink-2: #bab7b2;
+  --ink-3: #8a8782;
+  --accent: #5ec7ad;
+  --accent-hover: #7ddcc4;
+  --accent-ink: #021611;
+  --accent-soft: #0e2c25;
+  --ok: #82cb92;
+  --ok-soft: #182b1c;
+  --warn: #f2b966;
+  --warn-soft: #302212;
+  --bad: #e98079;
+  --bad-soft: #3b1d1b;
+  --info: #7eb6e5;
+  --info-soft: #14293b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 1px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.55), 0 26px 60px -20px rgb(0 0 0 / 0.8);
+  --overlay: rgb(10 8 6 / 0.66);
+  --dot: rgb(239 236 232 / 0.07);
+  --spot: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-jakarta), var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --shadow-panel: var(--shadow);
+  --shadow-lift: var(--shadow-lift);
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+::selection { background: var(--accent-soft); }
+
+/* Long text from job postings / emails: keep it readable, never let it break layout */
+.prose-plain { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; color: var(--ink-2); }
+
+
+/* ---- landing motion primitives ----
+   Reveal visibility is CSS-driven and gated on .js: without JavaScript nothing
+   is ever left invisible. The spring curve overshoots like a physical spring. */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+.js .reveal { opacity: 0; transform: translateY(26px); }
+.js .reveal.shown { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--spring); }
+
+.btn-spring { transition: transform .38s var(--spring), background-color .2s ease, border-color .2s ease, box-shadow .28s ease; }
+.btn-spring:hover { transform: scale(1.04); }
+.btn-spring:active { transform: scale(.93); transition-duration: .09s; }
+
+.chip-spring { transition: transform .38s var(--spring), background-color .2s ease; }
+.chip-spring:hover { transform: scale(1.06) rotate(-1.5deg); }
+
+.tilt { transform-style: preserve-3d; transition: transform .5s var(--spring), box-shadow .35s ease; }
+.tilt-spot { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  transition: opacity .3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 62%); }
+.tilt:hover .tilt-spot { opacity: 1; }
+.badge-pop { transition: transform .45s var(--spring); }
+.tilt:hover .badge-pop { transform: scale(1.12) rotate(-6deg); }
+
+.bar-fill { transition: width .9s var(--spring); }
+.dotgrid { background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 22px 22px; }
+.panel-in { animation: panelIn .45s var(--spring) both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .js .reveal, .reveal { opacity: 1 !important; transform: none !important; }
+}

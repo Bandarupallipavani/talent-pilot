@@ -1,0 +1,357 @@
+{
+  "topic": "Java",
+  "title": "Core Java",
+  "summary": "The Java language and platform as placement tests ask about it: the JVM, types and casting, Strings, wrappers, OOP rules, static and final, exceptions, the Collections framework and HashMap internals, generics, lambdas and streams, multithreading, memory and garbage collection, and modern features up to Java 21. Most questions are short 'what does this print' or 'does this compile' puzzles, so every section focuses on the exact rules behind them.",
+  "sections": [
+    {
+      "subtopic": "JVM, JRE and JDK",
+      "summary": "How Java source becomes bytecode, and what the JDK, JRE and JVM each contain.",
+      "body": "Java code goes through two stages. First, `javac` (the compiler) turns `Main.java` into `Main.class`, a file of **bytecode**: instructions for a virtual machine, not for your CPU. Second, the **JVM** (Java Virtual Machine) loads that bytecode and runs it. Because every operating system has its own JVM, the same `.class` file runs on Windows, Linux and macOS. This is what \"write once, run anywhere\" means: the bytecode is platform independent, while the JVM itself is platform specific.\n\n### JDK, JRE and JVM\n\n- **JVM**: the engine that loads, verifies and executes bytecode. It includes the class loader, the runtime data areas (heap, stacks, method area) and the execution engine (interpreter plus JIT compiler and garbage collector).\n- **JRE** (Java Runtime Environment): the JVM plus the standard class libraries needed to *run* programs.\n- **JDK** (Java Development Kit): the JRE plus development tools such as `javac`, `jar`, `javadoc`, `jdb`, `jshell` and `jlink`. You need the JDK to *compile*.\n\nSo JDK ⊃ JRE ⊃ JVM. Since Java 11, Oracle no longer ships a separate JRE download (a slim runtime can be built with `jlink`), but interview questions still use the three-layer picture.\n\n### How the JVM runs code\n\n1. **Class loading**: the bootstrap, platform and application class loaders find `.class` files. Loading follows **parent delegation**: a loader first asks its parent, so core classes like `java.lang.String` always come from the bootstrap loader.\n2. **Linking**: the bytecode **verifier** checks that the code is type-safe and well formed, static fields get default values, and symbolic references are resolved.\n3. **Initialization**: static initializers and static field assignments run, once, the first time the class is actively used.\n4. **Execution**: the interpreter starts executing bytecode at once. Methods that run often (\"hot\" code) are compiled to native machine code by the **JIT** (just-in-time) compiler, which is why Java is not simply \"slow because interpreted\".\n\n### The main method\n\nThe launcher looks for `public static void main(String[] args)`. It must be `public` (the launcher calls it from outside), `static` (no object exists yet) and `void`. Writing `static public` or `String... args` also works. A class without a valid `main` compiles fine but fails when you try to run it. Since Java 11 you can run a single source file directly with `java Main.java`, which compiles in memory first.\n\n### Platform independence versus JVM dependence\n\nStudents often say \"Java is platform independent, so the JVM is too\". It is the reverse: bytecode is portable precisely because each platform has its own native JVM.",
+      "key_points": [
+        "`javac` compiles `.java` source into platform-independent `.class` bytecode.",
+        "The JVM is platform specific; bytecode is platform independent.",
+        "JDK = JRE + development tools; JRE = JVM + class libraries.",
+        "Class loading uses parent delegation: bootstrap, then platform, then application loader.",
+        "The JIT compiler turns hot bytecode into native code at runtime.",
+        "`main` must be `public static void main(String[] args)` for the launcher to find it."
+      ],
+      "example": "```bash\njavac Main.java      # produces Main.class (bytecode)\njava Main            # JVM loads Main.class and calls main\njava Main.java       # Java 11+: compile in memory and run a single file\njavap -c Main        # disassemble the bytecode\n```",
+      "mistakes": [
+        "Saying the JVM is platform independent; only the bytecode is.",
+        "Thinking you need only the JRE to compile code; `javac` is in the JDK.",
+        "Believing Java is purely interpreted and ignoring the JIT compiler.",
+        "Assuming a class without `main` will not compile; it compiles but cannot be launched."
+      ],
+      "interview_tips": [
+        "Draw the JDK ⊃ JRE ⊃ JVM nesting and name one tool in each layer.",
+        "Mention the JIT when asked why Java performance is close to compiled languages."
+      ]
+    },
+    {
+      "subtopic": "Data Types, Casting and Arrays",
+      "summary": "Primitive types, default values, widening and narrowing, integer overflow and how arrays behave.",
+      "body": "Java has eight **primitive** types whose sizes are fixed on every platform:\n\n- `byte` 8 bits (-128 to 127), `short` 16 bits, `int` 32 bits, `long` 64 bits\n- `float` 32 bits, `double` 64 bits (IEEE 754)\n- `char` 16 bits, an unsigned UTF-16 code unit (0 to 65535)\n- `boolean`, which is `true` or `false` and cannot be converted to or from numbers\n\nEverything else (`String`, arrays, your classes) is a **reference type**. Fields get default values (`0`, `0.0`, `'\\u0000'`, `false`, `null`), but **local variables have no default**: reading one before assigning it is a compile error.\n\n### Literals and arithmetic rules\n\nAn integer literal is an `int` and a decimal literal is a `double`, so `float f = 1.5;` does not compile (write `1.5f`) and `long big = 3000000000;` does not compile (write `3000000000L`). In arithmetic, `byte`, `short` and `char` are **promoted to int** first, so `byte c = a + b;` fails even when `a` and `b` are bytes. Compound assignment hides a cast: `b += 1` compiles because it means `b = (byte)(b + 1)`.\n\nInteger arithmetic **overflows silently** by wrapping around: `Integer.MAX_VALUE + 1` is `Integer.MIN_VALUE`. Integer division truncates toward zero (`7 / 2` is 3, `-7 / 2` is -3), the remainder takes the sign of the dividend (`-7 % 3` is -1), and dividing an integer by zero throws `ArithmeticException`. Floating-point division by zero gives `Infinity` or `NaN` instead, and `0.1 + 0.2` prints `0.30000000000000004`; use `BigDecimal` for money.\n\n### Widening and narrowing\n\n**Widening** (`int` to `long`, `long` to `float`, `int` to `double`) happens automatically. **Narrowing** needs an explicit cast and may lose data: `(byte) 200` is -56 because only the low 8 bits are kept, and `(int) 3.99` is 3 because casting truncates. A compile-time constant that fits is allowed without a cast: `byte b = 10;` compiles, but `byte b = 128;` does not.\n\n### Operators that tests love\n\n`i++` returns the old value, `++i` the new one, so `int i = 5; i = i++;` leaves `i` at 5. `&&` and `||` short-circuit; `&` and `|` on booleans evaluate both sides. `>>` keeps the sign bit, `>>>` fills with zeros. String concatenation is left to right: `1 + 2 + \"3\"` is `\"33\"` but `\"1\" + 2 + 3` is `\"123\"`. Adding chars gives an int: `'a' + 1` is 98.\n\n### Arrays\n\nAn array is an object with a fixed `length` field (not a method). `new int[3]` creates `[0, 0, 0]`; a `String[3]` holds three `null`s. Indexes outside `0..length-1` throw `ArrayIndexOutOfBoundsException` at runtime. Multi-dimensional arrays are arrays of arrays, so rows can have different lengths (jagged arrays). Printing an array directly shows something like `[I@1b6d3586`; use `Arrays.toString` or `Arrays.deepToString`. Arrays are **covariant**: a `String[]` can be assigned to `Object[]`, but storing an `Integer` into it throws `ArrayStoreException`. `Arrays.equals` compares contents, while `==` and `array.equals` compare references.",
+      "key_points": [
+        "Eight primitives; `char` is 16-bit unsigned and `boolean` does not convert to numbers.",
+        "Integer literals are `int` and decimal literals are `double` unless suffixed with L or f.",
+        "byte, short and char are promoted to int in arithmetic; compound assignment casts back implicitly.",
+        "Integer overflow wraps silently; integer division by zero throws ArithmeticException.",
+        "Narrowing keeps the low bits: `(byte) 200` is -56; `(int) 3.99` is 3.",
+        "Arrays have a `length` field, default-initialised elements and runtime bounds checks.",
+        "`Arrays.equals` compares contents; `==` compares references."
+      ],
+      "example": "```java\nbyte b = 10;\nb += 5;               // fine: implicit cast back to byte\n// b = b + 5;         // compile error: int cannot go into byte\nSystem.out.println((byte) 200);          // -56\nSystem.out.println(Integer.MAX_VALUE + 1); // -2147483648\nSystem.out.println(1 + 2 + \"3\" + 4 + 5); // 3345\nint[][] jag = { {1}, {2, 3} };\nSystem.out.println(Arrays.deepToString(jag)); // [[1], [2, 3]]\n```",
+      "mistakes": [
+        "Expecting local variables to default to 0; they must be assigned before use.",
+        "Writing `float f = 2.5;` or `long x = 10000000000;` without a suffix.",
+        "Assuming `byte c = a + b;` compiles because both operands are bytes.",
+        "Calling `arr.length()` instead of using the `arr.length` field.",
+        "Comparing arrays with `==` or `equals` and expecting a content check."
+      ],
+      "interview_tips": [
+        "When asked about overflow, mention `Math.addExact`, which throws instead of wrapping.",
+        "State that Java is pass-by-value, and for arrays the value passed is the reference."
+      ]
+    },
+    {
+      "subtopic": "Strings and String Pool",
+      "summary": "Why String is immutable, how the string pool works, == versus equals, and StringBuilder versus StringBuffer.",
+      "body": "A `String` object can never change after it is created. Methods like `toUpperCase`, `concat`, `replace` and `substring` return a **new** String and leave the original untouched, so `s.toUpperCase();` on its own line does nothing useful; you must write `s = s.toUpperCase();`.\n\n### Why immutability?\n\n- **String pool**: literals can be shared safely only if nobody can modify them.\n- **Security**: file paths, URLs and class names passed as strings cannot be altered after a check.\n- **Thread safety**: immutable objects can be shared between threads without locking.\n- **Hash caching**: `hashCode` is computed once and cached, which makes Strings fast `HashMap` keys.\n\nThe class is also `final`, so no subclass can break these guarantees.\n\n### The string pool\n\nString **literals** are interned: the JVM keeps one shared copy of each distinct literal in the string pool, which lives on the heap (it moved from PermGen to the heap in Java 7). `new String(\"hi\")` always creates a fresh object on the heap, even when \"hi\" is already in the pool. `intern()` returns the pooled copy.\n\n```java\nString a = \"hi\";\nString b = \"hi\";\nString c = new String(\"hi\");\nSystem.out.println(a == b);          // true: same pooled object\nSystem.out.println(a == c);          // false: c is a separate object\nSystem.out.println(a == c.intern()); // true\nSystem.out.println(a.equals(c));     // true: same characters\n```\n\nConcatenation of **compile-time constants** is folded by the compiler: `\"ja\" + \"va\"` is the literal `\"java\"` and is pooled. If any operand is a non-final variable, the result is built at runtime and is a new object, so `\"ja\" + x == \"java\"` is false. Declaring `final String x = \"va\";` makes `x` a constant again, and the comparison becomes true.\n\n### == versus equals\n\n`==` compares references (are these the same object?). `equals` compares contents. Always compare strings with `equals` (or `equalsIgnoreCase`); writing `\"yes\".equals(input)` also avoids a `NullPointerException` when `input` is null.\n\n### StringBuilder and StringBuffer\n\nBecause Strings are immutable, building one in a loop with `+=` creates a new object each time. `StringBuilder` is a mutable buffer: `append`, `insert`, `reverse`, `deleteCharAt` change it in place and return the same builder. `StringBuffer` has the same API but its methods are `synchronized`, so it is thread safe and slower. Use `StringBuilder` by default. Note that `StringBuilder` does not override `equals`, so two builders with equal content are not `equals`; compare `sb1.toString().equals(sb2.toString())` or use `compareTo` (Java 11+).\n\n### Useful facts\n\n`length()` is a method for Strings (unlike the array field). `charAt` throws `StringIndexOutOfBoundsException` for a bad index. `substring(begin, end)` excludes `end`. Since Java 9, Strings store Latin-1 text in one byte per character (compact strings). Since Java 11 there are `isBlank`, `strip`, `repeat` and `lines`.",
+      "key_points": [
+        "String is immutable and final; every modifying method returns a new String.",
+        "Literals are pooled; `new String(...)` always creates a new heap object.",
+        "Compile-time constant concatenation is folded and pooled; concatenation with variables is not.",
+        "Use `equals` for content and `==` only for identity.",
+        "StringBuilder is mutable and unsynchronised; StringBuffer is synchronised and slower.",
+        "StringBuilder does not override equals; compare the `toString()` results.",
+        "The string pool has lived on the heap since Java 7."
+      ],
+      "mistakes": [
+        "Calling `s.concat(\"x\")` or `s.trim()` without assigning the result.",
+        "Comparing user input with `==`.",
+        "Thinking `new String(\"a\")` reuses the pooled object.",
+        "Using StringBuffer by default when no thread sharing is involved.",
+        "Assuming two StringBuilders with the same text are `equals`."
+      ],
+      "interview_tips": [
+        "List at least three reasons for immutability: pool, security, thread safety, hash caching.",
+        "When asked how many objects `new String(\"abc\")` creates, say up to two: the pooled literal (if not already present) and the new heap object."
+      ]
+    },
+    {
+      "subtopic": "Wrapper Classes and Autoboxing",
+      "summary": "Wrapper classes, autoboxing and unboxing, the Integer cache and the traps around ==.",
+      "body": "Each primitive has a **wrapper class**: `Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character` and `Boolean`. Wrappers are needed wherever an object is required, most importantly in collections and generics: you can write `List<Integer>` but not `List<int>`. Wrapper objects are immutable, like Strings.\n\n### Autoboxing and unboxing\n\nSince Java 5 the compiler converts automatically. `Integer x = 5;` compiles to `Integer.valueOf(5)` (**autoboxing**) and `int y = x;` compiles to `x.intValue()` (**unboxing**). Unboxing a `null` reference therefore throws `NullPointerException`, a very common bug when a `Map<String, Integer>.get` returns null and is assigned to an `int`.\n\n### The Integer cache\n\n`Integer.valueOf` returns cached objects for values from **-128 to 127**. `Byte`, `Short`, `Long` and `Character` (0 to 127) cache too, `Boolean` has only `TRUE` and `FALSE`, and `Float` and `Double` have no cache. As a result:\n\n```java\nInteger a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println(a == b);       // true: same cached object\nSystem.out.println(c == d);       // false: two different objects\nSystem.out.println(c.equals(d));  // true: same value\n```\n\nThe upper bound can be raised with the JVM option `-XX:AutoBoxCacheMax`, so never rely on `==` for wrappers. Use `equals`, or unbox first. When one side of `==` is a primitive, the wrapper is unboxed and values are compared, so `c == 128` is true.\n\n### Constructors are deprecated\n\n`new Integer(5)` always creates a fresh object and bypasses the cache. Wrapper constructors were deprecated in Java 9 and marked for removal in Java 16; use `Integer.valueOf` or autoboxing.\n\n### Parsing and conversion\n\n`Integer.parseInt(\"42\")` returns an `int`; `Integer.valueOf(\"42\")` returns an `Integer`. Both throw `NumberFormatException` for text like `\"4x\"` or `\"\"`. `Integer.toString(42)`, `String.valueOf(42)` and `\"\" + 42` all give `\"42\"`. `Integer.MAX_VALUE` is 2147483647.\n\n### Overloading with boxing\n\nWhen choosing an overload, the compiler tries in order: exact or **widening** primitive conversion, then **boxing**, then **varargs**. So with `m(long)` and `m(Integer)`, the call `m(5)` picks `m(long)`. A `Long` is not an `Integer`, and an `int` cannot be widened then boxed into `Long`, so `Long l = 5;` does not compile while `long l = 5;` does.\n\n### Equality of different wrapper types\n\n`Long.valueOf(1).equals(1)` is false: the argument is boxed to `Integer`, and `Long.equals` returns true only for another `Long`. This bites when calling `map.get(1)` on a `Map<Long, ...>`.",
+      "key_points": [
+        "Wrappers let primitives be used where objects are required, such as in collections.",
+        "Autoboxing calls `valueOf`; unboxing calls `xxxValue()`, which throws NPE on null.",
+        "Integer, Short, Byte and Long cache -128 to 127; Float and Double do not cache.",
+        "`==` on two wrappers compares references; with one primitive operand it compares values.",
+        "Wrapper constructors such as `new Integer(5)` are deprecated for removal.",
+        "Overload resolution prefers widening, then boxing, then varargs."
+      ],
+      "mistakes": [
+        "Comparing two Integer objects with `==` and getting false for values above 127.",
+        "Unboxing a null map value into an `int`.",
+        "Writing `Long l = 5;`, which does not compile.",
+        "Expecting `Long.valueOf(1).equals(1)` to be true."
+      ],
+      "interview_tips": [
+        "Explain the cache range and that it can be configured; it shows you know why `==` is unreliable.",
+        "Mention that autoboxing in tight loops creates garbage, so primitive streams like IntStream exist."
+      ]
+    },
+    {
+      "subtopic": "OOP in Java",
+      "summary": "Classes, constructors, inheritance, overriding rules, interfaces versus abstract classes, and equals/hashCode.",
+      "body": "Java organises code into classes. A class supports **single inheritance** of classes (`extends` one class) but can **implement many interfaces**. Every class ultimately extends `Object`.\n\n### Constructors and this/super\n\nA constructor has the class name and no return type. If you write no constructor, the compiler adds a no-argument default constructor; if you write any constructor, it does not. Every constructor's first statement is either `this(...)` (another constructor of the same class) or `super(...)` (a parent constructor). If you write neither, the compiler inserts `super()`, which fails to compile when the parent has no no-arg constructor. Construction therefore runs **parent first**: the parent's field initialisers and constructor body finish before the child's start.\n\nA trap: if a parent constructor calls an overridden method, the child's version runs before the child's fields are initialised, so it sees default values (0 or null).\n\n### Overloading versus overriding\n\n**Overloading** means same name, different parameter lists, in the same class or a subclass; it is resolved at **compile time** from the static types of the arguments. **Overriding** means a subclass provides a method with the same signature; it is resolved at **runtime** from the actual object (dynamic dispatch). Overriding rules:\n\n- the return type must be the same or a subtype (covariant return);\n- access cannot be more restrictive (a `public` method cannot become `protected`);\n- it cannot throw new or broader **checked** exceptions;\n- `static`, `final` and `private` methods are not overridden. A static method with the same signature in a child **hides** the parent's; which one runs depends on the reference type.\n\n**Fields are not polymorphic**: with `Parent p = new Child();`, `p.x` reads the field declared in `Parent`, while `p.show()` runs the child's override. Use `@Override` so the compiler catches signature mistakes.\n\n### Abstract classes versus interfaces\n\nAn `abstract` class cannot be instantiated, may have constructors, state (instance fields) and any mix of abstract and concrete methods. An **interface** defines a contract: its fields are implicitly `public static final`, its abstract methods implicitly `public abstract`. Since Java 8 interfaces may have `default` and `static` methods, and since Java 9 `private` methods. If a class inherits two default methods with the same signature, it must override the method, and it may call a specific one with `A.super.m()`. Choose an abstract class for shared state and code in a family of related classes; choose an interface for a capability that unrelated classes can have.\n\n### Access modifiers\n\n`private` (class only), package-private (no keyword, same package), `protected` (same package plus subclasses), `public` (everywhere). A top-level class can only be `public` or package-private.\n\n### equals and hashCode\n\n`Object.equals` compares references. If you override `equals`, you **must** override `hashCode` so that equal objects have equal hash codes; otherwise `HashMap` and `HashSet` lose your objects. Equal hash codes do not imply equal objects. The default `toString` prints `ClassName@hexHash`.\n\n### Casting objects\n\nUpcasting (`Animal a = new Dog();`) is implicit. Downcasting needs an explicit cast and throws `ClassCastException` at runtime if the object is not really of that type; check with `instanceof` first. Casting between unrelated classes is a compile error.",
+      "key_points": [
+        "Single class inheritance, multiple interface implementation; every class extends Object.",
+        "The compiler adds `super()` as the first statement when you call neither `this(...)` nor `super(...)`.",
+        "Overloading is resolved at compile time; overriding is resolved at runtime.",
+        "Static methods are hidden, not overridden; fields are never polymorphic.",
+        "Overrides may widen access and narrow checked exceptions, never the reverse.",
+        "Interfaces can have default, static and (Java 9+) private methods.",
+        "Overriding equals requires overriding hashCode consistently."
+      ],
+      "example": "```java\nclass A {\n    int x = 1;\n    A() { show(); }\n    void show() { System.out.println(\"A \" + x); }\n}\nclass B extends A {\n    int x = 2;\n    void show() { System.out.println(\"B \" + x); }\n}\n// new B() prints \"B 0\": A's constructor calls B.show before B's x is set.\n// A ref = new B(); ref.x is 1 (field of A), ref.show() prints \"B 2\".\n```",
+      "mistakes": [
+        "Thinking a default constructor still exists after you write a parameterised one.",
+        "Expecting `parentRef.field` to read the child's field.",
+        "Believing static methods are polymorphic.",
+        "Overriding equals but not hashCode, then losing objects in a HashSet.",
+        "Reducing visibility in an override, which is a compile error."
+      ],
+      "interview_tips": [
+        "Compare abstract classes and interfaces on state, constructors, multiple inheritance and default methods.",
+        "When asked about runtime polymorphism, mention that the JVM picks the method from the object's class, not the reference type."
+      ]
+    },
+    {
+      "subtopic": "static, final and Initialization",
+      "summary": "What static and final mean on fields, methods, classes and blocks, and the order in which initialisation runs.",
+      "body": "### static\n\nA `static` member belongs to the **class**, not to any object. There is one copy of a static field shared by all instances, and it exists even when no object has been created. Static methods are called on the class (`Math.max(1, 2)`) and have no `this`, so they cannot directly use instance fields or call instance methods; doing so is a compile error. Calling a static method through a reference works but the reference is ignored, so `Util u = null; u.helper();` runs fine without a `NullPointerException`.\n\nA **static nested class** does not need an outer instance, while an **inner** (non-static) class holds a hidden reference to its outer object and is created with `outer.new Inner()`.\n\n### Initialisation order\n\nWhen a class is first used, its **static** field initialisers and `static {}` blocks run once, top to bottom. Each time an object is created: the parent is initialised first, then the class's **instance** field initialisers and instance `{}` blocks run in source order, and finally the constructor body. For a child object the full sequence is:\n\n1. parent static blocks, then child static blocks (once, at class initialisation)\n2. parent instance initialisers, then the parent constructor body\n3. child instance initialisers, then the child constructor body\n\nMerely declaring a variable of a class type does not initialise the class, and reading a `static final` compile-time constant (such as `static final int MAX = 10;`) does not trigger initialisation either, because the compiler inlines the value.\n\n### final\n\n- **final variable**: can be assigned exactly once. A `final` field must be assigned by the end of every constructor (a \"blank final\"), otherwise it is a compile error.\n- **final reference**: the reference cannot be repointed, but the object it refers to can still change. `final List<String> list = new ArrayList<>(); list.add(\"x\");` is legal.\n- **final method**: cannot be overridden.\n- **final class**: cannot be extended (`String`, `Integer`, `Math`).\n- **final parameter**: cannot be reassigned inside the method.\n\nA local variable used inside a lambda or anonymous class must be **final or effectively final** (never reassigned after initialisation).\n\n### final, finally and finalize\n\nThese are unrelated. `final` is a modifier; `finally` is the block of a `try` statement that runs whether or not an exception occurs; `finalize()` was an `Object` method called by the garbage collector before reclaiming an object. `finalize` was deprecated in Java 9 and deprecated for removal in Java 18. Use try-with-resources or `java.lang.ref.Cleaner` instead.\n\n### Constants and singletons\n\nConstants are written `public static final double PI = 3.14159;`. A common thread-safe singleton is the **holder idiom**: a private constructor plus a static nested class holding the instance, which the JVM initialises lazily and safely. An `enum` with one constant is also a robust singleton.",
+      "key_points": [
+        "A static field has one copy per class, shared by every instance.",
+        "Static methods have no `this` and cannot directly access instance members.",
+        "Static blocks run once when the class initialises; instance blocks run before the constructor body on every `new`.",
+        "Order for a child object: parent static, child static, parent instance + constructor, child instance + constructor.",
+        "A final reference cannot be reassigned, but the object it points to can be mutated.",
+        "final methods cannot be overridden and final classes cannot be extended.",
+        "finalize is deprecated for removal (Java 18); final and finally are unrelated to it."
+      ],
+      "example": "```java\nclass P {\n    static { System.out.print(\"Ps \"); }\n    { System.out.print(\"Pi \"); }\n    P() { System.out.print(\"Pc \"); }\n}\nclass C extends P {\n    static { System.out.print(\"Cs \"); }\n    { System.out.print(\"Ci \"); }\n    C() { System.out.print(\"Cc \"); }\n}\n// new C(); new C();  prints: Ps Cs Pi Pc Ci Cc Pi Pc Ci Cc\n```",
+      "mistakes": [
+        "Accessing an instance field from `main` without creating an object.",
+        "Thinking `final List` makes the list immutable.",
+        "Expecting the constructor to run before instance initialiser blocks.",
+        "Confusing final, finally and finalize.",
+        "Assuming a static method call on a null reference throws NullPointerException."
+      ],
+      "interview_tips": [
+        "Walk through initialisation order step by step; interviewers like candidates who separate class-level and object-level steps.",
+        "Explain why `main` is static: the JVM calls it before any object exists."
+      ]
+    },
+    {
+      "subtopic": "Exceptions",
+      "summary": "The exception hierarchy, checked versus unchecked, finally semantics, try-with-resources and custom exceptions.",
+      "body": "### The hierarchy\n\nEverything that can be thrown extends `Throwable`, which has two branches:\n\n- `Error`: serious JVM problems you normally should not catch, such as `OutOfMemoryError` and `StackOverflowError`.\n- `Exception`: problems a program may handle. Its subclass `RuntimeException` and everything below it are **unchecked**; every other `Exception` is **checked**.\n\n**Checked** exceptions (`IOException`, `FileNotFoundException`, `SQLException`, `ClassNotFoundException`, `InterruptedException`) must be either caught or declared with `throws`; the compiler enforces this. **Unchecked** exceptions (`NullPointerException`, `ArithmeticException`, `ArrayIndexOutOfBoundsException`, `ClassCastException`, `IllegalArgumentException`, `NumberFormatException`, `ConcurrentModificationException`) usually signal programming bugs and need no declaration. `Error`s are also unchecked.\n\n### try, catch and finally\n\nCatch blocks are checked top to bottom and the first matching one runs. A catch for a superclass placed before a catch for its subclass makes the subclass catch unreachable, which is a **compile error**. Java 7 added multi-catch: `catch (IOException | SQLException e)`; the alternatives cannot be subclasses of each other.\n\nThe `finally` block runs whether the try completes normally, returns, or throws. It does not run if the JVM exits (`System.exit`) or the thread is killed. Tricky cases:\n\n- If `try` executes `return x;` and `finally` then changes `x`, the already-evaluated return value is kept for primitives (for an object, mutations through the reference are visible).\n- If `finally` itself contains `return`, it overrides the try's return value and **swallows** any exception in flight. Avoid return in finally.\n\n### throw versus throws\n\n`throw` is a statement that throws one exception object: `throw new IllegalArgumentException(\"age < 0\");`. `throws` is part of a method declaration listing the checked exceptions it may propagate: `void read() throws IOException`.\n\n### try-with-resources\n\nSince Java 7, any object implementing `AutoCloseable` can be declared in the try header and is closed automatically, in **reverse order of declaration**, before any catch or finally block runs. If both the body and `close()` throw, the body's exception is propagated and the close exception is attached as a **suppressed** exception (`e.getSuppressed()`). Since Java 9 you can list an existing effectively final variable: `try (in) { ... }`.\n\n```java\ntry (BufferedReader br = Files.newBufferedReader(path)) {\n    return br.readLine();\n} // br.close() is called automatically, even on exception\n```\n\n### Custom exceptions\n\nExtend `Exception` for a checked exception callers must handle, or `RuntimeException` for an unchecked one. Pass a message and, when wrapping, the cause: `throw new OrderException(\"save failed\", e);` so the stack trace keeps the original error (exception chaining).\n\n### Overriding and exceptions\n\nAn overriding method may throw fewer or narrower checked exceptions than the method it overrides, or none, and may throw any unchecked exception. It cannot add new or broader checked exceptions.",
+      "key_points": [
+        "Throwable splits into Error and Exception; RuntimeException and its subclasses are unchecked.",
+        "Checked exceptions must be caught or declared with `throws`.",
+        "A superclass catch before a subclass catch makes the subclass catch unreachable: compile error.",
+        "finally runs on normal exit, return and exception, but not after System.exit.",
+        "A return in finally overrides the try's return and swallows exceptions.",
+        "try-with-resources closes AutoCloseable resources in reverse order and records close failures as suppressed.",
+        "Overriding methods cannot throw broader checked exceptions."
+      ],
+      "mistakes": [
+        "Ordering `catch (Exception e)` before `catch (IOException e)`.",
+        "Believing finally is skipped when the try block returns.",
+        "Catching `Throwable` or `Error` to hide real failures.",
+        "Swallowing an exception with an empty catch block.",
+        "Calling NumberFormatException or NullPointerException checked."
+      ],
+      "interview_tips": [
+        "Give two examples of each kind and explain that checked exceptions represent recoverable conditions outside the program's control.",
+        "Mention suppressed exceptions when discussing try-with-resources; it shows depth."
+      ]
+    },
+    {
+      "subtopic": "Lists, Sets and Iterators",
+      "summary": "The Collection hierarchy, ArrayList versus LinkedList, HashSet and TreeSet, fail-fast iterators and Comparable versus Comparator.",
+      "body": "### The hierarchy\n\n`Collection` is the root interface for `List` (ordered, allows duplicates, index access), `Set` (no duplicates) and `Queue`/`Deque`. `Map` is part of the framework but does **not** extend `Collection`. `Collections` (with an s) is a utility class of static methods such as `sort`, `reverse`, `unmodifiableList` and `synchronizedList`.\n\n### ArrayList versus LinkedList\n\n`ArrayList` is backed by a resizable array: `get(i)` is O(1), appending is amortised O(1), and inserting or removing in the middle is O(n) because elements shift. When full it grows by about 50% (new capacity = old + old/2). `LinkedList` is a doubly linked list that also implements `Deque`: adding or removing at either end is O(1), but `get(i)` is O(n) because it walks the nodes. In practice `ArrayList` is faster for most workloads thanks to cache locality; prefer `ArrayDeque` for stacks and queues. `Vector` is a legacy synchronised list.\n\nA frequent trap: on a `List<Integer>`, `list.remove(1)` removes the element at **index** 1, while `list.remove(Integer.valueOf(1))` removes the **value** 1.\n\n### Sets\n\n`HashSet` is backed by a `HashMap` (elements are keys mapped to a dummy value), allows one `null` and has no order guarantee. `LinkedHashSet` keeps insertion order. `TreeSet` keeps elements **sorted** (a red-black tree, O(log n) operations) and offers `first`, `last`, `floor`, `ceiling`, `headSet` and `tailSet`; it rejects `null` with natural ordering. `add` returns `false` for a duplicate rather than throwing. Duplicates are detected with `hashCode` and `equals` in hash-based sets, but with `compareTo`/`compare` in `TreeSet`.\n\n### Fail-fast iterators\n\nIterators of `ArrayList`, `HashMap` and most non-concurrent collections are **fail-fast**: if the collection is structurally modified during iteration by anything other than the iterator itself, the next call to `next()` throws `ConcurrentModificationException`. Removing inside a for-each loop is the classic bug. Fix it with `iterator.remove()`, `list.removeIf(x -> ...)`, or by collecting changes and applying them afterwards. Concurrent collections such as `CopyOnWriteArrayList` and `ConcurrentHashMap` have **fail-safe** (weakly consistent) iterators that never throw this exception.\n\n### Immutable collections\n\n`List.of`, `Set.of` and `Map.of` (Java 9) create unmodifiable collections: `add` throws `UnsupportedOperationException`, and they reject `null` elements. `Set.of` and `Map.of` also throw `IllegalArgumentException` for duplicates. `Arrays.asList` returns a fixed-size list backed by the array: `set` works and writes through to the array, but `add` and `remove` throw `UnsupportedOperationException`.\n\n### Comparable versus Comparator\n\n`Comparable<T>` gives a class its **natural ordering** through one method, `compareTo`, written inside the class (`String`, `Integer` and `LocalDate` implement it). `Comparator<T>` is a separate strategy object with `compare(a, b)`, so you can define many orderings without touching the class: `Comparator.comparing(Student::getName).thenComparing(Student::getAge).reversed()`. Both return a negative number, zero or a positive number. Avoid `a - b` as a comparator for ints because it can overflow; use `Integer.compare(a, b)`.",
+      "key_points": [
+        "Map is in the Collections framework but does not extend Collection.",
+        "ArrayList: O(1) random access, O(n) middle inserts; LinkedList: O(1) at the ends, O(n) get(i).",
+        "`list.remove(int)` removes by index; `remove(Object)` removes by value.",
+        "HashSet is backed by a HashMap; TreeSet is sorted and rejects null.",
+        "Modifying a collection during for-each iteration throws ConcurrentModificationException.",
+        "List.of is unmodifiable and rejects nulls; Arrays.asList is fixed-size but writable.",
+        "Comparable is natural ordering inside the class; Comparator is an external ordering."
+      ],
+      "mistakes": [
+        "Removing elements inside a for-each loop.",
+        "Calling `remove(1)` on a List<Integer> and expecting the value 1 to be removed.",
+        "Adding to the list returned by Arrays.asList.",
+        "Using `a - b` in a comparator, which overflows for large values.",
+        "Expecting HashSet to keep insertion order."
+      ],
+      "interview_tips": [
+        "When comparing ArrayList and LinkedList, talk about both complexity and cache locality.",
+        "Explain fail-fast as a best-effort bug detector based on a modification counter (modCount)."
+      ]
+    },
+    {
+      "subtopic": "Maps and Hashing",
+      "summary": "How HashMap stores entries, resizing and treeification, LinkedHashMap, TreeMap, Hashtable and ConcurrentHashMap.",
+      "body": "### How HashMap works\n\nA `HashMap` is an array of **buckets** (the table). To `put(key, value)` it computes `key.hashCode()`, spreads the bits (`h ^ (h >>> 16)`), and picks the bucket with `(n - 1) & hash`, where `n` is the table length, always a power of two. If the bucket is empty, a new node goes in. If not, it walks the bucket comparing keys with `equals`; a matching key has its value **replaced** (and `put` returns the old value), otherwise the new node is appended. `get` follows the same path, so average `get` and `put` are O(1).\n\n- Default initial capacity is **16** and the **load factor 0.75**, so the table resizes (doubles) when the size exceeds 12. Resizing redistributes every entry.\n- Since Java 8, once a bucket's chain grows beyond **8** nodes (`TREEIFY_THRESHOLD` is 8) it is converted into a red-black tree (**treeification**), provided the table has at least 64 buckets; otherwise the table is resized instead. A tree bin turns back into a list when a resize leaves it with 6 or fewer nodes. Worst-case lookup thus improves from O(n) to O(log n).\n- `HashMap` allows **one null key** (always stored in bucket 0) and any number of null values. It is not synchronised and has no order guarantee.\n\n### Why equals and hashCode matter\n\nKeys that are `equals` must return the same `hashCode`, or they land in different buckets and the map treats them as different keys. A mutable key whose fields change after insertion may become unreachable because its hash changes. Use immutable keys (`String`, `Integer`, records).\n\n### Map variants\n\n- `LinkedHashMap` keeps **insertion order** (or access order with `new LinkedHashMap<>(16, 0.75f, true)`, the basis of an LRU cache via `removeEldestEntry`).\n- `TreeMap` keeps keys **sorted** using a red-black tree: O(log n) operations plus `firstKey`, `floorKey`, `ceilingKey`, `headMap`, `subMap`. It throws `NullPointerException` for a null key under natural ordering.\n- `Hashtable` is the legacy synchronised map: every method locks the whole table, and it allows neither null keys nor null values.\n- `ConcurrentHashMap` is the thread-safe map for concurrent code. In Java 8+ reads are lock-free, and writes use CAS for an empty bin or lock only the **single bin** being updated, so many threads can write at once (Java 7 used 16 lock segments instead). It rejects null keys and values, because `get` returning `null` must unambiguously mean \"absent\". Its iterators are weakly consistent and never throw `ConcurrentModificationException`. Use `merge`, `compute` or `putIfAbsent` for atomic read-modify-write; `get` followed by `put` is not atomic even on a concurrent map.\n- `Collections.synchronizedMap(map)` wraps a map with one lock; you must still synchronise manually while iterating.\n\n### Handy Map methods\n\n`getOrDefault(k, d)`, `putIfAbsent`, `computeIfAbsent(k, f)` (great for `Map<K, List<V>>` grouping), `merge(k, 1, Integer::sum)` for counting, and `entrySet()` for iterating keys and values together.",
+      "key_points": [
+        "HashMap bucket index is `(n - 1) & hash` with a power-of-two table size.",
+        "Default capacity 16, load factor 0.75: resize (double) when size exceeds 12.",
+        "Java 8 converts a bucket to a red-black tree once its chain passes 8 nodes, if capacity is at least 64.",
+        "HashMap allows one null key and many null values; Hashtable and ConcurrentHashMap allow neither.",
+        "put on an existing key replaces the value and returns the old one.",
+        "LinkedHashMap keeps insertion or access order; TreeMap keeps keys sorted.",
+        "ConcurrentHashMap (Java 8+) uses CAS and per-bin locking, not one global lock."
+      ],
+      "example": "```java\nMap<String, Integer> freq = new HashMap<>();\nfor (String w : \"a b a c a\".split(\" \")) {\n    freq.merge(w, 1, Integer::sum);\n}\nSystem.out.println(new TreeMap<>(freq)); // {a=3, b=1, c=1}\n```",
+      "mistakes": [
+        "Using a mutable object as a HashMap key and changing it after insertion.",
+        "Overriding equals without hashCode for key classes.",
+        "Saying HashMap keeps insertion order.",
+        "Using `get` then `put` on ConcurrentHashMap and assuming the update is atomic.",
+        "Putting null into a ConcurrentHashMap or Hashtable."
+      ],
+      "interview_tips": [
+        "Walk through put step by step: hash, index, empty bucket, collision with equals check, replace or append, resize.",
+        "Explain why ConcurrentHashMap rejects null: you cannot tell 'absent' from 'mapped to null' without a lock."
+      ]
+    },
+    {
+      "subtopic": "Generics",
+      "summary": "Type parameters, type erasure, bounded types, wildcards and the PECS rule.",
+      "body": "Generics let a class or method work with a type supplied by the caller while keeping **compile-time type safety**. `List<String>` will only accept Strings, and `get` returns a `String` with no cast. Before Java 5, a raw `List` held `Object`s and a wrong element surfaced later as a `ClassCastException`.\n\n```java\nclass Box<T> {\n    private T value;\n    void set(T v) { value = v; }\n    T get() { return value; }\n}\nstatic <T extends Comparable<T>> T max(T a, T b) {\n    return a.compareTo(b) >= 0 ? a : b;\n}\n```\n\nThe **diamond** `new ArrayList<>()` (Java 7) lets the compiler infer the type argument. Type parameters must be reference types: `List<int>` is illegal, use `List<Integer>`.\n\n### Type erasure\n\nGenerics exist only at compile time. The compiler checks types, inserts casts, and then **erases** type parameters (to `Object` or to the bound). At runtime a `List<String>` and a `List<Integer>` have the same class, so `new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass()` is true. Consequences:\n\n- you cannot write `new T()`, `new T[10]` or `x instanceof List<String>`;\n- you cannot overload `m(List<String>)` and `m(List<Integer>)`: both erase to `m(List)`, a compile error (\"same erasure\");\n- static fields cannot use the class's type parameter;\n- a generic class cannot extend `Throwable`.\n\n### Invariance\n\n`List<Integer>` is **not** a subtype of `List<Number>`, even though `Integer` is a subtype of `Number`. If it were, you could add a `Double` to a list of Integers through the `List<Number>` reference. (Arrays are covariant, which is why they need the runtime `ArrayStoreException` check.)\n\n### Wildcards and PECS\n\n- `List<? extends Number>` accepts a `List<Integer>`, `List<Double>` and so on. You can **read** elements as `Number`, but you cannot add anything except `null`, because the compiler does not know the exact element type. It is a **producer**.\n- `List<? super Integer>` accepts a `List<Integer>`, `List<Number>` or `List<Object>`. You can **add** Integers, but reading gives you only `Object`. It is a **consumer**.\n- `List<?>` is a list of some unknown type: read as `Object`, add nothing but `null`.\n\nThe rule **PECS** (\"Producer Extends, Consumer Super\") summarises this. `Collections.copy(List<? super T> dest, List<? extends T> src)` is the textbook example.\n\n### Bounded type parameters\n\n`<T extends Number>` restricts T to Number and its subtypes and lets you call Number methods such as `doubleValue()`. Multiple bounds use `&`: `<T extends Number & Comparable<T>>`, with the class (if any) listed first.\n\n### Raw types\n\nUsing a raw type like `List list = new ArrayList();` compiles with an unchecked warning and disables type checks. Mixing raw and generic code is the usual cause of heap pollution and surprise `ClassCastException`s.",
+      "key_points": [
+        "Generics give compile-time type safety and remove explicit casts.",
+        "Type parameters are erased at runtime; List<String> and List<Integer> share one class.",
+        "No `new T()`, no generic arrays, no instanceof with a parameterised type.",
+        "Generic types are invariant: List<Integer> is not a List<Number>.",
+        "`? extends T` is read-only (producer); `? super T` accepts additions (consumer): PECS.",
+        "Bounded types like `<T extends Comparable<T>>` let you call the bound's methods."
+      ],
+      "mistakes": [
+        "Expecting List<Integer> to be assignable to List<Number>.",
+        "Trying to add an element to a `List<? extends Number>`.",
+        "Overloading methods that differ only in generic type arguments.",
+        "Using raw types and ignoring unchecked warnings.",
+        "Writing `List<int>`."
+      ],
+      "interview_tips": [
+        "Explain erasure with one consequence, such as being unable to overload on List<String> versus List<Integer>.",
+        "Quote PECS and give Collections.copy as the example."
+      ]
+    },
+    {
+      "subtopic": "Lambdas, Streams and Optional",
+      "summary": "Functional interfaces, lambdas and method references, the Stream API's lazy pipeline, collectors and Optional.",
+      "body": "### Lambdas and functional interfaces\n\nA **functional interface** has exactly one abstract method (default and static methods do not count); `@FunctionalInterface` asks the compiler to enforce this. A lambda is a compact implementation of that method: `(a, b) -> a + b`. Lambdas can use local variables from the enclosing scope only if they are **final or effectively final**. Inside a lambda, `this` refers to the enclosing instance, unlike in an anonymous class.\n\nThe core interfaces in `java.util.function`:\n\n- `Predicate<T>`: `boolean test(T)`\n- `Function<T, R>`: `R apply(T)`\n- `Consumer<T>`: `void accept(T)`\n- `Supplier<T>`: `T get()`\n- `UnaryOperator<T>` and `BinaryOperator<T>`, plus `BiFunction`, `BiConsumer` and primitive versions like `IntPredicate`\n\n`Runnable`, `Callable` and `Comparator` are functional interfaces too. **Method references** are shorthand for lambdas: `String::length` (instance method of the argument), `System.out::println` (instance method of a given object), `Integer::parseInt` (static) and `ArrayList::new` (constructor).\n\n### Streams\n\nA stream is a pipeline over a source (a collection, an array, `Stream.of`, `IntStream.range`). It has **intermediate** operations that return a new stream (`filter`, `map`, `flatMap`, `distinct`, `sorted`, `limit`, `skip`, `peek`) and one **terminal** operation that produces a result (`collect`, `forEach`, `reduce`, `count`, `findFirst`, `anyMatch`, `min`, `max`, `toList`).\n\n- Intermediate operations are **lazy**: nothing runs until a terminal operation is called. Elements flow through the pipeline one at a time, and short-circuiting operations like `findFirst`, `anyMatch` and `limit` stop early.\n- A stream can be consumed **only once**; reusing it throws `IllegalStateException`.\n- Streams do not modify their source. `map` transforms each element one-to-one; `flatMap` maps each element to a stream and flattens the results.\n\n```java\nList<String> names = List.of(\"asha\", \"ravi\", \"amit\", \"zoya\");\nList<String> a = names.stream()\n        .filter(n -> n.startsWith(\"a\"))\n        .map(String::toUpperCase)\n        .sorted()\n        .toList();                 // [AMIT, ASHA]\n```\n\n### Collectors\n\n`Collectors.toList()`, `toSet()`, `joining(\", \")`, `groupingBy(f)` (returns `Map<K, List<T>>`), `groupingBy(f, counting())`, `partitioningBy(pred)` (keys `true` and `false`) and `toMap(k, v)`. `toMap` throws `IllegalStateException` on a duplicate key unless you pass a merge function. `Stream.toList()` (Java 16) returns an **unmodifiable** list, unlike `collect(Collectors.toList())`.\n\n`reduce(0, Integer::sum)` folds elements with an identity; the one-argument `reduce` returns an `Optional`. Use `mapToInt(...).sum()` or `average()` for numeric work to avoid boxing.\n\n### Optional\n\n`Optional<T>` is a container that may hold a value, designed as a **return type** that forces callers to think about absence. Create it with `Optional.of(x)` (throws NPE if x is null), `Optional.ofNullable(x)` or `Optional.empty()`. Consume it with `map`, `filter`, `orElse`, `orElseGet`, `orElseThrow` and `ifPresent`. `get()` on an empty Optional throws `NoSuchElementException`. `orElse(expr)` always evaluates `expr`, while `orElseGet(supplier)` calls the supplier only when the Optional is empty. Avoid Optional for fields and parameters.",
+      "key_points": [
+        "A functional interface has exactly one abstract method; default methods do not count.",
+        "Captured local variables must be effectively final.",
+        "Intermediate stream operations are lazy and run only when a terminal operation is called.",
+        "A stream can be consumed once; reuse throws IllegalStateException.",
+        "flatMap flattens a stream of streams; map is one-to-one.",
+        "Stream.toList() (Java 16) is unmodifiable; Collectors.toMap fails on duplicate keys without a merge function.",
+        "Optional.of(null) throws NPE; orElse evaluates its argument eagerly, orElseGet lazily."
+      ],
+      "mistakes": [
+        "Expecting `peek` or `map` to print anything without a terminal operation.",
+        "Reusing a stream after a terminal operation.",
+        "Modifying a captured local variable inside a lambda.",
+        "Calling `Optional.get()` without checking for a value.",
+        "Using `forEach` to add to an external list instead of collecting."
+      ],
+      "interview_tips": [
+        "Describe a stream pipeline as source, zero or more lazy intermediate operations, and one terminal operation.",
+        "Mention that parallel streams use the common ForkJoinPool and help only for large CPU-bound work."
+      ]
+    },
+    {
+      "subtopic": "Multithreading and Concurrency",
+      "summary": "Creating threads, thread states, synchronized, volatile, wait/notify, executors, atomics and deadlock.",
+      "body": "### Creating threads\n\nEither extend `Thread` and override `run`, or implement `Runnable` (or pass a lambda) and hand it to a `Thread`. Implementing `Runnable` is preferred: the class stays free to extend something else, and the task is separated from the mechanism that runs it. Call **`start()`**, which creates a new thread that then calls `run()`. Calling `run()` directly just executes the method in the current thread. Calling `start()` twice on the same Thread throws `IllegalThreadStateException`.\n\nThread states (`Thread.State`): NEW, RUNNABLE, BLOCKED (waiting for a monitor lock), WAITING, TIMED_WAITING and TERMINATED. `join()` waits for another thread to finish. `sleep()` pauses the current thread **without releasing locks**.\n\n### synchronized\n\nEvery object has a monitor lock. A `synchronized` instance method locks `this`; a `static synchronized` method locks the `Class` object; a `synchronized (obj) { }` block locks `obj`. Only one thread can hold a given lock at a time, which gives **mutual exclusion** and also **visibility** (changes made before releasing a lock are seen by the next thread that acquires it). Locks are **reentrant**: a thread holding a lock can enter another block guarded by the same lock.\n\n### volatile\n\n`volatile` guarantees **visibility** and ordering: a write by one thread is seen by later reads in other threads, so it is ideal for a stop flag. It does **not** make compound actions atomic: `count++` on a volatile int is still a read, an add and a write, and updates get lost. Use `AtomicInteger.incrementAndGet()` (lock-free CAS), `LongAdder`, or `synchronized`.\n\n### wait, notify and notifyAll\n\nThese are methods of `Object`, not `Thread`, and must be called while holding the object's monitor, otherwise they throw `IllegalMonitorStateException`. `wait()` **releases the lock** and suspends the thread until notified; `notify()` wakes one waiting thread, `notifyAll()` wakes all. Always call wait in a `while` loop that rechecks the condition, because of spurious wakeups. Higher-level tools like `BlockingQueue`, `CountDownLatch`, `Semaphore` and `ReentrantLock` with `Condition` are usually better.\n\n### ExecutorService\n\nCreating a thread per task is expensive. An `ExecutorService` keeps a pool of worker threads: `Executors.newFixedThreadPool(4)`, `submit(task)` returns a `Future`, and `future.get()` blocks for the result. `Callable` returns a value and may throw checked exceptions; `Runnable` does neither. Call `shutdown()` (finish queued tasks, accept no new ones) or `shutdownNow()` (interrupt running tasks). `CompletableFuture` chains asynchronous steps. **Virtual threads** (final in Java 21, `Executors.newVirtualThreadPerTaskExecutor()`) are cheap JVM-managed threads suited to blocking I/O.\n\n### Deadlock\n\nA deadlock happens when threads wait for each other's locks forever, for example T1 holds A and waits for B while T2 holds B and waits for A. It requires four conditions: mutual exclusion, hold and wait, no preemption and circular wait. The standard fix is to acquire locks in a **consistent global order**; `tryLock` with a timeout also helps. A thread dump (`jstack`) reveals deadlocks.\n\n### Race conditions\n\nA race condition is a bug whose result depends on thread timing, typically a check-then-act or read-modify-write on shared data. Make shared data immutable, confine it to one thread, or guard every access with the same lock.",
+      "key_points": [
+        "Call start() to run a thread; run() executes on the current thread.",
+        "Prefer Runnable or Callable over extending Thread.",
+        "sleep() keeps locks; wait() releases the monitor and needs to be called while holding it.",
+        "volatile gives visibility, not atomicity; use AtomicInteger for counters.",
+        "synchronized instance methods lock `this`; static synchronized methods lock the Class object.",
+        "ExecutorService reuses threads; Callable returns a value via Future.",
+        "Avoid deadlock by acquiring locks in a fixed global order."
+      ],
+      "mistakes": [
+        "Calling run() and expecting a new thread.",
+        "Thinking volatile makes `count++` thread safe.",
+        "Calling wait() or notify() outside a synchronized block.",
+        "Using `if` instead of `while` around wait().",
+        "Forgetting to shut down an ExecutorService, which keeps the JVM alive."
+      ],
+      "interview_tips": [
+        "Contrast sleep and wait on three points: class, lock release and how they wake up.",
+        "For deadlock, name the four Coffman conditions and say which one lock ordering breaks (circular wait)."
+      ]
+    },
+    {
+      "subtopic": "Memory and Garbage Collection",
+      "summary": "Stack versus heap, what lives where, GC roots and reachability, generations, collectors and memory errors.",
+      "body": "### Stack and heap\n\nEach thread has its own **stack**. Every method call pushes a **frame** holding its parameters, local variables (primitives directly, and references to objects) and partial results; the frame is popped when the method returns. Stack memory is fast, automatically managed and thread private. Too-deep recursion exhausts it and throws `StackOverflowError`.\n\nThe **heap** is shared by all threads and holds every object and array created with `new`, including instance fields. Objects live until the garbage collector reclaims them. Running out of heap throws `OutOfMemoryError: Java heap space`. Since Java 8, class metadata lives in **Metaspace** (native memory), which replaced PermGen; static variables are stored with the class's `Class` object on the heap.\n\n```java\nvoid f() {\n    int n = 5;                       // n lives in f's stack frame\n    Student s = new Student(\"Ria\"); // s (a reference) is on the stack; the object is on the heap\n}\n```\n\n### Pass by value\n\nJava is always **pass by value**. For a reference, the value copied is the reference itself, so a method can mutate the object the caller sees, but reassigning the parameter (`s = new Student()`) does not affect the caller's variable.\n\n### Reachability and GC roots\n\nThe garbage collector frees objects that are **unreachable** from the **GC roots**. Roots include local variables and parameters in active stack frames, static fields of loaded classes, active threads and JNI references. Reference counting is not used, so objects that only refer to each other in a cycle are still collected once no root reaches them. An object becomes eligible for collection when nothing reachable refers to it: after `obj = null;`, after the variable goes out of scope, or after the only reference is reassigned. `System.gc()` is only a hint; you cannot force collection.\n\n### Generations\n\nMost objects die young, so the heap is split into a **young generation** (Eden plus two survivor spaces) and an **old generation**. New objects go into Eden; a minor GC copies survivors between survivor spaces, and objects that survive enough cycles are promoted to the old generation, which is collected less often by major or full GCs. Collection pauses the application briefly (\"stop the world\") for some phases.\n\n### Collectors\n\n**G1** has been the default collector since Java 9; it splits the heap into regions and targets a pause-time goal. **ZGC** (production-ready in Java 15, generational in Java 21) and Shenandoah aim for pauses of about a millisecond on large heaps. Serial and Parallel collectors still exist for small or throughput-focused programs. Tune the heap with `-Xms` (initial) and `-Xmx` (maximum) and the thread stack size with `-Xss`.\n\n### Memory leaks in Java\n\nGC prevents dangling pointers but not leaks: objects that stay reachable but are no longer needed (an ever-growing static `List`, caches with no eviction, listeners never removed, `ThreadLocal`s in thread pools) are never collected. Weak references (`WeakReference`, `WeakHashMap`) let the GC reclaim an object while you still hold a handle to it.",
+      "key_points": [
+        "Each thread has its own stack of frames; the heap is shared by all threads.",
+        "Objects and arrays live on the heap; local primitives and references live in stack frames.",
+        "StackOverflowError comes from deep recursion; OutOfMemoryError from an exhausted heap or metaspace.",
+        "The GC frees objects unreachable from GC roots, so unreachable cycles are collected.",
+        "System.gc() is only a request.",
+        "Young generation (Eden, survivors) and old generation; G1 is the default since Java 9.",
+        "Metaspace replaced PermGen in Java 8."
+      ],
+      "mistakes": [
+        "Saying objects are stored on the stack because the variable is local.",
+        "Believing Java uses reference counting and leaks cycles.",
+        "Thinking System.gc() runs the collector immediately.",
+        "Claiming Java passes objects by reference.",
+        "Assuming garbage collection makes memory leaks impossible."
+      ],
+      "interview_tips": [
+        "Explain eligibility with GC roots and reachability, not with 'no references at all'.",
+        "Mention a real leak pattern (static collection or unbounded cache) to show practical experience."
+      ]
+    },
+    {
+      "subtopic": "Modern Java Features",
+      "summary": "var, records, switch expressions, text blocks, pattern matching, sealed classes and sequenced collections (Java 10 to 21).",
+      "body": "Java now ships a release every six months, with long-term-support (LTS) versions 17 (2021), 21 (2023) and 25 (2025). Interviews expect you to know the features finalised up to Java 17 and 21.\n\n### var (Java 10)\n\n`var list = new ArrayList<String>();` lets the compiler infer the type of a **local** variable. The variable is still statically typed: after `var x = 10;`, assigning `\"hi\"` to `x` is a compile error. `var` needs an initialiser, cannot be initialised with `null` alone, and cannot be used for fields, method parameters or return types. It can be used in for loops and lambda parameters.\n\n### Switch expressions (Java 14)\n\nThe arrow form has no fall-through and can produce a value:\n\n```java\nString type = switch (day) {\n    case SATURDAY, SUNDAY -> \"weekend\";\n    case MONDAY -> { System.out.println(\"ugh\"); yield \"start\"; }\n    default -> \"weekday\";\n};\n```\n\nA switch **expression** must be exhaustive (a `default`, or every enum constant or every permitted subtype covered). Inside a block, `yield` returns the value. In the old colon form without `break`, execution **falls through** into the next case. Switch works on `int` and smaller types, `char`, `String` (Java 7), enums and, from Java 21, any reference type with patterns.\n\n### Text blocks (Java 15)\n\nA text block starts with three double quotes followed by a newline and keeps line breaks, removing incidental indentation. It is still a normal `String`.\n\n### Records (Java 16)\n\n`record Point(int x, int y) {}` declares an immutable data carrier. The compiler generates `private final` fields, a canonical constructor, accessors named `x()` and `y()` (not `getX`), and `equals`, `hashCode` and `toString` based on all components (`Point[x=1, y=2]`). Records are implicitly `final`, cannot extend another class (they extend `java.lang.Record`) and cannot declare instance fields beyond the components, but they can implement interfaces, add methods and static members, and use a **compact constructor** for validation: `Point { if (x < 0) throw new IllegalArgumentException(); }`.\n\n### Pattern matching\n\n`instanceof` patterns (Java 16) test and bind in one step: `if (obj instanceof String s && !s.isEmpty())`. Java 21 adds patterns in `switch`, including type patterns, `case null`, guards with `when`, and **record patterns** that deconstruct: `case Point(int x, int y) -> x + y;`.\n\n### Sealed classes (Java 17)\n\n`sealed interface Shape permits Circle, Square {}` restricts which classes may implement or extend a type. Each permitted subclass must be `final`, `sealed` or `non-sealed`. Because the compiler knows every subtype, a switch over a sealed type can be exhaustive without a `default`.\n\n### Other features to know\n\n- Java 9: `List.of`, `Set.of`, `Map.of`, private interface methods, the module system (`module-info.java`).\n- Java 11: `String.isBlank`, `strip`, `repeat`, `lines`; the standard `HttpClient`; `java Main.java` single-file launch.\n- Java 16: `Stream.toList()`.\n- Java 21: virtual threads and **sequenced collections** (`getFirst`, `getLast` and `reversed` on List, Deque, LinkedHashSet and TreeSet; `firstEntry`, `lastEntry` and `reversed` on LinkedHashMap and TreeMap).",
+      "key_points": [
+        "`var` infers local variable types only; the variable stays statically typed.",
+        "Arrow-form switch has no fall-through; switch expressions must be exhaustive and use `yield` in blocks.",
+        "Records generate private final fields, a canonical constructor, x()-style accessors, equals, hashCode and toString.",
+        "Records are final and cannot extend classes, but can implement interfaces.",
+        "Sealed types list permitted subclasses, which must be final, sealed or non-sealed.",
+        "Java 21 finalised pattern matching for switch, record patterns, virtual threads and sequenced collections.",
+        "LTS releases: 17, 21 and 25."
+      ],
+      "mistakes": [
+        "Using `var` for a field or method parameter.",
+        "Calling `p.getX()` on a record instead of `p.x()`.",
+        "Forgetting `break` in an old-style switch and being surprised by fall-through.",
+        "Expecting a switch expression without default over an int to compile.",
+        "Trying to add an instance field to a record."
+      ],
+      "interview_tips": [
+        "Name the feature and its version: interviewers often ask what changed between Java 8, 11, 17 and 21.",
+        "Present records plus sealed interfaces plus pattern-matching switch as Java's algebraic data types."
+      ]
+    }
+  ]
+}

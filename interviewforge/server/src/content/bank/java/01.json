@@ -1,0 +1,1008 @@
+[
+  {
+    "id": "java-0001",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `javac Main.java` produce when the source compiles successfully?",
+    "options": [
+      "Main.class, containing bytecode for the JVM",
+      "Main.exe, a native executable for the current OS",
+      "Main.obj, machine code linked when the program starts",
+      "Main.jar, holding both the source and the bytecode"
+    ],
+    "concept": "The Java compiler translates source code into platform-independent bytecode stored in .class files.",
+    "why": "javac writes one .class file per class, and that file holds JVM bytecode, not native machine code. Java has no .obj/.exe step, and a JAR is built separately with the `jar` tool.",
+    "mistakes": [
+      "Thinking javac produces a native executable like a C compiler does."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0002",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which statement correctly describes Java's \"write once, run anywhere\" property?",
+    "options": [
+      "Bytecode is portable, and each platform supplies its own JVM",
+      "The JVM is a single binary that runs unchanged on every OS",
+      "Source code must be recompiled for each operating system",
+      "javac produces machine code that every CPU understands"
+    ],
+    "concept": "Bytecode is platform independent; the JVM that interprets and compiles it is platform specific.",
+    "why": "The same .class file runs on any OS because every OS has its own native JVM implementation. The JVM itself is not portable, recompiling per OS is what C needs, and javac does not produce CPU machine code.",
+    "mistakes": [
+      "Calling the JVM platform independent."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0003",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A student has only a Java runtime (JRE) installed. Which task can they NOT do?",
+    "options": [
+      "Compile a .java file with javac",
+      "Run an existing .class file",
+      "Run a JAR file with java -jar",
+      "Load classes from the standard library"
+    ],
+    "concept": "The JDK adds development tools such as javac to the runtime; the JRE can only run programs.",
+    "why": "javac ships with the JDK, not the JRE. Running class files, running JARs and using the standard library all need only the JVM plus class libraries, which is exactly what the JRE provides.",
+    "tip": "Describe the nesting: JDK contains the JRE plus tools, and the JRE contains the JVM plus libraries.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0004",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does the JIT compiler in the JVM do?",
+    "options": [
+      "Compiles frequently executed bytecode to native code at runtime",
+      "Compiles .java source files into .class files before running",
+      "Checks that loaded bytecode is type-safe before it runs",
+      "Frees memory used by objects that are no longer reachable"
+    ],
+    "concept": "The just-in-time compiler turns hot bytecode into optimised machine code while the program runs.",
+    "why": "The JVM starts by interpreting bytecode and JIT-compiles methods that run often, which is why long-running Java code is fast. Source-to-bytecode compilation is javac's job, type-safety checking is the bytecode verifier, and freeing memory is the garbage collector.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0005",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which of these `main` declarations can the `java` launcher use to start a program?",
+    "options": [
+      "static public void main(String... args)",
+      "public static int main(String[] args)",
+      "public static void Main(String[] args)",
+      "private static void main(String[] args)"
+    ],
+    "concept": "The launcher needs a method named main that is public, static, returns void and takes a String array (varargs is allowed).",
+    "why": "Modifier order does not matter and `String...` is just an array parameter, so the first works. A non-void return type is not a valid entry point, `Main` is a different name because Java is case sensitive, and a private main is never accepted.",
+    "mistakes": [
+      "Thinking the modifier order `static public` is illegal."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0006",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "On Java 21 (without preview features), a class declares `static void main(String[] args)` without `public`. What happens with `javac Main.java` followed by `java Main`?",
+    "options": [
+      "It compiles, but the launcher reports that main was not found",
+      "It fails to compile because main must be public",
+      "It compiles and runs normally, since public is implied",
+      "It compiles and runs, printing a deprecation warning"
+    ],
+    "concept": "The compiler does not treat main specially; only the launcher checks its signature.",
+    "why": "javac accepts any method named main. On Java 21 the launcher looks for `public static void main(String[])` and prints \"Main method not found\". Java 25 finalised relaxed launch rules that accept non-public main methods, which is why the version matters here.",
+    "follow": [
+      "What changed about main methods in Java 25?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0007",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which class loader loads `java.lang.String`?",
+    "options": [
+      "The bootstrap class loader",
+      "The application (system) class loader",
+      "The platform class loader",
+      "A loader created for the java.lang package"
+    ],
+    "concept": "Core runtime classes are loaded by the bootstrap loader, at the top of the delegation chain.",
+    "why": "The bootstrap loader is built into the JVM and loads the core java.base classes such as String and Object. The platform loader handles other platform modules, and the application loader loads classes from your classpath. There is no per-package loader.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0008",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "You put your own `java/lang/String.class` on the classpath. Why does the JVM still use the real String class?",
+    "options": [
+      "Parent delegation makes the bootstrap loader load it first",
+      "The verifier rejects any class named String outside the JDK",
+      "The JIT compiler replaces user classes with built-in ones",
+      "Classpath entries are searched only after the JVM exits"
+    ],
+    "concept": "Class loaders delegate to their parent before searching themselves, so core classes always come from the bootstrap loader.",
+    "why": "When String is requested, the application loader asks the platform loader, which asks the bootstrap loader, which finds the real java.lang.String and returns it. Your copy is never consulted. The verifier and JIT do not swap classes, and the classpath is used while the program runs.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0009",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In which order does the JVM prepare a class before its code runs?",
+    "options": [
+      "Loading, then linking (verify, prepare, resolve), then initialization",
+      "Linking, then loading, then initialization",
+      "Loading, then initialization, then linking",
+      "Verification, then loading, then compilation to bytecode"
+    ],
+    "concept": "Class lifecycle: load the bytes, link them (verify, prepare default static values, resolve references), then run static initialisers.",
+    "why": "A class must be loaded before it can be linked, and static initialisers run last, after statics have their default values from the prepare step. Compilation to bytecode happens earlier, in javac, not inside the JVM.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0010",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does `java Hello.java` do on Java 11 or later?",
+    "options": [
+      "Compiles the file in memory and runs it, without writing a .class file",
+      "Fails, because java accepts only compiled class names",
+      "Runs the source code directly with an interpreter that skips bytecode",
+      "Compiles it to Hello.class in the same folder, then runs it"
+    ],
+    "concept": "Single-file source-code mode (Java 11) compiles a source file in memory and launches it.",
+    "why": "The launcher compiles the file into memory and runs its main class; no .class file is left on disk. It still compiles to bytecode, it is not a source interpreter, and before Java 11 the command would have failed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0011",
+    "subtopic": "JVM, JRE and JDK",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which JVM runtime data areas are created separately for each thread?",
+    "options": [
+      "The Java stack and the program counter register",
+      "The heap and the method area",
+      "The heap and the Java stack",
+      "The method area and the program counter register"
+    ],
+    "concept": "Per-thread areas: JVM stack, PC register and native method stack. Shared areas: heap and method area (metaspace).",
+    "why": "Each thread needs its own call stack and its own pointer to the instruction it is executing. Objects on the heap and class data in the method area are shared by all threads, which is why heap data needs synchronisation.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0012",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How many bits does a Java `char` occupy?",
+    "options": [
+      "16",
+      "8",
+      "32",
+      "It depends on the platform"
+    ],
+    "concept": "A char is a 16-bit unsigned UTF-16 code unit, with values 0 to 65535.",
+    "why": "Unlike C, where char is 8 bits, Java's char is always 16 bits so it can hold a UTF-16 code unit. Java's primitive sizes are fixed by the language specification on every platform.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0013",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What happens with this code inside `main`?\n```java\nint x;\nSystem.out.println(x);\n```",
+    "options": [
+      "Compile error: variable x might not have been initialized",
+      "It prints 0",
+      "It prints garbage left in memory",
+      "It throws NullPointerException"
+    ],
+    "concept": "Local variables have no default value and must be definitely assigned before use.",
+    "why": "Fields get default values, but local variables do not, and the compiler rejects reading one before assignment. Java never exposes uninitialised memory, and an int can never be null.",
+    "mistakes": [
+      "Assuming locals default to 0 like fields."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0014",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which declaration compiles?",
+    "options": [
+      "float f = 3.5f;",
+      "float f = 3.5;",
+      "long n = 9999999999;",
+      "byte b = 200;"
+    ],
+    "concept": "Decimal literals are double and integer literals are int unless suffixed; narrowing needs a cast.",
+    "why": "With the f suffix the literal is a float. `3.5` is a double, so assigning it to float is a lossy conversion. 9999999999 is too large for an int literal without the L suffix. 200 is outside byte's range of -128 to 127.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0015",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```java\nSystem.out.println((byte) 130);\n```",
+    "options": [
+      "-126",
+      "130",
+      "127",
+      "2"
+    ],
+    "concept": "Narrowing an int to byte keeps only the low 8 bits, interpreted as a signed value.",
+    "why": "130 in binary is 1000 0010. As a signed byte the top bit is the sign, so the value is 130 - 256 = -126. Java does not clamp to 127 on integer narrowing, and it does not take a remainder like 130 % 128.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0016",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when this compiles?\n```java\nbyte a = 10, b = 20;\nbyte c = a + b;\n```",
+    "options": [
+      "Compile error: possible lossy conversion from int to byte",
+      "It compiles, and c is 30",
+      "It compiles but throws ArithmeticException at runtime",
+      "It compiles with a warning, and c is 30"
+    ],
+    "concept": "In arithmetic, byte, short and char operands are promoted to int, so the result is an int.",
+    "why": "`a + b` has type int, and assigning an int expression that is not a constant to a byte needs a cast: `byte c = (byte) (a + b);`. Java reports this as an error, not a warning, and there is no runtime check involved.",
+    "mistakes": [
+      "Thinking that adding two bytes gives a byte."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0017",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```java\nbyte b = 10;\nb += 300;\nSystem.out.println(b);\n```",
+    "options": [
+      "54",
+      "310",
+      "Compile error: possible lossy conversion",
+      "-202"
+    ],
+    "concept": "Compound assignment operators include an implicit cast back to the variable's type.",
+    "why": "`b += 300` means `b = (byte) (b + 300)`, which compiles. 10 + 300 = 310, and keeping the low 8 bits gives 310 - 256 = 54. Unlike `b = b + 300`, there is no compile error.",
+    "follow": [
+      "Why does `b = b + 300;` fail to compile while `b += 300;` compiles?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0018",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```java\nSystem.out.println(7 / 2 * 2.0);\n```",
+    "options": [
+      "6.0",
+      "7.0",
+      "6",
+      "3.5"
+    ],
+    "concept": "Operators of equal precedence evaluate left to right, and integer division truncates.",
+    "why": "`7 / 2` is evaluated first with two ints and gives 3. Then `3 * 2.0` promotes to double and gives 6.0. You would get 7.0 only if the division happened in floating point, for example `7 / 2.0 * 2`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0019",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What happens when this runs?\n```java\nint a = 5, b = 0;\nSystem.out.println(a / b);\n```",
+    "options": [
+      "It throws ArithmeticException",
+      "It prints Infinity",
+      "It prints 0",
+      "It prints NaN"
+    ],
+    "concept": "Integer division by zero throws ArithmeticException; floating-point division by zero does not.",
+    "why": "For ints there is no value to represent the result, so the JVM throws `ArithmeticException: / by zero`. Infinity and NaN exist only for float and double, for example `5 / 0.0` is Infinity.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0020",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println(10 / 0.0 + \" \" + 0.0 / 0.0);\n```",
+    "options": [
+      "Infinity NaN",
+      "It throws ArithmeticException",
+      "NaN NaN",
+      "Infinity Infinity"
+    ],
+    "concept": "IEEE 754 floating-point division by zero gives Infinity, and 0.0/0.0 gives NaN.",
+    "why": "Because 0.0 is a double, the divisions are floating point. A non-zero value divided by zero is Infinity, while zero divided by zero is undefined, so it is NaN. ArithmeticException is thrown only for integer division by zero.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0021",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```java\nint i = 5;\ni = i++ + ++i;\nSystem.out.println(i);\n```",
+    "options": [
+      "12",
+      "11",
+      "13",
+      "10"
+    ],
+    "concept": "Post-increment yields the old value and then increments; pre-increment increments and yields the new value.",
+    "why": "`i++` yields 5 and makes i 6. `++i` then makes i 7 and yields 7. The sum 5 + 7 = 12 is assigned to i, overwriting the increments. Answers like 11 come from forgetting that the first increment already happened.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0022",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```java\nint count = 0;\nfor (int k = 0; k < 3; k++) {\n    count = count++;\n}\nSystem.out.println(count);\n```",
+    "options": [
+      "0",
+      "3",
+      "2",
+      "Compile error: count is assigned twice"
+    ],
+    "concept": "`x++` evaluates to the old value; assigning that value back to x discards the increment.",
+    "why": "In each iteration `count++` yields 0 and bumps count to 1, then the assignment stores the yielded 0 back. After three iterations count is still 0. It compiles fine; it is just a bug. Write `count++;` on its own.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0023",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println('a' + 'b' + \"c\");\n```",
+    "options": [
+      "195c",
+      "abc",
+      "ab c",
+      "97b c"
+    ],
+    "concept": "char + char is numeric addition after promotion to int; concatenation starts only once a String operand appears.",
+    "why": "Evaluation is left to right. 'a' (97) + 'b' (98) is int 195, then 195 + \"c\" is the String \"195c\". You would get \"abc\" only if the String came first, as in `\"\" + 'a' + 'b' + \"c\"`.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0024",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println(-17 % 5);\n```",
+    "options": [
+      "-2",
+      "3",
+      "-3.4",
+      "Compile error: % needs non-negative operands"
+    ],
+    "concept": "In Java the remainder has the same sign as the dividend.",
+    "why": "-17 / 5 truncates toward zero to -3, and -17 - (-3 * 5) = -2. A mathematical modulo would give 3; use `Math.floorMod(-17, 5)` for that. % always produces an int here, never a fraction, and negative operands are allowed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0025",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```java\nSystem.out.println(0.1 + 0.2 == 0.3);\n```",
+    "options": [
+      "false",
+      "true",
+      "Compile error: cannot compare doubles with ==",
+      "It depends on the JVM"
+    ],
+    "concept": "0.1, 0.2 and 0.3 cannot be represented exactly in binary floating point.",
+    "why": "0.1 + 0.2 is 0.30000000000000004, which is not the same double as 0.3, so the comparison is false. Comparing doubles with == compiles, and IEEE 754 results are the same on every JVM. Compare with a tolerance, or use BigDecimal for money.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0026",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println(1 << 33);\n```",
+    "options": [
+      "2",
+      "8589934592",
+      "0",
+      "Compile error: shift distance too large"
+    ],
+    "concept": "For int shifts only the low 5 bits of the shift distance are used (distance & 31).",
+    "why": "33 & 31 is 1, so `1 << 33` is the same as `1 << 1`, which is 2. The result is an int, so it can never be 8589934592 (that would need `1L << 33`). The compiler does not reject large shift distances.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "java-0027",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println((-8 >> 1) + \" \" + (-8 >>> 28));\n```",
+    "options": [
+      "-4 15",
+      "-4 -1",
+      "-4 268435455",
+      "-4 0"
+    ],
+    "concept": "`>>` is an arithmetic shift that copies the sign bit; `>>>` is a logical shift that fills with zeros.",
+    "why": "-8 >> 1 keeps the sign and gives -4. -8 is 0xFFFFFFF8; shifting it right by 28 with zero fill leaves 0xF, which is 15. A result of -1 would come from an arithmetic shift, and 268435455 is -8 >>> 4.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0028",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```java\nint[] nums = new int[3];\nString[] names = new String[2];\nSystem.out.println(nums[1] + \" \" + names[0]);\n```",
+    "options": [
+      "0 null",
+      "Compile error: arrays not initialized",
+      "null null",
+      "It throws NullPointerException"
+    ],
+    "concept": "Array elements always get default values: 0 for numeric types, false for boolean and null for references.",
+    "why": "Creating an array with `new` fills it with defaults, so nums[1] is 0 and names[0] is null. Concatenating null into a String prints \"null\" rather than throwing.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0029",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What happens when this runs?\n```java\nint[] a = {1, 2, 3};\nSystem.out.println(a[3]);\n```",
+    "options": [
+      "It throws ArrayIndexOutOfBoundsException",
+      "It prints 0",
+      "It prints 3",
+      "Compile error: index out of range"
+    ],
+    "concept": "Valid indexes are 0 to length - 1, and Java checks array bounds at runtime.",
+    "why": "The array has length 3, so the last index is 2. Accessing index 3 throws ArrayIndexOutOfBoundsException at runtime. The compiler does not check index values, and Java never reads past the end of an array as C can.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0030",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```java\nint[] a = {1, 2, 3};\nint[] b = {1, 2, 3};\nSystem.out.println((a == b) + \" \" + a.equals(b) + \" \" + Arrays.equals(a, b));\n```",
+    "options": [
+      "false false true",
+      "true true true",
+      "false true true",
+      "false false false"
+    ],
+    "concept": "Arrays inherit equals from Object, which compares references; Arrays.equals compares contents.",
+    "why": "a and b are two separate array objects, so == is false. Arrays do not override equals, so `a.equals(b)` is also a reference check and false. Only `Arrays.equals` compares element by element and returns true.",
+    "mistakes": [
+      "Expecting array.equals to compare elements."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0031",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this runs?\n```java\nObject[] arr = new String[2];\narr[0] = 42;\n```",
+    "options": [
+      "It throws ArrayStoreException",
+      "It compiles and stores 42 as an Integer",
+      "Compile error: incompatible types",
+      "It throws ClassCastException"
+    ],
+    "concept": "Arrays are covariant and remember their element type at runtime, so bad stores are caught when they happen.",
+    "why": "Assigning a String[] to an Object[] variable is legal, and storing an Integer through an Object[] reference type-checks at compile time. At runtime the JVM sees the array is really a String[] and throws ArrayStoreException. ClassCastException is for failed casts, not array stores.",
+    "follow": [
+      "Why are generic collections invariant when arrays are covariant?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0032",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```java\nint[][] m = { {1, 2, 3}, {4} };\nSystem.out.println(m.length + \" \" + m[1].length);\n```",
+    "options": [
+      "2 1",
+      "2 3",
+      "4 1",
+      "3 1"
+    ],
+    "concept": "A 2D array is an array of arrays, so rows can have different lengths (a jagged array).",
+    "why": "m has two rows, so m.length is 2. The second row is {4}, so m[1].length is 1. Java does not pad rows to the same width.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0033",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which array declaration does NOT compile?",
+    "options": [
+      "int[] a = new int[2]{1, 2};",
+      "int[] a = new int[]{1, 2};",
+      "int a[] = {1, 2};",
+      "int[][] a = new int[2][];"
+    ],
+    "concept": "With an initialiser list the size comes from the list, so you may not also give a dimension.",
+    "why": "`new int[2]{1, 2}` is a syntax error because the size and the initialiser both define the length. `new int[]{1, 2}` and `{1, 2}` are valid, `int a[]` is the legal C-style form, and `new int[2][]` creates two null rows to fill later.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0034",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```java\nSystem.out.println(Math.round(-2.5) + \" \" + Math.round(2.5) + \" \" + (int) -2.5);\n```",
+    "options": [
+      "-2 3 -2",
+      "-3 3 -2",
+      "-2 2 -3",
+      "-3 3 -3"
+    ],
+    "concept": "Math.round rounds half up (toward positive infinity); a cast to int truncates toward zero.",
+    "why": "Math.round(x) is floor(x + 0.5), so -2.5 becomes floor(-2.0) = -2 and 2.5 becomes 3. Casting -2.5 to int drops the fraction, giving -2. Many students expect -3 because they think of rounding half away from zero.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "java-0035",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println((int) 1e10 + \" \" + (int) Double.NaN);\n```",
+    "options": [
+      "2147483647 0",
+      "1410065408 0",
+      "-2147483648 -1",
+      "It throws ArithmeticException"
+    ],
+    "concept": "Narrowing a floating-point value to int saturates at the int range, and NaN converts to 0.",
+    "why": "Unlike int-to-byte narrowing, which keeps low bits, a double-to-int cast clamps values that are too large to Integer.MAX_VALUE, and NaN becomes 0. 1410065408 is what you get from `(int) 10000000000L`, a long-to-int cast that keeps the low 32 bits.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "java-0036",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```java\nchar c = 'A';\nc += 1;\nc++;\nSystem.out.println(c + \" \" + (c + 1));\n```",
+    "options": [
+      "C 68",
+      "C D",
+      "67 68",
+      "Compile error: c += 1 needs a cast"
+    ],
+    "concept": "Compound assignment and ++ on a char keep it a char, but `c + 1` is int arithmetic.",
+    "why": "`c += 1` and `c++` both work on char with an implicit cast, so c becomes 'C'. In the print, `c + \" \"` concatenates the character C, while `(c + 1)` is evaluated first as an int: 67 + 1 = 68.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0037",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```java\nint a = 0;\nboolean ok = (a > 0) && (++a > 0);\nSystem.out.println(ok + \" \" + a);\n```",
+    "options": [
+      "false 0",
+      "false 1",
+      "true 1",
+      "true 0"
+    ],
+    "concept": "`&&` short-circuits: when the left side is false the right side is never evaluated.",
+    "why": "`a > 0` is false, so `++a > 0` is skipped and a stays 0. With the non-short-circuit `&` operator, both sides would run, printing false 1.",
+    "follow": [
+      "What would this print with `&` instead of `&&`?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0038",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println(true ? 1 : 2.0);\n```",
+    "options": [
+      "1.0",
+      "1",
+      "Compile error: incompatible operand types",
+      "2.0"
+    ],
+    "concept": "When the two branches of ?: are int and double, binary numeric promotion makes the whole expression a double.",
+    "why": "The conditional expression has one type, chosen from both branches. int and double promote to double, so the chosen value 1 is printed as 1.0 even though the false branch never runs.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "java-0039",
+    "subtopic": "Data Types, Casting and Arrays",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the value of `Integer.MAX_VALUE`?",
+    "options": [
+      "2147483647",
+      "4294967295",
+      "2147483648",
+      "65535"
+    ],
+    "concept": "int is a 32-bit signed two's-complement type, so its range is -2^31 to 2^31 - 1.",
+    "why": "2^31 - 1 = 2147483647. 4294967295 is the maximum of an unsigned 32-bit integer, which Java's int is not, 2147483648 is one too many, and 65535 is the maximum char value.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0040",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which benefit depends directly on String objects being immutable?",
+    "options": [
+      "String literals can be shared safely through the string pool",
+      "Two strings can always be compared correctly with ==",
+      "Concatenating strings in a loop takes constant time",
+      "A String can store more characters than an array can"
+    ],
+    "concept": "Immutability lets the JVM share one literal object among all users, and also gives thread safety and a cacheable hash code.",
+    "why": "Because nobody can change a pooled String, every reference to the literal \"abc\" can point at the same object. Immutability does not make == a content comparison, it makes loop concatenation slower (a new object each time), and it has nothing to do with capacity.",
+    "tip": "Name four reasons: string pool, security, thread safety and hash-code caching.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0041",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```java\nString s = \"java\";\ns.replace('j', 'l');\ns.concat(\" 21\");\nSystem.out.println(s);\n```",
+    "options": [
+      "java",
+      "lava 21",
+      "lava",
+      "java 21"
+    ],
+    "concept": "String methods never change the original object; they return a new String that must be assigned.",
+    "why": "replace and concat each create a new String, but the results are discarded. s still refers to the original \"java\". To keep the change, write `s = s.replace('j', 'l').concat(\" 21\");`.",
+    "mistakes": [
+      "Calling a String method without assigning its result."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0042",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```java\nString a = \"hello\";\nString b = \"hel\" + \"lo\";\nString c = \"hel\";\nString d = c + \"lo\";\nSystem.out.println((a == b) + \" \" + (a == d));\n```",
+    "options": [
+      "true false",
+      "true true",
+      "false false",
+      "false true"
+    ],
+    "concept": "Concatenation of compile-time constants is done by the compiler and pooled; concatenation involving a non-final variable happens at runtime and creates a new object.",
+    "why": "`\"hel\" + \"lo\"` is folded into the literal \"hello\", which is the same pooled object as a. `c + \"lo\"` uses a variable, so it builds a new String at runtime and `a == d` is false, even though `a.equals(d)` is true.",
+    "follow": [
+      "What changes if c is declared final?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0043",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```java\nfinal String c = \"hel\";\nString d = c + \"lo\";\nString a = \"hello\";\nSystem.out.println(a == d);\n```",
+    "options": [
+      "true",
+      "false",
+      "Compile error: final String cannot be concatenated",
+      "It depends on whether the JIT has run"
+    ],
+    "concept": "A final variable initialised with a constant is itself a compile-time constant, so the concatenation is folded and pooled.",
+    "why": "Because c is final and initialised with a literal, `c + \"lo\"` is a constant expression evaluated by javac to \"hello\", the same pooled object as a. Remove final and the result becomes a new runtime object, making the comparison false. The JIT has no influence on this.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0044",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Assuming \"xyz\" is not yet in the string pool, how many String objects does `String s = new String(\"xyz\");` create?",
+    "options": [
+      "Two: the pooled literal and a new heap object",
+      "One, on the heap only",
+      "One, in the string pool only",
+      "None until s is first used"
+    ],
+    "concept": "The literal is interned when the class is loaded or first used, and `new` always allocates a separate object.",
+    "why": "The literal \"xyz\" goes into the pool, and `new String(...)` creates a second, distinct String object on the heap that s refers to. If the literal were already pooled, only one new object would be created. Object creation is not lazy.",
+    "mistakes": [
+      "Thinking new String reuses the pooled literal."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0045",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the main difference between StringBuilder and StringBuffer?",
+    "options": [
+      "StringBuffer's methods are synchronized; StringBuilder's are not",
+      "StringBuilder is immutable; StringBuffer is mutable",
+      "StringBuffer can only append, while StringBuilder can also insert",
+      "StringBuilder stores text in the string pool"
+    ],
+    "concept": "Both are mutable character sequences with the same API; StringBuffer adds synchronisation.",
+    "why": "StringBuffer (Java 1.0) synchronises every method, which makes it thread safe but slower. StringBuilder (Java 5) drops the locking and is the default choice. Both are mutable, both support insert, delete and reverse, and neither uses the pool.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0046",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```java\nStringBuilder sb = new StringBuilder(\"abc\");\nsb.append(\"d\").reverse().insert(0, \"x\");\nSystem.out.println(sb);\n```",
+    "options": [
+      "xdcba",
+      "xabcd",
+      "dcbax",
+      "abcdx"
+    ],
+    "concept": "StringBuilder methods modify the same object and return it, so calls can be chained.",
+    "why": "append makes \"abcd\", reverse makes \"dcba\", and insert(0, \"x\") puts x at the front: \"xdcba\". Every call works on the same builder, so no result is lost even though the chain's return value is ignored.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0047",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```java\nStringBuilder a = new StringBuilder(\"hi\");\nStringBuilder b = new StringBuilder(\"hi\");\nSystem.out.println(a.equals(b) + \" \" + a.toString().equals(b.toString()));\n```",
+    "options": [
+      "false true",
+      "true true",
+      "false false",
+      "true false"
+    ],
+    "concept": "StringBuilder does not override equals, so it inherits Object's reference comparison.",
+    "why": "a and b are different objects, so `a.equals(b)` is false. Converting both to String and comparing with String.equals checks the characters and gives true. Since Java 11 you can also use `a.compareTo(b) == 0`.",
+    "mistakes": [
+      "Assuming every class's equals compares contents."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0048",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```java\nString a = new String(\"ab\");\nString b = a.intern();\nSystem.out.println((a == b) + \" \" + (b == \"ab\"));\n```",
+    "options": [
+      "false true",
+      "true true",
+      "false false",
+      "true false"
+    ],
+    "concept": "intern() returns the canonical pooled String with the same contents.",
+    "why": "The literal \"ab\" is already in the pool, so `a.intern()` returns that pooled object, not a. Therefore a == b is false, while b is the same object as the literal \"ab\", so the second comparison is true.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "java-0049",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println(\"apple\".compareTo(\"banana\") + \" \" + \"ab\".compareTo(\"abcd\"));\n```",
+    "options": [
+      "-1 -2",
+      "-1 -1",
+      "-1 0",
+      "-5 -2"
+    ],
+    "concept": "compareTo returns the difference of the first differing characters, or the difference in lengths when one string is a prefix of the other.",
+    "why": "'a' - 'b' is -1 for the first pair. \"ab\" is a prefix of \"abcd\", so the result is the length difference 2 - 4 = -2. Only the sign is guaranteed by the contract, but String's actual values are these differences.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0050",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `\"interview\".substring(2, 5)` return?",
+    "options": [
+      "\"ter\"",
+      "\"terv\"",
+      "\"nte\"",
+      "\"nter\""
+    ],
+    "concept": "substring(begin, end) includes the begin index and excludes the end index.",
+    "why": "Indexes: i0 n1 t2 e3 r4 v5. Characters 2, 3 and 4 are t, e, r, giving \"ter\" (length end - begin = 3). Including index 5 would give \"terv\".",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0051",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`input` holds text read from a user and may be null. Which check is true when input contains yes and never throws?",
+    "options": [
+      "\"yes\".equals(input)",
+      "input.equals(\"yes\")",
+      "input == \"yes\"",
+      "input.compareTo(\"yes\") == 0"
+    ],
+    "concept": "Calling equals on the literal is null safe and compares contents.",
+    "why": "A literal is never null, and `equals(null)` simply returns false. `input.equals` and `input.compareTo` throw NullPointerException when input is null. `==` does not throw but compares references, and text read at runtime is a different object from the literal, so it would be false.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "java-0052",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println(\"a\" + null + 1);\n```",
+    "options": [
+      "anull1",
+      "It throws NullPointerException",
+      "a1",
+      "Compile error: cannot concatenate null"
+    ],
+    "concept": "String concatenation converts a null reference to the text \"null\".",
+    "why": "Once the left operand is a String, + is concatenation, and a null operand becomes \"null\". The result is \"anull1\". No exception occurs because no method is called on the null.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "java-0053",
+    "subtopic": "Strings and String Pool",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```java\nSystem.out.println(\"a,b,,c,,\".split(\",\").length);\n```",
+    "options": [
+      "4",
+      "6",
+      "5",
+      "3"
+    ],
+    "concept": "split(regex) keeps empty strings between delimiters but removes trailing empty strings.",
+    "why": "Splitting gives [a, b, \"\", c, \"\", \"\"], and the one-argument split drops the trailing empty strings, leaving [a, b, \"\", c] of length 4. The empty string between b and c is kept. Use `split(\",\", -1)` to keep the trailing ones.",
+    "follow": [
+      "How do you keep trailing empty strings?"
+    ],
+    "companies": [
+      "product"
+    ]
+  }
+]

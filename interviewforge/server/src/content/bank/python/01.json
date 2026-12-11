@@ -1,0 +1,972 @@
+[
+  {
+    "id": "python-0001",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(type(7 / 7))\n```",
+    "options": [
+      "<class 'float'>",
+      "<class 'int'>",
+      "<class 'complex'>",
+      "<class 'bool'>"
+    ],
+    "concept": "In Python 3, `/` is true division and always produces a float, even when both operands are ints that divide exactly.",
+    "why": "`7 / 7` is `1.0`, a float. Integer results come only from `//` (floor division) on ints. Python 2 returned an int here, which is where the `int` answer comes from; `complex` and `bool` never result from dividing two ints.",
+    "mistakes": [
+      "Carrying over Python 2 or C habits where int / int gives an int."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0002",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(-7 // 3, -7 % 3)\n```",
+    "options": [
+      "-3 2",
+      "-2 -1",
+      "-3 -1",
+      "-2 2"
+    ],
+    "concept": "`//` floors toward negative infinity and `%` takes the sign of the divisor, so that `a == (a // b) * b + a % b` holds.",
+    "why": "-7 / 3 is about -2.33, and flooring gives -3 (not -2, which is truncation as in C or Java). Then -7 - (-3 * 3) = 2, so `-7 % 3` is 2. Answers with -2 or -1 come from C-style truncating division.",
+    "mistakes": [
+      "Assuming `//` truncates toward zero.",
+      "Assuming `%` takes the sign of the left operand."
+    ],
+    "tip": "Quote the invariant a == (a // b) * b + a % b; it settles every sign question.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0003",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(2 ** 3 ** 2, -2 ** 2 == 4)\n```",
+    "options": [
+      "512 False",
+      "64 True",
+      "64 False",
+      "512 True"
+    ],
+    "concept": "`**` is right-associative and binds more tightly than unary minus.",
+    "why": "`2 ** 3 ** 2` is `2 ** (3 ** 2)` = `2 ** 9` = 512, not `(2 ** 3) ** 2` = 64. `-2 ** 2` is `-(2 ** 2)` = -4, because the power is computed before the minus is applied, so comparing it with 4 gives False.",
+    "mistakes": [
+      "Evaluating chained `**` left to right.",
+      "Reading `-2 ** 2` as `(-2) ** 2`."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0004",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these values is falsy in Python?",
+    "options": [
+      "`[]`, an empty list",
+      "`\"0\"`, a string holding zero",
+      "`[0]`, a list holding zero",
+      "`\" \"`, a string holding a space"
+    ],
+    "concept": "Empty containers, zero numbers, `None`, `False` and the empty string are falsy; everything else is truthy by default.",
+    "why": "An empty list is falsy. The string \"0\" and the string containing a space are non-empty, so they are truthy, and `[0]` is a list with one element, so it is truthy regardless of what that element is.",
+    "mistakes": [
+      "Treating the string '0' or 'False' as falsy."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0005",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(bool(\"False\"), bool(0.0), bool([[]]))\n```",
+    "options": [
+      "True False True",
+      "False False False",
+      "False False True",
+      "True False False"
+    ],
+    "concept": "`bool()` of a string checks only whether it is empty; `bool()` of a list checks only its length.",
+    "why": "\"False\" is a non-empty string, so it is truthy. `0.0` is a zero number, so it is falsy. `[[]]` is a list containing one element (an empty list), so its length is 1 and it is truthy.",
+    "mistakes": [
+      "Thinking bool('False') parses the word.",
+      "Thinking a list of empty lists is empty."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0006",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(0 or [] or \"x\", \"a\" and \"b\")\n```",
+    "options": [
+      "x b",
+      "True True",
+      "x True",
+      "[] b"
+    ],
+    "concept": "`and` and `or` short-circuit and return one of their operands, not a converted bool.",
+    "why": "`0 or [] or \"x\"` returns the first truthy operand, \"x\". `\"a\" and \"b\"` returns the last operand evaluated when all are truthy, \"b\". Neither expression converts its result to `True`.",
+    "mistakes": [
+      "Expecting `or` to return True instead of the operand."
+    ],
+    "follow": [
+      "What does `[] and 1/0` evaluate to, and why is there no ZeroDivisionError?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0007",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What happens when Python evaluates `2 ** 100`?",
+    "options": [
+      "It produces the exact 31-digit integer",
+      "It raises an OverflowError",
+      "It wraps around to a negative integer",
+      "It silently becomes a float approximation"
+    ],
+    "concept": "Python `int` has arbitrary precision, limited only by memory.",
+    "why": "Python ints grow as needed, so `2 ** 100` is exactly 1267650600228229401496703205376. There is no fixed 32- or 64-bit width, so no wrap-around as in C or Java and no overflow error; only float arithmetic can overflow.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0008",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(0.1 + 0.2 == 0.3, round(0.1 + 0.2, 2) == 0.3)\n```",
+    "options": [
+      "False True",
+      "True True",
+      "False False",
+      "True False"
+    ],
+    "concept": "Floats are binary approximations, so decimal fractions like 0.1 are not stored exactly.",
+    "why": "0.1 + 0.2 is 0.30000000000000004, so the direct comparison is False. Rounding to two places gives exactly the same float as the literal 0.3, so the second comparison is True. Use `math.isclose` for float comparisons.",
+    "tip": "Mention `math.isclose()` and `decimal.Decimal` for money.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0009",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(round(2.5), round(3.5), round(-0.5))\n```",
+    "options": [
+      "2 4 0",
+      "3 4 -1",
+      "3 4 0",
+      "2 3 -1"
+    ],
+    "concept": "`round()` uses round-half-to-even (banker's rounding) for values exactly halfway between two integers.",
+    "why": "2.5 is halfway between 2 and 3, and 2 is even, so it rounds to 2. 3.5 rounds to the even 4. -0.5 rounds to the even 0. The 'round half up' answers (3, -1) describe school rounding, not Python's.",
+    "mistakes": [
+      "Assuming round(2.5) is 3."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0010",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does this print?\n```python\nprint(True + True + False)\n```",
+    "options": [
+      "2",
+      "True",
+      "1",
+      "TypeError"
+    ],
+    "concept": "`bool` is a subclass of `int`: `True` behaves as 1 and `False` as 0 in arithmetic.",
+    "why": "`True + True + False` is `1 + 1 + 0` = 2, and adding bools gives an `int`, not a bool. No TypeError occurs because bools are ints.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0011",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(int(-3.9), int(\"12\"), int(7.999))\n```",
+    "options": [
+      "-3 12 7",
+      "-4 12 8",
+      "-4 12 7",
+      "-3 12 8"
+    ],
+    "concept": "`int()` on a float truncates toward zero; it does not round or floor.",
+    "why": "`int(-3.9)` drops the fraction to give -3 (flooring would give -4). `int(\"12\")` parses the string. `int(7.999)` truncates to 7, not 8.",
+    "mistakes": [
+      "Confusing int() truncation with math.floor() for negatives."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0012",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when this line runs?\n```python\nprint(int(\"3.5\"))\n```",
+    "options": [
+      "ValueError is raised",
+      "It prints 3",
+      "It prints 4",
+      "TypeError is raised"
+    ],
+    "concept": "`int()` parses only strings that look like whole numbers; a decimal string is rejected.",
+    "why": "`int(\"3.5\")` raises `ValueError: invalid literal for int() with base 10`. The argument is the right type (a string) with an unacceptable value, so it is ValueError, not TypeError. To get 3, use `int(float(\"3.5\"))`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0013",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(1 < 3 > 2, 1 == 1.0 == True)\n```",
+    "options": [
+      "True True",
+      "False True",
+      "True False",
+      "False False"
+    ],
+    "concept": "Comparisons chain: `a op b op c` means `a op b and b op c`, with `b` evaluated once.",
+    "why": "`1 < 3 > 2` is `1 < 3 and 3 > 2`, which is True. `1 == 1.0 == True` is `1 == 1.0 and 1.0 == True`; both hold because True equals 1. It is not `(1 < 3) > 2`, which would compare True with 2 and give False.",
+    "mistakes": [
+      "Evaluating chained comparisons as nested binary operations."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0014",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which statement best describes Python's type system?",
+    "options": [
+      "Dynamically typed and strongly typed",
+      "Statically typed and strongly typed",
+      "Dynamically typed and weakly typed",
+      "Statically typed and weakly typed"
+    ],
+    "concept": "Dynamic typing means types are checked at runtime and names can be rebound to any type; strong typing means no silent implicit conversions between unrelated types.",
+    "why": "In Python, `x = 5` followed by `x = \"five\"` is legal (dynamic), but `\"3\" + 4` raises TypeError instead of producing \"34\" or 7 (strong). Type hints do not make Python statically typed because the interpreter does not enforce them.",
+    "mistakes": [
+      "Confusing dynamic with weak typing."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0015",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when this runs?\n```python\nprint(\"3\" + 4)\n```",
+    "options": [
+      "TypeError is raised",
+      "It prints 34",
+      "It prints 7",
+      "ValueError is raised"
+    ],
+    "concept": "Python does not implicitly convert between `str` and `int` for `+`.",
+    "why": "`+` between a str and an int has no defined meaning, so Python raises `TypeError: can only concatenate str (not \"int\") to str`. JavaScript would give \"34\"; Python requires `\"3\" + str(4)` or `int(\"3\") + 4`. ValueError is for right-type, wrong-value cases.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0016",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(isinstance(True, int))\n```",
+    "options": [
+      "True",
+      "False",
+      "TypeError",
+      "None"
+    ],
+    "concept": "`bool` is a subclass of `int`, and `isinstance` honours subclasses.",
+    "why": "Because `bool` inherits from `int`, `isinstance(True, int)` is True. `type(True) is int` would be False, since the exact type is `bool`. No error is raised for checking a type.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0017",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(7 % -3 < 0, -7 % 3)\n```",
+    "options": [
+      "True 2",
+      "False -1",
+      "True -1",
+      "False 2"
+    ],
+    "concept": "The result of `%` always has the sign of the divisor (the right operand) in Python.",
+    "why": "`7 % -3`: 7 // -3 is -3 (floor of -2.33), and 7 - (-3 * -3) = -2, which is negative, so the first value is True. `-7 % 3`: -7 // 3 is -3, and -7 - (-9) = 2. The C/Java results (1 and -1) take the sign of the dividend instead.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0018",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(10 / 4, 10 // 4, 10.0 // 4)\n```",
+    "options": [
+      "2.5 2 2.0",
+      "2.5 2 2",
+      "2 2 2.0",
+      "2.5 2.5 2.0"
+    ],
+    "concept": "`/` always gives a float; `//` gives an int for two ints but a float if either operand is a float.",
+    "why": "`10 / 4` is 2.5. `10 // 4` floors to the int 2. `10.0 // 4` also floors, but because one operand is a float the result is the float 2.0.",
+    "mistakes": [
+      "Thinking `//` always returns an int."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0019",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(1 in [1, 2] == True)\n```",
+    "options": [
+      "False",
+      "True",
+      "TypeError",
+      "SyntaxError"
+    ],
+    "concept": "`in` is a comparison operator, so it chains with `==` like `<` does.",
+    "why": "`1 in [1, 2] == True` means `1 in [1, 2] and [1, 2] == True`. The first part is True but a list never equals True, so the result is False. It is not `(1 in [1, 2]) == True`, which would be True; the expression is valid syntax.",
+    "mistakes": [
+      "Assuming `in` binds tighter and the result is compared to True."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0020",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(type(1 + 2.0), type(True + 1))\n```",
+    "options": [
+      "<class 'float'> <class 'int'>",
+      "<class 'int'> <class 'bool'>",
+      "<class 'float'> <class 'bool'>",
+      "<class 'int'> <class 'int'>"
+    ],
+    "concept": "Mixed arithmetic widens to the more general numeric type: int with float gives float, bool with int gives int.",
+    "why": "`1 + 2.0` is 3.0, a float. `True + 1` is 2, and arithmetic on a bool returns a plain `int`, never a bool.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0021",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(2 + 3 * 4 ** 2 // 5)\n```",
+    "options": [
+      "11",
+      "13",
+      "9",
+      "22"
+    ],
+    "concept": "Precedence from high to low: `**`, then `*`, `/`, `//`, `%` (left to right), then `+` and `-`.",
+    "why": "`4 ** 2` is 16 first. Then `3 * 16 // 5` goes left to right: 48 // 5 = 9. Finally `2 + 9` = 11. Getting 13 or 22 comes from applying `//` or `+` in the wrong order.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0022",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which operator raises a number to a power in Python?",
+    "options": [
+      "`**` (double asterisk)",
+      "`^` (caret)",
+      "`^^` (double caret)",
+      "`//` (double slash)"
+    ],
+    "concept": "`**` is exponentiation; `^` is bitwise XOR.",
+    "why": "`2 ** 3` is 8. `2 ^ 3` is 1 because `^` is bitwise exclusive-or, a frequent trap for people coming from maths notation. `^^` is not an operator, and `//` is floor division.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0023",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(0.1 * 3 == 0.3, 0.5 * 3 == 1.5)\n```",
+    "options": [
+      "False True",
+      "True True",
+      "False False",
+      "True False"
+    ],
+    "concept": "Fractions with a power-of-two denominator, such as 0.5, are exact in binary; most decimal fractions are not.",
+    "why": "0.1 cannot be represented exactly, so `0.1 * 3` is 0.30000000000000004 and the first comparison fails. 0.5 is exactly 1/2 in binary, so `0.5 * 3` is exactly 1.5.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0024",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```python\nprint(1e16 + 1 == 1e16)\n```",
+    "options": [
+      "True",
+      "False",
+      "OverflowError",
+      "1e+16"
+    ],
+    "concept": "A 64-bit float has 53 bits of mantissa, so above 2**53 (about 9e15) not every integer is representable.",
+    "why": "At 1e16 the spacing between adjacent floats is 2, so adding 1 rounds back to 1e16 and the comparison is True. There is no overflow, which happens only near 1.8e308. Using ints (`10**16 + 1`) would be exact.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0025",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```python\nx = 0\nprint(x and 10 / x or \"zero\")\n```",
+    "options": [
+      "zero",
+      "0",
+      "None",
+      "ZeroDivisionError"
+    ],
+    "concept": "`and` returns its first falsy operand without evaluating the rest; `or` then returns its right side if the left is falsy.",
+    "why": "With `x = 0`, `x and 10 / x` stops at `x` and returns 0, so the division is never evaluated. Then `0 or \"zero\"` returns \"zero\". This short-circuit idiom is why no ZeroDivisionError occurs.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0026",
+    "subtopic": "Data Types and Operators",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the `:=` operator, added in Python 3.8, called?",
+    "options": [
+      "The assignment expression (walrus) operator",
+      "The augmented assignment operator",
+      "The type annotation operator",
+      "The pattern-matching operator"
+    ],
+    "concept": "`:=` assigns a value to a name inside an expression and evaluates to that value.",
+    "why": "PEP 572 introduced assignment expressions, nicknamed the walrus operator, e.g. `while (line := f.readline()):`. Augmented assignment is `+=` and friends, annotations use a plain colon, and pattern matching uses `match`/`case`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0027",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these objects can be changed in place after it is created?",
+    "options": [
+      "A list",
+      "A tuple",
+      "A string",
+      "A frozenset"
+    ],
+    "concept": "Lists, dicts, sets and bytearrays are mutable; tuples, strings, numbers and frozensets are immutable.",
+    "why": "A list supports `append`, item assignment and slice assignment that change the same object. Tuples, strings and frozensets have no mutating methods; operations on them return new objects.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0028",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\na = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)\n```",
+    "options": [
+      "[1, 2, 3, 4]",
+      "[1, 2, 3]",
+      "[4]",
+      "None"
+    ],
+    "concept": "Assignment binds a second name to the same object; it does not copy.",
+    "why": "`b = a` makes `b` refer to the same list as `a`. `b.append(4)` mutates that one list, so printing `a` shows the 4. A copy would need `a.copy()` or `a[:]`.",
+    "mistakes": [
+      "Thinking `b = a` copies the list."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0029",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nnums = [10, 20]\nalias = nums\nalias = alias + [30]\nprint(nums, alias)\n```",
+    "options": [
+      "[10, 20] [10, 20, 30]",
+      "[10, 20, 30] [10, 20, 30]",
+      "[10, 20] [10, 20]",
+      "[10, 20, 30] [10, 20]"
+    ],
+    "concept": "`alias + [30]` builds a new list; assigning it to `alias` rebinds that name without touching the original.",
+    "why": "After `alias = nums` both names share one list. `alias = alias + [30]` creates a brand-new list and points `alias` at it, so `nums` still refers to the unchanged [10, 20]. Contrast this with `alias += [30]`, which mutates in place.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0030",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```python\na = [1, 2]\nb = a\nb += [3]\nt = (1, 2)\nu = t\nu += (3,)\nprint(a, t)\n```",
+    "options": [
+      "[1, 2, 3] (1, 2)",
+      "[1, 2] (1, 2)",
+      "[1, 2, 3] (1, 2, 3)",
+      "[1, 2] (1, 2, 3)"
+    ],
+    "concept": "For lists, `+=` calls `__iadd__`, which extends the existing list in place; tuples have no in-place add, so `+=` builds a new tuple.",
+    "why": "`b += [3]` mutates the list shared with `a`, so `a` shows the 3. `u += (3,)` cannot change the tuple, so it creates (1, 2, 3) and rebinds only `u`; `t` still refers to (1, 2).",
+    "mistakes": [
+      "Assuming `x += y` is always shorthand for `x = x + y`."
+    ],
+    "follow": [
+      "What changes if `a` is a tuple instead of a list?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0031",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How does `==` differ from `is` in Python?",
+    "options": [
+      "`==` compares values; `is` checks whether both refer to the same object",
+      "`is` compares values; `==` checks whether both refer to the same object",
+      "Both compare values, but `is` is faster because it skips `__eq__`",
+      "`is` compares types; `==` compares values after converting types"
+    ],
+    "concept": "`==` calls `__eq__` to compare values; `is` compares object identity, like comparing `id()`s.",
+    "why": "Two separate lists with the same contents are `==` but not `is`. `is` never calls `__eq__` and has nothing to do with type comparison; it asks only whether the two names refer to one object. It is the right test for singletons like `None`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0032",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\na = [1, 2, 3]\nb = [1, 2, 3]\nprint(a == b, a is b)\n```",
+    "options": [
+      "True False",
+      "True True",
+      "False False",
+      "False True"
+    ],
+    "concept": "Two list literals create two distinct objects, even with equal contents.",
+    "why": "`a == b` compares contents, which match, so it is True. `a is b` asks whether they are the same object; each `[1, 2, 3]` literal builds a new list, so it is False.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0033",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "In CPython 3.12, what does this print?\n```python\nprint(int(\"100\") is int(\"100\"), int(\"1000\") is int(\"1000\"))\n```",
+    "options": [
+      "True False",
+      "True True",
+      "False False",
+      "False True"
+    ],
+    "concept": "CPython pre-allocates and reuses the integers from -5 to 256; larger ints created at runtime are separate objects.",
+    "why": "`int(\"100\")` returns the cached small-int object both times, so `is` is True. 1000 is outside the cache, so each `int(\"1000\")` call builds a new object and `is` is False. This is an implementation detail; compare numbers with `==`.",
+    "mistakes": [
+      "Using `is` to compare numbers because it 'worked' for small values."
+    ],
+    "tip": "Say the cache range (-5 to 256) and that it is a CPython detail, not a language rule.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0034",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the idiomatic way to test whether `x` is `None`?",
+    "options": [
+      "`if x is None:`",
+      "`if x == None:`",
+      "`if not x:`",
+      "`if type(x) == None:`"
+    ],
+    "concept": "`None` is a singleton, so an identity test is exact and cannot be fooled by a custom `__eq__`.",
+    "why": "`x is None` is what PEP 8 recommends. `x == None` usually works but calls `__eq__`, which a class can override. `not x` is also true for 0, '' and [], so it is not a None test. `type(x)` is a class, which never equals None.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0035",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```python\na = [[1, 2], [3, 4]]\nb = a.copy()\nb[0][0] = 99\nb[1] = [0]\nprint(a)\n```",
+    "options": [
+      "[[99, 2], [3, 4]]",
+      "[[1, 2], [3, 4]]",
+      "[[99, 2], [0]]",
+      "[[1, 2], [0]]"
+    ],
+    "concept": "A shallow copy duplicates the outer list but shares the inner objects.",
+    "why": "`b = a.copy()` gives a new outer list whose elements are the same inner lists. `b[0][0] = 99` mutates the inner list shared with `a`, so `a` sees it. `b[1] = [0]` only replaces a slot in `b`'s own outer list, so `a[1]` is unaffected.",
+    "mistakes": [
+      "Expecting `.copy()` to copy nested lists."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0036",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nimport copy\na = [[1], [2]]\nb = copy.deepcopy(a)\nb[0].append(5)\nprint(a, b)\n```",
+    "options": [
+      "[[1], [2]] [[1, 5], [2]]",
+      "[[1, 5], [2]] [[1, 5], [2]]",
+      "[[1], [2]] [[1], [2]]",
+      "[[1, 5], [2]] [[1], [2]]"
+    ],
+    "concept": "`copy.deepcopy` recursively copies nested objects, so the copy shares nothing mutable with the original.",
+    "why": "After the deep copy, `b[0]` is a new list. Appending 5 to it leaves `a[0]` alone, so `a` stays [[1], [2]] while `b` becomes [[1, 5], [2]]. A shallow copy would have changed both.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0037",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```python\ngrid = [[0] * 3] * 3\ngrid[0][0] = 1\nprint(grid)\n```",
+    "options": [
+      "[[1, 0, 0], [1, 0, 0], [1, 0, 0]]",
+      "[[1, 0, 0], [0, 0, 0], [0, 0, 0]]",
+      "[[1, 1, 1], [0, 0, 0], [0, 0, 0]]",
+      "[[1, 0, 0], [1, 0, 0], [0, 0, 0]]"
+    ],
+    "concept": "Multiplying a list repeats references to the same objects; it does not copy them.",
+    "why": "`[[0] * 3] * 3` creates one inner list and puts three references to it in the outer list. Setting `grid[0][0]` changes that single inner list, so every row shows the 1. Use `[[0] * 3 for _ in range(3)]` to get independent rows.",
+    "mistakes": [
+      "Building 2-D grids with `[[0] * n] * m`."
+    ],
+    "tip": "Show the comprehension fix and explain why `[0] * 3` on the inner level is safe (ints are immutable).",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0038",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```python\nt = ([1, 2], 3)\ntry:\n    t[0] += [4]\nexcept TypeError:\n    print(\"error\", t)\nelse:\n    print(\"ok\", t)\n```",
+    "options": [
+      "error ([1, 2, 4], 3)",
+      "error ([1, 2], 3)",
+      "ok ([1, 2, 4], 3)",
+      "ok ([1, 2], 3)"
+    ],
+    "concept": "`t[0] += x` runs `t[0] = t[0].__iadd__(x)`: the in-place extend happens first, then the tuple item assignment fails.",
+    "why": "The list inside the tuple is mutable, so `__iadd__` extends it to [1, 2, 4]. Python then tries to store the result back into `t[0]`, which a tuple forbids, raising TypeError. The exception does not undo the extend, so the error branch prints the already-changed tuple.",
+    "mistakes": [
+      "Assuming a failed statement leaves no side effects."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0039",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\nt = (1, [2, 3])\nt[1].append(4)\nprint(t)\n```",
+    "options": [
+      "(1, [2, 3, 4])",
+      "(1, [2, 3])",
+      "TypeError",
+      "[2, 3, 4]"
+    ],
+    "concept": "A tuple's slots cannot be reassigned, but a mutable object stored in a slot can still change.",
+    "why": "`t[1]` is a list, and `append` mutates that list without reassigning any tuple slot. So the tuple now shows [2, 3, 4]. A TypeError would occur only for something like `t[1] = [9]`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0040",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these can be used as a dictionary key?",
+    "options": [
+      "The tuple `(1, 2)`",
+      "The list `[1, 2]`",
+      "The dict `{1: 2}`",
+      "The set `{1, 2}`"
+    ],
+    "concept": "Dict keys must be hashable; built-in immutable types are hashable, mutable containers are not.",
+    "why": "A tuple of ints is immutable and hashable, so it works as a key. Lists, dicts and sets are mutable, have `__hash__ = None`, and raise `TypeError: unhashable type` if used as keys.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0041",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this runs?\n```python\nd = {}\nd[(1, [2])] = \"x\"\nprint(d)\n```",
+    "options": [
+      "TypeError, because the list inside makes the tuple unhashable",
+      "The pair is stored, because tuples are always hashable",
+      "KeyError, because the key does not exist yet",
+      "ValueError, because a tuple key must contain only ints"
+    ],
+    "concept": "A tuple is hashable only if every element is hashable; hashing a tuple hashes its elements.",
+    "why": "Computing `hash((1, [2]))` requires hashing the list, which is unhashable, so `TypeError: unhashable type: 'list'` is raised. Being a tuple is not enough. Assignment to a new key never raises KeyError, and Python does not restrict key element types beyond hashability.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0042",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does `id(obj)` return in Python?",
+    "options": [
+      "An integer unique to the object for its lifetime",
+      "The size of the object in bytes",
+      "A hash computed from the object's value",
+      "The number of references to the object"
+    ],
+    "concept": "`id()` gives an object's identity; in CPython it is the memory address.",
+    "why": "Two objects that exist at the same time never share an id, and an object's id never changes. Size comes from `sys.getsizeof`, value hashes from `hash()`, and reference counts from `sys.getrefcount`. `a is b` is equivalent to `id(a) == id(b)`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0043",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```python\ns = \"hi\"\nt = s\ns += \"!\"\nprint(t == s, len(s))\n```",
+    "options": [
+      "False 3",
+      "True 3",
+      "False 2",
+      "True 2"
+    ],
+    "concept": "Strings are immutable, so `+=` on a string creates a new string and rebinds only that name.",
+    "why": "`t = s` makes both names refer to \"hi\". `s += \"!\"` cannot change that string, so it builds \"hi!\" and rebinds `s`. `t` still refers to the original \"hi\", so the two are no longer equal and `s` has length 3.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0044",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\na = [1, 2]\na.append(a)\nprint(a)\n```",
+    "options": [
+      "[1, 2, [...]]",
+      "[1, 2, [1, 2]]",
+      "RecursionError",
+      "[1, 2, None]"
+    ],
+    "concept": "A list can contain a reference to itself; `repr` detects the cycle and prints `[...]`.",
+    "why": "`a.append(a)` stores a reference to `a` inside itself. When printing, Python's list repr notices it is already printing `a` and writes `[...]` instead of recursing forever, so no RecursionError occurs.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0045",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Given a list `a`, which statement does NOT create a new list object?",
+    "options": [
+      "Plain assignment: `b = a`",
+      "Slicing: `b = a[:]`",
+      "The constructor: `b = list(a)`",
+      "The method: `b = a.copy()`"
+    ],
+    "concept": "Plain assignment binds another name to the same object; slicing, `list()` and `.copy()` build new (shallow) copies.",
+    "why": "After `b = a`, `b is a` is True. The other three produce a new outer list, so `b is a` is False, although they still share the inner elements.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0046",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```python\nimport copy\nx = [1]\na = [x, x]\nb = copy.deepcopy(a)\nb[0].append(2)\nprint(b)\n```",
+    "options": [
+      "[[1, 2], [1, 2]]",
+      "[[1, 2], [1]]",
+      "[[1], [1]]",
+      "[[1, 2, 2], [1, 2, 2]]"
+    ],
+    "concept": "`deepcopy` keeps a memo of objects already copied, so shared references in the original stay shared in the copy.",
+    "why": "`a` holds the same list `x` twice. `deepcopy` copies `x` once and reuses that copy for the second slot, so `b[0] is b[1]`. Appending 2 through `b[0]` therefore shows in both slots, while `a` and `x` are untouched.",
+    "mistakes": [
+      "Assuming deepcopy duplicates each occurrence of a shared object separately."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0047",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\nd = {'k': [1]}\ne = dict(d)\ne['k'].append(2)\ne['j'] = 0\nprint(d)\n```",
+    "options": [
+      "{'k': [1, 2]}",
+      "{'k': [1]}",
+      "{'k': [1, 2], 'j': 0}",
+      "{'k': [1], 'j': 0}"
+    ],
+    "concept": "`dict(d)` makes a shallow copy: new key slots, same value objects.",
+    "why": "Adding the key 'j' changes only the copy `e`, so `d` has no 'j'. But `e['k']` is the same list object as `d['k']`, so appending 2 shows up in `d` as well.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0048",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```python\nx = [1, 2, 3]\ny = x\nx[:] = [9]\nprint(y)\n```",
+    "options": [
+      "[9]",
+      "[1, 2, 3]",
+      "[9, 1, 2, 3]",
+      "[]"
+    ],
+    "concept": "Slice assignment `x[:] = ...` replaces the contents of the existing list instead of rebinding the name.",
+    "why": "`y = x` shares one list. `x[:] = [9]` mutates that list in place, so `y` sees [9]. Had the code used `x = [9]`, only `x` would be rebound and `y` would still print [1, 2, 3].",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "python-0049",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why can a `frozenset` be stored inside a `set`, while a `set` cannot?",
+    "options": [
+      "A frozenset is immutable and hashable; a set is mutable and unhashable",
+      "A frozenset is ordered, and sets may contain only ordered items",
+      "A frozenset is smaller in memory, and sets limit item size",
+      "A set inside a set would cause infinite recursion when printed"
+    ],
+    "concept": "Set elements must be hashable, and only immutable collections can provide a stable hash.",
+    "why": "If a mutable set were stored and later changed, its hash would change and the outer set could no longer find it. `frozenset` cannot change, so it defines `__hash__`. Ordering and size have nothing to do with it; frozensets are unordered too.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "python-0050",
+    "subtopic": "Mutability, Identity and Copying",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In Python 3.8 and later, what does CPython do when it compiles `if x is 5:`?",
+    "options": [
+      "Emits a SyntaxWarning suggesting `==`",
+      "Raises a SyntaxError",
+      "Silently rewrites it as `x == 5`",
+      "Compiles it with no diagnostic at all"
+    ],
+    "concept": "Using `is` with a literal is almost always a bug, so the compiler warns about it.",
+    "why": "CPython prints `SyntaxWarning: \"is\" with 'int' literal. Did you mean \"==\"?`. It is a warning, not an error, so the code still runs, and it is not rewritten: the identity test may succeed or fail depending on caching.",
+    "companies": [
+      "product"
+    ]
+  }
+]

@@ -1,0 +1,965 @@
+[
+  {
+    "id": "oop-0001",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In object-oriented programming, what is an object?",
+    "options": [
+      "A runtime instance of a class with its own state",
+      "The template that declares fields and methods",
+      "A function that is defined inside a class",
+      "A package that groups related classes"
+    ],
+    "concept": "A class is the blueprint; an object is a concrete instance created from it at runtime.",
+    "why": "Objects are instances with their own field values. The template is the class itself, a function inside a class is a method, and a group of classes is a package or module.",
+    "mistakes": [
+      "Using 'class' and 'object' interchangeably."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0002",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A Java program declares `class Student { String name; int roll; }` but never creates a Student. What happens to memory for `name` and `roll`?",
+    "options": [
+      "No memory is used for them until an object is created",
+      "Memory is reserved for one Student when the class loads",
+      "Memory is reserved on the stack when main starts",
+      "The JVM allocates them lazily on the first field read"
+    ],
+    "concept": "Instance fields exist per object; the class declaration only describes them.",
+    "why": "Instance fields get memory inside each object on the heap when `new Student()` runs. Class loading allocates only static data and class metadata, not instance fields. Nothing is put on main's stack for an undeclared variable.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0003",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this Java program print?\n```java\nclass Box { int size = 1; }\npublic class Main {\n    public static void main(String[] args) {\n        Box a = new Box();\n        Box b = a;\n        b.size = 5;\n        a = new Box();\n        System.out.println(a.size + \" \" + b.size);\n    }\n}\n```",
+    "options": [
+      "1 5",
+      "5 5",
+      "1 1",
+      "5 1"
+    ],
+    "concept": "Assigning a reference copies the reference, so two variables can share one object; reassigning one variable does not affect the other.",
+    "why": "After `b = a` both refer to the same Box, and `b.size = 5` changes it. Then `a` is pointed at a fresh Box with size 1, while `b` still refers to the first Box with size 5. So it prints 1 5.",
+    "mistakes": [
+      "Thinking `Box b = a` copies the object.",
+      "Thinking reassigning `a` also moves `b`."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0004",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these is not one of the four pillars of object-oriented programming?",
+    "options": [
+      "Recursion",
+      "Encapsulation",
+      "Polymorphism",
+      "Inheritance"
+    ],
+    "concept": "The four pillars are encapsulation, abstraction, inheritance and polymorphism.",
+    "why": "Recursion is a general programming technique available in any paradigm. Encapsulation, polymorphism and inheritance (with abstraction) are the four pillars.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0005",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A checkout module calls `gateway.pay(amount)` on a `PaymentGateway` interface and never sees whether the implementation talks to a card network or a UPI service. Which OOP concept is this primarily an example of?",
+    "options": [
+      "Abstraction",
+      "Encapsulation",
+      "Inheritance",
+      "Method overloading"
+    ],
+    "concept": "Abstraction exposes what an operation does and hides how it is implemented.",
+    "why": "The caller works against a simple contract and the implementation details are hidden: that is abstraction. Encapsulation is about protecting an object's own data behind methods. No subclass reuse or same-name methods with different parameters are involved here.",
+    "mistakes": [
+      "Calling every form of hiding 'encapsulation'."
+    ],
+    "tip": "Contrast: encapsulation hides data, abstraction hides complexity.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0006",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why is Java usually described as not being a purely object-oriented language?",
+    "options": [
+      "It has primitive types and static members",
+      "It does not support multiple interfaces",
+      "It does not support runtime polymorphism",
+      "It lets classes have private constructors"
+    ],
+    "concept": "A pure OO language treats every value as an object and every operation as a message to an object.",
+    "why": "Java's primitives (`int`, `char`, `boolean`...) are not objects, and static members can be used without any object. Java does support multiple interfaces and runtime polymorphism, and private constructors have nothing to do with purity.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0007",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\ndef greet():\n    pass\n\nprint(isinstance(5, object), isinstance(greet, object))\n```",
+    "options": [
+      "True True",
+      "False True",
+      "True False",
+      "False False"
+    ],
+    "concept": "In Python every value, including integers and functions, is an object.",
+    "why": "Both `5` (an int) and the function `greet` are instances of `object`, so both checks are True. Python has no primitive types the way Java does.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0008",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this Java program print?\n```java\nclass Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Point p = new Point(1, 2);\n        Point q = new Point(1, 2);\n        System.out.println((p == q) + \" \" + p.equals(q));\n    }\n}\n```",
+    "options": [
+      "false false",
+      "true true",
+      "false true",
+      "true false"
+    ],
+    "concept": "`==` compares references; `Object.equals` also compares references unless it is overridden.",
+    "why": "Two `new` expressions create two distinct objects, so `==` is false. Point does not override `equals`, so it inherits `Object.equals`, which is also an identity check and returns false.",
+    "mistakes": [
+      "Assuming equals compares fields automatically."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0009",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which three characteristics does every object have?",
+    "options": [
+      "State, behaviour and identity",
+      "Name, type and visibility",
+      "Fields, packages and imports",
+      "Scope, lifetime and linkage"
+    ],
+    "concept": "An object has state (field values), behaviour (methods) and identity (it is distinct from other objects).",
+    "why": "Two objects can have equal state yet still be different objects; that distinction is identity. The other options describe variables, files or C linkage rules, not objects.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0010",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\nclass A:\n    pass\n\na = A()\nb = A()\nprint(a is b, type(a) is type(b))\n```",
+    "options": [
+      "False True",
+      "True True",
+      "False False",
+      "True False"
+    ],
+    "concept": "Each call to a class creates a new object; all of them share the same class object.",
+    "why": "`a` and `b` are two separate instances, so `a is b` is False. Both are instances of the single class object `A`, so `type(a) is type(b)` is True.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0011",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this Java program print?\n```java\nclass Item { int qty = 1; }\npublic class Main {\n    static void change(Item it) {\n        it.qty = 10;\n        it = new Item();\n        it.qty = 20;\n    }\n    public static void main(String[] args) {\n        Item i = new Item();\n        change(i);\n        System.out.println(i.qty);\n    }\n}\n```",
+    "options": [
+      "10",
+      "20",
+      "1",
+      "Compilation error"
+    ],
+    "concept": "Java passes the value of the reference; a method can modify the object but cannot make the caller's variable refer to a new object.",
+    "why": "`it.qty = 10` changes the caller's object. Then `it` is reassigned to a new local object, so setting 20 affects only that new object. The caller's `i` still sees 10.",
+    "mistakes": [
+      "Saying Java passes objects by reference.",
+      "Thinking reassignment inside the method is visible to the caller."
+    ],
+    "tip": "Say 'Java is always pass-by-value; for objects the value is the reference.'",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0012",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this Java code?\n```java\nclass Car { void drive() { System.out.println(\"vroom\"); } }\npublic class Main {\n    public static void main(String[] args) {\n        Car c;\n        c.drive();\n    }\n}\n```",
+    "options": [
+      "Compile error: c might not have been initialized",
+      "It compiles, then throws a NullPointerException",
+      "It compiles and prints vroom on one line",
+      "It compiles and prints nothing at all"
+    ],
+    "concept": "Local variables in Java have no default value; using one before definite assignment is a compile-time error.",
+    "why": "Fields default to null, but local variables do not. javac rejects `c.drive()` because `c` is not definitely assigned. A NullPointerException would happen only if `c` were explicitly set to null.",
+    "mistakes": [
+      "Assuming locals default to null like fields."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0013",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the result of running this Java program?\n```java\nclass Car { void drive() { System.out.println(\"vroom\"); } }\npublic class Main {\n    static Car car;\n    public static void main(String[] args) {\n        car.drive();\n    }\n}\n```",
+    "options": [
+      "It throws a NullPointerException at runtime",
+      "It fails to compile because car is uninitialized",
+      "It prints vroom",
+      "It prints null"
+    ],
+    "concept": "Reference fields default to null; calling an instance method on null throws NullPointerException.",
+    "why": "Unlike a local, the static field `car` is automatically initialised to null, so the code compiles. At runtime `car.drive()` dereferences null and throws NullPointerException.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0014",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which pillar of OOP models an 'is-a' relationship, such as a Dog being an Animal?",
+    "options": [
+      "Inheritance",
+      "Encapsulation",
+      "Composition",
+      "Abstraction"
+    ],
+    "concept": "Inheritance expresses an is-a relationship between a subclass and its superclass.",
+    "why": "`class Dog extends Animal` says a Dog is an Animal. Composition models has-a, encapsulation is about hiding data, and abstraction about hiding implementation.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0015",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How many `Account` objects exist after these statements run?\n```java\nAccount a1 = new Account();\nAccount a2 = a1;\nAccount a3 = new Account();\nAccount a4 = a3;\na2 = a3;\n```",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "1"
+    ],
+    "concept": "Objects are created only by `new` (or cloning, deserialization, reflection); assignments copy references.",
+    "why": "There are exactly two `new` expressions, so two objects exist. The assignments only make several variables refer to them.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0016",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the main structural difference between object-oriented and procedural programming?",
+    "options": [
+      "OOP bundles data with the methods that act on it",
+      "OOP programs cannot use functions or loops",
+      "Procedural code cannot be split across files",
+      "OOP code always runs faster than procedural code"
+    ],
+    "concept": "OOP organises programs around objects that combine state and behaviour; procedural code organises them around functions operating on shared data.",
+    "why": "The defining idea is bundling data with behaviour. OOP still uses functions and loops, procedural programs can be modular, and OOP has no inherent speed advantage.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0017",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which analogy correctly describes a class and its objects?",
+    "options": [
+      "A class is a house blueprint; objects are houses built from it",
+      "An object is a house blueprint; classes are houses built from it",
+      "A class is one house; objects are its rooms",
+      "A class is a builder; objects are the tools the builder uses"
+    ],
+    "concept": "One class can be used to create many objects, as one blueprint can be used to build many houses.",
+    "why": "The blueprint describes structure once; each house is a separate instance with its own state. The swapped analogy reverses the roles, and rooms or tools describe composition, not instantiation.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0018",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In Python, which special method actually creates (allocates) a new instance before it is initialised?",
+    "options": [
+      "`__new__`",
+      "`__init__`",
+      "`__call__`",
+      "`__create__`"
+    ],
+    "concept": "`__new__` is a static method that returns a new instance; `__init__` then initialises that instance.",
+    "why": "`__init__` receives an already-created `self` and returns None. `__call__` makes instances callable, and `__create__` is not a special method. `__new__` is overridden for immutable types and some singleton implementations.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0019",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A Java class has 1,000 objects in memory. Where does the bytecode of its instance methods live?",
+    "options": [
+      "Once per class, shared by all objects",
+      "Once inside every object",
+      "Once per object reference on the stack",
+      "Once per thread that calls the methods"
+    ],
+    "concept": "Objects hold their own field values; method code is stored once with the class metadata.",
+    "why": "Every object of the class runs the same method code and receives `this` to know which object it is working on. Copying code into every object would waste memory; references and threads do not hold method code either.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0020",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this Java program print?\n```java\nclass Node {\n    static int created = 0;\n    Node() { created++; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Node[] nodes = new Node[5];\n        nodes[0] = new Node();\n        Node n = nodes[0];\n        System.out.println(Node.created);\n    }\n}\n```",
+    "options": [
+      "1",
+      "5",
+      "6",
+      "0"
+    ],
+    "concept": "Creating an array of references does not create the element objects; each element starts as null.",
+    "why": "`new Node[5]` creates one array object holding five null references and calls no Node constructor. Only `nodes[0] = new Node()` runs the constructor, and `Node n = nodes[0]` just copies a reference. So created is 1.",
+    "mistakes": [
+      "Assuming `new Node[5]` constructs five Node objects."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0021",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this Java program print?\n```java\nclass Ref { String v; Ref(String v) { this.v = v; } }\npublic class Main {\n    static void swap(Ref x, Ref y) {\n        Ref t = x; x = y; y = t;\n    }\n    public static void main(String[] args) {\n        Ref a = new Ref(\"A\"), b = new Ref(\"B\");\n        swap(a, b);\n        System.out.println(a.v + b.v);\n    }\n}\n```",
+    "options": [
+      "AB",
+      "BA",
+      "AA",
+      "BB"
+    ],
+    "concept": "A Java method receives copies of the caller's references, so swapping the parameters does not swap the caller's variables.",
+    "why": "Inside `swap`, `x` and `y` are local copies. Swapping them changes nothing outside. `a` still refers to A and `b` to B, so it prints AB.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0022",
+    "subtopic": "Classes, Objects and OOP Pillars",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\nclass P:\n    def __init__(self, x):\n        self.x = x\n\nprint(P(1) == P(1), P(1).x == P(1).x)\n```",
+    "options": [
+      "False True",
+      "True True",
+      "False False",
+      "True False"
+    ],
+    "concept": "Without `__eq__`, Python's `==` on objects falls back to identity.",
+    "why": "The two `P(1)` objects are distinct and P defines no `__eq__`, so `==` is False. Comparing their `x` attributes compares integers, which is True.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0023",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How is encapsulation typically achieved in a Java class?",
+    "options": [
+      "Private fields accessed through public methods",
+      "Public fields that other classes can set freely",
+      "Making every method and field static",
+      "Declaring the class as abstract and final"
+    ],
+    "concept": "Encapsulation keeps state private and exposes controlled operations.",
+    "why": "Private fields cannot be changed directly from outside; public methods can validate and protect invariants. Public fields expose state, static methods remove per-object state, and abstract is about abstraction.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0024",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In Java, which access level makes a member visible to all classes in the same package, but not to classes in other packages?",
+    "options": [
+      "Default (no modifier)",
+      "protected",
+      "private",
+      "public static"
+    ],
+    "concept": "Package-private (default) access is limited to the declaring package.",
+    "why": "No modifier means package-private. `protected` adds access from subclasses in other packages, `private` restricts to the class, and `public` allows everyone.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0025",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement correctly describes Java's `protected` access modifier?",
+    "options": [
+      "Accessible in the same package and in subclasses in other packages",
+      "Accessible only inside subclasses, in any package",
+      "Accessible only inside the same class and its nested classes",
+      "Accessible everywhere, but read-only outside the class"
+    ],
+    "concept": "protected is wider than default: same package plus subclasses elsewhere.",
+    "why": "Unlike C++, Java's protected also grants access to every class in the same package, not just subclasses. Class-only access is private, and Java has no read-only access modifier.",
+    "mistakes": [
+      "Assuming Java protected means 'subclasses only' as in C++."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0026",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which modifier is not allowed on a top-level (non-nested) Java class?",
+    "options": [
+      "private",
+      "public",
+      "final",
+      "abstract"
+    ],
+    "concept": "Top-level classes can be public or package-private; private and protected apply only to members and nested classes.",
+    "why": "A private top-level class would be accessible to nothing, so the compiler rejects it. `public`, `final` and `abstract` are all legal on top-level classes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0027",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when you compile and run this program?\n```java\nclass Account {\n    private int balance;\n    Account(int b) { balance = b; }\n    boolean sameAs(Account other) {\n        return balance == other.balance;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Account(50).sameAs(new Account(50)));\n    }\n}\n```",
+    "options": [
+      "It prints true",
+      "Compile error: balance has private access",
+      "It prints false",
+      "It throws IllegalAccessException"
+    ],
+    "concept": "Java access control is per class, not per object.",
+    "why": "Code inside Account may read the private field of any Account object, including `other`. So it compiles and both balances are 50, printing true. That is also why equals() can compare private fields.",
+    "mistakes": [
+      "Believing private means 'only this object'."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0028",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this Java file?\n```java\nclass Wallet {\n    private int cash = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Wallet w = new Wallet();\n        System.out.println(w.cash);\n    }\n}\n```",
+    "options": [
+      "Compile error: cash has private access in Wallet",
+      "It prints 100",
+      "It prints 0",
+      "It compiles but throws IllegalAccessError"
+    ],
+    "concept": "A private member is accessible only within its own top-level class.",
+    "why": "Main and Wallet are separate top-level classes, even in the same file, so `w.cash` is rejected at compile time.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0029",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In C++, what is the only language difference between `struct` and `class`?",
+    "options": [
+      "Default access: public for struct, private for class",
+      "A struct cannot have member functions or constructors",
+      "A struct cannot inherit from a class or be inherited",
+      "A struct object is always allocated on the stack"
+    ],
+    "concept": "struct and class are the same in C++ apart from default member and base-class access.",
+    "why": "Both can have constructors, member functions, inheritance and virtual functions, and both can be allocated anywhere. Only the default access (and default inheritance access) differs.",
+    "mistakes": [
+      "Carrying over C's idea that a struct holds only data."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0030",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the result of compiling this C++ code?\n```cpp\nclass A {\n    int x;\npublic:\n    int y;\n};\nint main() {\n    A a;\n    a.y = 1;\n    a.x = 2;\n    return 0;\n}\n```",
+    "options": [
+      "Compile error because x is private",
+      "Compile error because y is private",
+      "It compiles and runs without error",
+      "Compile error because A has no constructor"
+    ],
+    "concept": "Members of a C++ class before any access specifier are private.",
+    "why": "`x` is declared before `public:` so it is private, and `a.x = 2` is rejected. `y` is public, and the compiler supplies a default constructor.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0031",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this Python code print?\n```python\nclass Account:\n    def __init__(self):\n        self.__pin = 1234\n\na = Account()\nprint(a._Account__pin)\n```",
+    "options": [
+      "1234",
+      "AttributeError is raised",
+      "None",
+      "_Account__pin"
+    ],
+    "concept": "Python name-mangles attributes that start with two underscores to `_ClassName__attr`.",
+    "why": "Inside the class, `self.__pin` is stored as `_Account__pin`, so accessing that mangled name works and prints 1234. Mangling avoids clashes in subclasses but is not real access control.",
+    "mistakes": [
+      "Thinking `__x` makes an attribute truly private."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0032",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this Python code runs?\n```python\nclass Account:\n    def __init__(self):\n        self.__pin = 1234\n\na = Account()\nprint(a.__pin)\n```",
+    "options": [
+      "It raises AttributeError",
+      "It prints 1234",
+      "It prints None",
+      "It raises SyntaxError at class definition"
+    ],
+    "concept": "Name mangling applies to `__name` identifiers written inside a class body; outside, `a.__pin` is looked up literally.",
+    "why": "The attribute was stored as `_Account__pin`. Outside the class no mangling happens, so Python looks for `__pin`, finds nothing and raises AttributeError.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0033",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does a single leading underscore, as in `self._cache`, mean in Python?",
+    "options": [
+      "A convention that the attribute is internal",
+      "The interpreter blocks access from outside",
+      "The attribute becomes a class attribute",
+      "The name is mangled to `_ClassName_cache`"
+    ],
+    "concept": "A single underscore is only a naming convention; Python does not enforce it.",
+    "why": "Code outside the class can still read `_cache`. It is not mangled (that needs two underscores) and does not change whether the attribute belongs to the instance or the class. `from module import *` does skip module-level names starting with an underscore.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0034",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In C++, what does declaring a function as a `friend` of a class allow?",
+    "options": [
+      "It can access the class's private and protected members",
+      "It becomes a member function of the class with a this pointer",
+      "It is inherited by every class derived from the class",
+      "It can be called on the class without creating an object"
+    ],
+    "concept": "Friendship grants a non-member function or another class access to private and protected members.",
+    "why": "A friend function is not a member and has no `this`. Friendship is granted explicitly by the class and is not inherited. It says nothing about argument counts.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0035",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Class A declares `friend class B;`. Which statement about C++ friendship is true?",
+    "options": [
+      "B can access A's private members; A gets no access to B's",
+      "The two classes can now access each other's private members",
+      "Every class derived from B also becomes a friend of A",
+      "If B is a friend of class C, then A also becomes a friend of C"
+    ],
+    "concept": "Friendship in C++ is granted one way and is neither mutual, inherited nor transitive.",
+    "why": "Only B gains access to A's internals. A gains nothing from B, B's subclasses are not friends, and friendship does not chain through other classes.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0036",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A class keeps `private List<String> tags` and has `public List<String> getTags() { return tags; }`. Why does this weaken encapsulation?",
+    "options": [
+      "Callers can modify the internal list through the reference",
+      "Callers can no longer read the tags from outside the class",
+      "The getter silently changes the field's access to public",
+      "The method forces the whole list to be copied on every call"
+    ],
+    "concept": "Returning a reference to a mutable internal object lets outside code change the object's state.",
+    "why": "The caller gets the same list object, so `getTags().clear()` empties the class's data without any validation. Return `List.copyOf(tags)` or `Collections.unmodifiableList(tags)` instead. The field itself stays private and no copy is made here.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0037",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this Java program print?\n```java\nimport java.util.*;\nclass Team {\n    private final List<String> members = new ArrayList<>();\n    Team() { members.add(\"Asha\"); }\n    List<String> getMembers() { return members; }\n    int size() { return members.size(); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Team t = new Team();\n        t.getMembers().add(\"Ravi\");\n        t.getMembers().add(\"Meena\");\n        System.out.println(t.size());\n    }\n}\n```",
+    "options": [
+      "3",
+      "1",
+      "Compile error because members is final",
+      "It throws UnsupportedOperationException"
+    ],
+    "concept": "A `final` field cannot be reassigned, but the object it refers to can still be mutated through any shared reference.",
+    "why": "The getter leaks the internal ArrayList, so the two `add` calls change the Team's own list, giving size 3. `final` prevents only reassignment of `members`, and an ArrayList supports add.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0038",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Class `Sub` in package `b` extends `Base` in package `a`, which has a protected field `count`. Inside a method of `Sub`, which access compiles?",
+    "options": [
+      "`this.count` or `other.count` where `other` is a `Sub`",
+      "`base.count` where `base` is a `Base` object",
+      "Any access, since Sub is a subclass of Base",
+      "No access, since protected requires the same package"
+    ],
+    "concept": "Outside the package, protected members are accessible to a subclass only through references of the subclass type (or its subtypes).",
+    "why": "JLS 6.6.2 allows Sub to access `count` via `this` or another Sub reference, because that is Sub's own inherited part. Accessing it through a plain Base reference is a compile error, since that object might be an unrelated subclass of Base.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0039",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\nclass Account:\n    def __init__(self):\n        self._balance = 0\n    @property\n    def balance(self):\n        return self._balance\n    @balance.setter\n    def balance(self, value):\n        if value < 0:\n            raise ValueError(\"negative\")\n        self._balance = value\n\nacc = Account()\nacc.balance = 50\ntry:\n    acc.balance = -5\nexcept ValueError:\n    print(\"rejected\", acc.balance)\n```",
+    "options": [
+      "rejected 50",
+      "rejected -5",
+      "rejected 0",
+      "-5"
+    ],
+    "concept": "A property setter lets a class validate assignments while callers keep plain attribute syntax.",
+    "why": "`acc.balance = 50` passes validation. Assigning -5 raises ValueError before `_balance` changes, so the handler prints rejected 50.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0040",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the main benefit of hiding a class's fields behind methods?",
+    "options": [
+      "Internal representation can change without breaking callers",
+      "Objects of the class use noticeably less heap memory",
+      "Method calls run faster than reading fields directly",
+      "Subclasses are no longer able to override any methods"
+    ],
+    "concept": "Encapsulation decouples callers from the internal representation and lets the class enforce invariants.",
+    "why": "If a `price` stored as a double later becomes a BigDecimal, only the class changes. Memory use and speed are not the goal, and encapsulation has nothing to do with blocking overriding.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0041",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this Java program print?\n```java\npublic class Main {\n    private int secret = 42;\n    static class Peek {\n        int read(Main m) { return m.secret; }\n    }\n    public static void main(String[] args) {\n        System.out.println(new Peek().read(new Main()));\n    }\n}\n```",
+    "options": [
+      "42",
+      "Compile error: secret has private access",
+      "0",
+      "Compile error: static class cannot access Main"
+    ],
+    "concept": "A nested class shares access to the private members of its enclosing top-level class.",
+    "why": "Private access extends across the whole top-level class body, including nested classes. Peek is static so it needs a Main object to read an instance field, and it receives one, so it prints 42.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0042",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when you compile this C++ code?\n```cpp\n#include <iostream>\nclass Base {\npublic:\n    void hello() { std::cout << \"hi\"; }\n};\nclass Derived : private Base {};\nint main() {\n    Derived d;\n    d.hello();\n    return 0;\n}\n```",
+    "options": [
+      "Compile error: hello is inaccessible through Derived",
+      "It compiles and prints hi",
+      "Compile error: Base has no default constructor",
+      "It compiles but hello prints nothing"
+    ],
+    "concept": "With private inheritance, the base class's public and protected members become private members of the derived class.",
+    "why": "Derived inherits privately, so `hello` is private inside Derived and `d.hello()` from main is rejected. Base has an implicit default constructor. Private inheritance also blocks converting `Derived*` to `Base*` outside Derived.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0043",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "How many public top-level classes can a single Java source file contain?",
+    "options": [
+      "At most one, and it must match the file name",
+      "Any number, as long as they share one package",
+      "Exactly one, even if the file has no main method",
+      "None, top-level classes are always package-private"
+    ],
+    "concept": "A source file may declare at most one public top-level class, named the same as the file.",
+    "why": "A file can have zero or one public top-level class plus any number of non-public ones. 'Exactly one' is wrong because zero is allowed, and top-level classes can certainly be public.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0044",
+    "subtopic": "Encapsulation and Access Modifiers",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which Java access modifier is the most restrictive?",
+    "options": [
+      "private",
+      "protected",
+      "default (package-private)",
+      "public"
+    ],
+    "concept": "Java access levels from most to least restrictive: private, default, protected, public.",
+    "why": "private allows access only within the class. Default adds the package, protected adds subclasses, and public allows everyone.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0045",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which statement about a Java constructor is true?",
+    "options": [
+      "It has the class's name and no return type",
+      "It must return the newly created object",
+      "It must be declared public",
+      "It is inherited by every subclass"
+    ],
+    "concept": "A constructor initialises a new object; it shares the class name and declares no return type.",
+    "why": "Constructors return nothing explicitly (`new` yields the reference). They can be private, protected or package-private, and they are never inherited.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0046",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\nclass Car {\n    String model;\n    Car(String model) { this.model = model; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Car c = new Car();\n        System.out.println(c.model);\n    }\n}\n```",
+    "options": [
+      "Compile error: no constructor Car() is defined",
+      "It compiles and prints null",
+      "It compiles and prints an empty line",
+      "It compiles but throws an exception at runtime"
+    ],
+    "concept": "The compiler supplies a default no-arg constructor only when the class declares no constructor at all.",
+    "why": "Because `Car(String)` is declared, no default constructor is generated, so `new Car()` does not compile. Add `Car() {}` explicitly if you need one.",
+    "mistakes": [
+      "Assuming the default constructor always exists."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0047",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass A { A() { System.out.print(\"A\"); } }\nclass B extends A { B() { System.out.print(\"B\"); } }\nclass C extends B { C() { System.out.print(\"C\"); } }\npublic class Main {\n    public static void main(String[] args) {\n        new C();\n    }\n}\n```",
+    "options": [
+      "ABC",
+      "CBA",
+      "C",
+      "CAB"
+    ],
+    "concept": "Each constructor first calls its superclass constructor, so construction runs from the top of the hierarchy down.",
+    "why": "C() implicitly calls super() first, which calls B(), which calls A(). A's body finishes first, then B's, then C's, printing ABC.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0048",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Base {\n    Base()  { std::cout << \"B+ \"; }\n    ~Base() { std::cout << \"B- \"; }\n};\nstruct Derived : Base {\n    Derived()  { std::cout << \"D+ \"; }\n    ~Derived() { std::cout << \"D- \"; }\n};\nint main() {\n    Derived d;\n    return 0;\n}\n```",
+    "options": [
+      "B+ D+ D- B-",
+      "D+ B+ B- D-",
+      "B+ D+ B- D-",
+      "D+ B+ D- B-"
+    ],
+    "concept": "Constructors run base first; destructors run in the reverse order, derived first.",
+    "why": "Creating `d` runs Base() then Derived(). When `d` goes out of scope, ~Derived() runs and then ~Base(), giving B+ D+ D- B-.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0049",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Counter {\n    int x = 5;\n    void Counter() { x = 10; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Counter().x);\n    }\n}\n```",
+    "options": [
+      "5",
+      "10",
+      "0",
+      "Compile error: method cannot share the class name"
+    ],
+    "concept": "Declaring a return type, even void, turns a 'constructor' into an ordinary method.",
+    "why": "`void Counter()` is a regular method that happens to share the class name, which Java allows. `new Counter()` uses the compiler-provided default constructor, so the method never runs and x stays 5.",
+    "mistakes": [
+      "Writing `void` before a constructor by habit."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0050",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Can a Java constructor be declared `private`?",
+    "options": [
+      "Yes; it stops other classes from calling new on it",
+      "No; constructors must be public or protected",
+      "Yes, but only in an abstract class",
+      "No; private constructors fail to compile"
+    ],
+    "concept": "A private constructor restricts object creation to the class itself.",
+    "why": "Private constructors are legal and common: Singleton, static factory methods and utility classes such as `java.lang.Math` use them. They are not limited to abstract classes.",
+    "companies": [
+      "service"
+    ]
+  }
+]

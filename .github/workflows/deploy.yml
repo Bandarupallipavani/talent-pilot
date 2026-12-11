@@ -1,0 +1,119 @@
+name: Deploy
+
+# Deploys a published release to a server over SSH, then checks it from outside.
+# Called by release.yml after images are published; run it by hand to redeploy or roll back to any published tag.
+#
+# Per GitHub environment (staging, production):
+#   variables: DEPLOY_HOST, DEPLOY_USER, APP_URL (https://...), optional DEPLOY_PORT (22), DEPLOY_PATH (/opt/talentpilot)
+#   secrets:   DEPLOY_SSH_KEY (private key of a deploy-only user), DEPLOY_KNOWN_HOSTS (`ssh-keyscan -H <host>` output)
+on:
+  workflow_call:
+    inputs:
+      environment: {type: string, required: true}
+      tag: {type: string, required: true}
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        required: true
+      tag:
+        description: Published image tag (e.g. sha-1a2b3c4 or v1.4.0). An older tag rolls back.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    name: ${{ inputs.environment }} ← ${{ inputs.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One deploy per environment at a time; never cancel one half-way.
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.APP_URL }}
+    env:
+      TAG: ${{ inputs.tag }}
+      HOST: ${{ vars.DEPLOY_HOST }}
+      USER_: ${{ vars.DEPLOY_USER }}
+      PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      DIR: ${{ vars.DEPLOY_PATH || '/opt/talentpilot' }}
+      APP_URL: ${{ vars.APP_URL }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_ACTOR: ${{ github.actor }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check inputs and environment configuration
+        run: |
+          [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]] || { echo "::error::invalid tag '$TAG'"; exit 1; }
+          [[ "$DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "::error::DEPLOY_PATH must be an absolute path"; exit 1; }
+          missing=()
+          for v in HOST USER_ APP_URL; do [[ -n "${!v}" ]] || missing+=("$v"); done
+          [[ ${#missing[@]} -eq 0 ]] || { echo "::error::environment '${{ inputs.environment }}' is missing variables: ${missing[*]} (DEPLOY_HOST, DEPLOY_USER, APP_URL). See docs/DEPLOYMENT.md"; exit 1; }
+
+      - name: The images for this tag exist
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
+          for i in api web; do docker manifest inspect "$prefix/talentpilot-$i:$TAG" > /dev/null || { echo "::error::$prefix/talentpilot-$i:$TAG not found"; exit 1; }; done
+          docker logout ghcr.io
+
+      - name: SSH key
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [[ -n "$SSH_KEY" && -n "$KNOWN_HOSTS" ]] || { echo "::error::DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS secrets are required"; exit 1; }
+          install -d -m 700 ~/.ssh
+          install -m 600 /dev/null ~/.ssh/deploy_key && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host target
+            HostName $HOST
+            User $USER_
+            Port $PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          EOF
+
+      - name: Copy deploy files
+        # .env stays on the server and is never touched by CI.
+        run: |
+          # shellcheck disable=SC2029  # $DIR expands here on purpose; it was validated above
+          ssh target "mkdir -p '$DIR'"
+          scp -q deploy/compose.yml deploy/Caddyfile deploy/deploy.sh deploy/backup.sh deploy/restore.sh deploy/smoke.sh \
+            deploy/.env.production.example "target:$DIR/"
+
+      - name: Deploy ${{ inputs.tag }}
+        run: |
+          # shellcheck disable=SC2029  # $TAG, $DIR and the actor expand here on purpose; tag and path were validated above
+          # Short-lived registry login for the pull (the job token expires when this job ends), removed afterwards.
+          echo "$GH_TOKEN" | ssh target "docker login ghcr.io -u '$GH_ACTOR' --password-stdin" > /dev/null
+          set +e
+          # shellcheck disable=SC2029
+          ssh target "cd '$DIR' && ./deploy.sh '$TAG'"
+          rc=$?
+          ssh target "docker logout ghcr.io" > /dev/null
+          exit $rc
+
+      - name: Check the public URL from outside
+        run: deploy/smoke.sh "$APP_URL"
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### ${{ inputs.environment }}: \`$TAG\` → ${{ job.status }} ($APP_URL)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

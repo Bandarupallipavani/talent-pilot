@@ -1,0 +1,990 @@
+[
+  {
+    "id": "operating-systems-0103",
+    "subtopic": "Paging & TLB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In paging, what is the difference between a page and a frame?",
+    "options": [
+      "Page: fixed-size unit of logical memory; frame: same-sized unit of physical memory",
+      "Page: unit of physical memory; frame: same-sized unit of logical memory",
+      "Pages are variable-sized; frames are always 4 KB",
+      "A frame is a group of pages that are loaded together"
+    ],
+    "concept": "Paging cuts the logical address space into pages and physical memory into frames of exactly the same size, so any page fits in any frame.",
+    "why": "Pages belong to the process's logical (virtual) address space and frames to RAM; the page table maps one to the other. The second option swaps the two terms. Pages are never variable-sized (that is segmentation), and a frame holds exactly one page, not a group.",
+    "mistakes": [
+      "Swapping the meanings of page and frame.",
+      "Thinking pages and frames can have different sizes."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0104",
+    "subtopic": "Paging & TLB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "With a page size of 4 KB, how many low-order bits of a byte address form the page offset?",
+    "options": [
+      "12",
+      "4",
+      "10",
+      "22"
+    ],
+    "concept": "The offset must address every byte inside one page, so it needs log2(page size) bits.",
+    "why": "4 KB = 4096 = 2^12 bytes, so 12 bits select a byte within the page. 4 confuses KB with bits, 10 bits would be a 1 KB page, and 22 is the number of page-number bits for a 34-bit address, not the offset.",
+    "tip": "Always convert the page size to a power of two first; the exponent is the offset width.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0105",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A system has 32-bit logical addresses and 4 KB pages. How many entries does a single-level page table for one process have?",
+    "options": [
+      "2^20 (about one million)",
+      "2^12 (4096)",
+      "2^32",
+      "2^22"
+    ],
+    "concept": "Page-table entries = size of the logical address space / page size.",
+    "why": "2^32 / 2^12 = 2^20 entries, one per virtual page. 2^12 is the number of bytes in a page, 2^32 is the number of bytes in the address space, and 2^22 would be the count for 1 KB pages.",
+    "follow": [
+      "How big is the table if each entry is 4 bytes?",
+      "Why do real systems use multilevel page tables instead?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0106",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Page size is 1 KB and the page table maps page 3 to frame 7. What physical address does logical address 3085 map to?",
+    "options": [
+      "7181",
+      "3085",
+      "7168",
+      "7085"
+    ],
+    "concept": "Split the logical address into page number and offset, replace the page number with the frame number, and keep the offset.",
+    "why": "3085 = 3 * 1024 + 13, so page 3, offset 13. Physical = 7 * 1024 + 13 = 7181. 3085 ignores translation, 7168 forgets the offset, and 7085 just swaps the leading decimal digit, which is not how page numbers are encoded.",
+    "mistakes": [
+      "Forgetting to add the offset to the frame's base address.",
+      "Replacing decimal digits instead of computing frame * page size + offset."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0107",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Memory access takes 100 ns and a TLB lookup takes 10 ns. The TLB hit ratio is 90% and the page table has one level. What is the effective memory access time?",
+    "options": [
+      "120 ns",
+      "110 ns",
+      "210 ns",
+      "119 ns"
+    ],
+    "concept": "On a hit you pay TLB + one memory access; on a miss you pay TLB + page-table access + data access.",
+    "why": "EAT = 0.9 * (10 + 100) + 0.1 * (10 + 100 + 100) = 99 + 21 = 120 ns. 110 ns is the hit time alone and 210 ns the miss time alone. 119 ns comes from forgetting the 10 ns TLB lookup on a miss (0.1 * 200).",
+    "tip": "Write EAT = h(t + m) + (1 - h)(t + 2m) before substituting numbers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0108",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "The TLB lookup time is negligible, memory access takes 50 ns and the TLB hit ratio is 75%. With a single-level page table, what is the effective access time?",
+    "options": [
+      "62.5 ns",
+      "50 ns",
+      "75 ns",
+      "87.5 ns"
+    ],
+    "concept": "With t = 0, EAT = h * m + (1 - h) * 2m.",
+    "why": "0.75 * 50 + 0.25 * 100 = 37.5 + 25 = 62.5 ns. 50 ns assumes every access hits, 75 ns is 1.5 * m, and 87.5 ns swaps the weights (0.75 * 100 + 0.25 * 50).",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0109",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Memory access takes 100 ns and a TLB lookup 20 ns, with a single-level page table. What TLB hit ratio is needed for an effective access time of 130 ns?",
+    "options": [
+      "90%",
+      "80%",
+      "70%",
+      "95%"
+    ],
+    "concept": "Set EAT = h(t + m) + (1 - h)(t + 2m) equal to the target and solve for h.",
+    "why": "130 = 120h + 220(1 - h) = 220 - 100h, so h = 0.9. At 80% the EAT is 140 ns, at 70% it is 150 ns, and at 95% it is 125 ns, which overshoots the target.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0110",
+    "subtopic": "Paging & TLB",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A system uses a two-level page table. A TLB lookup takes 20 ns, a memory access 100 ns, and the TLB hit ratio is 95%. What is the effective memory access time?",
+    "options": [
+      "130 ns",
+      "125 ns",
+      "135 ns",
+      "120 ns"
+    ],
+    "concept": "With k page-table levels, a TLB miss costs the TLB lookup plus k page-table accesses plus the data access.",
+    "why": "Hit: 20 + 100 = 120 ns. Miss: 20 + 2 * 100 + 100 = 320 ns. EAT = 0.95 * 120 + 0.05 * 320 = 114 + 16 = 130 ns. 125 ns is the single-level answer, 135 ns treats the table as three levels, and 120 ns assumes every lookup hits.",
+    "follow": [
+      "Why does a high TLB hit ratio make multilevel tables affordable?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0111",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A system has 32-bit virtual addresses, 8 KB pages and 4-byte page-table entries. How large is one process's single-level page table?",
+    "options": [
+      "2 MB",
+      "4 MB",
+      "1 MB",
+      "512 KB"
+    ],
+    "concept": "Table size = (virtual address space / page size) * entry size.",
+    "why": "8 KB = 2^13, so there are 2^32 / 2^13 = 2^19 entries; 2^19 * 4 bytes = 2^21 bytes = 2 MB. 4 MB is the answer for 4 KB pages, 1 MB forgets that each entry is 4 bytes (it counts 2 bytes), and 512 KB counts entries instead of bytes.",
+    "mistakes": [
+      "Using the physical memory size to count entries.",
+      "Forgetting to multiply by the entry size."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0112",
+    "subtopic": "Paging & TLB",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A system has 46-bit virtual addresses, 8 KB pages and 4-byte page-table entries. Each page-table node must fit in exactly one page. How many levels of paging are needed?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "5"
+    ],
+    "concept": "Each level can index as many entries as fit in one page; divide the page-number bits by the bits each level can index.",
+    "why": "The offset is 13 bits (8 KB), leaving 46 - 13 = 33 page-number bits. One page holds 8192 / 4 = 2048 = 2^11 entries, so each level resolves 11 bits: 33 / 11 = 3 levels. Two levels would need 16.5 bits per level, more than a page can hold; four or five levels are more than required.",
+    "follow": [
+      "How many bits does each level use in x86-64 four-level paging?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0113",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A system has 32-bit virtual addresses, 1 GB of physical memory and 4 KB pages. How many entries does an inverted page table have?",
+    "options": [
+      "262,144, one per physical frame",
+      "1,048,576, one per virtual page",
+      "4,096, one per byte in a page",
+      "It grows with the number of processes"
+    ],
+    "concept": "An inverted page table has one entry per physical frame, holding the (process ID, page number) that occupies it.",
+    "why": "1 GB / 4 KB = 2^30 / 2^12 = 2^18 = 262,144 frames, so 262,144 entries for the whole system. 1,048,576 is the size of a conventional per-process table for a 32-bit space. 4,096 is the page size in bytes. The inverted table's size depends only on RAM, not on the number of processes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0114",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A 32-bit virtual address is split 10 | 10 | 12 for a two-level page table (outer index, inner index, offset). For the address 0x00403004, what are the three fields?",
+    "options": [
+      "Outer 1, inner 3, offset 4",
+      "Outer 4, inner 3, offset 1",
+      "Outer 0, inner 1027, offset 4",
+      "Outer 1, inner 0, offset 12292"
+    ],
+    "concept": "Take the top 10 bits for the outer index, the next 10 bits for the inner index and the low 12 bits for the offset.",
+    "why": "0x00403004 in binary is 0000000001 0000000011 000000000100: outer 1, inner 3, offset 4. 1027 (0x403) is the whole 20-bit page number, not the inner index. 12292 (0x3004) wrongly takes 16 bits as the offset, and the second option reverses the fields.",
+    "tip": "Convert hex to binary nibble by nibble, then regroup the bits from the left.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0115",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A process of 72,766 bytes is loaded into a paged system with 2,048-byte pages. How much memory is lost to internal fragmentation?",
+    "options": [
+      "962 bytes",
+      "1,086 bytes",
+      "2,048 bytes",
+      "0 bytes, because paging has no fragmentation"
+    ],
+    "concept": "Paging wastes only the unused part of the last page of a process.",
+    "why": "72,766 = 35 * 2,048 + 1,086, so the process needs 36 frames and the last one uses 1,086 bytes. The waste is 2,048 - 1,086 = 962 bytes. 1,086 bytes is the used part of the last page, 2,048 is a whole page, and paging removes external, not internal, fragmentation.",
+    "mistakes": [
+      "Reporting the remainder instead of page size minus the remainder."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0116",
+    "subtopic": "Paging & TLB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the TLB (translation look-aside buffer)?",
+    "options": [
+      "A small, fast cache of recent page-to-frame translations",
+      "A main-memory table with one entry per physical frame",
+      "The disk area that holds pages swapped out of memory",
+      "The register holding the page table's base address"
+    ],
+    "concept": "The TLB caches page-table entries inside the MMU so that most translations avoid an extra memory access.",
+    "why": "On a TLB hit the frame number is found almost instantly; only a miss reads the page table. A table with one entry per frame is an inverted page table, the disk area is the swap space, and the register is the page-table base register (PTBR).",
+    "follow": [
+      "What happens to the TLB on a context switch?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0117",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the main trade-off when an OS uses a larger page size?",
+    "options": [
+      "Smaller page tables and fewer TLB misses, but more internal fragmentation",
+      "Less internal fragmentation, but larger page tables",
+      "More external fragmentation, but fewer page faults",
+      "More TLB misses, but faster disk transfers per fault"
+    ],
+    "concept": "Page size balances table size and TLB reach against wasted space in the last page.",
+    "why": "Larger pages mean fewer pages, hence smaller tables and a TLB that covers more memory, but the unused part of the last page (and of rarely used regions) grows. Larger pages increase, not reduce, internal fragmentation, paging has no external fragmentation, and larger pages reduce TLB misses.",
+    "tip": "Mention huge pages (2 MB on x86-64) as the real-world example used by databases to reduce TLB misses.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0118",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A TLB has 64 entries and the page size is 4 KB. What is the TLB reach, the amount of memory accessible without a TLB miss?",
+    "options": [
+      "256 KB",
+      "64 KB",
+      "4 KB",
+      "2 MB"
+    ],
+    "concept": "TLB reach = number of TLB entries * page size.",
+    "why": "64 * 4 KB = 256 KB. 64 KB treats each entry as covering 1 KB, 4 KB is a single page, and 2 MB would need 512 entries of 4 KB (or 2 MB huge pages).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0119",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "On x86-64 with four-level paging and 4 KB pages, a load instruction misses in the TLB. Ignoring all caches, how many memory accesses does that one load need?",
+    "options": [
+      "5",
+      "4",
+      "2",
+      "1"
+    ],
+    "concept": "A TLB miss on a k-level table requires k page-table accesses before the data access itself.",
+    "why": "The hardware walks four levels (one access each) to find the frame and then reads the data: 4 + 1 = 5. 4 forgets the data access, 2 is the single-level case, and 1 is the TLB-hit case.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0120",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "When the OS switches the CPU from process A to process B in a paged system, what must change so that B's addresses are translated through B's own page table?",
+    "options": [
+      "The page-table base register is loaded with the address of B's page table",
+      "Every entry of B's page table is copied into the TLB",
+      "All of A's frames are written out to the disk",
+      "The page size is changed to the one B was compiled for"
+    ],
+    "concept": "Each process has its own page table, located through the page-table base register (PTBR, CR3 on x86).",
+    "why": "Reloading one register switches the whole address space; the TLB is flushed or tagged with address-space IDs so A's entries are not used for B. Copying the whole table into a small TLB is impossible, A's frames stay in memory, and the page size is fixed by the hardware and OS, not per program.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0121",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A logical address space has 8 pages of 1,024 words each, mapped onto a physical memory of 32 frames. How many bits are in a logical address and in a physical address?",
+    "options": [
+      "13 and 15",
+      "10 and 15",
+      "13 and 18",
+      "8 and 32"
+    ],
+    "concept": "Address bits = page-number (or frame-number) bits + offset bits.",
+    "why": "Offset: 1,024 = 2^10, so 10 bits. Logical: 8 pages = 3 bits, total 13. Physical: 32 frames = 5 bits, total 15. 10 is only the offset, 18 adds the 8 and 32 incorrectly, and 8 and 32 are the page and frame counts, not bit widths.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0122",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Several processes run the same text editor. Which kind of code can the OS share among them by mapping the same physical frames into each process's page table?",
+    "options": [
+      "Reentrant code that never modifies itself",
+      "Any code, as long as each process has its own TLB",
+      "Only code that fits within a single page",
+      "Code that keeps its variables inside the shared pages"
+    ],
+    "concept": "Shared pages work for pure (reentrant) code because no process ever writes to it.",
+    "why": "Each process keeps its own data and stack in private frames, while the read-only code frames are shared. Private TLBs do not make writable code safe to share, size does not matter, and code that keeps variables in the shared pages would let processes corrupt each other.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0123",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which page-table structure hashes the virtual page number into a table of chained entries, and is common for address spaces larger than 32 bits?",
+    "options": [
+      "Hashed page table",
+      "Inverted page table",
+      "Single-level page table",
+      "Segment table"
+    ],
+    "concept": "A hashed page table stores only mapped pages, found by hashing the virtual page number.",
+    "why": "Each bucket holds a chain of (virtual page, frame) elements, so sparse 64-bit address spaces do not need huge tables. An inverted page table has one entry per frame (it may also use hashing, but it is defined by being indexed per frame), a single-level table would be enormous for 64 bits, and a segment table maps segments, not pages.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0124",
+    "subtopic": "Virtual Memory",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is demand paging?",
+    "options": [
+      "Loading a page into memory only when it is first referenced",
+      "Loading every page of a process before it starts running",
+      "Swapping out an entire process whenever memory is full",
+      "Loading pages in advance based on a prediction of use"
+    ],
+    "concept": "Demand paging is lazy: pages stay on disk until the process actually touches them.",
+    "why": "The first reference to a non-resident page causes a page fault and only then is the page read in. Loading everything up front defeats the purpose, swapping whole processes is a different mechanism, and loading pages ahead of use is prepaging.",
+    "follow": [
+      "What is pure demand paging?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0125",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A process references a valid page that is not in memory. In what order does the OS handle the page fault?",
+    "options": [
+      "Trap to the kernel, get a free frame, read the page from disk, update the page table, restart the instruction",
+      "Read the page from disk, trap to the kernel, update the TLB, continue with the next instruction",
+      "Trap to the kernel, kill the process, reload it with all its pages, restart it from the beginning",
+      "Get a free frame, update the page table, trap to the kernel, then resume at the next instruction"
+    ],
+    "concept": "A page fault is a trap; the kernel loads the page and then re-executes the faulting instruction.",
+    "why": "The hardware traps first; the kernel checks the reference is legal, finds a frame (evicting a victim if needed), schedules the disk read, marks the entry valid and restarts the same instruction, since it never completed. Reading before the trap is impossible, killing the process is only for invalid references, and resuming at the next instruction would skip the faulting one.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0126",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Using FIFO page replacement with 3 frames, initially empty, how many page faults occur for the reference string 2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2?",
+    "options": [
+      "9",
+      "7",
+      "6",
+      "10"
+    ],
+    "concept": "FIFO evicts the page that has been in memory longest, regardless of how recently it was used.",
+    "why": "Trace: 2F, 3F, 2 hit, 1F [2,3,1], 5F evicts 2, 2F evicts 3, 4F evicts 1, 5 hit, 3F evicts 5, 2 hit, 5F evicts 2, 2F evicts 4: 9 faults. LRU gives 7 and Optimal 6 on this string; 10 overcounts a hit.",
+    "tip": "Write the frame contents after every reference; it prevents most counting slips.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0127",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using LRU page replacement with 3 frames, initially empty, how many page faults occur for the reference string 1, 2, 3, 2, 1, 5, 2, 1, 6, 2, 5, 6, 3, 1, 3, 6, 1, 2, 4, 3?",
+    "options": [
+      "11",
+      "14",
+      "9",
+      "12"
+    ],
+    "concept": "LRU evicts the page whose last use is furthest in the past.",
+    "why": "Faults occur at 1, 2, 3, then 5 (evicts 3), 6 (evicts 5), 5 (evicts 1), 3 (evicts 2), 1 (evicts 5), 2 (evicts 3), 4 (evicts 6), 3 (evicts 1): 11 faults. FIFO gives 14 and Optimal 9 on this string; 12 counts one hit as a fault.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0128",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A process has 3 frames, all empty at the start. If the OS could replace pages optimally (evicting the page whose next use is furthest away), how many faults would the references 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1 cause?",
+    "options": [
+      "9",
+      "12",
+      "15",
+      "8"
+    ],
+    "concept": "Optimal evicts the page whose next use is furthest in the future (or never).",
+    "why": "Faults: 7, 0, 1, 2 (evict 7), 3 (evict 1), 4 (evict 0), 0 (evict 4), 1 (evict 3), 7 (evict 2): 9. LRU gives 12 and FIFO 15 for this string with 3 frames; 8 misses one of the forced faults.",
+    "mistakes": [
+      "Evicting the page used furthest in the past (that is LRU, not Optimal)."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0129",
+    "subtopic": "Virtual Memory",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Why is the Optimal page-replacement algorithm not used in real operating systems?",
+    "options": [
+      "It needs to know the future reference string",
+      "It needs a hardware reference bit for every page",
+      "It suffers from Belady's anomaly",
+      "It needs the page table to be kept sorted"
+    ],
+    "concept": "Optimal replaces the page that will not be used for the longest time, which requires knowledge of the future.",
+    "why": "An OS cannot know which pages a program will reference next, so Optimal serves only as a benchmark for other algorithms. Reference bits are used by LRU approximations, Optimal is a stack algorithm and never shows Belady's anomaly, and sorting the page table is irrelevant.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0130",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Why can LRU and Optimal replacement never show Belady's anomaly?",
+    "options": [
+      "With n frames they always hold a subset of the pages they hold with n + 1 frames",
+      "They always evict the page that was loaded into memory earliest",
+      "They write dirty pages back before evicting them",
+      "They allocate frames in proportion to each process's size"
+    ],
+    "concept": "LRU and Optimal are stack algorithms: adding a frame never removes a page that would otherwise be resident.",
+    "why": "Because the resident set with n frames is contained in the set with n + 1 frames, every hit with n frames is still a hit with more, so faults cannot increase. Evicting the oldest-loaded page is FIFO, which is exactly the algorithm that can show the anomaly; dirty-page handling and frame allocation policy have nothing to do with it.",
+    "follow": [
+      "Give a reference string that shows Belady's anomaly with FIFO."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0131",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "As more processes are admitted, CPU utilisation suddenly drops sharply while the paging disk is busy all the time. What should the OS do?",
+    "options": [
+      "Suspend or swap out some processes to lower the degree of multiprogramming",
+      "Admit more processes so that the CPU has more work to do",
+      "Switch the page-replacement policy from LRU to FIFO",
+      "Reduce the time quantum of the CPU scheduler"
+    ],
+    "concept": "This is thrashing: processes lack frames for their working sets and spend their time page-faulting.",
+    "why": "Removing some processes frees frames, so the remaining processes can hold their working sets and run. Admitting more processes is exactly the mistake that deepens thrashing, FIFO replacement is usually worse than LRU, and the quantum does not change how many frames each process has.",
+    "mistakes": [
+      "Reading low CPU utilisation as a sign that more processes are needed."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0132",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Memory access time is 100 ns and servicing a page fault takes 10 ms. If one access in 10,000 causes a page fault, what is the effective access time?",
+    "options": [
+      "About 1,100 ns",
+      "About 101 ns",
+      "About 200 ns",
+      "About 10,100 ns"
+    ],
+    "concept": "EAT = (1 - p) * memory access time + p * page-fault service time, with both times in the same unit.",
+    "why": "10 ms = 10,000,000 ns. EAT = 0.9999 * 100 + 0.0001 * 10,000,000 = 99.99 + 1,000, about 1,100 ns: an 11x slowdown. 101 ns forgets to convert milliseconds to nanoseconds, 200 ns treats a fault as one extra memory access, and 10,100 ns uses p = 1/1,000.",
+    "mistakes": [
+      "Mixing milliseconds and nanoseconds in one formula."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0133",
+    "subtopic": "Virtual Memory",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Memory access time is 200 ns and the page-fault service time is 8 ms. For the effective access time to be at most 10% slower than a memory access, about how often may a page fault occur at most?",
+    "options": [
+      "About once in 400,000 accesses",
+      "About once in 40,000 accesses",
+      "About once in 1,000 accesses",
+      "About once in 4,000,000 accesses"
+    ],
+    "concept": "Solve (1 - p) * ma + p * s <= 1.1 * ma for p.",
+    "why": "220 >= 200 + p * (8,000,000 - 200), so p <= 20 / 7,999,800, about 2.5 * 10^-6, or one fault per roughly 400,000 accesses. Once in 40,000 would make memory about 2x slower, once in 1,000 about 41x slower, and once in 4,000,000 is stricter than needed.",
+    "follow": [
+      "Why does this show that page faults must be extremely rare for virtual memory to perform well?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0134",
+    "subtopic": "Virtual Memory",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Memory access takes 100 ns. Servicing a page fault takes 8 ms if the victim page is clean and 20 ms if it is dirty; 70% of victims are dirty. What is the largest page-fault rate p that keeps the effective access time at 200 ns or less?",
+    "options": [
+      "About 6.1 × 10^-6",
+      "About 1.25 × 10^-5",
+      "About 5.0 × 10^-6",
+      "About 7.1 × 10^-6"
+    ],
+    "concept": "First find the average fault-service time weighted by how often the victim is dirty, then solve the EAT inequality.",
+    "why": "Average service = 0.3 * 8 + 0.7 * 20 = 16.4 ms = 16,400,000 ns. 200 >= 100 + p * (16,400,000 - 100) gives p <= about 6.1 * 10^-6. 1.25 * 10^-5 assumes all victims are clean, 5.0 * 10^-6 assumes all are dirty, and 7.1 * 10^-6 uses the unweighted average of 14 ms.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0135",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A process makes these page references at times 1 to 12: 2, 6, 1, 5, 7, 7, 7, 7, 5, 1, 6, 2. With a working-set window of 5 references, what is the working set at time 10?",
+    "options": [
+      "{1, 5, 7}",
+      "{1, 2, 5, 6, 7}",
+      "{5, 7}",
+      "{1, 5, 6, 7}"
+    ],
+    "concept": "The working set at time t is the set of distinct pages referenced in the last Delta references up to t.",
+    "why": "References 6 to 10 are 7, 7, 7, 5, 1, so the working set is {1, 5, 7}. {1, 2, 5, 6, 7} is every page referenced so far, {5, 7} drops the reference at time 10, and {1, 5, 6, 7} reaches back to time 2.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0136",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In the clock (second-chance) replacement algorithm, what happens when the hand reaches a page whose reference bit is 1?",
+    "options": [
+      "The bit is cleared and the hand moves on to the next page",
+      "That page is chosen as the victim immediately",
+      "The page is written to disk and stays resident",
+      "The hand stops until the reference bit becomes 0"
+    ],
+    "concept": "Second chance approximates LRU: a referenced page is spared once, and its bit is cleared.",
+    "why": "A page with bit 1 has been used recently, so the algorithm clears the bit and advances; the first page found with bit 0 is the victim. Evicting it immediately would make the algorithm plain FIFO, writing to disk relates to the dirty bit, and the hand never waits.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0137",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "The enhanced second-chance algorithm classifies pages by (reference bit, dirty bit). Which class is the best victim?",
+    "options": [
+      "(0, 0): not recently used and clean",
+      "(0, 1): not recently used but modified",
+      "(1, 0): recently used but clean",
+      "(1, 1): recently used and modified"
+    ],
+    "concept": "The ideal victim is unlikely to be used soon and costs no write-back.",
+    "why": "(0, 0) pages are neither recently used nor dirty, so evicting them is cheap and probably harmless. (0, 1) pages must be written to disk first, (1, 0) pages are likely to be used again soon, and (1, 1) pages are the worst choice on both counts.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0138",
+    "subtopic": "Virtual Memory",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "`int A[128][128]` is stored in row-major order and each page holds exactly one row. The process has one frame for the array, initially empty. How many page faults does this loop cause?\n\n```c\nfor (int j = 0; j < 128; j++)\n    for (int i = 0; i < 128; i++)\n        A[i][j] = 0;\n```",
+    "options": [
+      "16,384",
+      "128",
+      "256",
+      "1"
+    ],
+    "concept": "Access order matters: walking down a column touches a different page (row) on every access.",
+    "why": "The inner loop varies i, so consecutive accesses A[0][j], A[1][j], ... are in different rows, that is different pages. With a single frame, every access faults: 128 * 128 = 16,384 faults. Swapping the loops (i outer, j inner) gives only 128 faults, one per row. 256 and 1 do not match either order.",
+    "tip": "Mention that loop order and locality affect performance through caches as well as paging.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0139",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A reference string of length 20 refers to 6 distinct pages, and all frames start empty. Whatever the replacement algorithm and number of frames, what is the minimum number of page faults?",
+    "options": [
+      "6",
+      "20",
+      "3",
+      "14"
+    ],
+    "concept": "Every distinct page must be loaded at least once: these are compulsory faults.",
+    "why": "Even with unlimited frames, the first reference to each of the 6 pages faults, so 6 is the lower bound. 20 is the upper bound (every reference faults), 3 is below the compulsory minimum, and 14 is the number of references left after the compulsory ones.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0140",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The disk queue holds requests for cylinders 82, 170, 43, 140, 24, 16, 190 (in arrival order). The head is at cylinder 50. What is the total head movement under FCFS?",
+    "options": [
+      "642 cylinders",
+      "208 cylinders",
+      "332 cylinders",
+      "598 cylinders"
+    ],
+    "concept": "FCFS services requests in arrival order, so add the distance between each consecutive pair.",
+    "why": "50 to 82 (32), to 170 (88), to 43 (127), to 140 (97), to 24 (116), to 16 (8), to 190 (174): total 642. 208 is SSTF and 332 is SCAN for the same queue; 598 drops one of the jumps.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0141",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The disk queue holds requests for cylinders 82, 170, 43, 140, 24, 16, 190. The head is at cylinder 50. What is the total head movement under SSTF?",
+    "options": [
+      "208 cylinders",
+      "642 cylinders",
+      "314 cylinders",
+      "236 cylinders"
+    ],
+    "concept": "SSTF always moves to the pending request closest to the current head position.",
+    "why": "From 50 the nearest is 43 (7), then 24 (19), 16 (8), then 82 (66), 140 (58), 170 (30), 190 (20): total 208. 642 is FCFS, 314 is LOOK moving up first, and 236 is not produced by any standard order of this queue.",
+    "follow": [
+      "Is SSTF optimal? Why can it starve requests?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0142",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Cylinders are numbered 0 to 199. The queue holds 82, 170, 43, 140, 24, 16, 190, the head is at 50 and moving towards higher cylinders. What is the total head movement under SCAN?",
+    "options": [
+      "332 cylinders",
+      "314 cylinders",
+      "391 cylinders",
+      "240 cylinders"
+    ],
+    "concept": "SCAN services requests in the current direction all the way to the end of the disk, then reverses.",
+    "why": "Up: 50 to 199 = 149 (servicing 82, 140, 170, 190). Back: 199 to 16 = 183 (servicing 43, 24, 16). Total 332. 314 is LOOK, which turns at 190 instead of 199. 391 is C-SCAN with the return counted. 240 is SCAN moving towards 0 first.",
+    "mistakes": [
+      "Turning at the last request in SCAN; that is LOOK."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0143",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Cylinders are numbered 0 to 199. The queue holds 176, 79, 34, 60, 92, 11, 41, 114, the head is at 50 and moving towards higher cylinders. Counting the return jump as head movement, what is the total under C-LOOK?",
+    "options": [
+      "321 cylinders",
+      "291 cylinders",
+      "389 cylinders",
+      "337 cylinders"
+    ],
+    "concept": "C-LOOK services requests in one direction up to the last request, jumps back to the lowest pending request, and continues upward.",
+    "why": "Up: 50 to 176 = 126 (servicing 60, 79, 92, 114, 176). Jump: 176 to 11 = 165. Up again: 11 to 41 = 30 (servicing 34, 41). Total 321. 291 is LOOK, 389 is C-SCAN (to 199, back to 0), and 337 is SCAN.",
+    "tip": "Say aloud whether you count the return jump; textbooks differ, and most placement keys count it.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0144",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A disk spins at 15,000 RPM. What is its average rotational latency?",
+    "options": [
+      "2 ms",
+      "4 ms",
+      "1 ms",
+      "0.25 ms"
+    ],
+    "concept": "Average rotational latency is half the time of one rotation.",
+    "why": "One rotation takes 60 / 15,000 s = 4 ms, so on average the sector is half a rotation away: 2 ms. 4 ms is a full rotation, and 1 ms and 0.25 ms come from dividing incorrectly.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0145",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which disk-scheduling algorithm is known as the elevator algorithm?",
+    "options": [
+      "SCAN",
+      "SSTF",
+      "FCFS",
+      "C-LOOK"
+    ],
+    "concept": "SCAN moves the arm in one direction servicing requests, then reverses, like a lift in a building.",
+    "why": "SCAN sweeps up to one end and then back, exactly like an elevator. SSTF jumps to whatever is nearest, FCFS follows arrival order, and C-LOOK only services in one direction before jumping back, which is circular, not elevator-like.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0146",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the main drawback of SSTF disk scheduling?",
+    "options": [
+      "Requests far from the head can starve if nearby requests keep arriving",
+      "It always gives the largest total head movement of all algorithms",
+      "It can service requests in only one direction of arm movement",
+      "It needs to know all future requests before it can start"
+    ],
+    "concept": "SSTF is greedy: it always picks the nearest request.",
+    "why": "A steady stream of requests near the head keeps being chosen, so a request at the far end may wait indefinitely. SSTF usually beats FCFS on head movement, it moves in both directions, and it uses only the currently pending requests.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0147",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A disk has 16 recording surfaces, 512 tracks per surface, 64 sectors per track and 512 bytes per sector. What is its capacity?",
+    "options": [
+      "256 MB",
+      "128 MB",
+      "512 MB",
+      "32 MB"
+    ],
+    "concept": "Capacity = surfaces * tracks per surface * sectors per track * bytes per sector.",
+    "why": "2^4 * 2^9 * 2^6 * 2^9 = 2^28 bytes = 256 MB. 128 MB and 512 MB are off by a factor of 2, and 32 MB drops the 8 from one of the factors.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0148",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A disk has an average seek time of 5 ms, rotates at 6,000 RPM and has 100 sectors per track. Ignoring controller overhead, what is the average time to read one sector?",
+    "options": [
+      "10.1 ms",
+      "15.1 ms",
+      "5.1 ms",
+      "10 ms"
+    ],
+    "concept": "Access time = seek time + average rotational latency + transfer time.",
+    "why": "One rotation takes 60 / 6,000 s = 10 ms, so the average latency is 5 ms and reading one sector takes 10 / 100 = 0.1 ms. Total 5 + 5 + 0.1 = 10.1 ms. 15.1 ms uses a full rotation as the latency, 5.1 ms leaves out the latency, and 10 ms leaves out the transfer time.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0149",
+    "subtopic": "File Systems",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which piece of information is NOT stored in a Unix inode?",
+    "options": [
+      "The file name",
+      "The file size",
+      "The owner and permission bits",
+      "Pointers to the file's data blocks"
+    ],
+    "concept": "An inode holds a file's metadata and block pointers; names live in directory entries.",
+    "why": "A directory maps names to inode numbers, which is why one inode can have several names (hard links). Size, owner, permissions, timestamps, link count and block pointers are all in the inode.",
+    "follow": [
+      "How does a hard link use this fact?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0150",
+    "subtopic": "File Systems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which file-allocation method supports fast direct (random) access without external fragmentation?",
+    "options": [
+      "Indexed allocation",
+      "Linked allocation",
+      "Contiguous allocation",
+      "Counting (start, length) allocation"
+    ],
+    "concept": "Indexed allocation keeps all block pointers for a file in an index block.",
+    "why": "To reach block i, the OS reads entry i of the index block and goes straight to the data. Linked allocation has no external fragmentation but must follow the chain, so direct access is slow. Contiguous allocation gives fast direct access but suffers external fragmentation. Counting is a free-space management technique, not a file-allocation method.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0151",
+    "subtopic": "File Systems",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "An inode has 8 direct pointers, 1 single-indirect and 1 double-indirect pointer. Blocks are 512 bytes and block pointers are 4 bytes. What is the maximum file size?",
+    "options": [
+      "8,458,240 bytes (about 8.07 MB)",
+      "69,632 bytes (about 68 KB)",
+      "8,392,704 bytes (about 8 MB)",
+      "33,689,600 bytes (about 32 MB)"
+    ],
+    "concept": "Count data blocks reachable through each pointer type, then multiply by the block size.",
+    "why": "Pointers per block = 512 / 4 = 128. Blocks: 8 direct + 128 single + 128 * 128 = 16,384 double = 16,520 blocks; 16,520 * 512 = 8,458,240 bytes. 69,632 leaves out the double indirect, 8,392,704 leaves out the single indirect, and 33,689,600 assumes 256 pointers per block.",
+    "mistakes": [
+      "Using the block size instead of block size / pointer size as pointers per block."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0152",
+    "subtopic": "File Systems",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A file a.txt has link count 1. You run `ln a.txt b.txt`, `ln a.txt c.txt` and `ln -s a.txt d.txt`. What is the link count of a.txt's inode now?",
+    "options": [
+      "3",
+      "4",
+      "1",
+      "2"
+    ],
+    "concept": "Hard links add directory entries for the same inode and increase its link count; symbolic links are separate files.",
+    "why": "Each `ln` (hard link) adds 1, giving 3. `ln -s` creates a new inode holding the path, so it does not change the count; 4 counts it by mistake. 1 and 2 forget one or both hard links.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0153",
+    "subtopic": "File Systems",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What do the permissions set by `chmod 640 report.txt` mean?",
+    "options": [
+      "Owner read and write, group read, others no access",
+      "Owner read, write and execute, group read, others none",
+      "Owner read and write, group write, others no access",
+      "Owner read, group read and write, others no access"
+    ],
+    "concept": "Each octal digit is the sum of read (4), write (2) and execute (1), for owner, group and others in that order.",
+    "why": "6 = 4 + 2 = rw- for the owner, 4 = r-- for the group, 0 = --- for others. rwx would be 7; group write would be 2; the last option reverses owner and group.",
+    "companies": [
+      "service"
+    ]
+  }
+]

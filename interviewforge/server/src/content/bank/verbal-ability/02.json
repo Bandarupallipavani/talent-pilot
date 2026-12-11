@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "verbal-ability-0057",
+    "subtopic": "Synonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to OBSOLETE.",
+    "options": [
+      "Outdated",
+      "Modern",
+      "Hidden",
+      "Broken"
+    ],
+    "concept": "Obsolete describes something no longer in use because something newer has replaced it.",
+    "why": "An obsolete technology is outdated, like a floppy disk. Modern is the opposite. Broken is a different idea: an obsolete device may still work perfectly. Hidden has no connection with the meaning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0058",
+    "subtopic": "Synonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to PRUDENT.",
+    "options": [
+      "Wise",
+      "Rude",
+      "Proud",
+      "Reckless"
+    ],
+    "concept": "Prudent means acting with care and good judgement, especially about the future.",
+    "why": "A prudent decision is a wise, careful one, such as saving part of one's salary. Reckless is the antonym. Rude and proud only resemble prudent in sound and spelling; they have unrelated meanings.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0059",
+    "subtopic": "Synonyms",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the word closest in meaning to AMBIGUOUS.",
+    "options": [
+      "Equivocal",
+      "Explicit",
+      "Ambitious",
+      "Ambivalent"
+    ],
+    "concept": "Ambiguous means open to more than one interpretation; equivocal has the same sense.",
+    "why": "An ambiguous or equivocal statement can be read in more than one way. Explicit (clearly stated) is the opposite. Ambitious only looks similar. Ambivalent is the closest trap: it describes a person with mixed feelings, not a statement with more than one meaning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0060",
+    "subtopic": "Synonyms",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the word closest in meaning to SANGUINE.",
+    "options": [
+      "Optimistic",
+      "Bloodthirsty",
+      "Gloomy",
+      "Indifferent"
+    ],
+    "concept": "Sanguine means cheerfully confident about the future, as in 'sanguine about the results'.",
+    "why": "Sanguine means hopeful and confident. Because it comes from the Latin for blood, students confuse it with sanguinary, which does mean bloodthirsty. Gloomy is the opposite, and indifferent means not caring, which is a different attitude.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0061",
+    "subtopic": "Antonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to ANCIENT.",
+    "options": [
+      "Modern",
+      "Old",
+      "Antique",
+      "Historic"
+    ],
+    "concept": "Ancient means belonging to the very distant past; modern means belonging to the present time.",
+    "why": "The opposite of ancient is modern. Old, antique and historic all point to the past, so they are close to synonyms and are placed as traps.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0062",
+    "subtopic": "Antonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to CONCEAL.",
+    "options": [
+      "Reveal",
+      "Hide",
+      "Disguise",
+      "Protect"
+    ],
+    "concept": "Conceal means to keep something hidden; reveal means to make it known or visible.",
+    "why": "Reveal is the opposite of conceal. Hide is a synonym and disguise is a way of concealing. Protect is a different idea: one can protect something without hiding it.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0063",
+    "subtopic": "Antonyms",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to LOQUACIOUS.",
+    "options": [
+      "Taciturn",
+      "Talkative",
+      "Garrulous",
+      "Eloquent"
+    ],
+    "concept": "Loquacious means very talkative; taciturn means habitually silent and reserved.",
+    "why": "From the root loqu (speak), loquacious means talking a lot, so its opposite is taciturn. Talkative and garrulous are synonyms. Eloquent shares the root but means speaking well and persuasively, which is not the opposite of talking a lot.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0064",
+    "subtopic": "Antonyms",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to OBDURATE.",
+    "options": [
+      "Yielding",
+      "Stubborn",
+      "Obscure",
+      "Durable"
+    ],
+    "concept": "Obdurate means stubbornly refusing to change one's opinion or course of action.",
+    "why": "An obdurate person will not be moved, so the opposite is yielding (ready to give way). Stubborn is a synonym. Durable looks related because of 'dur' but means long-lasting, and obscure only shares the opening letters.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0065",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the correctly spelt word meaning \"needed or essential\".",
+    "options": [
+      "Necessary",
+      "Neccessary",
+      "Necessery",
+      "Neccesary"
+    ],
+    "concept": "Necessary has one c and a double s.",
+    "why": "The correct spelling is necessary: one c, double s, -ary. A common memory aid is 'one collar, two sleeves'. The other options double the c, change -ary to -ery, or both.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0066",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the correct word for the blank: \"The new attendance rules will come into ____ from 1 April.\"",
+    "options": [
+      "effect",
+      "affect",
+      "affects",
+      "effected"
+    ],
+    "concept": "'Come into effect' is a fixed phrase in which effect is a noun meaning operation or force.",
+    "why": "After 'come into' a noun is needed, and the phrase is 'come into effect'. Affect is a verb (to influence), so neither affect nor affects fits. Effected is the past form of the verb 'effect' and cannot follow 'come into'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0067",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "In which sentence is the word in capitals used correctly?",
+    "options": [
+      "The PRINCIPAL reason for the delay was a shortage of staff.",
+      "She refused on PRINCIPAL to accept the costly gift.",
+      "The PRINCIPLE of our college addressed the students.",
+      "He is known as a man of high PRINCIPALS."
+    ],
+    "concept": "Principal means main or the head of a school; principle means a rule, belief or moral standard.",
+    "why": "'The principal reason' means the main reason, so the first sentence is correct. 'On principle' and 'a man of high principles' need principle (a moral rule), and the head of a college is the principal, not the principle.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0068",
+    "subtopic": "One-word substitution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "One word for: \"a person who is a hundred years old or more\".",
+    "options": [
+      "Centenarian",
+      "Octogenarian",
+      "Nonagenarian",
+      "Septuagenarian"
+    ],
+    "concept": "Age words come from Latin numbers: centum (100), nonaginta (90), octoginta (80), septuaginta (70).",
+    "why": "A centenarian has reached 100 years. An octogenarian is in his or her eighties, a nonagenarian in the nineties and a septuagenarian in the seventies.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0069",
+    "subtopic": "One-word substitution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "One word for: \"a speech delivered without any preparation\".",
+    "options": [
+      "Extempore",
+      "Verbatim",
+      "Monologue",
+      "Rhetoric"
+    ],
+    "concept": "Extempore means spoken or done without preparation; impromptu has a similar meaning.",
+    "why": "An extempore speech is made on the spot without preparation. Verbatim means repeating words exactly. A monologue is a long speech by one person, prepared or not. Rhetoric is the art of persuasive speaking, or speech that sounds impressive but lacks substance.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0070",
+    "subtopic": "One-word substitution",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "One word for: \"a person who remains calm and shows no feeling in pleasure or in pain\".",
+    "options": [
+      "Stoic",
+      "Cynic",
+      "Hedonist",
+      "Ascetic"
+    ],
+    "concept": "Stoic comes from the Greek school of philosophers who taught calm acceptance of whatever happens.",
+    "why": "A stoic endures pleasure and pain without showing emotion. A cynic distrusts other people's motives, and a hedonist seeks pleasure above all. An ascetic is the strongest trap: he gives up comforts by choice for discipline or religion, but the word describes self-denial, not calm indifference to pain and pleasure.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0071",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the idiom \"once in a blue moon\" mean?",
+    "options": [
+      "Very rarely",
+      "Every month",
+      "Only at night",
+      "Without fail"
+    ],
+    "concept": "A 'blue moon' refers to an uncommon event, so the idiom means very seldom.",
+    "why": "Something that happens once in a blue moon happens very rarely: 'He calls me once in a blue moon.' It has nothing to do with a monthly cycle or with night-time, and 'without fail' means always, the opposite idea.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0072",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "\"The minister's promise to halve electricity bills should be taken with a pinch of salt.\" What does the phrase mean here?",
+    "options": [
+      "Not believed completely",
+      "Accepted with full trust",
+      "Carried out with care",
+      "Criticised harshly in public"
+    ],
+    "concept": "To take something with a pinch (or grain) of salt is to be sceptical of it and not accept it fully.",
+    "why": "The speaker is warning that the promise may not be kept, so it should not be fully believed. 'Accepted with full trust' is the opposite. Nothing in the idiom refers to careful action or to public criticism.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0073",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does the idiom \"to play second fiddle\" mean?",
+    "options": [
+      "To accept a less important role than another",
+      "To perform music at a second-rate event",
+      "To repeat someone else's mistake",
+      "To compete fairly with a rival"
+    ],
+    "concept": "In an orchestra the second violin supports the first, so the idiom means to take a secondary position.",
+    "why": "To play second fiddle is to be in a subordinate role: 'Tired of playing second fiddle to his manager, he started his own firm.' The music option is a literal reading. The other two options have no link with the idiom.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0074",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In which sentence is the idiom \"to cut no ice\" used correctly in its idiomatic sense?",
+    "options": [
+      "His excuses cut no ice with the strict examiner.",
+      "She cut no ice for the drinks, so they stayed warm.",
+      "The team cut no ice and finished the work early.",
+      "He cut no ice in the exam and scored full marks."
+    ],
+    "concept": "To cut no ice with someone means to have no effect on them or to fail to persuade them.",
+    "why": "The examiner was not persuaded by the excuses, which is exactly what 'cut no ice' means. The drinks sentence uses the words literally. The other two wrongly treat the idiom as if it meant 'wasted no time' or 'made no mistakes'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0075",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"The news from the hospital ____ very encouraging.\"",
+    "options": [
+      "is",
+      "are",
+      "were",
+      "have been"
+    ],
+    "concept": "News is an uncountable noun and always takes a singular verb.",
+    "why": "Despite ending in -s, news is singular: 'The news is encouraging.' Are, were and have been are plural forms and are wrong here. The same applies to words such as information and advice.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0076",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"Every student and teacher ____ invited to the annual function.\"",
+    "options": [
+      "was",
+      "were",
+      "are",
+      "have been"
+    ],
+    "concept": "When each or every comes before nouns joined by and, the verb is singular.",
+    "why": "'Every' makes each noun individual: every student and every teacher, taken one at a time, so the verb is singular, 'was'. Were, are and have been treat the joined nouns as a plural subject, which the word 'every' overrides.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0077",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"The number of candidates who cleared the test ____ higher this year than last year.\"",
+    "options": [
+      "was",
+      "were",
+      "have been",
+      "are"
+    ],
+    "concept": "'The number of' refers to one figure and takes a singular verb; 'a number of' means several and takes a plural verb.",
+    "why": "The subject is 'the number', a single quantity, so the verb is singular: 'was'. Were, have been and are agree wrongly with 'candidates'. Compare: 'A number of candidates were absent.'",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0078",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Fill in the blank: \"Many a student ____ failed to notice this rule in the exam.\"",
+    "options": [
+      "has",
+      "have",
+      "are",
+      "were"
+    ],
+    "concept": "'Many a' is followed by a singular noun and a singular verb, even though the meaning is plural.",
+    "why": "In 'many a student' the noun is singular, so the verb is singular too: 'Many a student has failed.' Have treats it as plural, and are and were do not form a correct verb phrase with 'failed' here.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0079",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Fill in the blank: \"Ten thousand rupees ____ too much to pay for a second-hand phone.\"",
+    "options": [
+      "is",
+      "are",
+      "were",
+      "have been"
+    ],
+    "concept": "An amount of money, time or distance thought of as one sum takes a singular verb.",
+    "why": "The sentence treats ten thousand rupees as a single amount, so the verb is singular: 'is'. Are, were and have been treat the rupees as separate items, which is not the sense here. Compare 'Five kilometres is a short run.'",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0080",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blanks: \"The interview is scheduled ____ Monday ____ 10 a.m.\"",
+    "options": [
+      "on, at",
+      "at, on",
+      "in, at",
+      "on, in"
+    ],
+    "concept": "Use on for days and dates, at for clock times, and in for months, years and parts of the day.",
+    "why": "Days take on (on Monday) and exact times take at (at 10 a.m.). 'At Monday' and 'in Monday' are wrong, and 'in 10 a.m.' is wrong because in is used for longer periods such as in July or in the morning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0081",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"He has been absent from college ____ last Monday.\"",
+    "options": [
+      "since",
+      "for",
+      "from",
+      "by"
+    ],
+    "concept": "Since is used with a point in time and the perfect tense; for is used with a length of time.",
+    "why": "Last Monday is a starting point, so since is correct: 'has been absent since last Monday'. For needs a period (for a week). 'From last Monday' is a common Indian English usage but is incorrect with the perfect tense in standard English. By marks a deadline.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0082",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Fill in the blank: \"She is very good ____ solving puzzles.\"",
+    "options": [
+      "at",
+      "in",
+      "on",
+      "with"
+    ],
+    "concept": "Good is followed by at when it refers to skill in an activity.",
+    "why": "The standard pattern is 'good at' + an activity: good at solving puzzles, good at cricket. 'Good in', 'good on' and 'good with' (as in good with children) do not express skill in an activity here.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0083",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"I will call you as soon as I ____ home.\"",
+    "options": [
+      "reach",
+      "will reach",
+      "reached",
+      "would reach"
+    ],
+    "concept": "In time clauses beginning with when, as soon as, before, after or until, the simple present is used for a future action.",
+    "why": "English does not use will in a time clause about the future: 'as soon as I reach', not 'as soon as I will reach'. Reached is past and would reach is conditional; neither matches the future meaning of 'I will call'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0084",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which phrase uses both articles correctly?",
+    "options": [
+      "a European tourist and an MBA student",
+      "an European tourist and a MBA student",
+      "a European tourist and a MBA student",
+      "an European tourist and an MBA student"
+    ],
+    "concept": "The article follows the sound: European starts with a 'y' sound, and MBA starts with an 'em' sound.",
+    "why": "European is pronounced 'yoo-ro-pee-an', a consonant sound, so it takes a. MBA is read letter by letter, 'em-bee-ay', which begins with a vowel sound, so it takes an. Only the first option gets both right.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0085",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Fill in the blank: \"By the time the guests arrive, we ____ the hall.\"",
+    "options": [
+      "will have decorated",
+      "will decorate",
+      "have decorated",
+      "had decorated"
+    ],
+    "concept": "The future perfect (will have + past participle) shows an action that will be complete before a future point.",
+    "why": "'By the time the guests arrive' sets a future deadline, and the decorating will be finished before it, so the future perfect is needed. 'Will decorate' does not show completion, 'have decorated' is present perfect, and 'had decorated' is past perfect, used for past events.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0086",
+    "subtopic": "Error spotting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"One of my friends / have won / a scholarship / to study abroad.\"",
+    "options": [
+      "have won",
+      "One of my friends",
+      "a scholarship",
+      "to study abroad."
+    ],
+    "concept": "'One of' + plural noun takes a singular verb, because the subject is one.",
+    "why": "The subject is 'one', so the verb must be 'has won'. 'Friends' is plural only because it names the group the one belongs to. The other parts are correct.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0087",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"He returned back / to his hometown / after completing / his engineering degree.\"",
+    "options": [
+      "He returned back",
+      "to his hometown",
+      "after completing",
+      "his engineering degree."
+    ],
+    "concept": "Return already means 'come or go back', so 'return back' is redundant.",
+    "why": "'Returned back' repeats the idea of 'back'. The correct sentence is 'He returned to his hometown after completing his engineering degree.' The other parts are correct; 'after completing' properly takes the -ing form.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0088",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which part of the sentence contains an error?\n\"The furniture in / our new office / are made / of teak.\"",
+    "options": [
+      "are made",
+      "The furniture in",
+      "our new office",
+      "of teak."
+    ],
+    "concept": "Furniture is an uncountable noun and takes a singular verb.",
+    "why": "The subject is furniture, which is uncountable and singular, so the verb should be 'is made'. 'Our new office' is not the subject; it only tells us where the furniture is. The other parts are correct.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0089",
+    "subtopic": "Error spotting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"I asked him / where was he going / so late / at night.\"",
+    "options": [
+      "where was he going",
+      "I asked him",
+      "so late",
+      "at night."
+    ],
+    "concept": "An indirect (reported) question uses statement word order: subject before verb.",
+    "why": "Inside a reported question, the order is subject + verb: 'I asked him where he was going.' 'Where was he going' is direct-question order. The other parts are correct.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0090",
+    "subtopic": "Error spotting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Which part of the sentence contains an error?\n\"Scarcely had the guests / taken their seats / when the lights went out. / No error\"",
+    "options": [
+      "No error",
+      "Scarcely had the guests",
+      "taken their seats",
+      "when the lights went out."
+    ],
+    "concept": "Scarcely and hardly are correctly followed by when (or before); only no sooner takes than.",
+    "why": "The sentence is correct: 'Scarcely had X happened when Y happened' is the standard pattern, with the inverted 'had the guests' after the negative adverb. Students who have memorised 'no sooner...than' often wrongly flag 'when'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0091",
+    "subtopic": "Error spotting",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Which part of the sentence contains an error?\n\"Hardly anyone / knows that / he is the person / whom we think is the culprit.\"",
+    "options": [
+      "whom we think is the culprit.",
+      "Hardly anyone",
+      "knows that",
+      "he is the person"
+    ],
+    "concept": "Who is the subject form and whom the object form; 'we think' inserted in the clause does not change that.",
+    "why": "Remove the inserted 'we think' and the clause reads 'who is the culprit': the pronoun is the subject of 'is', so it must be who. 'Whom' is chosen wrongly because it sits right after 'the person' and before 'we'. The other parts are correct.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0092",
+    "subtopic": "Sentence improvement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets: \"The manager made me [to wait] for an hour.\"",
+    "options": [
+      "wait",
+      "waiting",
+      "to waiting",
+      "waited"
+    ],
+    "concept": "In the active voice, make is followed by an object and the bare infinitive (without to).",
+    "why": "The pattern is make + object + bare infinitive: 'made me wait'. 'To wait' is a common error. Waiting and waited do not fit after 'made me' in this meaning, and 'to waiting' is never correct here.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0093",
+    "subtopic": "Sentence improvement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets: \"She [prefers tea than] coffee in the morning.\"",
+    "options": [
+      "prefers tea to",
+      "prefers tea over than",
+      "prefers tea more than",
+      "No improvement"
+    ],
+    "concept": "Prefer is followed by to when comparing two things: prefer X to Y.",
+    "why": "The correct form is 'prefers tea to coffee'. 'Than' is used with comparative adjectives, not with prefer. 'Over than' combines two connectors, and 'more than' is redundant because prefer already contains the idea of 'more'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0094",
+    "subtopic": "Sentence improvement",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the best replacement for the part in square brackets: \"Walk carefully on the wet floor lest you [will fall].\"",
+    "options": [
+      "should fall",
+      "fall not",
+      "will not fall",
+      "would fall"
+    ],
+    "concept": "Lest means 'for fear that' and is followed by should + verb (or the plain verb), never by will or a negative.",
+    "why": "'Lest you should fall' is the standard form. 'Will fall' and 'would fall' use the wrong auxiliary. 'Will not fall' and 'fall not' add a negative, but lest is already negative in meaning, so the result says the opposite.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0095",
+    "subtopic": "Sentence improvement",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the best replacement for the part in square brackets: \"[Being a rainy day], we decided to stay indoors.\"",
+    "options": [
+      "It being a rainy day",
+      "Being rainy day",
+      "As it is a rainy day",
+      "No improvement"
+    ],
+    "concept": "A participle phrase at the start of a sentence must refer to the subject of the main clause; otherwise it dangles.",
+    "why": "As written, the phrase says that 'we' were a rainy day. Adding 'it' creates an absolute phrase with its own subject: 'It being a rainy day, we decided...'. 'Being rainy day' still dangles and drops the article. 'As it is a rainy day' clashes in tense with 'decided'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0096",
+    "subtopic": "Sentence completion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"Because she had ____ the deadline, her application was rejected.\"",
+    "options": [
+      "missed",
+      "met",
+      "extended",
+      "set"
+    ],
+    "concept": "A cause clause beginning with because must give a reason that explains the result.",
+    "why": "Rejection is explained by missing the deadline. Meeting the deadline would lead to acceptance, an applicant cannot extend or set a deadline, so those options do not give a logical cause.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0097",
+    "subtopic": "Sentence completion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"____ it was raining heavily, the match continued.\"",
+    "options": [
+      "Although",
+      "Because",
+      "Unless",
+      "Despite"
+    ],
+    "concept": "Although introduces a clause that contrasts with the main clause.",
+    "why": "Heavy rain would normally stop a match, so the relation is contrast: although. Because would claim the rain caused the match to continue. Unless means 'if not'. Despite expresses contrast but cannot be followed by a full clause; it needs 'despite the heavy rain'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0098",
+    "subtopic": "Sentence completion",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Fill in the blank: \"The professor's explanation was so ____ that even the weakest students understood it.\"",
+    "options": [
+      "lucid",
+      "obscure",
+      "lengthy",
+      "complex"
+    ],
+    "concept": "A so...that sentence links a quality to its result, so the quality must explain the result.",
+    "why": "Everyone understood because the explanation was lucid (clear). Obscure and complex would make understanding harder, not easier. Lengthy does not explain why the weakest students understood; a long explanation can still be confusing.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0099",
+    "subtopic": "Sentence completion",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Read the passage and choose the word that best fills blank (1).\n\nMany people think of bamboo as a kind of tree, but it is (1) ____ a grass. Some species can grow almost a metre in a single day, which makes bamboo one of the fastest-growing plants on Earth.",
+    "options": [
+      "actually",
+      "hardly",
+      "seldom",
+      "rarely"
+    ],
+    "concept": "In a cloze passage, the blank must fit the logic of the sentence; here 'but' corrects a popular belief.",
+    "why": "'Many people think... but it is actually a grass' corrects the misconception, so actually fits. Hardly, seldom and rarely would mean bamboo is almost never a grass, which contradicts the point and does not make sense with 'is'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0100",
+    "subtopic": "Sentence completion",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the pair that best fills the blanks: \"Far from being ____, the new manager turned out to be so ____ that she personally thanked every intern on her first day.\"",
+    "options": [
+      "aloof, approachable",
+      "friendly, generous",
+      "distant, arrogant",
+      "warm, cordial"
+    ],
+    "concept": "'Far from being X' means 'not at all X', so the second blank must contrast with the first and fit the example.",
+    "why": "Thanking every intern shows an approachable person, and 'far from being' needs the opposite in the first blank: aloof. 'Friendly, generous' would say she was not friendly yet thanked everyone. 'Distant, arrogant' gives no contrast and clashes with thanking interns. 'Warm, cordial' are near synonyms, so 'far from being warm' would contradict the example.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0101",
+    "subtopic": "Active & passive voice",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into passive voice: \"The company has launched a new app.\"",
+    "options": [
+      "A new app has been launched by the company.",
+      "A new app had been launched by the company.",
+      "A new app was launched by the company.",
+      "A new app has launched by the company."
+    ],
+    "concept": "Present perfect active (has/have + V3) becomes has/have been + V3 in the passive.",
+    "why": "'Has launched' is present perfect, so the passive is 'has been launched'. 'Had been launched' is past perfect and 'was launched' is simple past, both changing the tense. 'Has launched by the company' omits 'been', so it is not a passive at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0102",
+    "subtopic": "Active & passive voice",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Change into passive voice: \"Shut the door.\"",
+    "options": [
+      "Let the door be shut.",
+      "The door is shut.",
+      "Let the door shut.",
+      "The door should shut."
+    ],
+    "concept": "An imperative sentence is made passive with let + object + be + past participle.",
+    "why": "The passive of a command is 'Let the door be shut.' 'The door is shut' is a statement, not a command. 'Let the door shut' and 'The door should shut' leave out the passive 'be shut' structure.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0103",
+    "subtopic": "Active & passive voice",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Change into passive voice: \"They made him sign the form.\"",
+    "options": [
+      "He was made to sign the form.",
+      "He was made sign the form.",
+      "He is made to sign the form.",
+      "The form was made signed by him."
+    ],
+    "concept": "Make takes a bare infinitive in the active voice but a to-infinitive in the passive.",
+    "why": "Active: made him sign. Passive: he was made to sign; the 'to' comes back. 'Was made sign' omits it. 'Is made' changes the tense from past to present, and 'was made signed' is not a valid structure.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0104",
+    "subtopic": "Active & passive voice",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Change into passive voice: \"People say that he is a genius.\"",
+    "options": [
+      "He is said to be a genius.",
+      "He is said that he is a genius.",
+      "He was said to be a genius.",
+      "It is said him to be a genius."
+    ],
+    "concept": "Reporting verbs such as say, believe and think have two passive patterns: 'It is said that he is...' and 'He is said to be...'.",
+    "why": "'He is said to be a genius' keeps the present tense and uses the to-infinitive pattern correctly. 'He is said that he is' mixes the two patterns. 'Was said' changes the tense, and 'It is said him to be' is ungrammatical; the correct form would be 'It is said that he is a genius'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0105",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into indirect speech: She said, \"I like coffee.\"",
+    "options": [
+      "She said that she liked coffee.",
+      "She said that I liked coffee.",
+      "She said that she had been liking coffee.",
+      "She told that she liked coffee."
+    ],
+    "concept": "After a past reporting verb, the simple present becomes the simple past and the first-person pronoun changes to match the speaker.",
+    "why": "'Like' moves back to 'liked' and 'I' becomes 'she'. Keeping 'I' changes who likes coffee. 'Had been liking' is not a backshift of the simple present, and like is a stative verb rarely used in continuous forms. 'Told' needs an object such as 'told me'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0106",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into indirect speech: He said to me, \"Please help me.\"",
+    "options": [
+      "He requested me to help him.",
+      "He requested me that please help him.",
+      "He told me please to help him.",
+      "He requested me to help me."
+    ],
+    "concept": "A polite request is reported with requested + object + to-infinitive, and the word please is dropped.",
+    "why": "'Please' turns into the reporting verb 'requested', followed by 'me to help him' (the speaker's 'me' becomes 'him'). Keeping 'that please' or 'please to' is wrong, and 'help me' fails to change the pronoun.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0107",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Change into indirect speech (reported later, at a different place): He said, \"I have been working here for five years.\"",
+    "options": [
+      "He said that he had been working there for five years.",
+      "He said that he has been working here for five years.",
+      "He said that he had been working there since five years.",
+      "He said that he had worked here for five years."
+    ],
+    "concept": "Present perfect continuous becomes past perfect continuous, and here becomes there when the place has changed.",
+    "why": "'Have been working' moves back to 'had been working', and 'here' becomes 'there' because the report is made elsewhere. The second option makes no changes at all. 'Since five years' is wrong because five years is a period, which needs for. The last option keeps 'here' and drops the continuous sense.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0108",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Change into indirect speech: She said, \"What a beautiful painting this is!\"",
+    "options": [
+      "She exclaimed that it was a very beautiful painting.",
+      "She exclaimed that what a beautiful painting this was.",
+      "She said that what a beautiful painting it is.",
+      "She exclaimed what a beautiful painting is this."
+    ],
+    "concept": "An exclamation is reported with exclaimed (with joy, surprise, etc.) and turned into a statement, often using 'very'.",
+    "why": "The exclamation becomes a statement: 'She exclaimed that it was a very beautiful painting.' The tense shifts back and 'this' becomes 'it'. Keeping 'that what' combines a statement marker with exclamation word order, the third option does not backshift 'is', and the last uses question word order.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0109",
+    "subtopic": "Para jumbles",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: The first version, built in a single weekend, crashed whenever more than ten people logged in.\nQ: Two final-year students wanted an app that would let classmates share notes.\nR: Today, the rebuilt app is used by students in more than forty colleges.\nS: Instead of giving up, they spent the next semester rewriting it from scratch.",
+    "options": [
+      "QPSR",
+      "QSRP",
+      "PSQR",
+      "QRPS"
+    ],
+    "concept": "Narrative paragraphs follow time order: the goal, the first attempt, the setback's response, the outcome.",
+    "why": "Q introduces the students and their aim. P describes the first version and its problem. S ('Instead of giving up... rewriting it') responds to that crash. R ('Today, the rebuilt app') is the final result and needs S's rewrite before it. Starting with P leaves 'the first version' unexplained.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0110",
+    "subtopic": "Para jumbles",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: For instance, a phone with 4 GB of RAM can keep more apps open at once than one with 2 GB.\nQ: RAM, or random-access memory, is the short-term working memory of a device.\nR: However, this memory is volatile: everything in it is lost when the power is switched off.\nS: The more RAM a device has, the more tasks it can handle at the same time.",
+    "options": [
+      "QSPR",
+      "QPSR",
+      "SQPR",
+      "QSRP"
+    ],
+    "concept": "A definition opens; a general claim comes before its example; a 'however' sentence follows the point it qualifies.",
+    "why": "Q defines RAM, so it opens. S makes the general claim (more RAM, more tasks), and P ('For instance') illustrates it. R ('However, this memory is volatile') adds a limitation after the advantage. QPSR gives an example before the claim, SQPR uses 'RAM' before defining it, and QSRP separates the example from its claim.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0111",
+    "subtopic": "Para jumbles",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "The first sentence is given. Arrange P, Q, R and S to complete the paragraph.\n1: A few years ago, a small town decided to stop sending its waste to a distant landfill.\nP: The compost was then sold to nearby farmers at a low price.\nQ: Instead, every household was asked to separate wet waste from dry waste.\nR: The money earned helped pay the workers who ran the scheme.\nS: The wet waste was turned into compost at a centre on the edge of town.",
+    "options": [
+      "QSPR",
+      "QPSR",
+      "SQPR",
+      "QSRP"
+    ],
+    "concept": "A process paragraph follows the steps in order; each step mentions something produced by the step before.",
+    "why": "'Instead' in Q follows the decision in sentence 1. S uses the wet waste from Q to make compost, P sells 'the compost', and R spends 'the money earned' from that sale. QPSR sells compost before it is made, and QSRP mentions money before anything is sold.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0112",
+    "subtopic": "Para jumbles",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: The answer, surprisingly, had less to do with cost than with trust.\nQ: When digital wallets first appeared, many small shopkeepers refused to use them.\nR: Once a few respected traders in the market began using them, the others quickly followed.\nS: Why were they so reluctant, when the apps cost them nothing?\nT: Many feared that money sent through an app might simply vanish.",
+    "options": [
+      "QSPTR",
+      "QTSPR",
+      "QSTPR",
+      "SQPTR"
+    ],
+    "concept": "A question sentence must be followed by its answer; the answer is then explained before the resolution.",
+    "why": "Q sets the scene. S asks why the shopkeepers ('they') were reluctant, and P ('The answer') must follow the question directly. T explains the trust problem, and R gives the resolution. QSTPR puts the explanation before 'The answer', QTSPR states the fear before the question is asked, and SQPTR begins with a pronoun that has no reference.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0113",
+    "subtopic": "Reading comprehension",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nSleep is often the first thing students give up during exam season. Yet research on memory suggests that this is a poor trade. During deep sleep, the brain replays and strengthens what was learned during the day, helping move it into long-term storage. Students who stay up all night may cover more pages, but they tend to remember less of what they read. A regular seven to eight hours, the evidence suggests, is part of studying, not a break from it.\n\nWhat is the main idea of the passage?",
+    "options": [
+      "Enough sleep helps students retain what they study.",
+      "Students should study only during the daytime.",
+      "Deep sleep is the only stage of sleep that matters.",
+      "Exams should be scheduled to avoid late nights."
+    ],
+    "concept": "The main idea is the point the whole passage builds towards, usually restated in its conclusion.",
+    "why": "Every sentence supports the claim that sleep strengthens memory, ending with 'part of studying, not a break from it'. The passage never says students must study only in the daytime, never ranks deep sleep as the only important stage, and says nothing about exam scheduling.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0114",
+    "subtopic": "Reading comprehension",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nWhen the canteen at a software park replaced its paper menu with a QR code, ordering became quicker for most employees. Older visitors and people with basic phones, however, began queuing at the counter to ask staff to read the menu aloud. Within a month, the canteen put a few printed menus back on the tables, while keeping the QR code for those who preferred it.\n\nWhich of the following can be inferred from the passage?",
+    "options": [
+      "The QR code menu did not suit every customer.",
+      "Most employees disliked the QR code menu.",
+      "The canteen later removed the QR code entirely.",
+      "Printed menus are quicker to use than QR codes."
+    ],
+    "concept": "An inference must follow from the passage; options that contradict it or go beyond it are wrong.",
+    "why": "Some visitors could not use the QR menu and had to queue, so it clearly did not suit everyone. The passage says ordering became quicker for most employees, so they did not dislike it. The QR code was kept, not removed, and the passage makes no claim that printed menus are quicker.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0115",
+    "subtopic": "Reading comprehension",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nA college found that students who attended its optional weekend coding club scored, on average, twelve marks more in placement tests than students who did not. The club is run by senior students and is open to anyone who wishes to join. Pleased with the result, the principal concluded that the club improves placement scores and announced that attendance would be compulsory for all second-year students from next term.\n\nWhich of the following, if true, most weakens the principal's conclusion?",
+    "options": [
+      "Students who joined the club were already the strongest coders before joining.",
+      "The club meets on Saturday and Sunday mornings in the main computer laboratory.",
+      "Placement tests at the college include sections on coding and on general aptitude.",
+      "Several teachers have offered to help the senior students run the club next term."
+    ],
+    "concept": "A conclusion that one thing causes another is weakened by showing that another factor explains the link.",
+    "why": "If the club attracted students who were already strong, their higher scores may come from their prior skill, not from the club, so the causal claim collapses. Meeting times, the content of placement tests and teachers' offers to help do not affect whether the club caused the higher scores.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0116",
+    "subtopic": "Reading comprehension",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Read the passage and answer the question.\n\nElectric scooters are often sold as the clean answer to city traffic. They produce no exhaust on the road, and charging one costs a fraction of a tank of petrol. But the picture is less simple than the advertisements suggest. Where electricity comes mainly from coal, part of the pollution has simply moved from the street to the power plant. Batteries also need mining and careful recycling. None of this makes electric scooters a bad idea; it means their benefits depend on how cleanly their electricity and batteries are produced.\n\nThe author's main purpose is to",
+    "options": [
+      "give a balanced view of electric scooters' benefits",
+      "persuade readers not to buy electric scooters",
+      "explain how scooter batteries are recycled",
+      "show that petrol scooters pollute less"
+    ],
+    "concept": "Author's purpose questions ask what the passage as a whole is trying to do: inform, argue, warn, compare.",
+    "why": "The author lists real advantages, then real limitations, and concludes that the benefits depend on clean electricity and batteries: a balanced view. The author explicitly says scooters are not a bad idea, so the persuasion option is wrong. Recycling is mentioned only in passing, and the passage never claims petrol scooters pollute less.",
+    "companies": [
+      "service"
+    ]
+  }
+]

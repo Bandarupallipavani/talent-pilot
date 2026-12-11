@@ -1,0 +1,289 @@
+{
+  "topic": "Verbal Ability",
+  "title": "Verbal Ability for Placement Tests",
+  "summary": "Vocabulary, grammar and reading skills tested in the verbal sections of campus placement tests: synonyms, antonyms, idioms, one-word substitution, error spotting, sentence improvement and completion, voice and narration, para jumbles and short reading comprehension. These sections are timed and often decide the cut-off, so recruiters use them to check whether you can read and write clear professional English quickly.",
+  "sections": [
+    {
+      "subtopic": "Synonyms",
+      "summary": "How to pick the word closest in meaning, using context, roots and elimination.",
+      "body": "A synonym question gives you one word and four options and asks for the option **closest in meaning**. Perfect synonyms are rare, so the job is to find the best match, not an identical twin.\n\n### A reliable method\n\n1. Put the word in a short sentence of your own: \"a *meticulous* accountant checks every entry\". That tells you its meaning and its part of speech.\n2. Predict a simple meaning (\"very careful\") before you look at the options.\n3. Match the options against your prediction, then eliminate.\n\n### Traps the setters use\n\n- **The antonym trap.** One option is usually the opposite (for METICULOUS, \"careless\"). Students who half-remember the word pick it because it \"feels related\".\n- **Related but different.** For FRUGAL (careful with money), \"miserly\" is close but negative; \"thrifty\" is the true match. Watch connotation: frugal and thrifty are neutral or positive, stingy and miserly are negative.\n- **Wrong part of speech.** For the adjective LUCID, the noun \"clarity\" is wrong even though the idea matches; \"clear\" is right.\n- **Look-alike words.** EMINENT (famous) is not IMMINENT (about to happen); AMIABLE (friendly) usually describes a person, while AMICABLE usually describes relations or settlements (an amicable divorce).\n\n### Use roots when you do not know the word\n\n- `bene` = good (benevolent, benefactor); `mal` = bad (malicious, malevolent)\n- `loqu` / `locu` = speak (loquacious = talkative, eloquent)\n- `chron` = time (chronic = long-lasting); `ver` = true (veracity = truthfulness)\n- `omni` = all (omnipotent); `pan` = all (panacea = cure for everything)\n- `ami` / `amic` = friend (amiable); `cred` = believe (credulous = too ready to believe)\n\nRoots narrow the field; context and elimination finish the job. Words that tests repeat include candid (frank), obsolete (outdated), diligent (hard-working), ephemeral (short-lived), pragmatic (practical), ambiguous (open to more than one meaning), lethargic (sluggish), prudent (wise, careful), adversary (opponent) and sporadic (occasional).",
+      "key_points": [
+        "Choose the closest meaning; an exact match is rarely offered.",
+        "Make your own sentence with the word to fix its meaning and part of speech.",
+        "One option is often the antonym, placed as a trap.",
+        "Match connotation: thrifty (positive) and stingy (negative) are not interchangeable.",
+        "Roots such as bene, mal, loqu, chron and omni help with unfamiliar words."
+      ],
+      "example": "CANDID: (a) frank (b) secretive (c) sweet (d) careful.\n\nSentence: \"She gave a candid opinion of my code.\" Prediction: honest, open. \"Secretive\" is the opposite; \"sweet\" comes from confusing candid with candy; \"careful\" does not fit. Answer: frank.",
+      "mistakes": [
+        "Picking the antonym because it feels related to the word.",
+        "Ignoring the part of speech and choosing a noun for an adjective.",
+        "Confusing look-alike words such as eminent and imminent, or credible and credulous.",
+        "Spending too long on one unknown word instead of eliminating and moving on."
+      ],
+      "interview_tips": [
+        "In timed tests, answer known words in seconds and bank time for reading comprehension.",
+        "Build vocabulary by learning words in pairs of synonym and antonym, with one example sentence each."
+      ]
+    },
+    {
+      "subtopic": "Antonyms",
+      "summary": "Finding the most nearly opposite word without falling for synonym traps and false prefixes.",
+      "body": "An antonym question asks for the word **most nearly opposite** in meaning. The method is the same as for synonyms, with one extra step: first find the meaning, then flip it, then look for that flipped meaning among the options.\n\nFor ABUNDANT (plentiful), the flipped meaning is \"in short supply\", so \"scarce\" is the answer, while \"plentiful\" is the synonym trap.\n\n### Traps to expect\n\n- **The synonym trap.** Almost every antonym question includes a synonym. If you read the question as \"find the related word\", you will pick it. Underline the word OPPOSITE in your mind.\n- **Prefixes that are not negative.** INFLAMMABLE means the same as flammable (easily set on fire), not \"non-flammable\". INVALUABLE means extremely valuable, so its antonym is \"worthless\", not \"valuable\". INFAMOUS means famous for something bad; it is not the opposite of famous.\n- **Degree.** The antonym of HOSTILE is \"friendly\"; \"indifferent\" is only neutral, not opposite. Prefer the option at the opposite end of the scale.\n- **Several meanings.** CRITICAL can mean \"fault-finding\" or \"extremely important\". Check which sense the options are aiming at: if \"trivial\" is offered, the test means the \"important\" sense.\n\n### Pairs worth knowing\n\n- transparent / opaque\n- frugal / extravagant\n- verbose / concise\n- humble / arrogant\n- optimistic / pessimistic\n- ascend / descend\n- benevolent / malevolent\n- temporary / permanent\n- novice / veteran (or expert)\n- conceal / reveal\n- augment / diminish\n- lethargic / energetic\n\nIf none of the options looks like an exact opposite, choose the one whose meaning is furthest from the given word in the same part of speech.",
+      "key_points": [
+        "Find the meaning, flip it, then search the options for the flipped meaning.",
+        "Most antonym questions contain a synonym trap.",
+        "Inflammable means flammable; invaluable means priceless; infamous means notorious.",
+        "Prefer the option at the opposite end of the scale over a merely neutral word.",
+        "The antonym must be the same part of speech as the given word."
+      ],
+      "example": "VERBOSE: (a) concise (b) wordy (c) loud (d) honest.\n\nVerbose means using more words than needed. Flipped: using few words. \"Wordy\" is the synonym trap; \"loud\" and \"honest\" are unrelated. Answer: concise.",
+      "mistakes": [
+        "Choosing the synonym because the question was read as \"related word\".",
+        "Treating every in- or un- word as a negative form.",
+        "Picking a neutral word (indifferent) when a true opposite (friendly) is offered."
+      ]
+    },
+    {
+      "subtopic": "Spelling & confused words",
+      "summary": "Spelling rules, commonly misspelt words and word pairs that sound alike but differ in meaning.",
+      "body": "Tests check spelling in two ways: \"choose the correctly spelt word\" and \"choose the right word for the blank\" from pairs that sound alike. Use British spelling (colour, organise, travelled, programme for a TV or event schedule) unless told otherwise.\n\n### Rules that cover most cases\n\n- **Doubling the final consonant.** Double it when the stressed final syllable ends in one vowel plus one consonant: occur, occurred, occurrence; begin, beginning; refer, referred. If the stress is not on the last syllable, American English does not double, but British English doubles a final l: travel, travelled; cancel, cancelled. Benefit becomes benefited in both.\n- **Silent e.** Drop it before a vowel suffix (hope, hoping; write, writing) but keep it after soft c or g before a or o: noticeable, manageable, courageous.\n- **ie / ei.** \"i before e except after c\" works for receive, ceiling, deceive, achieve, believe, but has exceptions: seize, weird, foreign, neighbour.\n\n### Words tests love to misspell\n\naccommodate (double c, double m), embarrass (double r, double s), necessary (one c, double s), separate, definitely, committee, occurrence, millennium (double l, double n), privilege, conscientious, maintenance, pronunciation, questionnaire, liaison, rhythm, guarantee, colleague, entrepreneur, acquaintance, bureaucracy.\n\n### Confused pairs\n\n- **affect** (verb, to influence) / **effect** (noun, a result; as a verb, to bring about)\n- **principal** (head of a school; main) / **principle** (a rule or belief)\n- **stationary** (not moving) / **stationery** (paper, pens)\n- **complement** (completes) / **compliment** (praise)\n- **advice** (noun) / **advise** (verb); British **practice** (noun) / **practise** (verb)\n- **lose** (misplace) / **loose** (not tight)\n- **its** (belonging to it) / **it's** (it is)\n- **eminent** (distinguished) / **imminent** (about to happen)\n- **council** (a body) / **counsel** (advice; a lawyer)\n- **elicit** (draw out) / **illicit** (illegal)\n- **discreet** (careful, tactful) / **discrete** (separate)\n- **precede** (come before) / **proceed** (go ahead)\n- **adverse** (unfavourable) / **averse** (unwilling)\n- **canvas** (cloth) / **canvass** (seek votes or opinions)\n- **personal** (private) / **personnel** (staff)\n- **desert** (dry land; to abandon) / **dessert** (sweet dish)",
+      "key_points": [
+        "Double the final consonant when the stressed last syllable ends in one vowel plus one consonant.",
+        "British English doubles a final l: travelled, cancelled, labelled.",
+        "Keep the e in noticeable and manageable to keep c and g soft.",
+        "Affect is usually the verb, effect usually the noun.",
+        "Stationery with an e is paper; stationary with an a is standing still.",
+        "In British spelling, practice and licence are nouns; practise and license are verbs."
+      ],
+      "example": "Fill in: \"The new policy will not ____ existing employees.\"\n\nThe blank needs a verb meaning \"influence\", so the answer is affect. \"Effect\" as a verb means \"bring about\" (to effect a change), which does not fit here.",
+      "mistakes": [
+        "Writing accomodate or embarass with a single consonant.",
+        "Using it's (it is) as the possessive its.",
+        "Mixing American and British forms within one answer, then judging a correct British spelling as wrong.",
+        "Using principle when the sentence needs the principal (main) reason or the school principal."
+      ]
+    },
+    {
+      "subtopic": "One-word substitution",
+      "summary": "Replacing a descriptive phrase with a single precise word, grouped by family so they stick.",
+      "body": "A one-word substitution question describes a person, place, act or quality in a phrase and asks for the single word that means exactly that. The options are usually from the same family, so you must know the precise meaning, not just the general area.\n\n### Learn them in families\n\n**People and beliefs**\n\n- atheist (does not believe in God), agnostic (believes God's existence cannot be known), theist (believes in God), sceptic (doubts accepted claims)\n- philanthropist (loves and helps humankind), misanthrope (hates humankind), misogynist (hates women)\n- egoist (puts self-interest first), egotist (talks constantly about himself)\n- novice (beginner), veteran (long-experienced), connoisseur (expert judge of art, food or wine), polyglot (speaks many languages)\n- optimist, pessimist, cynic (believes people act only from self-interest)\n\n**Killing words (-cide)**\n\nhomicide (a person), regicide (a king), patricide (father), matricide (mother), fratricide (brother), infanticide (an infant), genocide (a whole race or group), suicide (oneself).\n\n**Fields of study**\n\nornithology (birds), entomology (insects), anthropology (humankind), philately (stamp collecting), numismatics (coins), cartography (map-making), calligraphy (fine handwriting), etymology (word origins), seismology (earthquakes).\n\n**Government**\n\ndemocracy (rule by the people), autocracy (one person with absolute power), oligarchy (a small group), bureaucracy (rule by officials), anarchy (absence of government), plutocracy (the wealthy), theocracy (religious leaders).\n\n**Places**\n\napiary (bees), aviary (birds), granary (grain), arsenal (weapons), hangar (aircraft), archives (historical records), mint (coins), kennel (dogs), observatory (astronomy).\n\n**\"Cannot be\" words**\n\nillegible (cannot be read), inaudible (cannot be heard), incorrigible (cannot be reformed), indelible (cannot be erased), invincible (cannot be defeated), inevitable (cannot be avoided), infallible (never makes mistakes), impregnable (cannot be captured), irreparable (cannot be repaired), inexplicable (cannot be explained).\n\n**Others**\n\nposthumous (after death), anonymous (author unknown), pseudonym (a false name used by an author), verbatim (word for word), extempore (without preparation), ambidextrous (uses both hands equally well), insomnia (inability to sleep), amnesia (loss of memory), omniscient (knows everything), omnipotent (all-powerful), omnipresent (present everywhere), panacea (cure for all ills), teetotaller (never drinks alcohol), centenarian (100 years old), octogenarian (in one's eighties), epitaph (words on a tomb), epilogue (concluding part of a play or book), autobiography (one's life written by oneself).",
+      "key_points": [
+        "Options usually come from one family, so learn the exact differences inside each family.",
+        "Agnostic doubts that God can be known; atheist denies God; sceptic doubts claims in general.",
+        "Egoist is selfish; egotist talks too much about himself.",
+        "Apiary is for bees, aviary for birds, granary for grain, hangar for aircraft.",
+        "Illegible means cannot be read; ineligible means not qualified."
+      ],
+      "example": "\"A person who is unable to sleep\": insomniac. \"A person who has lost memory\" would be someone with amnesia; \"a person who walks in sleep\" is a somnambulist. The family shares the theme of sleep and mind, which is exactly why the setter groups them.",
+      "mistakes": [
+        "Confusing atheist with agnostic, or philanthropist with philatelist.",
+        "Mixing up omniscient (knows all), omnipotent (all-powerful) and omnipresent (everywhere).",
+        "Confusing illegible (cannot be read) with ineligible (not qualified).",
+        "Choosing the general word (killing) instead of the precise one (fratricide)."
+      ]
+    },
+    {
+      "subtopic": "Idioms & phrases",
+      "summary": "Meanings of common idioms and phrasal verbs, which are figurative rather than literal.",
+      "body": "An idiom means something different from the sum of its words: \"to spill the beans\" has nothing to do with beans; it means to reveal a secret. Tests give the idiom, often inside a sentence, and ask for its meaning. The wrong options are usually literal readings or meanings of a similar-sounding idiom.\n\n### Frequently tested idioms\n\n- **a blessing in disguise**: something that seems bad but turns out good\n- **beat about the bush**: avoid coming to the point\n- **bite the bullet**: face something unpleasant with courage\n- **break the ice**: ease the tension at a first meeting\n- **burn the midnight oil**: work or study late into the night\n- **at the eleventh hour**: at the last possible moment\n- **bury the hatchet**: end a quarrel\n- **get cold feet**: become nervous and back out\n- **in hot water**: in trouble\n- **a red-letter day**: a memorable, happy day\n- **a white elephant**: a costly possession that is useless\n- **turn over a new leaf**: change one's behaviour for the better\n- **see eye to eye**: agree fully\n- **take with a pinch of salt**: not believe completely\n- **face the music**: accept criticism or punishment for one's actions\n- **pull someone's leg**: tease or joke with someone\n- **add fuel to the fire**: make a bad situation worse\n- **bell the cat**: take on a risky task for the common good\n- **crocodile tears**: false sorrow\n- **blow one's own trumpet**: boast\n- **put the cart before the horse**: do things in the wrong order\n- **read between the lines**: find the hidden meaning\n- **hold water**: (of an argument) be valid; usually used in the negative\n- **give the cold shoulder**: deliberately ignore\n- **make ends meet**: manage with the money one has\n- **at sixes and sevens**: in confusion and disorder\n- **sit on the fence**: avoid taking sides\n- **play second fiddle**: take a less important role\n- **a bolt from the blue**: a complete surprise\n- **leave no stone unturned**: try every possible way\n- **once in a blue moon**: very rarely\n- **cut corners**: do something cheaply or carelessly to save effort\n\n### Phrasal verbs\n\nPhrasal verbs behave like idioms: put off (postpone), put up with (tolerate), call off (cancel), look into (investigate), turn down (reject), bring up (raise a child or a topic), give in (surrender), carry out (perform), make up for (compensate), run out of (exhaust a supply), look down on (regard as inferior), take after (resemble an elder relative), break down (stop working; lose control of emotions).\n\nWhen the idiom appears in a sentence, use the sentence: \"After months of arguing, the brothers finally ____\" points to \"buried the hatchet\".",
+      "key_points": [
+        "Idioms are figurative; the literal reading is almost always a distractor.",
+        "Use the sentence around the idiom to confirm its tone and meaning.",
+        "Bell the cat means to take a risk for others; let the cat out of the bag means to reveal a secret.",
+        "A white elephant is costly and useless; a dark horse is an unexpected winner.",
+        "Put off means postpone; put up with means tolerate; call off means cancel."
+      ],
+      "example": "\"The new flyover has become a white elephant for the city.\"\n\nMeaning: it costs a lot to maintain but gives little benefit. A literal reading (\"a large white animal\") or a related-sounding idea (\"a rare and valuable gift\") are typical wrong options.",
+      "mistakes": [
+        "Choosing the literal meaning of the words.",
+        "Confusing idioms that share a word, such as bell the cat and let the cat out of the bag.",
+        "Mixing up phrasal verbs with the same base verb: put off, put on, put up with, put out."
+      ]
+    },
+    {
+      "subtopic": "Subject-verb agreement",
+      "summary": "Rules that decide whether the verb is singular or plural, the single most tested grammar point.",
+      "body": "The verb must agree with its **subject** in number. Most errors come from attaching the verb to the wrong noun. Find the real subject first, then choose the verb.\n\n### The rules tests probe\n\n1. **Words between subject and verb do not matter.** \"The quality of the apples *is* poor.\" The subject is quality.\n2. **Each, every, either, neither, everyone, somebody, nobody** take a singular verb: \"Each of the students *has* a laptop.\" \"Neither of the answers *is* correct.\"\n3. **One of + plural noun** takes a singular verb, because the subject is one: \"One of my friends *lives* in Pune.\"\n4. **As well as, along with, together with, in addition to, besides** do not change the number of the first subject: \"The manager, along with his team, *was* present.\"\n5. **Either...or, neither...nor, not only...but also**: the verb agrees with the nearer subject. \"Neither the teacher nor the students *were* ready.\" \"Neither the students nor the teacher *was* ready.\"\n6. **Two subjects joined by and** take a plural verb, except when they name one idea or one person: \"Bread and butter *is* my breakfast.\" \"The secretary and treasurer *has* resigned\" (one person holds both posts; with \"the\" repeated, two people).\n7. **The number of** takes a singular verb; **a number of** takes a plural verb: \"The number of applicants *has* risen.\" \"A number of applicants *have* withdrawn.\"\n8. **Uncountable nouns** are singular: information, advice, furniture, luggage, equipment, news, scenery, machinery. \"The news *is* good.\" Never write \"informations\" or \"furnitures\".\n9. **Subjects in -ics** naming a subject of study are singular: \"Mathematics *is* my favourite subject.\" \"Economics *is* tough.\"\n10. **Always plural**: scissors, trousers, spectacles, cattle, police, people. But \"a pair of scissors *is*\".\n11. **Amounts as one unit** are singular: \"Ten thousand rupees *is* a lot for a phone case.\" \"Five kilometres *is* a short run.\"\n12. **There is / there are** agree with the noun that follows: \"There *are* two bugs in this module.\"\n13. **Many a + singular noun** takes a singular verb: \"Many a student *has* failed this paper.\"\n14. **The + adjective** for a class of people is plural: \"The rich *are* not always happy.\"\n15. **Who, which, that** take the number of the word they refer to: \"He is the only one of the interns who *has* finished\" (only one finished).\n\nCollective nouns (team, committee, jury, family) take a singular verb when the group acts as one unit. British English also allows a plural verb when members act individually; tests that want one answer give clear signals, such as \"the jury *were* divided in their opinions\".",
+      "key_points": [
+        "Find the real subject; ignore phrases such as \"of the apples\" or \"along with his team\".",
+        "Each, every, either, neither and one of take singular verbs.",
+        "With either...or and neither...nor, the verb agrees with the nearer subject.",
+        "The number of is singular; a number of is plural.",
+        "Information, advice, furniture, luggage and news are uncountable and singular.",
+        "Many a takes a singular noun and a singular verb."
+      ],
+      "example": "\"The list of items are on the desk.\"\n\nThe subject is list (singular); \"of items\" is only a description. Correct: \"The list of items is on the desk.\"",
+      "mistakes": [
+        "Making the verb agree with the nearest noun instead of the subject.",
+        "Treating \"along with\" or \"as well as\" like \"and\".",
+        "Writing informations, advices, furnitures or luggages.",
+        "Using a plural verb after \"one of the\"."
+      ],
+      "interview_tips": [
+        "In error-spotting, check agreement first; it is the most common planted error."
+      ]
+    },
+    {
+      "subtopic": "Articles, prepositions & tenses",
+      "summary": "Choosing a, an or the; fixed prepositions; and tense rules for blanks and errors.",
+      "body": "### Articles\n\n- **A / an depends on sound, not spelling.** Use \"an\" before a vowel sound: an hour, an honest man, an MBA, an FIR, an X-ray. Use \"a\" before a consonant sound: a university, a European, a one-way street, a useful tool, a UFO.\n- **The** is used for something specific or unique: the sun, the Prime Minister of India; before superlatives and ordinals: the best, the first; before rivers, seas, oceans and mountain ranges: the Ganga, the Indian Ocean, the Himalayas; before newspapers and holy books: the Hindu, the Gita; before \"adjective as a class\": the poor, the young.\n- **No article** before most single country names (India, Japan), languages (Hindi), sports (cricket), meals in general (We had lunch) and \"go to school / bed / church\" when you mean the place's main purpose. Plural or group names take \"the\": the USA, the UK, the Netherlands, the Maldives.\n\n### Prepositions\n\n- **Time:** at 6 pm, at night, on Monday, on 15 August, in July, in 2024, in the morning.\n- **Since** + a point in time, **for** + a period: since 2021, for three years. Both go with the perfect tense: \"I have lived here since 2021.\"\n- **Fixed pairs** (learn as one unit): comply with, consist of, dispense with, prefer X to Y, superior to, senior to, junior to, averse to, congratulate on, insist on, deprived of, independent of, die of (a disease), suffer from, prevent from, refrain from, abstain from, look forward to (+ -ing), object to (+ -ing), accustomed to, addicted to, conducive to, rely on, depend on, aware of, capable of, good at, interested in.\n- **No preposition needed** after discuss, comprise, reach, resemble, order, emphasise, enter (a room), attack, approach: \"We discussed the plan\" (not \"discussed about\").\n- **Beside** means next to; **besides** means in addition to. **Between** is for two; **among** is for more than two.\n\n### Tenses\n\n- **Present perfect** links past to now and is not used with a finished-time marker: \"I have finished the report\" but \"I finished it yesterday\" (not \"have finished yesterday\").\n- **Ago** takes the simple past: \"He joined two years ago.\"\n- **Past perfect** marks the earlier of two past actions: \"The train had left before we reached the station.\"\n- **Conditionals and time clauses** use the present for the future: \"If it rains, we will stay in.\" \"I will call you when I reach.\" Not \"if it will rain\" or \"when I will reach\".\n- **Third conditional:** \"If I had known, I would have helped.\" Not \"If I would have known\".\n- **Stative verbs** (know, believe, understand, belong, own, prefer) are rarely used in continuous forms: \"I know him\", not \"I am knowing him\".\n- **Fixed patterns:** \"No sooner had she arrived **than** it rained\"; \"Hardly / Scarcely had she arrived **when** it rained\"; \"It is high time we **left**\" (past form); \"I wish I **were**\".",
+      "key_points": [
+        "A or an depends on the first sound: an hour, a university, an MBA.",
+        "Since takes a point in time; for takes a period.",
+        "Discuss, comprise, reach and resemble take no preposition.",
+        "Do not use the present perfect with yesterday, ago or a past year.",
+        "In if and when clauses about the future, use the simple present.",
+        "No sooner pairs with than; hardly and scarcely pair with when."
+      ],
+      "example": "\"She has completed the course in 2022.\" A finished time (in 2022) needs the simple past: \"She completed the course in 2022.\"\n\n\"He is senior than me.\" Senior takes to: \"He is senior to me.\"",
+      "mistakes": [
+        "Choosing a or an by the first letter instead of the first sound.",
+        "Writing \"discuss about\", \"comprises of\" or \"reach at\".",
+        "Using the present perfect with a past-time marker.",
+        "Writing \"if it will rain\" or \"if I would have known\".",
+        "Using than after superior, senior, junior or prefer."
+      ]
+    },
+    {
+      "subtopic": "Error spotting",
+      "summary": "A checklist for finding the incorrect part of a sentence quickly.",
+      "body": "In error spotting, a sentence is split into three or four parts and you choose the part that contains the error, or \"No error\". The sentence usually has just one planted mistake. Reading it for \"sound\" works only sometimes; a checklist works every time.\n\n### The checklist, in order of frequency\n\n1. **Subject-verb agreement.** Find the subject and check the verb. \"Each of the boys *have*\" should be \"has\".\n2. **Tense.** Look for a time marker: \"yesterday\", \"ago\", \"since\", \"by next year\". \"I *have met* him yesterday\" should be \"met\".\n3. **Pronoun case and agreement.** After a preposition, use the object form: \"between you and *me*\", not \"between you and I\". \"Everyone must bring *his or her* own laptop\" in formal tests. \"One should keep *one's* promises.\"\n4. **Prepositions.** \"Senior *than*\" should be \"senior to\"; \"discuss *about*\" should be \"discuss\"; \"married *with*\" should be \"married to\".\n5. **Comparison.** No double comparatives (\"more better\"); the latter of two, not \"the last\"; \"superior to\", not \"superior than\"; compare like with like: \"The climate of Shimla is cooler than *that of* Delhi.\"\n6. **Articles.** \"*An* university\" should be \"a university\"; \"*a* hour\" should be \"an hour\".\n7. **Redundancy.** \"Return *back*\", \"repeat *again*\", \"revert *back*\", \"the reason is *because*\", \"cope *up* with\": the extra word is the error.\n8. **Conjunction pairs.** No sooner...than; hardly...when; not only...but also; either...or; although...(no \"but\"): \"*Although* he was tired, *but* he worked\" is wrong.\n9. **Word order in indirect questions.** \"I asked him where *did he live*\" should be \"where he lived\".\n10. **Parallel structure.** \"She likes reading, writing and *to swim*\" should be \"swimming\".\n11. **Uncountable nouns.** \"*Informations*\", \"*furnitures*\", \"*luggages*\", \"*advices*\" are always wrong.\n\n### How to work\n\nRead the whole sentence once for meaning. Then run the checklist on each part. If two parts seem wrong, one of them is probably correct British usage that only sounds unusual; recheck the rules rather than guessing. Choose \"No error\" only after the checklist finds nothing; setters do include correct sentences.",
+      "key_points": [
+        "Run a fixed checklist: agreement, tense, pronoun, preposition, comparison, article, redundancy.",
+        "Between you and me is correct; between you and I is wrong.",
+        "Return back, repeat again, revert back and cope up with are redundant or incorrect.",
+        "Although and but are not used together in one sentence.",
+        "Indirect questions use statement word order: where he lived.",
+        "No error is a real option; pick it only after the checklist finds nothing."
+      ],
+      "example": "\"No sooner did the bell ring (A) / when the students (B) / rushed out of (C) / the classroom. (D)\"\n\nNo sooner pairs with than, so part B is wrong: \"than the students\".",
+      "mistakes": [
+        "Judging by sound alone, which fails on Indian English habits such as \"discuss about\".",
+        "Stopping at the first part that looks odd without checking the rest.",
+        "Choosing No error too quickly because the sentence reads smoothly."
+      ],
+      "interview_tips": [
+        "Learn the ten most common planted errors well; they cover most error-spotting questions."
+      ]
+    },
+    {
+      "subtopic": "Sentence improvement",
+      "summary": "Replacing a marked part of a sentence with the grammatically correct and natural option.",
+      "body": "A sentence improvement question marks one part of a sentence (here, the part in square brackets) and offers replacements, often including \"No improvement\". You must choose the option that makes the whole sentence correct, clear and idiomatic.\n\n### Method\n\n1. Read the full sentence, not only the marked part. The fix often depends on a word outside the brackets, such as a time marker or the subject.\n2. Decide what is wrong before looking at options: agreement, tense, preposition, idiom, word order, redundancy or a wrong word.\n3. Eliminate options that fix one problem but create another.\n4. Between two grammatical options, choose the more concise and natural one.\n5. Choose \"No improvement\" only when the original is correct and every alternative is worse.\n\n### Typical fixes\n\n- **Tense with time markers:** \"He [has come] yesterday\" becomes \"came\".\n- **Conditionals:** \"If I [would have known], I would have told you\" becomes \"had known\".\n- **Idiomatic expressions:** \"He is good [in] maths\" becomes \"at\"; \"She [prefers tea than] coffee\" becomes \"prefers tea to\".\n- **Correlatives:** \"He is [not only intelligent but also hard-working]\" is fine; \"He [not only is intelligent] but also hard-working\" is not parallel.\n- **Redundancy:** \"Please [return back] the form\" becomes \"return\".\n- **Wrong verb form after certain words:** \"I look forward to [meet] you\" becomes \"meeting\"; \"He made me [to wait]\" becomes \"wait\"; \"Let him [to go]\" becomes \"go\".\n- **Lest:** \"Walk carefully lest you [will fall]\" becomes \"should fall\".\n- **It is time:** \"It is high time we [start] working\" becomes \"started\".\n- **Comparisons:** \"He is [more cleverer]\" becomes \"cleverer\".\n\nNotice that make and let take the bare infinitive in the active voice (made me wait), while look forward to, object to and be used to take the -ing form because \"to\" there is a preposition.",
+      "key_points": [
+        "Read the whole sentence; the clue is often outside the marked part.",
+        "Look forward to, object to and be used to are followed by the -ing form.",
+        "Make, let and help can take the bare infinitive: made me wait, let him go.",
+        "Lest is followed by should or the plain verb, never by will or not.",
+        "It is high time takes the past form: it is high time we left.",
+        "Prefer X to Y, not prefer X than Y."
+      ],
+      "example": "\"Unless you do not work hard, you will not pass.\"\n\nUnless already means \"if not\", so \"unless you do not\" is a double negative. Improvement: \"Unless you work hard, you will not pass.\"",
+      "mistakes": [
+        "Fixing the bracketed part in isolation and creating a new error elsewhere.",
+        "Writing \"look forward to meet\" because \"to\" looks like an infinitive marker.",
+        "Choosing No improvement because the original sounds familiar from everyday speech."
+      ]
+    },
+    {
+      "subtopic": "Sentence completion",
+      "summary": "Filling blanks with the right word or connector using context clues, including cloze passages.",
+      "body": "Sentence completion tests vocabulary and logic together. The sentence always contains clues that point to the meaning of the blank; your job is to find them before looking at the options.\n\n### Read the signal words\n\n- **Contrast:** although, though, but, yet, however, despite, in spite of, whereas, while. The blank goes against the other part. \"Although the plan looked simple, its execution proved ____\" needs a word like difficult or complex.\n- **Continuation:** and, moreover, furthermore, also, in addition. The blank continues the same direction.\n- **Cause and effect:** because, since, so, therefore, thus, consequently, as a result. \"The roads were flooded; ____, the exam was postponed\" needs therefore or consequently.\n- **Definition or restatement:** a colon, a dash, \"that is\", or a phrase that explains the blank. \"He was ____: he never spent a rupee more than he had to\" points to frugal or thrifty.\n\n### Two-blank questions\n\nDo the easier blank first and eliminate every option whose word fails there. Then check the second word only for the survivors. Both words must fit; one good word is not enough.\n\n### Connectors\n\nKnow the grammar of connectors, not only their meaning:\n\n- **Despite / in spite of** + noun or -ing: \"Despite the rain\", \"despite being tired\". Never \"despite of\".\n- **Although / though** + clause: \"Although it rained\".\n- **Because** + clause; **because of** + noun: \"because of the delay\".\n- **Unless** = if not; do not add another not.\n- **However** joins ideas across sentences or after a semicolon: \"The demo failed; however, the team stayed calm.\"\n- **Lest** = for fear that, followed by should.\n\n### Cloze passages\n\nIn a cloze item a short passage has a numbered blank. Read the sentences before and after the blank: tense, number and tone must match the passage. A word can be correct in isolation and still wrong for the passage, for example a positive word in a paragraph that is clearly criticising something.\n\n### Common collocations\n\nSome words go together by convention: make a decision, take a decision (both used in Indian and British English), pay attention, meet a deadline, bear the cost, run a risk, draw a conclusion, raise a question, strong coffee, heavy rain, deeply regret, highly unlikely.",
+      "key_points": [
+        "Find the signal word first: contrast, continuation, cause or definition.",
+        "Despite and in spite of take a noun or -ing form; although takes a clause.",
+        "In two-blank questions, eliminate using the easier blank first.",
+        "Both blanks must fit; one fitting word is not enough.",
+        "In cloze passages, match tense, number and tone with the surrounding sentences."
+      ],
+      "example": "\"Though the speaker was ____, the audience found the talk dull.\"\n\nThough signals contrast with \"dull\", so the blank is positive about the speaker: enthusiastic or knowledgeable fits; boring or monotonous would remove the contrast.",
+      "mistakes": [
+        "Picking a word that fits the blank alone but not the logic of the whole sentence.",
+        "Ignoring the signal word and reversing the meaning.",
+        "Writing \"despite of\" or \"although...but\"."
+      ]
+    },
+    {
+      "subtopic": "Active & passive voice",
+      "summary": "Converting between active and passive voice tense by tense, including questions and commands.",
+      "body": "In the **active voice** the subject does the action: \"The manager approved the proposal.\" In the **passive voice** the receiver of the action becomes the subject: \"The proposal was approved by the manager.\" Only verbs with an object (transitive verbs) have a passive form; \"She sleeps\" cannot be made passive.\n\n### The conversion steps\n\n1. Make the object of the active sentence the new subject.\n2. Keep the **tense** of the original by changing the form of **be**, then add the past participle (V3).\n3. Move the old subject after \"by\", changing pronouns to the object form (he to him, they to them). Often the agent can be dropped.\n\n### Tense table (verb: write)\n\n- Simple present: writes becomes **is / are written**\n- Present continuous: is writing becomes **is / are being written**\n- Present perfect: has written becomes **has / have been written**\n- Simple past: wrote becomes **was / were written**\n- Past continuous: was writing becomes **was / were being written**\n- Past perfect: had written becomes **had been written**\n- Simple future: will write becomes **will be written**\n- Future perfect: will have written becomes **will have been written**\n- Modals: can write becomes **can be written**; must write becomes **must be written**\n\nPerfect continuous tenses and the future continuous are normally not put in the passive.\n\n### Special patterns\n\n- **Questions:** \"Did he write the letter?\" becomes \"Was the letter written by him?\" \"Who wrote this?\" becomes \"By whom was this written?\"\n- **Commands:** \"Close the door.\" becomes \"Let the door be closed.\" Polite requests use \"You are requested to\": \"Please submit the form\" becomes \"You are requested to submit the form.\"\n- **Prepositional verbs keep the preposition:** \"They laughed at him\" becomes \"He was laughed at.\"\n- **Two objects:** \"She gave me a book\" becomes \"I was given a book by her\" or \"A book was given to me by her.\"\n- **Not always \"by\":** known to, interested in, surprised at, filled with, covered with: \"Everyone knows him\" becomes \"He is known to everyone.\"\n- **Make and let:** \"They made him wait\" becomes \"He was made **to** wait\" (the \"to\" returns in the passive).",
+      "key_points": [
+        "Keep the original tense: only the form of be changes, and the main verb becomes V3.",
+        "Continuous tenses use being: is being written, was being written.",
+        "Perfect tenses use been: has been written, had been written.",
+        "Who becomes by whom; commands become let + object + be + V3.",
+        "Known takes to, not by: he is known to everyone.",
+        "They made him wait becomes he was made to wait."
+      ],
+      "example": "Active: \"The team is testing the new build.\"\n\nObject: the new build. Tense: present continuous, so use \"is being\" + V3. Passive: \"The new build is being tested by the team.\"",
+      "mistakes": [
+        "Changing the tense while converting, for example writing was tested for is testing.",
+        "Forgetting being in continuous tenses or been in perfect tenses.",
+        "Dropping the preposition of a prepositional verb (he was laughed, instead of laughed at).",
+        "Keeping the subject pronoun after by (by he instead of by him)."
+      ]
+    },
+    {
+      "subtopic": "Direct & indirect speech",
+      "summary": "Reporting someone's words: tense backshift, pronoun, time and place changes, and questions and commands.",
+      "body": "**Direct speech** quotes the exact words: He said, \"I am tired.\" **Indirect (reported) speech** reports them without quotes: He said that he was tired. Tests give one form and ask for the other.\n\n### When the reporting verb is in the past (said, told, asked)\n\nShift the tense one step back:\n\n- simple present becomes simple past: am becomes was; write becomes wrote\n- present continuous becomes past continuous: is writing becomes was writing\n- present perfect becomes past perfect: has written becomes had written\n- simple past becomes past perfect: wrote becomes had written\n- will becomes would; can becomes could; may becomes might; shall becomes should (or would)\n\nIf the reporting verb is in the present or future (\"He says\"), the tense does not change. **Universal truths and habitual facts** usually keep the present: The teacher said that the earth revolves round the sun.\n\n### Pronouns, time and place\n\nChange pronouns to fit the reporter: I becomes he or she; my becomes his or her; we becomes they. Change words of nearness:\n\n- now becomes then; today becomes that day; tonight becomes that night\n- tomorrow becomes the next day (or the following day); yesterday becomes the previous day (or the day before)\n- last week becomes the previous week; next week becomes the following week\n- ago becomes before; here becomes there; this becomes that; these becomes those\n\n### Questions\n\nUse asked (or enquired). For yes/no questions add **if** or **whether**; for wh-questions keep the wh-word. Use statement word order and drop the question mark:\n\n- He said to me, \"Are you ready?\" becomes He asked me if I was ready.\n- She said, \"Where do you live?\" becomes She asked where I lived.\n\n### Commands and requests\n\nUse told, ordered, advised or requested + object + **to** + verb; for negative commands, **not to**:\n\n- He said to me, \"Shut the door.\" becomes He told me to shut the door.\n- She said, \"Please do not shout.\" becomes She requested them not to shout (object as fits the context).\n\n### Other patterns\n\n- **Let's** becomes **suggested that we / they should** or **proposed that**: He said, \"Let's go out\" becomes He suggested that they should go out.\n- **Exclamations** use exclaimed with joy or sorrow, or a statement: She said, \"What a lovely view!\" becomes She exclaimed that it was a very lovely view.\n- **Must** usually becomes **had to** when it shows obligation, and often stays must for a permanent rule or advice.",
+      "key_points": [
+        "With a past reporting verb, shift tenses one step back.",
+        "Do not backshift universal truths: the sun rises in the east stays present.",
+        "Yes/no questions take if or whether; reported questions use statement word order.",
+        "Commands become told / ordered / requested + to + verb; negatives use not to.",
+        "Tomorrow becomes the next day; yesterday becomes the previous day; ago becomes before.",
+        "Said to + person in direct speech usually becomes told (statements) or asked (questions)."
+      ],
+      "example": "Direct: She said to me, \"I will meet you here tomorrow.\"\n\nPast reporting verb, so will becomes would; I becomes she; you becomes me; here becomes there; tomorrow becomes the next day. Indirect: She told me that she would meet me there the next day.",
+      "mistakes": [
+        "Keeping question word order: he asked me where was I going.",
+        "Forgetting to change here, now, today and tomorrow.",
+        "Backshifting a universal truth.",
+        "Writing told me that please, or asked me that if; drop the extra that."
+      ]
+    },
+    {
+      "subtopic": "Para jumbles",
+      "summary": "Ordering jumbled sentences into a coherent paragraph using openers, links and elimination.",
+      "body": "A para jumble gives four to six sentences, labelled P, Q, R, S (sometimes with a fixed first and last sentence), and asks for the order that forms a logical paragraph. The options are orders such as QSPR. You rarely need to build the order from scratch; you need to find two or three firm links and use them to eliminate options.\n\n### Find the opening sentence\n\nThe opener introduces the subject and can stand on its own. It does **not** begin with a pronoun that refers back (he, it, this, they), a connector (however, therefore, also, but) or a reference such as \"such a system\" or \"the second reason\". A general statement or a definition is a strong opener.\n\n### Find mandatory pairs\n\n- **Pronoun to antecedent:** a sentence with \"she\" or \"this idea\" comes after the sentence that names her or the idea.\n- **Full name before short name:** \"Dr Meera Rao\" comes before \"Rao\"; \"Unified Payments Interface (UPI)\" comes before \"UPI\".\n- **Article logic:** \"a new app\" (first mention) comes before \"the app\".\n- **Connectors:** \"however\" follows the point it contrasts with; \"as a result\" follows the cause; \"for example\" follows the general claim; \"also\" and \"moreover\" follow a similar point.\n- **Time order:** first, then, later, finally; years and ages in sequence.\n- **Problem then solution; question then answer; cause then effect.**\n\n### Find the closing sentence\n\nThe closer often summarises, concludes or looks ahead: \"thus\", \"therefore\", \"in short\", \"since then\", or a result of everything before it.\n\n### Use the options\n\nOnce you know one firm pair, say R must come right after Q, strike out every option in which QR does not appear. Often only one option survives two checks. Finally read the surviving order once to confirm it flows.\n\nA common trap is an option that keeps the right pair but starts with a sentence beginning \"This\" or \"However\"; reject it immediately.",
+      "key_points": [
+        "The opener can stand alone: no back-referring pronoun or connector.",
+        "Look for mandatory pairs: pronoun after its noun, full name before short form, a before the.",
+        "However follows what it contrasts; as a result follows the cause; for example follows the claim.",
+        "The closer often summarises or gives the final result.",
+        "Use one firm pair to eliminate options instead of building the order from scratch."
+      ],
+      "example": "P: It allowed small shops to accept digital payments without card machines.\nQ: UPI was launched in India in 2016.\nR: As a result, even street vendors now display QR codes.\nS: Its main advantage was that any bank account could send money through a phone.\n\nQ is the opener (it names UPI). S and P both begin with \"it/its\", so they follow Q; S gives the main advantage and P its effect on shops; R (\"As a result\") closes. Order: QSPR.",
+      "mistakes": [
+        "Starting with a sentence that begins with a pronoun or connector.",
+        "Building the whole order mentally instead of eliminating with the options.",
+        "Ignoring short words such as also, this, such and the, which carry the links."
+      ]
+    },
+    {
+      "subtopic": "Reading comprehension",
+      "summary": "Answering main idea, detail, inference, tone and vocabulary questions from short passages.",
+      "body": "Placement tests use short passages, often 80 to 300 words, followed by questions. The passages are about technology, business, science, society or the environment. You do not need outside knowledge; in fact, outside knowledge is a trap. **Every answer must be supported by the passage.**\n\n### Question types\n\n- **Main idea / central theme / best title:** the option that covers the whole passage, not one detail and not something broader than the passage.\n- **Specific detail:** the answer is stated in the text, usually in slightly different words. Find the line and compare.\n- **Inference:** something that must be true given the passage, though it is not stated directly. It is a small, safe step from the text, not a bold guess.\n- **Vocabulary in context:** the meaning of a word as used in this passage. Common words with several meanings are favourites (\"sound\" as in a sound argument means valid).\n- **Tone or attitude:** critical, appreciative, neutral or objective, sarcastic, cautious, optimistic. Look at the adjectives and verbs the author chooses.\n- **Author's purpose:** to inform, to argue, to warn, to compare.\n- **Strengthen or weaken (in some tests):** which new fact would make the author's claim more or less convincing.\n\n### Strategy\n\n1. For short passages, read the question first so that you know what to look for.\n2. Read the passage once, actively: what is the topic, and what is the author's view?\n3. Go back to the relevant lines for every detail question. Do not answer from memory.\n4. Eliminate options that are **too extreme** (always, never, all, completely), **out of scope** (true in real life but not in the passage), **distorted** (uses words from the passage but changes the meaning) or **too narrow** for a main-idea question.\n\n### Inference is not assumption\n\nIf the passage says \"Most outages in the study followed a configuration change\", you can infer that configuration changes are a frequent cause of outages in that study. You cannot infer that configuration changes cause every outage, or that teams should stop changing configurations. Stay close to the text.",
+      "key_points": [
+        "Every correct answer is supported by the passage; outside knowledge is a trap.",
+        "Main idea covers the whole passage; it is neither one detail nor wider than the passage.",
+        "An inference must be true from the passage, not just plausible.",
+        "Extreme words such as always, never and all often mark wrong options.",
+        "Vocabulary questions ask for the meaning in context, not the dictionary's first meaning."
+      ],
+      "example": "Passage line: \"The app's new design was praised by reviewers, though users complained that familiar features had moved.\"\n\nSafe inference: users found the redesign harder to navigate at first. Too extreme: users rejected the new design. Out of scope: the company will revert the design.",
+      "mistakes": [
+        "Choosing an option that is true in real life but not stated or implied in the passage.",
+        "Picking a detail as the main idea.",
+        "Treating a strong assumption as an inference.",
+        "Re-reading the whole passage for every question instead of locating the relevant line."
+      ],
+      "interview_tips": [
+        "Practise with a timer; most tests allow about a minute per RC question.",
+        "Read editorials and tech articles regularly to build speed."
+      ]
+    }
+  ]
+}

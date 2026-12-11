@@ -1,0 +1,1019 @@
+[
+  {
+    "id": "javascript-0001",
+    "subtopic": "Types and Coercion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How many primitive types does modern JavaScript (ES2020 and later) have?",
+    "options": [
+      "7",
+      "6",
+      "5",
+      "8"
+    ],
+    "concept": "JavaScript has seven primitive types (undefined, null, boolean, number, bigint, string, symbol) plus the object type.",
+    "why": "The seven primitives are undefined, null, boolean, number, bigint, string and symbol. 8 is the total number of types once you add object. 6 was the count before BigInt (ES2020) and 5 is the count before Symbol (ES2015).",
+    "mistakes": [
+      "Counting object or function as a primitive.",
+      "Forgetting bigint and symbol."
+    ],
+    "follow": [
+      "Why does typeof null return \"object\"?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0002",
+    "subtopic": "Types and Coercion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `typeof []` return?",
+    "options": [
+      "\"object\"",
+      "\"array\"",
+      "\"list\"",
+      "\"undefined\""
+    ],
+    "concept": "Arrays are objects, so typeof reports \"object\" for them.",
+    "why": "typeof has no \"array\" result; arrays are ordinary objects with numeric keys and a length property, so the answer is \"object\". \"list\" is not a JavaScript type, and \"undefined\" is only for undefined values. Use Array.isArray to detect arrays.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0003",
+    "subtopic": "Types and Coercion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which check reliably tells you whether a value is an array?",
+    "options": [
+      "Array.isArray(value)",
+      "typeof value === \"array\"",
+      "value instanceof Object",
+      "value.length !== undefined"
+    ],
+    "concept": "Array.isArray is the dedicated, reliable array check.",
+    "why": "Array.isArray returns true only for arrays. typeof never returns \"array\". instanceof Object is true for every plain object too. Strings and many other objects also have a length property.",
+    "tip": "Mention that Array.isArray also works across iframes, where instanceof Array can fail.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0004",
+    "subtopic": "Types and Coercion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `typeof function () {}` return?",
+    "options": [
+      "\"function\"",
+      "\"object\"",
+      "\"method\"",
+      "\"undefined\""
+    ],
+    "concept": "Functions are objects, but typeof gives them their own result, \"function\".",
+    "why": "typeof returns \"function\" for any callable object, including classes and arrow functions. Functions are technically objects, but typeof does not report \"object\" for them. \"method\" is not a typeof result.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0005",
+    "subtopic": "Types and Coercion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `typeof NaN` return?",
+    "options": [
+      "\"number\"",
+      "\"NaN\"",
+      "\"undefined\"",
+      "\"object\""
+    ],
+    "concept": "NaN is a special value of the number type.",
+    "why": "NaN (\"not a number\") is still a number value in IEEE-754, so typeof gives \"number\". There is no \"NaN\" type, and NaN is neither undefined nor an object.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0006",
+    "subtopic": "Types and Coercion",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the value of `Number.MAX_SAFE_INTEGER`?",
+    "options": [
+      "2^53 - 1",
+      "2^31 - 1",
+      "2^63 - 1",
+      "2^64"
+    ],
+    "concept": "Numbers are 64-bit floats with a 53-bit significand, so integers are exact only up to 2^53 - 1.",
+    "why": "Number.MAX_SAFE_INTEGER is 9007199254740991, which is 2^53 - 1. 2^31 - 1 is the 32-bit signed int limit used by bitwise operators, and 2^63 - 1 is Java's long maximum. Use BigInt for larger integers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0007",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(\"5\" + 3, \"5\" - 3);\n```",
+    "options": [
+      "53 2",
+      "8 2",
+      "53 53",
+      "8 NaN"
+    ],
+    "concept": "Binary + concatenates when either operand is a string; - always converts to numbers.",
+    "why": "\"5\" + 3 sees a string, so 3 becomes \"3\" and the result is \"53\". The - operator has no string meaning, so \"5\" becomes 5 and 5 - 3 is 2. Getting 8 assumes + converts to numbers, which it does not when a string is involved.",
+    "mistakes": [
+      "Assuming + and - coerce the same way."
+    ],
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0008",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(1 + 2 + \"3\", \"1\" + 2 + 3);\n```",
+    "options": [
+      "33 123",
+      "123 123",
+      "6 123",
+      "33 6"
+    ],
+    "concept": "+ is evaluated left to right, and the type of the running result decides addition or concatenation.",
+    "why": "In 1 + 2 + \"3\", the numbers are added first (3), then concatenated with \"3\" to give \"33\". In \"1\" + 2 + 3, the first step already produces a string \"12\", so 3 is appended: \"123\".",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0009",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(true + 1, true + \"1\");\n```",
+    "options": [
+      "2 true1",
+      "2 2",
+      "11 true1",
+      "NaN true1"
+    ],
+    "concept": "Booleans convert to 1 or 0 for numeric addition, but to \"true\"/\"false\" when concatenated with a string.",
+    "why": "true + 1 has no string operand, so true becomes 1 and the sum is 2. true + \"1\" has a string operand, so true is converted to \"true\" and concatenated: \"true1\".",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0010",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What are the results of `[] + []` and `[] + {}`?",
+    "options": [
+      "An empty string and \"[object Object]\"",
+      "0 and NaN",
+      "An empty array and an empty object",
+      "\"[]\" and \"[]{}\""
+    ],
+    "concept": "Objects are converted to primitives before +; arrays become their comma-joined string and plain objects become \"[object Object]\".",
+    "why": "An empty array's toString() is \"\", so [] + [] is \"\" + \"\" = \"\". A plain object's toString() is \"[object Object]\", so [] + {} is \"[object Object]\". The result is never an array, an object or a number, because + concatenates once either side is a string.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0011",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(+\"\", +\" \", +\"12px\");\n```",
+    "options": [
+      "0 0 NaN",
+      "NaN NaN NaN",
+      "0 NaN 12",
+      "NaN 0 12"
+    ],
+    "concept": "Unary + converts to a number; empty or whitespace-only strings become 0 and any invalid character gives NaN.",
+    "why": "Converting \"\" or \"   \" to a number gives 0 because whitespace is trimmed first. \"12px\" contains a non-numeric character, so the whole conversion fails with NaN. Only parseInt would read the leading 12.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0012",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(null + 1, undefined + 1);\n```",
+    "options": [
+      "1 NaN",
+      "NaN NaN",
+      "1 1",
+      "null1 undefined1"
+    ],
+    "concept": "In numeric conversion null becomes 0 but undefined becomes NaN.",
+    "why": "Number(null) is 0, so null + 1 is 1. Number(undefined) is NaN, and any arithmetic with NaN gives NaN. There is no string operand, so no concatenation happens.",
+    "mistakes": [
+      "Thinking null and undefined convert to the same number."
+    ],
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0013",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which expression correctly checks whether the variable `x` holds `NaN`?",
+    "options": [
+      "Number.isNaN(x)",
+      "x === NaN",
+      "x === Number.NaN",
+      "typeof x === \"NaN\""
+    ],
+    "concept": "NaN is not equal to anything, including itself, so it needs a dedicated check.",
+    "why": "Number.isNaN(x) is true only for the NaN value. Both x === NaN and x === Number.NaN are always false because NaN compares unequal to everything. typeof NaN is \"number\", so the typeof check is never true. (x !== x is another valid trick.)",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0014",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(isNaN(\"abc\"), Number.isNaN(\"abc\"));\n```",
+    "options": [
+      "true false",
+      "false false",
+      "true true",
+      "false true"
+    ],
+    "concept": "The global isNaN converts its argument to a number first; Number.isNaN does not convert.",
+    "why": "isNaN(\"abc\") converts \"abc\" to NaN and returns true. Number.isNaN(\"abc\") returns false because the argument is a string, not the NaN value. This is why Number.isNaN is preferred.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0015",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(Number(\"12px\"), parseInt(\"12px\"), parseFloat(\"3.5kg\"));\n```",
+    "options": [
+      "NaN 12 3.5",
+      "12 12 3.5",
+      "NaN NaN NaN",
+      "12 12 3"
+    ],
+    "concept": "Number() requires the whole string to be numeric; parseInt and parseFloat read as far as they can.",
+    "why": "Number(\"12px\") fails because of \"px\" and gives NaN. parseInt stops at the first invalid character and returns 12. parseFloat reads the decimal part too and returns 3.5.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0016",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when this runs?\n```js\nconsole.log(typeof 10n);\nconsole.log(10n + 5);\n```",
+    "options": [
+      "It logs \"bigint\", then throws a TypeError",
+      "It logs \"number\", then logs 15n",
+      "It logs \"bigint\", then logs 15n",
+      "It logs \"bigint\", then logs \"105\""
+    ],
+    "concept": "BigInt is its own primitive type and cannot be mixed with number in arithmetic.",
+    "why": "10n is a BigInt, so typeof gives \"bigint\". Adding a BigInt and a number throws \"TypeError: Cannot mix BigInt and other types\"; JavaScript never converts implicitly between them because that could lose precision. Write 10n + 5n or 10n + BigInt(5).",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0017",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(9007199254740992 === 9007199254740993);\n```",
+    "options": [
+      "true",
+      "false",
+      "It throws a RangeError",
+      "It prints NaN"
+    ],
+    "concept": "Above Number.MAX_SAFE_INTEGER, neighbouring integers can map to the same floating-point value.",
+    "why": "9007199254740993 cannot be represented exactly as a 64-bit float, so it rounds to 9007199254740992 and the comparison is true. JavaScript does not throw for large number literals; it silently loses precision. Use BigInt (9007199254740993n) for exact large integers.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0018",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nlet o1 = { n: 1 };\nlet o2 = o1;\no2.n = 2;\n\nlet s1 = \"a\";\nlet s2 = s1;\ns2 = \"b\";\n\nconsole.log(o1.n, s1);\n```",
+    "options": [
+      "2 a",
+      "1 a",
+      "2 b",
+      "1 b"
+    ],
+    "concept": "Assigning an object copies the reference, so both variables share one object; primitives are copied by value.",
+    "why": "o2 = o1 makes both names refer to the same object, so o2.n = 2 is visible through o1. s2 = s1 copies the string value, and reassigning s2 does not affect s1. So the output is 2 a.",
+    "mistakes": [
+      "Thinking let o2 = o1 makes a copy of the object."
+    ],
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0019",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(1 / 0, -1 / 0, 0 / 0);\n```",
+    "options": [
+      "Infinity -Infinity NaN",
+      "NaN NaN NaN",
+      "Infinity Infinity 0",
+      "0 0 NaN"
+    ],
+    "concept": "Division by zero is not an error in JavaScript; it follows IEEE-754 rules.",
+    "why": "A positive number divided by 0 is Infinity, a negative one gives -Infinity, and 0 / 0 is undefined mathematically, so it gives NaN. No exception is thrown.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0020",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In non-strict code, what does this print?\n```js\nconst s = \"hi\";\ns.extra = 1;\nconsole.log(s.extra, s.length);\n```",
+    "options": [
+      "undefined 2",
+      "1 2",
+      "undefined undefined",
+      "1 undefined"
+    ],
+    "concept": "Primitives are not objects; property access temporarily wraps them in a wrapper object that is thrown away.",
+    "why": "s.extra = 1 sets the property on a temporary String wrapper that is discarded at once, so reading s.extra creates a new wrapper without it: undefined. length is a real property of every string wrapper, so it gives 2. In strict mode the assignment would throw a TypeError instead.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0021",
+    "subtopic": "Types and Coercion",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconst obj = {\n  valueOf() { return 42; },\n  toString() { return \"x\"; },\n};\nconsole.log(obj + 1, `${obj}`);\n```",
+    "options": [
+      "43 x",
+      "43 42",
+      "x1 x",
+      "421 x"
+    ],
+    "concept": "Converting an object to a primitive uses a hint: + uses the default hint (valueOf first), template literals use the string hint (toString first).",
+    "why": "For obj + 1, JavaScript calls valueOf first, gets 42 and adds 1 to get 43. A template literal converts with the string hint, so toString runs first and gives \"x\". Neither result concatenates \"42\" with \"1\", because valueOf returned a number.",
+    "follow": [
+      "How does Symbol.toPrimitive change this behaviour?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0022",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(typeof typeof 1);\n```",
+    "options": [
+      "string",
+      "number",
+      "typeof",
+      "undefined"
+    ],
+    "concept": "typeof always returns a string.",
+    "why": "typeof 1 is the string \"number\", and typeof of any string is \"string\". The inner result being the word \"number\" does not matter.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0023",
+    "subtopic": "Types and Coercion",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconst d = new Date(0);\nconsole.log(typeof (d + 1), typeof (d - 1));\n```",
+    "options": [
+      "string number",
+      "number number",
+      "string string",
+      "number string"
+    ],
+    "concept": "Date objects prefer toString for the default hint, unlike other objects.",
+    "why": "With +, a Date converts with toString first, so d + 1 concatenates and produces a string. The - operator always needs numbers, so the Date converts through valueOf (milliseconds since the epoch) and d - 1 is a number. Other objects would use valueOf for + as well.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0024",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log([1, 2] + [3, 4]);\n```",
+    "options": [
+      "1,23,4",
+      "[1, 2, 3, 4]",
+      "4,6",
+      "NaN"
+    ],
+    "concept": "Arrays are converted to strings (elements joined by commas) when used with +.",
+    "why": "[1, 2] becomes \"1,2\" and [3, 4] becomes \"3,4\". Concatenating gives \"1,23,4\". + never merges or adds arrays element by element; use [...a, ...b] or concat to join them.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0025",
+    "subtopic": "Types and Coercion",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which of these expressions throws a TypeError?",
+    "options": [
+      "null.toString()",
+      "String(null)",
+      "JSON.stringify(null)",
+      "null + \"\""
+    ],
+    "concept": "null and undefined have no properties, so calling a method on them throws; String() and concatenation handle them safely.",
+    "why": "Reading any property of null throws \"TypeError: Cannot read properties of null\". String(null), JSON.stringify(null) and concatenation all produce the string \"null\" without error.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0026",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(\"b\" + \"a\" + +\"a\" + \"a\");\n```",
+    "options": [
+      "baNaNa",
+      "baaa",
+      "baundefineda",
+      "ba0a"
+    ],
+    "concept": "Unary + converts a string to a number, and a non-numeric string gives NaN.",
+    "why": "The expression is \"b\" + \"a\" + (+\"a\") + \"a\". The unary plus turns \"a\" into NaN, which is then concatenated as the text \"NaN\", giving \"baNaNa\".",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0027",
+    "subtopic": "Types and Coercion",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log([] * 2, [5] * 2, [1, 2] * 2);\n```",
+    "options": [
+      "0 10 NaN",
+      "NaN 10 NaN",
+      "0 10 2,4",
+      "NaN NaN NaN"
+    ],
+    "concept": "Multiplication converts arrays to strings and then to numbers.",
+    "why": "[] becomes \"\" and then 0, so the first is 0. [5] becomes \"5\" and then 5, giving 10. [1, 2] becomes \"1,2\", which is not a number, so the result is NaN. JavaScript never multiplies element by element.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0028",
+    "subtopic": "Types and Coercion",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when this runs?\n```js\nconst s = Symbol(\"id\");\nconsole.log(String(s));\nconsole.log(s + \"\");\n```",
+    "options": [
+      "It prints Symbol(id), then throws a TypeError",
+      "It prints Symbol(id) twice",
+      "It prints \"id\" twice",
+      "It throws a TypeError on the first line"
+    ],
+    "concept": "Symbols can be converted to strings explicitly, but implicit conversion throws.",
+    "why": "String(s) is an explicit conversion and returns \"Symbol(id)\". Using + with a symbol attempts an implicit conversion, which throws \"TypeError: Cannot convert a Symbol value to a string\". This prevents symbols from being used as strings by accident.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0029",
+    "subtopic": "Types and Coercion",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(parseInt(0.0000005));\n```",
+    "options": [
+      "5",
+      "0",
+      "NaN",
+      "5e-7"
+    ],
+    "concept": "parseInt converts its argument to a string first, and very small numbers are written in exponent notation.",
+    "why": "String(0.0000005) is \"5e-7\". parseInt reads digits from the start, takes \"5\" and stops at \"e\", so the result is 5. Use Math.trunc or Math.floor to drop the fractional part of a number; parseInt is for strings.",
+    "mistakes": [
+      "Using parseInt to truncate numbers."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0030",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these values is truthy?",
+    "options": [
+      "The string \"0\"",
+      "The number 0",
+      "The empty string \"\"",
+      "NaN"
+    ],
+    "concept": "Any non-empty string is truthy, even \"0\" or \"false\".",
+    "why": "\"0\" is a non-empty string, so it is truthy. The number 0, the empty string and NaN are all in the fixed list of falsy values.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0031",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these values is falsy?",
+    "options": [
+      "NaN",
+      "An empty array []",
+      "An empty object {}",
+      "The string \"false\""
+    ],
+    "concept": "The falsy values are false, 0, -0, 0n, \"\", null, undefined and NaN; everything else is truthy.",
+    "why": "NaN is falsy. An empty array and an empty object are objects, and every object is truthy. \"false\" is a non-empty string, so it is truthy too.",
+    "mistakes": [
+      "Thinking an empty array is falsy, as it is in Python."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0032",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the difference between `==` and `===` in JavaScript?",
+    "options": [
+      "=== compares without type conversion; == converts types first",
+      "=== compares references; == compares only values",
+      "== is stricter because it also checks the prototype",
+      "=== converts both operands to strings before comparing"
+    ],
+    "concept": "Strict equality compares type and value; loose equality applies type coercion before comparing.",
+    "why": "=== returns false when the types differ (1 === \"1\" is false), while == converts first (1 == \"1\" is true). Both compare objects by reference, so that is not the difference. Neither checks prototypes, and === never converts to strings.",
+    "tip": "Say you default to === and use == only in the x == null idiom.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0033",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(null == undefined, null === undefined);\n```",
+    "options": [
+      "true false",
+      "false false",
+      "true true",
+      "false true"
+    ],
+    "concept": "null and undefined are loosely equal to each other and to nothing else, but they are different types.",
+    "why": "The == algorithm has a special rule: null == undefined is true. They are different types (null and undefined), so === is false.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0034",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(null == 0, null >= 0);\n```",
+    "options": [
+      "false true",
+      "true true",
+      "false false",
+      "true false"
+    ],
+    "concept": "Loose equality treats null specially, while relational operators convert null to a number.",
+    "why": "For ==, null equals only null and undefined, so null == 0 is false. For >=, null is converted to the number 0, and 0 >= 0 is true. The two operators follow different algorithms, which is why the results disagree.",
+    "mistakes": [
+      "Assuming >= is just > or ==."
+    ],
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0035",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(NaN == NaN, [NaN].includes(NaN), [NaN].indexOf(NaN));\n```",
+    "options": [
+      "false true -1",
+      "false false -1",
+      "true true 0",
+      "false true 0"
+    ],
+    "concept": "NaN is never equal to itself under == or ===, but includes uses SameValueZero, which treats NaN as equal.",
+    "why": "NaN == NaN is false. Array.prototype.includes uses SameValueZero, so it finds NaN and returns true. indexOf uses strict equality, so it never finds NaN and returns -1.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0036",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log([] == ![]);\n```",
+    "options": [
+      "true",
+      "false",
+      "TypeError",
+      "undefined"
+    ],
+    "concept": "! converts its operand to a boolean first; then == converts the boolean and the array to numbers.",
+    "why": "![] is false because every array is truthy. Now [] == false: the boolean becomes 0, the array becomes \"\" and then 0, and 0 == 0 is true. It looks contradictory only because ! and == use different conversions.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0037",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log({} === {}, [1] == [1]);\n```",
+    "options": [
+      "false false",
+      "true true",
+      "false true",
+      "true false"
+    ],
+    "concept": "Objects and arrays are compared by reference, not by content, with both == and ===.",
+    "why": "Each literal creates a new object, so the two sides are different references. When both operands are objects, == does no conversion and also compares references, so both comparisons are false.",
+    "mistakes": [
+      "Comparing arrays with == to check their contents."
+    ],
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0038",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconst name = \"\";\nconst a = name || \"Guest\";\nconst b = name ?? \"Guest\";\nconsole.log(`a=${a}, b=${b}`);\n```",
+    "options": [
+      "a=Guest, b=",
+      "a=Guest, b=Guest",
+      "a=, b=",
+      "a=, b=Guest"
+    ],
+    "concept": "|| falls back on any falsy value, while ?? falls back only on null and undefined.",
+    "why": "The empty string is falsy, so name || \"Guest\" gives \"Guest\". The empty string is not null or undefined, so name ?? \"Guest\" keeps \"\". Use ?? when an empty string or 0 is a valid value.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0039",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(1 && 2 && 3, 0 && 2, null || 0 || \"x\");\n```",
+    "options": [
+      "3 0 x",
+      "true false true",
+      "1 0 x",
+      "3 false x"
+    ],
+    "concept": "&& returns the first falsy operand or the last operand; || returns the first truthy operand or the last one.",
+    "why": "1 && 2 && 3 has no falsy operand, so it returns the last one, 3. 0 && 2 stops at 0 and returns it. null || 0 || \"x\" skips the falsy null and 0 and returns \"x\". The operators return operands, not booleans.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0040",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `!!\"false\"` evaluate to?",
+    "options": [
+      "true",
+      "false",
+      "The string \"false\"",
+      "undefined"
+    ],
+    "concept": "!! converts a value to its boolean equivalent; any non-empty string is truthy.",
+    "why": "\"false\" is a non-empty string, so it is truthy. The first ! gives false and the second gives true. The text of the string does not matter.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "javascript-0041",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(\"1\" == 1, \"true\" == true, \"1\" == true);\n```",
+    "options": [
+      "true false true",
+      "true true true",
+      "true false false",
+      "false false true"
+    ],
+    "concept": "With ==, a boolean is converted to a number first, then a string is converted to a number.",
+    "why": "\"1\" == 1 converts \"1\" to 1: true. \"true\" == true converts true to 1 and \"true\" to NaN: false. \"1\" == true converts true to 1 and \"1\" to 1: true. Comparing to true with == does not mean \"is truthy\".",
+    "mistakes": [
+      "Writing if (x == true) and expecting a truthiness check."
+    ],
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0042",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log([1] == 1, [1, 2] == \"1,2\", [0] == false);\n```",
+    "options": [
+      "true true true",
+      "false true false",
+      "true false true",
+      "false false false"
+    ],
+    "concept": "When == compares an object to a primitive, the object is converted to a primitive (for arrays, a comma-joined string).",
+    "why": "[1] becomes \"1\", which equals 1. [1, 2] becomes \"1,2\", which equals the string. For [0] == false, false becomes 0 and [0] becomes \"0\" and then 0, so it is true even though [0] itself is truthy.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0043",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(Object.is(0, -0), 0 === -0);\n```",
+    "options": [
+      "false true",
+      "true true",
+      "true false",
+      "false false"
+    ],
+    "concept": "Object.is is like === but distinguishes +0 from -0 and treats NaN as equal to itself.",
+    "why": "=== treats 0 and -0 as equal, so the second result is true. Object.is uses SameValue, which tells them apart, so the first is false.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0044",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(null == false, undefined == false, null ?? false);\n```",
+    "options": [
+      "false false false",
+      "true true false",
+      "true true null",
+      "false false null"
+    ],
+    "concept": "null and undefined are loosely equal only to each other, not to false.",
+    "why": "Even though null and undefined are falsy, == does not compare them with booleans by truthiness; they equal only each other, so both comparisons are false. null ?? false falls back because the left side is null, giving false.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0045",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this line runs?\n```js\nconst x = 0 || null ?? \"a\";\n```",
+    "options": [
+      "A SyntaxError before any code runs",
+      "x is \"a\"",
+      "x is 0",
+      "x is null"
+    ],
+    "concept": "?? cannot be combined with || or && without parentheses.",
+    "why": "The grammar forbids mixing ?? with || or && directly, so the script fails to parse with a SyntaxError and nothing runs. Writing (0 || null) ?? \"a\" would give \"a\".",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0046",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this print?\n```js\nlet count = 0;\ncount ||= 10;\n\nlet total = 0;\ntotal ??= 10;\n\nconsole.log(count, total);\n```",
+    "options": [
+      "10 0",
+      "0 10",
+      "10 10",
+      "0 0"
+    ],
+    "concept": "||= assigns when the variable is falsy; ??= assigns only when it is null or undefined.",
+    "why": "count is 0, which is falsy, so count ||= 10 assigns 10. total is 0, which is not nullish, so total ??= 10 leaves it at 0.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0047",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log([] == 0, [] == \"0\", \"\" == \"0\");\n```",
+    "options": [
+      "true false false",
+      "true true true",
+      "true true false",
+      "false false false"
+    ],
+    "concept": "When both sides are strings, == compares them as strings; an array is first converted to a string.",
+    "why": "[] == 0: [] becomes \"\", then 0, so true. [] == \"0\": [] becomes \"\", and comparing two strings needs no further conversion, so \"\" == \"0\" is false. The third is that same string comparison. Loose equality is not transitive: 0 == \"\" and 0 == \"0\" but \"\" != \"0\".",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0048",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconst a = { valueOf: () => 1 };\nconsole.log(a == 1, a === 1, a > 0);\n```",
+    "options": [
+      "true false true",
+      "false false false",
+      "true true true",
+      "false false true"
+    ],
+    "concept": "== and relational operators convert an object with valueOf; === never converts.",
+    "why": "a == 1 converts a through valueOf to 1, so it is true. a === 1 compares an object with a number, which are different types, so it is false. a > 0 converts a to 1 as well, so it is true.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0049",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconst a = {\n  v: 1,\n  valueOf() { return this.v++; },\n};\nconsole.log(a == 1 && a == 2 && a == 3);\n```",
+    "options": [
+      "true",
+      "false",
+      "TypeError",
+      "It depends on the engine"
+    ],
+    "concept": "Each loose comparison with an object calls valueOf again, so a stateful valueOf can return different values.",
+    "why": "The first comparison calls valueOf, which returns 1 and increments v. The next returns 2, then 3, so all three comparisons are true. With === this trick would not work because no conversion happens.",
+    "follow": [
+      "How would you make a === 1 && a === 2 true? (Hint: a getter on the global object.)"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "javascript-0050",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which values does the condition `x == null` match?",
+    "options": [
+      "Both null and undefined",
+      "Only null",
+      "null, undefined and 0",
+      "Every falsy value"
+    ],
+    "concept": "Loose equality with null is a common idiom to check for null or undefined at once.",
+    "why": "By the == rules, null equals only null and undefined. It does not match 0, \"\", false or NaN, so it is not the same as a falsy check. x === null would match only null.",
+    "companies": [
+      "service",
+      "startup"
+    ]
+  },
+  {
+    "id": "javascript-0051",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this print?\n```js\nconsole.log(Boolean(\" \"), Boolean(new Boolean(false)));\n```",
+    "options": [
+      "true true",
+      "false false",
+      "true false",
+      "false true"
+    ],
+    "concept": "Whitespace strings are non-empty and therefore truthy; every object, even a Boolean wrapper of false, is truthy.",
+    "why": "\" \" has length 1, so it is truthy. new Boolean(false) creates an object, and all objects are truthy regardless of what they wrap. That is a reason never to use primitive wrapper constructors.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "javascript-0052",
+    "subtopic": "Equality and Truthiness",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this print?\n```js\nconsole.log(\"10\" < \"9\", 10 < \"9\");\n```",
+    "options": [
+      "true false",
+      "false false",
+      "false true",
+      "true true"
+    ],
+    "concept": "Comparing two strings uses dictionary order; comparing a string with a number converts the string to a number.",
+    "why": "\"10\" < \"9\" compares character by character: \"1\" comes before \"9\", so it is true. In 10 < \"9\", the string becomes the number 9, and 10 < 9 is false. Sorting numeric strings has the same pitfall.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  }
+]

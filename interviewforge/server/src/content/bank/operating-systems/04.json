@@ -1,0 +1,968 @@
+[
+  {
+    "id": "operating-systems-0154",
+    "subtopic": "Paging & TLB",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A 32-bit system uses 4 KB pages, 4-byte entries and a 10 | 10 | 12 two-level page table, where inner tables exist only for regions in use. A process uses 4 MB of code at the bottom of its address space and 4 MB of stack at the top, both aligned to 4 MB boundaries. How much memory do its page tables take?",
+    "options": [
+      "12 KB",
+      "4 MB",
+      "8 KB",
+      "8 MB"
+    ],
+    "concept": "With multilevel paging, unused regions of the address space need no inner tables at all.",
+    "why": "Each inner table has 1,024 entries covering 1,024 * 4 KB = 4 MB and itself occupies 4 KB. Code needs one inner table, stack needs one, plus the 4 KB outer table: 12 KB. A single-level table would need 4 MB. 8 KB forgets the outer table, and 8 MB confuses the memory mapped with the memory used by the tables.",
+    "follow": [
+      "Why do 64-bit systems need four or five levels?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0155",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Pages are 4 KB and the page table maps page 0x3 to frame 0x12. What physical address does the logical address 0x3A7F map to?",
+    "options": [
+      "0x12A7F",
+      "0x3A7F",
+      "0x12000",
+      "0x123A7F"
+    ],
+    "concept": "With 4 KB pages the low 12 bits (three hex digits) are the offset; the rest is the page number.",
+    "why": "0x3A7F splits into page 0x3 and offset 0xA7F. Replacing the page with frame 0x12 gives 0x12A7F. 0x3A7F skips translation, 0x12000 drops the offset, and 0x123A7F appends the whole logical address instead of only the offset.",
+    "tip": "With 4 KB pages, each hex digit is 4 bits, so the last three hex digits are the offset.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0156",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A process's page table marks page 6 as invalid because the process uses only pages 0 to 5. What happens when the process accesses an address in page 6?",
+    "options": [
+      "The MMU traps to the OS, which treats it as an illegal access",
+      "The MMU silently maps it to frame 0",
+      "The access goes ahead using the physical address directly",
+      "The TLB supplies a default translation for the page"
+    ],
+    "concept": "The valid-invalid bit marks which pages belong to the process's legal address space.",
+    "why": "An invalid entry makes the hardware trap. With demand paging the OS then checks its own records: a legal page that is simply not loaded is paged in, but a page outside the process's address space ends the process with a segmentation fault. The MMU never maps an invalid page silently, never bypasses translation, and the TLB holds only valid entries.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0157",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Page-table entries are 32 bits, of which 12 bits are used for flags and protection, and pages are 4 KB. What is the largest physical memory this design can address?",
+    "options": [
+      "4 GB",
+      "16 MB",
+      "1 MB",
+      "16 GB"
+    ],
+    "concept": "The frame-number field width limits how many frames, and so how much physical memory, can be addressed.",
+    "why": "32 - 12 = 20 bits of frame number give 2^20 frames; 2^20 * 4 KB = 2^32 bytes = 4 GB. 16 MB uses 12 bits of frame number, 1 MB counts frames instead of bytes, and 16 GB would need 22 frame bits.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0158",
+    "subtopic": "Paging & TLB",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Why does a TLB without address-space identifiers (ASIDs) make context switches more expensive?",
+    "options": [
+      "It must be flushed on every switch, so the new process starts with TLB misses",
+      "It must be written back to the disk on every switch",
+      "It forces the OS to rebuild the new process's page table",
+      "It doubles the number of page faults after the switch"
+    ],
+    "concept": "TLB entries belong to one address space; without a tag the hardware cannot tell whose entry it is.",
+    "why": "Without ASIDs the OS flushes the TLB on a process switch so the new process cannot use stale translations, and the next accesses all miss until the TLB warms up. Nothing is written to disk, the page table is not rebuilt (only the base register changes), and TLB misses are not page faults: the pages are still in memory.",
+    "follow": [
+      "Why is a thread switch inside one process cheaper in this respect?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0159",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using LRU page replacement with 4 frames, initially empty, how many page faults occur for the reference string 1, 2, 3, 4, 2, 1, 5, 6, 2, 1, 2, 3, 7, 6, 3, 2, 1, 2, 3, 6?",
+    "options": [
+      "10",
+      "14",
+      "8",
+      "15"
+    ],
+    "concept": "LRU evicts the page whose most recent use is oldest.",
+    "why": "Faults: 1, 2, 3, 4, then 5 (evicts 3), 6 (evicts 4), 3 (evicts 5), 7 (evicts 6), 6 (evicts 1), 1 (evicts 7): 10. FIFO gives 14 and Optimal 8 with 4 frames; 15 is the LRU count for 3 frames.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0160",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using FIFO replacement on the reference string 0, 1, 2, 3, 0, 1, 4, 0, 1, 2, 3, 4, how many page faults occur with 3 frames and with 4 frames?",
+    "options": [
+      "9 with 3 frames and 10 with 4 frames",
+      "10 with 3 frames and 9 with 4 frames",
+      "9 with 3 frames and 8 with 4 frames",
+      "9 with both 3 and 4 frames"
+    ],
+    "concept": "This string shows Belady's anomaly: FIFO can fault more with more frames.",
+    "why": "3 frames: faults on 0, 1, 2, 3, 0, 1, 4, 2, 3 (hits on 0, 1, 4) = 9. 4 frames: faults on 0, 1, 2, 3, 4, 0, 1, 2, 3, 4 (hits only on the first 0, 1 repeat) = 10. The anomaly is that adding a frame increased faults; the other options assume faults never rise with more frames or swap the counts.",
+    "tip": "If asked for an example of Belady's anomaly, quote this pattern: 1,2,3,4,1,2,5,1,2,3,4,5 or any relabelling of it.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0161",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Using LRU replacement with 3 frames, initially empty, what is the hit ratio for the reference string 4, 7, 0, 7, 1, 0, 1, 2, 1, 2, 7, 1, 2?",
+    "options": [
+      "7/13",
+      "6/13",
+      "8/13",
+      "5/13"
+    ],
+    "concept": "Hit ratio = hits / total references; hits = references - faults.",
+    "why": "LRU faults on 4, 7, 0, 1 (evicts 4), 2 (evicts 7), 7 (evicts 0): 6 faults, so 13 - 6 = 7 hits and the hit ratio is 7/13. 6/13 is the fault ratio, 8/13 is the Optimal hit ratio (5 faults), and 5/13 is the Optimal fault ratio.",
+    "mistakes": [
+      "Reporting the fault ratio when the hit ratio is asked."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0162",
+    "subtopic": "Virtual Memory",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "For the reference string 1, 2, 3, 2, 1, 5, 2, 1, 6, 2, 5, 6, 3, 1, 3, 6, 1, 2, 4, 3 with 4 frames (initially empty), which statement is true?",
+    "options": [
+      "FIFO causes fewer faults than LRU on this string",
+      "LRU causes fewer faults than FIFO on this string",
+      "FIFO and LRU cause the same number of faults",
+      "LRU causes as few faults as Optimal"
+    ],
+    "concept": "LRU is usually better than FIFO, but not for every reference string.",
+    "why": "With 4 frames FIFO gives 9 faults, LRU 10 and Optimal 7. LRU is only a heuristic based on the past: at the reference to 6 it evicts page 3, which is needed again four references later, and that choice costs it an extra fault. So FIFO beats LRU on this string, and neither matches Optimal.",
+    "follow": [
+      "Can LRU ever beat Optimal?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0163",
+    "subtopic": "Virtual Memory",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Pages are 256 bytes and a process has 3 frames, initially empty. It accesses these byte addresses in order: 300, 1100, 260, 520, 1030, 70, 600, 1300, 280. How many page faults occur under FIFO?",
+    "options": [
+      "6",
+      "9",
+      "5",
+      "7"
+    ],
+    "concept": "First convert each address to a page number (address / page size, rounded down), then simulate.",
+    "why": "Pages: 1, 4, 1, 2, 4, 0, 2, 5, 1. FIFO: 1F, 4F, 1 hit, 2F, 4 hit, 0F (evicts 1), 2 hit, 5F (evicts 4), 1F (evicts 2): 6 faults. 9 counts every access as a fault, 5 is the Optimal count, and 7 comes from a slip in the page numbers.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0164",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In pure demand paging, when does a process take its first page fault?",
+    "options": [
+      "On its very first instruction, because no pages are in memory yet",
+      "Only after all its frames are full and a page must be replaced",
+      "Only when it accesses an address outside its address space",
+      "Never, because the loader preloads the code pages"
+    ],
+    "concept": "Pure demand paging starts a process with zero resident pages.",
+    "why": "The first instruction fetch already references a page that is not present, so it faults; the process then faults its way to its working set. Replacement faults come later, invalid addresses cause errors rather than ordinary page faults, and preloading code would not be pure demand paging.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0165",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "After `fork()` on a system with copy-on-write, when is a page of memory actually copied?",
+    "options": [
+      "When either the parent or the child first writes to that page",
+      "Immediately, for every page, when fork() returns",
+      "When the child calls exit()",
+      "When either process first reads that page"
+    ],
+    "concept": "Copy-on-write shares pages read-only and copies a page only when someone writes to it.",
+    "why": "Both processes map the same frames marked read-only; a write causes a protection fault, and the kernel then copies that one page for the writer. Copying everything at fork is what COW avoids, exit frees pages rather than copying them, and reads never need a private copy.",
+    "follow": [
+      "Why does COW make fork followed by exec cheap?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0166",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "With global page replacement, what can happen that cannot happen with local replacement?",
+    "options": [
+      "One process's page-fault rate can rise because another process takes its frames",
+      "A process can never get more frames than it started with",
+      "The OS can no longer use LRU as the replacement policy",
+      "Page faults are handled without any disk I/O"
+    ],
+    "concept": "Global replacement may take a victim frame from any process; local replacement only from the faulting process itself.",
+    "why": "Under global replacement a memory-hungry process can steal frames, so another process's performance depends on others' behaviour. Under local replacement a process's frame count is fixed, which is the restriction described in the second option. Any policy, including LRU approximations, can be used either way, and faults still need disk I/O.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0167",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "When does the working-set model say that the OS should suspend a process?",
+    "options": [
+      "When the sum of all working-set sizes exceeds the number of available frames",
+      "When any single process takes more than one page fault per second",
+      "When CPU utilisation rises above 90%",
+      "When a process's working set becomes smaller than its resident set"
+    ],
+    "concept": "Each process needs frames for its working set; if total demand exceeds supply, thrashing follows.",
+    "why": "If D = sum of WSS_i is larger than the frames available, some process cannot hold its working set, so the OS suspends one to prevent thrashing. One fault per second is not a criterion, high CPU utilisation is good, and a small working set means the process has spare frames, not too few.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0168",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In the second-chance (clock) algorithm, what happens when every page in memory has its reference bit set?",
+    "options": [
+      "It clears every bit in one sweep and then evicts the first page it started at, behaving like FIFO",
+      "It cannot choose a victim, so the page fault fails",
+      "It evicts the page with the lowest page number",
+      "It switches to evicting pages at random"
+    ],
+    "concept": "Second chance is FIFO with a reprieve for referenced pages.",
+    "why": "The hand goes all the way round clearing bits; when it returns to where it started, that page now has bit 0 and is evicted. That is exactly the page FIFO would have chosen, so the algorithm degenerates into FIFO. It never fails, and it does not use page numbers or randomness.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0169",
+    "subtopic": "Virtual Memory",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does locality of reference mean?",
+    "options": [
+      "Programs tend to access the same and nearby memory locations repeatedly over short periods",
+      "Each process accesses only memory located on its own CPU's node",
+      "Pages are always accessed in increasing order of address",
+      "A program's data is stored next to its code in memory"
+    ],
+    "concept": "Temporal locality: recently used locations are reused soon. Spatial locality: nearby locations are used soon.",
+    "why": "Locality is why caches, TLBs and demand paging work: a small working set of pages serves most accesses. NUMA node placement is a different idea, accesses are not strictly increasing, and where data is placed relative to code is not what locality describes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0170",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Cylinders are numbered 0 to 199. The queue holds 55, 58, 39, 18, 90, 160, 150, 38, 184, the head is at 100 and moving towards higher cylinders. What is the total head movement under LOOK?",
+    "options": [
+      "250 cylinders",
+      "280 cylinders",
+      "248 cylinders",
+      "322 cylinders"
+    ],
+    "concept": "LOOK reverses at the last request in the current direction instead of travelling to the end of the disk.",
+    "why": "Up: 100 to 184 = 84 (servicing 150, 160, 184). Down: 184 to 18 = 166 (servicing 90, 58, 55, 39, 38, 18). Total 250. 280 is SCAN (to 199 first), 248 is SSTF, and 322 is C-LOOK with the jump counted.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0171",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Cylinders are numbered 0 to 199. The queue holds 176, 79, 34, 60, 92, 11, 41, 114, the head is at 50 and moving towards higher cylinders. Counting the return seek, what is the total head movement under C-SCAN?",
+    "options": [
+      "389 cylinders",
+      "190 cylinders",
+      "337 cylinders",
+      "321 cylinders"
+    ],
+    "concept": "C-SCAN goes to the end of the disk, returns to cylinder 0 without servicing, and sweeps upward again.",
+    "why": "50 to 199 = 149, return 199 to 0 = 199, then 0 to 41 = 41 (servicing 11, 34, 41). Total 389. 190 is the same path without counting the 199-cylinder return, 337 is SCAN, and 321 is C-LOOK.",
+    "mistakes": [
+      "Not stating whether the return seek is counted."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0172",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Cylinders are numbered 0 to 255. The queue holds 45, 130, 10, 248, 80, 160, the head is at 100 and moving towards cylinder 0. What is the total head movement under SCAN?",
+    "options": [
+      "348 cylinders",
+      "328 cylinders",
+      "400 cylinders",
+      "480 cylinders"
+    ],
+    "concept": "SCAN continues in the current direction to the end of the disk (cylinder 0 here) before reversing.",
+    "why": "Down: 100 to 0 = 100 (servicing 80, 45, 10). Up: 0 to 248 = 248 (servicing 130, 160, 248). Total 348. 328 is LOOK in the same direction (turning at 10), 400 is SCAN moving up first, and 480 is C-SCAN moving down.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0173",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "The head is at cylinder 50 and the pending requests are 44, 57 and 0. What is the total head movement under SSTF, and what is the smallest total achievable by any order?",
+    "options": [
+      "SSTF 76; best possible 64",
+      "SSTF 64; best possible 64",
+      "SSTF 76; best possible 76",
+      "SSTF 70; best possible 57"
+    ],
+    "concept": "SSTF is greedy, so it is not guaranteed to minimise total head movement.",
+    "why": "SSTF goes to 44 (6), then 57 (13), then 0 (57): 76. Going to 57 first (7), then 44 (13), then 0 (44) costs 64, the minimum over all six orders. So SSTF is not optimal; the other options assume SSTF is optimal or miscount the distances.",
+    "follow": [
+      "Which algorithm guarantees the minimum head movement?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0174",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Cylinders run from 0 to 4999. The head is at 143, and the previous request served was at 125. The queue, in arrival order, is 86, 1470, 913, 1774, 948, 1509, 1022, 1750, 130. Among FCFS, SSTF, LOOK and C-LOOK (jump counted), which gives the smallest total head movement, and how much is it?",
+    "options": [
+      "SSTF, 1,745 cylinders",
+      "LOOK, 3,319 cylinders",
+      "C-LOOK, 3,363 cylinders",
+      "FCFS, 7,081 cylinders"
+    ],
+    "concept": "The head is moving up (125 to 143). Compute each algorithm's path and compare.",
+    "why": "SSTF: 143 to 130 to 86 (57), then up to 1774 (1,688): 1,745. LOOK moving up: 143 to 1774 (1,631) then down to 86 (1,688): 3,319. C-LOOK: 1,631 + 1,688 + 44 = 3,363. FCFS: 7,081. SSTF wins here because the two low requests are very close to the head.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0175",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why does C-SCAN give more uniform waiting times than SCAN?",
+    "options": [
+      "It services requests in only one direction, so every cylinder is visited at the same interval",
+      "It always moves to the nearest pending request first",
+      "It never moves the head to the ends of the disk",
+      "It services requests strictly in arrival order"
+    ],
+    "concept": "In SCAN, cylinders in the middle are passed twice per cycle and those at the ends once, with long gaps.",
+    "why": "After a SCAN reversal, the requests just serviced get serviced again soon while those at the far end have waited longest. C-SCAN treats the disk as circular: it sweeps one way and jumps back, so the gap between visits is similar for every cylinder. The nearest-first behaviour is SSTF, avoiding the ends is LOOK, and arrival order is FCFS.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0176",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In disk access time, what is seek time?",
+    "options": [
+      "The time to move the arm to the required cylinder",
+      "The time for the sector to rotate under the head",
+      "The time to transfer the data to memory",
+      "The time the request waits in the disk queue"
+    ],
+    "concept": "Access time = seek time + rotational latency + transfer time.",
+    "why": "Seek time is the mechanical arm movement between cylinders and is usually the largest component, which is why disk scheduling tries to reduce it. Waiting for the sector is rotational latency, moving the data is transfer time, and queueing delay is separate.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0177",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why do disk-scheduling algorithms such as SSTF and SCAN matter much less for SSDs?",
+    "options": [
+      "SSDs have no moving head, so access time hardly depends on the address",
+      "SSDs process only one request at a time",
+      "SSDs always store data contiguously",
+      "SSDs keep the request queue inside the CPU cache"
+    ],
+    "concept": "Disk scheduling exists to reduce mechanical seek and rotation delays.",
+    "why": "Flash has no arm and no rotation, so reordering requests by address saves little; Linux typically uses the `none` or `mq-deadline` scheduler for SSDs. SSDs serve many requests in parallel, do not guarantee contiguous storage, and queue requests in the device and kernel, not the CPU cache.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0178",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A RAID 5 array is built from four 2 TB disks. How much usable capacity does it have, and how many disk failures can it survive?",
+    "options": [
+      "6 TB, surviving one disk failure",
+      "8 TB, surviving one disk failure",
+      "4 TB, surviving two disk failures",
+      "6 TB, surviving two disk failures"
+    ],
+    "concept": "RAID 5 stripes data with distributed parity, using one disk's worth of space for parity.",
+    "why": "Usable capacity = (4 - 1) * 2 TB = 6 TB, and the parity lets it rebuild any single failed disk. 8 TB ignores parity (that is RAID 0, which survives no failure), 4 TB is what a mirrored layout such as RAID 10 would leave, and surviving two failures needs RAID 6.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0179",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which disk-scheduling algorithm services requests strictly in the order they arrive and never starves any request?",
+    "options": [
+      "FCFS",
+      "SSTF",
+      "SCAN",
+      "LOOK"
+    ],
+    "concept": "FCFS is simple and fair but makes no attempt to reduce head movement.",
+    "why": "Every request is served in arrival order, so none can be passed over forever. SSTF can starve distant requests, and SCAN and LOOK reorder requests by position.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0180",
+    "subtopic": "File Systems",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "An inode has 12 direct pointers, one single-indirect and one double-indirect pointer. Blocks are 4 KB and pointers 4 bytes. The inode is already in memory but no other blocks are cached. How many disk reads are needed to read the byte at offset 5,000,000?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "1"
+    ],
+    "concept": "Find which logical block holds the byte, then which pointer range it falls in.",
+    "why": "Block index = 5,000,000 / 4,096 = 1,220 (rounded down). Direct pointers cover blocks 0 to 11 and the single indirect covers 12 to 1,035, so block 1,220 is in the double-indirect range: read the double-indirect block, then a single-indirect block, then the data block, 3 reads. 2 would be the single-indirect case, 1 the direct case, and 4 would be a triple-indirect access.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0181",
+    "subtopic": "File Systems",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A file of 100 blocks uses linked allocation and its directory entry is in memory. How many disk reads are needed to read its 50th block?",
+    "options": [
+      "50",
+      "1",
+      "2",
+      "100"
+    ],
+    "concept": "In linked allocation each block holds the pointer to the next, so reaching block k means reading every block before it.",
+    "why": "Blocks 1 to 49 must be read to follow the chain, then block 50 itself: 50 reads. 1 read is the contiguous case, 2 reads is indexed allocation with an uncached index block, and 100 reads would traverse the whole file.",
+    "follow": [
+      "How does FAT reduce this cost?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0182",
+    "subtopic": "File Systems",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A 100-block file uses contiguous allocation and there is free space only after its end. The file control block is in memory and the new block's data is already in memory. How many disk I/O operations are needed to add a new block at the beginning of the file?",
+    "options": [
+      "201",
+      "1",
+      "101",
+      "200"
+    ],
+    "concept": "With contiguous allocation, inserting at the beginning means shifting every block one place down.",
+    "why": "Each of the 100 blocks must be read and written one position later (200 I/Os), then the new block is written at the start: 201. 1 I/O is the cost under linked or indexed allocation, 101 is the cost of inserting in the middle, and 200 forgets writing the new block.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0183",
+    "subtopic": "File Systems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the main advantage of a File Allocation Table (FAT) over plain linked allocation?",
+    "options": [
+      "Next-block pointers sit in one table that can be cached, so random access avoids reading each block",
+      "It removes the need to store any next-block pointers at all",
+      "It stores each file in consecutive blocks, so files never fragment",
+      "It stores the file data inside the directory entry for speed"
+    ],
+    "concept": "FAT moves the linked-list pointers out of the data blocks into a table at the start of the volume.",
+    "why": "To find block k the OS follows the chain inside the cached table instead of reading k data blocks from disk. The pointers still exist, only relocated; FAT files can be scattered, and data does not live in directory entries.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0184",
+    "subtopic": "File Systems",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A 256 GB disk uses 4 KB blocks, and free space is tracked with a bitmap. How large is the bitmap?",
+    "options": [
+      "8 MB",
+      "64 MB",
+      "1 MB",
+      "256 KB"
+    ],
+    "concept": "A bitmap uses one bit per block.",
+    "why": "Blocks = 2^38 / 2^12 = 2^26; 2^26 bits = 2^23 bytes = 8 MB. 64 MB counts one byte per block, and 1 MB and 256 KB miscount the blocks.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0185",
+    "subtopic": "File Systems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "You need a link to a file that is on a different file system (another partition). Which kind of link can you create?",
+    "options": [
+      "A symbolic (soft) link",
+      "A hard link",
+      "Either kind of link",
+      "Neither; links work only inside one directory"
+    ],
+    "concept": "A hard link is a directory entry holding an inode number, which only means something inside one file system.",
+    "why": "A symbolic link stores a path, so it can point anywhere, including other file systems; it dangles if the target goes away. A hard link cannot cross file systems because inode numbers are per file system, and links are not limited to one directory.",
+    "tip": "Mention that `ln` without -s creates a hard link and `ln -s` a symbolic one.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0186",
+    "subtopic": "File Systems",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What problem does a journaling file system such as ext4 or NTFS solve?",
+    "options": [
+      "Slow, unreliable recovery of metadata after a crash",
+      "External fragmentation of large files",
+      "Limited maximum file size",
+      "Slow lookup of names in very large directories"
+    ],
+    "concept": "Journaling writes intended metadata changes to a log before applying them.",
+    "why": "After a crash the system replays or discards incomplete log entries instead of scanning the whole disk with fsck, so it recovers quickly and consistently. Fragmentation, size limits and directory lookup speed are handled by other mechanisms (extents, wider pointers, hashed or B-tree directories).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0187",
+    "subtopic": "File Systems",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "`data.txt` contains the alphabet. What does this program print?\n\n```c\n#include <stdio.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <sys/wait.h>\nint main(void) {\n    char buf[4] = {0};\n    int fd = open(\"data.txt\", O_RDONLY);\n    if (fork() == 0) {\n        read(fd, buf, 3);\n        return 0;\n    }\n    wait(NULL);\n    read(fd, buf, 3);\n    printf(\"%s\\n\", buf);\n    return 0;\n}\n```",
+    "options": [
+      "def",
+      "abc",
+      "abcdef",
+      "Nothing, because the child closed the file"
+    ],
+    "concept": "After fork, the parent's and child's descriptors refer to the same open-file entry, which holds a single shared file offset.",
+    "why": "The child reads \"abc\", which moves the shared offset to 3. The parent waits, then reads the next 3 bytes, \"def\". \"abc\" would be right only if each process had its own offset (as with two separate open() calls). The parent reads 3 bytes, not 6, and the child's exit closes only its own descriptor.",
+    "follow": [
+      "What would change if the child opened the file itself after fork?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0188",
+    "subtopic": "File Systems",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A process has `notes.txt` open. Another user runs `rm notes.txt`, and the file's link count drops to 0. What happens to the file's data?",
+    "options": [
+      "It stays on disk until the last open descriptor is closed, then it is freed",
+      "It is freed immediately, and the next read by the process fails",
+      "It is moved to the user's trash directory",
+      "The rm command fails because the file is open"
+    ],
+    "concept": "Unix frees an inode only when its link count is 0 and no process still has it open.",
+    "why": "rm removes the directory entry. The open process can keep reading and writing through its descriptor; when it closes the file, the kernel frees the inode and blocks. Unix rm has no trash directory, and it does not refuse to unlink open files (Windows locking behaves differently).",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0189",
+    "subtopic": "File Systems",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In a Unix process, which file descriptor refers to standard error by default?",
+    "options": [
+      "2",
+      "0",
+      "1",
+      "3"
+    ],
+    "concept": "Every process starts with descriptors 0 (stdin), 1 (stdout) and 2 (stderr).",
+    "why": "Standard error is 2, which is why `2>` redirects error output in the shell. 0 is standard input, 1 standard output, and 3 is usually the first descriptor returned by open().",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0190",
+    "subtopic": "File Systems",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does mounting a file system do?",
+    "options": [
+      "Attaches it at a directory in the existing tree so its files become reachable",
+      "Formats the partition with a fresh, empty file system",
+      "Copies all its files into the root file system",
+      "Checks it for errors and repairs damaged metadata"
+    ],
+    "concept": "Mounting grafts a file system onto a mount point in the directory hierarchy.",
+    "why": "After `mount /dev/sdb1 /mnt/usb`, the device's files appear under /mnt/usb. Formatting is mkfs, nothing is copied, and checking and repairing is fsck.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0191",
+    "subtopic": "File Systems",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "With 4 KB blocks and an inode that has 12 direct pointers, what is the largest file that can be stored using only the direct pointers?",
+    "options": [
+      "48 KB",
+      "12 KB",
+      "4 KB",
+      "4 MB"
+    ],
+    "concept": "Each direct pointer addresses one data block.",
+    "why": "12 pointers * 4 KB = 48 KB; larger files need the indirect pointers. 12 KB assumes 1 KB blocks, 4 KB is one block, and 4 MB is roughly what one single-indirect block adds (1,024 pointers * 4 KB).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0192",
+    "subtopic": "IPC",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which IPC mechanism is usually the fastest for exchanging large amounts of data between processes on the same machine?",
+    "options": [
+      "Shared memory",
+      "Message queues",
+      "Pipes",
+      "Sockets"
+    ],
+    "concept": "Shared memory needs the kernel only for setup; after that, processes read and write the region directly.",
+    "why": "Pipes, message queues and sockets copy every message through the kernel with system calls. Shared memory avoids those copies, at the cost of the processes having to synchronize access themselves.",
+    "follow": [
+      "What extra work does shared memory push onto the programmer?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0193",
+    "subtopic": "IPC",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "After `int fd[2]; pipe(fd);`, which descriptor is the read end?",
+    "options": [
+      "fd[0]",
+      "fd[1]",
+      "Either; a pipe is bidirectional",
+      "The value returned by pipe()"
+    ],
+    "concept": "pipe() fills fd[0] with the read end and fd[1] with the write end.",
+    "why": "Data written to fd[1] comes out of fd[0], like stdin (0) and stdout (1). An ordinary pipe is one-way, and pipe() itself returns 0 on success or -1 on failure, not a descriptor.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0194",
+    "subtopic": "IPC",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How does a named pipe (FIFO) differ from an ordinary pipe created with pipe()?",
+    "options": [
+      "It has a name in the file system, so unrelated processes can open it",
+      "It is bidirectional, while an ordinary pipe is one-way",
+      "It keeps its data on disk after the processes exit",
+      "It can only be used between a parent and its child"
+    ],
+    "concept": "A FIFO is created with mkfifo and appears as a special file.",
+    "why": "Because any process can open the FIFO by its path, it does not require a parent-child relationship. Data still flows one way and passes through kernel memory; the name persists but the unread data does not survive on disk. The parent-child restriction belongs to ordinary pipes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0195",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "The parent writes a message and closes its write end, but the child below never finishes. Why?\n\n```c\nint fd[2];\npipe(fd);\nif (fork() == 0) {\n    char buf[64];\n    while (read(fd[0], buf, sizeof buf) > 0)\n        ;                      /* consume data */\n    printf(\"done\\n\");\n    return 0;\n}\nclose(fd[0]);\nwrite(fd[1], \"hello\", 5);\nclose(fd[1]);\nwait(NULL);\n```",
+    "options": [
+      "The child never closed its own copy of fd[1], so read() never sees end of file",
+      "The parent closed fd[0] before writing, so the data is lost",
+      "read() on a pipe always blocks until the buffer is completely full",
+      "The child must call wait() before it can read from the pipe"
+    ],
+    "concept": "read() on a pipe returns 0 only when every write end, in every process, is closed.",
+    "why": "After fork, the child also holds fd[1]. Once the data is consumed, the child's read blocks waiting for a writer, and the only remaining writer is the child itself. Adding `close(fd[1]);` at the start of the child fixes it. The parent closing its read end is correct, read returns whatever is available, and the child has no child to wait for.",
+    "tip": "Rule of thumb: right after fork, each process closes the pipe ends it will not use.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0196",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\n#include <sys/wait.h>\nint main(void) {\n    int fd[2], n, total = 0;\n    char buf[2];\n    pipe(fd);\n    if (fork() == 0) {\n        close(fd[0]);\n        write(fd[1], \"abc\", 3);\n        write(fd[1], \"de\", 2);\n        close(fd[1]);\n        return 0;\n    }\n    close(fd[1]);\n    while ((n = read(fd[0], buf, sizeof buf)) > 0)\n        total += n;\n    printf(\"%d\\n\", total);\n    wait(NULL);\n    return 0;\n}\n```",
+    "options": [
+      "5",
+      "2",
+      "3",
+      "It never terminates"
+    ],
+    "concept": "A pipe is a byte stream: message boundaries are not kept, and read returns 0 once all writers have closed.",
+    "why": "The parent reads in chunks of up to 2 bytes until end of file, adding up all 5 bytes. 2 is one read's size, 3 is the first write only, and the loop ends because both processes closed their write ends.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0197",
+    "subtopic": "IPC",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In message passing, what is the difference between direct and indirect communication?",
+    "options": [
+      "Direct names the other process; indirect sends through a mailbox or port",
+      "Direct uses shared memory; indirect uses system calls",
+      "Direct is always blocking; indirect is always non-blocking",
+      "Direct works only on one machine; indirect works only across a network"
+    ],
+    "concept": "Indirect communication decouples sender and receiver through a shared mailbox.",
+    "why": "With direct communication, send(P, msg) names the receiver explicitly. With indirect communication, processes send to and receive from a mailbox, which several processes can share. Both forms are message passing (not shared memory), and blocking behaviour and locality are independent choices.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0198",
+    "subtopic": "IPC",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In message passing, what is a rendezvous?",
+    "options": [
+      "Both send and receive are blocking, so sender and receiver meet at the exchange",
+      "A mailbox that can be shared by more than two processes",
+      "A non-blocking send combined with a blocking receive",
+      "A message that is delivered to every process in a group"
+    ],
+    "concept": "Blocking send plus blocking receive synchronizes the two processes at the point of transfer.",
+    "why": "The sender waits until the message is received and the receiver waits until a message arrives, so neither needs a buffer. A shared mailbox is indirect communication, non-blocking send plus blocking receive is the common asynchronous combination, and delivery to a group is broadcast or multicast.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0199",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A process writes to a pipe whose read end has been closed by every process. With default signal handling, what happens?",
+    "options": [
+      "The writer receives SIGPIPE and is terminated",
+      "The write blocks until a reader opens the pipe",
+      "The data is stored in the pipe until the system reboots",
+      "The write succeeds and the data is silently discarded"
+    ],
+    "concept": "Writing to a pipe with no readers is an error the kernel reports with SIGPIPE.",
+    "why": "The default action for SIGPIPE terminates the process; if the signal is ignored or handled, write() fails with EPIPE instead. Blocking happens only when readers exist but the pipe buffer is full, pipe data is never persisted, and the kernel does not pretend the write succeeded.",
+    "follow": [
+      "Why does `yes | head -1` terminate instead of running forever?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0200",
+    "subtopic": "IPC",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which IPC mechanism lets processes on different machines communicate over a network?",
+    "options": [
+      "Sockets",
+      "Ordinary pipes",
+      "Shared memory",
+      "Named pipes (FIFOs)"
+    ],
+    "concept": "Sockets are communication endpoints identified by an address and port.",
+    "why": "TCP and UDP sockets connect processes across machines; Unix domain sockets serve local processes. Pipes, FIFOs and shared memory work only within one machine.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0201",
+    "subtopic": "IPC",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Two processes share a memory segment created with shm_open and mmap. What must they still take care of themselves?",
+    "options": [
+      "Synchronizing access, for example with a semaphore or mutex",
+      "Copying each message through the kernel with read and write",
+      "Converting the data to network byte order",
+      "Calling the kernel for every byte they want to read"
+    ],
+    "concept": "Shared memory gives speed but no built-in synchronization.",
+    "why": "Without a lock or semaphore, concurrent updates race just as threads do. The whole point of shared memory is that no kernel copy or system call is needed per access, and byte order matters only between different machines.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0202",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A parent wants its child's standard output to go into a pipe before the child runs `exec`. Which call does the child make?",
+    "options": [
+      "dup2(fd[1], STDOUT_FILENO)",
+      "dup2(STDOUT_FILENO, fd[1])",
+      "dup2(fd[0], STDOUT_FILENO)",
+      "close(STDOUT_FILENO) and nothing else"
+    ],
+    "concept": "dup2(oldfd, newfd) makes newfd refer to the same open file as oldfd.",
+    "why": "dup2(fd[1], 1) makes descriptor 1 refer to the pipe's write end, so whatever the exec'd program writes to stdout goes into the pipe. Reversing the arguments makes fd[1] point to the terminal, fd[0] is the read end, and closing stdout alone leaves output going nowhere (or into the next descriptor opened).",
+    "follow": [
+      "How does the shell implement `ls | wc -l` with pipe, fork, dup2 and exec?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0203",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "On Linux, a process keeps writing to a pipe that nobody is currently reading, though the read end is still open in another process. What happens once the pipe buffer (64 KB by default) is full?",
+    "options": [
+      "The writer blocks until the reader removes some data",
+      "The writer receives SIGPIPE and is terminated",
+      "The oldest data in the pipe is overwritten",
+      "The kernel grows the buffer without limit"
+    ],
+    "concept": "A pipe has a fixed-capacity kernel buffer; a blocking write waits for space.",
+    "why": "While a reader exists, a full buffer simply makes write() block (or fail with EAGAIN if the descriptor is non-blocking). SIGPIPE is sent only when there are no readers at all. Pipes never overwrite unread data, and the buffer size is bounded (adjustable with fcntl F_SETPIPE_SZ).",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0204",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In message passing with a zero-capacity link (no buffering), what must happen on every send?",
+    "options": [
+      "The sender blocks until the receiver takes the message",
+      "The message is dropped if the receiver is not ready",
+      "The message is queued in the kernel until it is read",
+      "The sender continues immediately and is notified later"
+    ],
+    "concept": "With no buffer, a message cannot wait anywhere, so sender and receiver must meet.",
+    "why": "Zero capacity forces a rendezvous: send blocks until receive takes the message. Dropping messages is not part of the model, queueing in the kernel requires bounded or unbounded capacity, and continuing immediately needs a buffer to hold the message.",
+    "companies": [
+      "product"
+    ]
+  }
+]

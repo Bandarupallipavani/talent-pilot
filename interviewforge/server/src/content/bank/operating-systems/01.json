@@ -1,0 +1,978 @@
+[
+  {
+    "id": "operating-systems-0001",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these instructions must be privileged, that is, allowed only in kernel mode?",
+    "options": [
+      "Setting the value of the hardware timer",
+      "Reading the current value of the stack pointer",
+      "Adding two integer registers",
+      "Calling a function in the C standard library"
+    ],
+    "concept": "Privileged instructions are those that could break protection if user programs ran them: timer control, I/O, interrupt masking and memory-management changes.",
+    "why": "If a user program could set the timer it could stop the OS from ever regaining the CPU, so timer writes are privileged. Reading the stack pointer and integer arithmetic are harmless user-mode instructions, and a library call is just an ordinary jump within user space.",
+    "mistakes": [
+      "Assuming any instruction that touches a register is privileged."
+    ],
+    "tip": "Name the four classic privileged groups: I/O, timer, interrupt enable/disable and MMU/page-table updates.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0002",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a system call?",
+    "options": [
+      "A request from a user program for a service provided by the kernel",
+      "A function call between two modules of the same user program",
+      "A hardware signal sent by a device when an I/O operation completes",
+      "A command that the user types at the shell prompt to start a program"
+    ],
+    "concept": "System calls are the controlled entry points from user mode into the kernel, used for I/O, process control, memory and communication.",
+    "why": "A system call traps into the kernel to request a service such as read or fork. An ordinary function call stays in user mode; a hardware completion signal is an interrupt; a shell command is a program the shell runs, which itself makes many system calls.",
+    "follow": [
+      "How are parameters passed to a system call?",
+      "Is printf a system call?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0003",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which of these is a system call on Linux, rather than a C library function?",
+    "options": [
+      "write()",
+      "printf()",
+      "fopen()",
+      "strlen()"
+    ],
+    "concept": "C library functions often wrap system calls; printf eventually calls write, fopen calls open, and strlen needs no kernel at all.",
+    "why": "write() is the kernel entry point that copies bytes to a file descriptor. printf formats text in user space and then calls write; fopen allocates a FILE buffer and calls open; strlen is pure user-space computation.",
+    "mistakes": [
+      "Calling printf or malloc a system call."
+    ],
+    "tip": "Mention that you can see the real system calls a program makes with strace.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0004",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "How does the CPU move from user mode to kernel mode when a program makes a system call?",
+    "options": [
+      "The program executes a trap (software interrupt) instruction that switches mode and jumps to a fixed kernel handler",
+      "The program sets the mode bit to 0 with an ordinary store instruction and then jumps into kernel code",
+      "The kernel polls every running program and switches mode when it notices a pending request",
+      "The C library copies the kernel into the program's address space and calls it directly"
+    ],
+    "concept": "Entering the kernel always goes through a hardware-controlled gate (trap, interrupt or exception), never through a direct jump chosen by user code.",
+    "why": "A trap instruction such as syscall on x86-64 changes the mode bit and transfers control to a handler address set up by the kernel, so user code cannot choose where kernel execution starts. Writing the mode bit is itself privileged; the kernel does not poll programs; and the kernel is never copied into user space to be called.",
+    "follow": [
+      "What is the system call table?"
+    ]
+  },
+  {
+    "id": "operating-systems-0005",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the main difference between an interrupt and a trap (exception)?",
+    "options": [
+      "An interrupt comes asynchronously from hardware; a trap is caused by the current instruction",
+      "An interrupt is handled in user mode; a trap is handled in kernel mode",
+      "An interrupt can be ignored by the OS; a trap always terminates the process",
+      "An interrupt is generated by software; a trap is generated only by I/O devices"
+    ],
+    "concept": "Interrupts arrive from devices at any time; traps and exceptions are raised by the instruction currently running, such as a system call, divide-by-zero or page fault.",
+    "why": "A disk or timer interrupt is unrelated to the current instruction, while a divide-by-zero or syscall trap is caused by it. Both are handled in kernel mode. Traps such as page faults are usually recovered from, not fatal. The last option reverses the sources.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0006",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why is a hardware timer interrupt essential for a time-sharing operating system?",
+    "options": [
+      "It lets the OS take the CPU back from a process that never gives it up",
+      "It lets user programs measure their own running time accurately",
+      "It ensures that disk I/O operations complete in a fixed amount of time",
+      "It synchronises the clocks of all CPUs in a multiprocessor"
+    ],
+    "concept": "Preemptive multitasking depends on a periodic timer interrupt that hands control back to the kernel so it can schedule another process.",
+    "why": "Without the timer, a process stuck in an infinite loop would keep the CPU forever because the kernel would never run. Measuring time and clock synchronisation are side uses, and the timer has nothing to do with how fast the disk completes I/O.",
+    "tip": "Link the timer interrupt directly to preemption and round-robin scheduling."
+  },
+  {
+    "id": "operating-systems-0007",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "With DMA (direct memory access), when does the CPU typically get interrupted during a large block transfer from disk to memory?",
+    "options": [
+      "Once, after the whole block has been transferred",
+      "After every byte is transferred",
+      "After every word is transferred, so it can copy the word itself",
+      "Never, because the CPU must poll the DMA controller instead"
+    ],
+    "concept": "DMA lets a device controller move a whole block between the device and memory without the CPU, interrupting only when the block is done.",
+    "why": "The point of DMA is to free the CPU from per-byte or per-word work: the controller writes memory directly and raises one interrupt at the end. Per-byte interrupts describe plain interrupt-driven I/O; polling is a different technique altogether."
+  },
+  {
+    "id": "operating-systems-0008",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "How does a microkernel differ from a monolithic kernel?",
+    "options": [
+      "It runs drivers and file systems as user-space servers that talk by messages",
+      "It puts every OS service in kernel space to avoid the cost of message passing",
+      "It has no scheduler at all, so user programs must schedule themselves",
+      "It can run only on embedded devices that have less than 1 MB of memory"
+    ],
+    "concept": "Monolithic kernels such as Linux run most services in one kernel address space; microkernels keep only IPC, scheduling and basic memory management in the kernel.",
+    "why": "Moving drivers and file systems out of the kernel makes a microkernel more robust (a crashed driver can be restarted) at the cost of message-passing overhead. Putting everything in kernel space describes a monolithic kernel. Microkernels still schedule, and they are not limited to tiny devices.",
+    "follow": [
+      "Is Linux monolithic? What are loadable kernel modules?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0009",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which term describes keeping several jobs in memory so that the CPU switches to another job whenever the current one waits for I/O?",
+    "options": [
+      "Multiprogramming",
+      "Multiprocessing",
+      "Spooling",
+      "Batch processing"
+    ],
+    "concept": "Multiprogramming increases CPU utilisation by always having another job ready when one blocks.",
+    "why": "Multiprogramming is exactly this overlap of one job's I/O with another's computation. Multiprocessing means having more than one CPU; spooling buffers I/O for slow devices such as printers; plain batch processing runs jobs one after another without that overlap.",
+    "mistakes": [
+      "Treating multiprogramming and multiprocessing as synonyms."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0010",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A program executes an integer division by zero in user mode. What happens first?",
+    "options": [
+      "The CPU raises an exception that transfers control to a kernel handler in kernel mode",
+      "The CPU silently returns 0 and the program continues",
+      "The C compiler inserts a check that prints an error, without involving the kernel",
+      "The disk controller raises an interrupt to report the faulty instruction"
+    ],
+    "concept": "Faults caused by an instruction are synchronous exceptions; the CPU switches to kernel mode and runs the matching handler.",
+    "why": "Division by zero is detected by the CPU, which traps into the kernel; on Linux the kernel then sends SIGFPE to the process, which by default terminates it. The hardware does not quietly return 0, the compiler does not normally add such checks, and the disk controller is not involved.",
+    "follow": [
+      "Which signal does Linux send for this, and can it be caught?"
+    ]
+  },
+  {
+    "id": "operating-systems-0011",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which of these is a hard real-time system?",
+    "options": [
+      "An airbag controller that must fire within a fixed deadline",
+      "A video streaming app that may drop a frame when the network is slow",
+      "A web server that tries to answer most requests within 200 ms",
+      "A batch payroll system that runs overnight and prints payslips"
+    ],
+    "concept": "A hard real-time system treats a missed deadline as a system failure; a soft real-time system tries to meet deadlines but tolerates occasional misses.",
+    "why": "An airbag that fires late is useless, so its deadline is hard. Video streaming and web servers are soft real-time or best-effort: an occasional late result is acceptable. Overnight batch jobs have no real-time requirement."
+  },
+  {
+    "id": "operating-systems-0012",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the main difference between a program and a process?",
+    "options": [
+      "A program is a passive file; a process is a program in execution",
+      "A program runs in kernel mode; a process runs in user mode",
+      "A program can have many threads; a process always has exactly one",
+      "A program is stored in RAM, while a process is stored on disk"
+    ],
+    "concept": "A process is the active entity: program counter, registers, stack, heap and open files, created when a program is loaded and run.",
+    "why": "The same program file can give rise to many processes. Mode has nothing to do with the distinction, a process (not a program) is what contains threads, and the storage locations are reversed in the last option.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0013",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which information is NOT stored in a process control block (PCB)?",
+    "options": [
+      "The source code of the program",
+      "The program counter and CPU register values",
+      "The process state and scheduling priority",
+      "The list of files the process has open"
+    ],
+    "concept": "The PCB is the kernel's record of a process: identifiers, state, saved CPU context, scheduling, memory-management, accounting and I/O information.",
+    "why": "The PCB stores the saved PC and registers, the state and priority, and the open-file information. It does not contain the program's code (let alone its source code); it only points to the memory where the process's image lives.",
+    "tip": "Group PCB fields as identification, CPU state, scheduling, memory, accounting and I/O.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0014",
+    "subtopic": "Processes & PCB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A running process issues a blocking read on a disk file. Which state does it move to?",
+    "options": [
+      "Waiting (blocked)",
+      "Ready",
+      "Terminated",
+      "New"
+    ],
+    "concept": "A process that must wait for an event such as I/O completion leaves the CPU and enters the waiting state until the event occurs.",
+    "why": "Blocking I/O moves the process to waiting; it returns to ready when the disk interrupt signals completion. Ready is for processes that could run but lack the CPU, terminated is for finished processes and new is for processes still being created.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0015",
+    "subtopic": "Processes & PCB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In the five-state process model, which transition is NOT possible?",
+    "options": [
+      "Waiting to running",
+      "Running to ready",
+      "Ready to running",
+      "Running to waiting"
+    ],
+    "concept": "A process whose event has occurred goes from waiting to ready and must be dispatched by the scheduler before it runs.",
+    "why": "Running to ready happens on preemption, ready to running is a dispatch and running to waiting happens on an I/O request. Waiting to running would bypass the scheduler, so it does not exist in the model.",
+    "mistakes": [
+      "Assuming a process whose I/O finishes immediately resumes on the CPU."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0016",
+    "subtopic": "Processes & PCB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A running process's time quantum expires under round-robin scheduling. What is its new state?",
+    "options": [
+      "Ready",
+      "Waiting",
+      "Suspended blocked",
+      "Terminated"
+    ],
+    "concept": "Preemption by the timer moves a process from running back to ready, since it still wants the CPU and is not waiting for any event.",
+    "why": "The process has not asked for I/O, so it is not waiting or blocked; it simply goes to the tail of the ready queue. It is not finished, so it is not terminated."
+  },
+  {
+    "id": "operating-systems-0017",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which scheduler controls the degree of multiprogramming?",
+    "options": [
+      "The long-term (job) scheduler",
+      "The short-term (CPU) scheduler",
+      "The dispatcher",
+      "The interrupt handler"
+    ],
+    "concept": "The long-term scheduler decides which jobs are admitted into memory, and so how many processes compete for the CPU.",
+    "why": "Admitting jobs sets the degree of multiprogramming. The short-term scheduler only chooses among processes already in memory; the dispatcher performs the actual context switch; interrupt handlers service devices.",
+    "follow": [
+      "What does the medium-term scheduler do?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0018",
+    "subtopic": "Processes & PCB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens during a context switch?",
+    "options": [
+      "The CPU state of one process is saved to its PCB and another's is loaded",
+      "The running process is copied to disk and the next process is read from disk",
+      "The kernel recompiles the next process for the current CPU",
+      "The CPU switches from user mode to kernel mode and back for the same process"
+    ],
+    "concept": "A context switch saves one process's CPU context (registers, PC, memory-management state) and restores another's.",
+    "why": "Saving and restoring through PCBs is the definition. Writing processes to disk is swapping, which is far rarer; nothing is recompiled; and a user-to-kernel round trip for the same process is a mode switch, not a context switch.",
+    "tip": "Point out that context-switch time is pure overhead and also cools the caches and the TLB.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0019",
+    "subtopic": "Processes & PCB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Why is a context switch between two threads of the same process usually cheaper than one between two different processes?",
+    "options": [
+      "The address space stays the same, so page tables and TLB entries stay valid",
+      "Threads do not have their own registers, so nothing needs to be saved",
+      "Thread switches are done by the hardware without any kernel code",
+      "Threads of one process always run on different CPUs, so they never need switching"
+    ],
+    "concept": "Most of the cost of a process switch comes from changing the address space: loading a new page-table base and losing cached translations.",
+    "why": "Threads share memory, so switching between them saves only registers, PC and stack pointer. Threads do have their own registers; kernel threads are still switched by kernel code; and threads of one process can certainly share a CPU.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0020",
+    "subtopic": "Processes & PCB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A process makes a getpid() system call and the kernel returns immediately. Which statement is accurate?",
+    "options": [
+      "A mode switch occurred, but there need not have been a context switch",
+      "A context switch occurred because the kernel is a different process",
+      "The process moved to the waiting state while the kernel ran",
+      "The process's PCB was written to disk and read back"
+    ],
+    "concept": "A system call runs kernel code on behalf of the same process; switching to another process is a separate decision.",
+    "why": "The CPU switched to kernel mode and back, but the same process continued. The kernel is not a separate process being switched to, a non-blocking call does not move the process to waiting, and PCBs live in kernel memory, not on disk.",
+    "mistakes": [
+      "Treating every system call as a context switch."
+    ]
+  },
+  {
+    "id": "operating-systems-0021",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which part of a process's address space grows when the program calls malloc()?",
+    "options": [
+      "Heap",
+      "Stack",
+      "Text segment",
+      "BSS segment"
+    ],
+    "concept": "A process image has text (code), data, BSS, heap and stack; dynamic allocation comes from the heap.",
+    "why": "malloc returns memory from the heap, which grows upwards (via brk or mmap). The stack grows with function calls and locals, the text segment holds code, and BSS holds uninitialised globals whose size is fixed at load time.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0022",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does fork() return in the child process when it succeeds?",
+    "options": [
+      "0",
+      "The child's own PID",
+      "The parent's PID",
+      "-1"
+    ],
+    "concept": "fork returns twice: 0 in the child, the child's PID in the parent, and -1 in the parent if no child could be created.",
+    "why": "The child gets 0 so it can tell it is the child (it can call getpid() for its own PID and getppid() for the parent's). The parent receives the child's PID; -1 signals failure.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0023",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How many times is \"hello\" printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    fork();\n    fork();\n    printf(\"hello\\n\");\n    return 0;\n}\n```",
+    "options": [
+      "4",
+      "2",
+      "3",
+      "6"
+    ],
+    "concept": "Every existing process executes each fork, doubling the count; n sequential forks give 2^n processes.",
+    "why": "After the first fork there are 2 processes; both execute the second fork, giving 4, and each of the 4 prints once. 3 would be the number of children created (2^2 - 1), not the number of prints.",
+    "mistakes": [
+      "Counting only children (2^n - 1)."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0024",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A program calls fork() n times in sequence, with no conditions. How many child processes are created in total?",
+    "options": [
+      "2^n - 1",
+      "2^n",
+      "n",
+      "n + 1"
+    ],
+    "concept": "n sequential forks produce 2^n processes including the original, so 2^n - 1 of them are new children.",
+    "why": "Each fork doubles the number of processes: 1, 2, 4, ..., 2^n. Subtract the original parent to get 2^n - 1 children. 2^n counts the parent as well, while n and n + 1 ignore that children fork too.",
+    "mistakes": [
+      "Answering 2^n when the question asks about child processes."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0025",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How many times is \"x\" printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    fork() && fork();\n    printf(\"x\\n\");\n    return 0;\n}\n```",
+    "options": [
+      "3",
+      "4",
+      "2",
+      "1"
+    ],
+    "concept": "&& short-circuits: if the left operand is 0 (false), the right operand is never evaluated.",
+    "why": "The first fork creates a child that sees 0, so its && stops and it does not fork again. The parent sees a non-zero PID, evaluates the second fork and creates one more child. Total processes: 3, each printing once. 4 would be correct only without short-circuiting.",
+    "tip": "Draw the tree and write the return value each process sees at each fork.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0026",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Assuming output goes to a terminal, how many times is \"x\" printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    for (int i = 0; i < 3; i++) {\n        fork();\n        printf(\"x\\n\");\n    }\n    return 0;\n}\n```",
+    "options": [
+      "14",
+      "8",
+      "7",
+      "6"
+    ],
+    "concept": "When a print is inside the loop, each iteration prints once per process alive after that iteration's fork.",
+    "why": "After the fork in iteration 0 there are 2 processes (2 prints), in iteration 1 there are 4 (4 prints), in iteration 2 there are 8 (8 prints): 2 + 4 + 8 = 14. 8 would be the count for a single print after the loop.",
+    "mistakes": [
+      "Treating a print inside the loop like a print after the loop."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0027",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does the parent print?\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\nint x = 5;\nint main(void) {\n    if (fork() == 0) {\n        x++;\n        exit(0);\n    }\n    wait(NULL);\n    printf(\"%d\\n\", x);\n    return 0;\n}\n```",
+    "options": [
+      "5",
+      "6",
+      "7",
+      "It is undefined; it may print 5 or 6"
+    ],
+    "concept": "After fork, parent and child have separate copies of memory; a change in one is not visible in the other.",
+    "why": "The child increments its own copy of x and exits. The parent's x is still 5, and wait only makes the parent wait for the child; it does not merge memory. The output is always 5, not a race.",
+    "mistakes": [
+      "Assuming global variables are shared between parent and child like they are between threads."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0028",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A process calls execvp() to run another program and the call succeeds. What happens to the statements written after the execvp() call?",
+    "options": [
+      "They never run, because the process image is replaced",
+      "They run after the new program finishes and returns",
+      "They run in parallel in a newly created child",
+      "They run only if the new program calls return"
+    ],
+    "concept": "exec replaces the code, data, heap and stack of the calling process with the new program; it returns only on failure.",
+    "why": "After a successful exec, the old program no longer exists in that process, so there is nothing to return to. exec does not create a child (that is fork), and the new program finishing ends the process. Code after exec is typically an error handler for the failure case.",
+    "follow": [
+      "Does the PID change after exec?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0029",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a zombie process?",
+    "options": [
+      "A terminated process whose parent has not yet called wait() on it",
+      "A process whose parent has terminated while it is still running",
+      "A process stuck in an infinite loop that keeps consuming CPU time",
+      "A process that has been paused by sending it the SIGSTOP signal"
+    ],
+    "concept": "A terminated child keeps its process-table entry until the parent reaps it with wait() or waitpid().",
+    "why": "Zombies have finished running; only their table entry and exit status remain (shown as Z or <defunct> in ps). A running process whose parent died is an orphan; a looping process is just CPU-bound; a stopped process is in state T.",
+    "mistakes": [
+      "Mixing up zombie and orphan."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0030",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "On Linux, what happens to a running child process when its parent terminates first?",
+    "options": [
+      "It is adopted by init/systemd (PID 1) and keeps running",
+      "It is killed immediately by the kernel along with the parent",
+      "It becomes a zombie that stays in the table until reboot",
+      "It keeps running but can never terminate or be reaped"
+    ],
+    "concept": "Orphans are re-parented to PID 1 (or a designated subreaper), which calls wait for them when they exit.",
+    "why": "The child keeps running normally; only its parent changes. The kernel does not kill it automatically, and because init reaps it on exit it does not stay a zombie.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0031",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which signal cannot be caught, blocked or ignored by a process?",
+    "options": [
+      "SIGKILL",
+      "SIGTERM",
+      "SIGINT",
+      "SIGHUP"
+    ],
+    "concept": "SIGKILL (9) and SIGSTOP are handled only by the kernel, so a process cannot install a handler for them.",
+    "why": "SIGKILL always terminates the target. SIGTERM (the default signal of kill), SIGINT (Ctrl+C) and SIGHUP can all be caught or ignored, which is why programs can clean up on them.",
+    "tip": "Say that kill sends SIGTERM by default and that kill -9 should be a last resort because the process cannot clean up.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0032",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this program print?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\n#include <sys/wait.h>\nint main(void) {\n    printf(\"A\");\n    fork();\n    printf(\"B\\n\");\n    wait(NULL);\n    return 0;\n}\n```",
+    "options": [
+      "AB on two separate lines",
+      "A once, then B on two lines",
+      "AB once",
+      "A, B, B on three separate lines"
+    ],
+    "concept": "stdio buffers output in user space; fork copies the process's memory, including any unflushed buffer.",
+    "why": "\"A\" has no newline, so it is still in the stdout buffer when fork runs; both processes inherit it. Each then appends \"B\\n\" and flushes, so each prints \"AB\". A single A would appear only if the buffer had been flushed before fork, for example with fflush(stdout).",
+    "mistakes": [
+      "Assuming printf writes to the screen immediately."
+    ],
+    "follow": [
+      "How would you make A print only once?"
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0033",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which command shows the processes running on a Linux system together with their CPU and memory usage, refreshing continuously?",
+    "options": [
+      "top",
+      "ps -ef",
+      "pstree",
+      "nice"
+    ],
+    "concept": "top (or htop) is the interactive, continuously updated process monitor; ps takes a one-time snapshot.",
+    "why": "top refreshes every few seconds and sorts by CPU or memory. ps -ef prints a single snapshot, pstree shows the parent-child hierarchy, and nice starts a program with a changed scheduling priority.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0034",
+    "subtopic": "Threads",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these does each thread have its own copy of, rather than sharing with the other threads of its process?",
+    "options": [
+      "Stack",
+      "Heap",
+      "Global variables",
+      "Open file descriptors"
+    ],
+    "concept": "Threads share code, data, heap and open files; each thread has its own stack, registers, program counter and thread ID.",
+    "why": "Each thread needs its own stack for its own chain of function calls and local variables. The heap, globals and file descriptor table belong to the process and are shared by all its threads.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0035",
+    "subtopic": "Threads",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In the many-to-one threading model, what happens when one user-level thread makes a blocking system call?",
+    "options": [
+      "The entire process blocks, because all user threads share a single kernel thread",
+      "Only that thread blocks and the others continue on other kernel threads",
+      "The kernel creates a new kernel thread for the remaining user threads",
+      "The blocking call fails immediately with an error"
+    ],
+    "concept": "In many-to-one, the kernel sees only one schedulable entity, so a blocking call stops all user threads of the process.",
+    "why": "Since there is only one kernel thread, blocking it blocks everything. Independent blocking requires one-to-one or many-to-many models. The kernel does not spawn kernel threads automatically, and blocking calls do not fail just because of the threading model.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0036",
+    "subtopic": "Threads",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which multithreading model do Linux (NPTL) and Windows use?",
+    "options": [
+      "One-to-one",
+      "Many-to-one",
+      "Many-to-many",
+      "Two-level"
+    ],
+    "concept": "Each user thread created with pthreads on Linux or CreateThread on Windows is backed by its own kernel thread.",
+    "why": "One-to-one gives true parallelism and independent blocking; the cost of a kernel thread per user thread is acceptable on modern systems. Many-to-one (old Green threads) and many-to-many (older Solaris) are not used by these systems."
+  },
+  {
+    "id": "operating-systems-0037",
+    "subtopic": "Threads",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which is an advantage of user-level threads over kernel-level threads?",
+    "options": [
+      "Creating and switching them needs no system call",
+      "They can run in parallel on several cores",
+      "A blocking system call blocks only the calling thread",
+      "The kernel can schedule them using thread priorities"
+    ],
+    "concept": "User-level threads are managed by a library in user space; the kernel does not know they exist.",
+    "why": "Because no kernel involvement is needed, user-level thread operations cost about as much as a function call. The other three options are advantages of kernel-level threads: parallelism on cores, independent blocking and kernel scheduling."
+  },
+  {
+    "id": "operating-systems-0038",
+    "subtopic": "Threads",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why is creating a thread usually cheaper than creating a process?",
+    "options": [
+      "It reuses the process's address space instead of building a new one",
+      "Threads do not need a stack of their own, so none is allocated",
+      "Threads are always created in user space without any kernel involvement",
+      "Threads cannot open files, so there is less state to copy"
+    ],
+    "concept": "A new process needs its own address space and resource tables; a new thread reuses its process's.",
+    "why": "The expensive part of process creation is setting up memory mappings and copying or sharing resource tables. A thread only needs a stack and a small control block. Threads do need stacks, kernel threads are created by the kernel, and threads can open files freely.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0039",
+    "subtopic": "Threads",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A program is 25% serial and 75% parallelisable. According to Amdahl's law, what is the maximum speedup on 3 cores?",
+    "options": [
+      "2x",
+      "3x",
+      "1.33x",
+      "2.5x"
+    ],
+    "concept": "Amdahl's law: speedup <= 1 / (S + (1 - S) / N), where S is the serial fraction and N the number of cores.",
+    "why": "Speedup = 1 / (0.25 + 0.75/3) = 1 / (0.25 + 0.25) = 1 / 0.5 = 2. 3x would need the program to be fully parallel; 1.33x is 1/0.75; 2.5x comes from an arithmetic slip.",
+    "follow": [
+      "What is the limit as the number of cores goes to infinity?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0040",
+    "subtopic": "Threads",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the difference between concurrency and parallelism?",
+    "options": [
+      "Concurrency is interleaved progress; parallelism is simultaneous execution on cores",
+      "Concurrency needs multiple cores; parallelism works on a single core",
+      "Concurrency applies only to processes; parallelism applies only to threads",
+      "They are two names for the same idea, used in different textbooks"
+    ],
+    "concept": "A single core can be concurrent by interleaving tasks, but parallelism needs hardware that runs tasks simultaneously.",
+    "why": "Interleaving on one core is concurrency without parallelism. The second option reverses the definitions, and both concepts apply to processes and threads alike."
+  },
+  {
+    "id": "operating-systems-0041",
+    "subtopic": "Threads",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A thread in a multithreaded process dereferences a NULL pointer and the process receives SIGSEGV with the default action. What is the result?",
+    "options": [
+      "The whole process, including all its threads, is terminated",
+      "Only the faulting thread is terminated and the others continue",
+      "The faulting thread is restarted from its start function",
+      "The signal is delivered to the main thread, which ignores it by default"
+    ],
+    "concept": "Threads share one address space and one set of signal dispositions, so a fatal signal's default action ends the whole process.",
+    "why": "The default action of SIGSEGV is to terminate the process (with a core dump), killing every thread. Threads are not individually isolated like processes, nothing is restarted, and SIGSEGV is not ignored by default.",
+    "tip": "Use this to explain why multi-process designs (like browser tabs) give better fault isolation than threads.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0042",
+    "subtopic": "Threads",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the main purpose of a thread pool?",
+    "options": [
+      "To reuse a bounded set of threads for many tasks",
+      "To give each incoming request its own newly created thread",
+      "To run all tasks one after another on a single thread",
+      "To share one stack among many threads to save memory"
+    ],
+    "concept": "A thread pool creates worker threads in advance and hands them tasks from a queue.",
+    "why": "Pools save the cost of creating and destroying threads and prevent an overload from creating unlimited threads. Creating a thread per request is exactly what pools avoid; a single-thread executor is a special case, not the purpose; and threads never share a stack.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "operating-systems-0043",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Three processes arrive at time 0 in the order P1, P2, P3 with CPU bursts of 24, 3 and 3 ms. What is the average waiting time under FCFS?",
+    "options": [
+      "17 ms",
+      "3 ms",
+      "10 ms",
+      "27 ms"
+    ],
+    "concept": "Under FCFS each process waits for the total burst of everyone ahead of it in the queue.",
+    "why": "Waiting times are P1 = 0, P2 = 24, P3 = 27, so the average is 51/3 = 17 ms. 3 ms would be the average if the short jobs ran first (order P2, P3, P1), which shows the convoy effect.",
+    "mistakes": [
+      "Averaging completion times instead of waiting times."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0044",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the convoy effect in CPU scheduling?",
+    "options": [
+      "Many short processes wait behind one long CPU-bound process, as in FCFS",
+      "A low-priority process waits forever because higher-priority ones keep arriving",
+      "Processes move between queues in a multilevel feedback queue",
+      "The CPU stays idle while every process waits for I/O"
+    ],
+    "concept": "FCFS lets a long job hold the CPU while short jobs pile up behind it, raising the average waiting time.",
+    "why": "The convoy effect is the FCFS problem of short jobs queued behind a long one. Waiting forever because of priorities is starvation; queue movement is MLFQ behaviour; an idle CPU while all wait for I/O is just low utilisation.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0045",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Four processes arrive at time 0 with CPU bursts P1 = 6, P2 = 8, P3 = 7 and P4 = 3 ms. What is the average waiting time under non-preemptive SJF?",
+    "options": [
+      "7 ms",
+      "10.25 ms",
+      "6 ms",
+      "8.75 ms"
+    ],
+    "concept": "SJF runs the shortest burst first; when all arrive together it minimises the average waiting time.",
+    "why": "Order: P4 (0-3), P1 (3-9), P3 (9-16), P2 (16-24). Waiting times: P4 = 0, P1 = 3, P3 = 9, P2 = 16, total 28, average 7 ms. FCFS in the given order would give (0 + 6 + 14 + 21)/4 = 10.25 ms.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0046",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which formula gives a process's waiting time when there is no I/O?",
+    "options": [
+      "Turnaround time - burst time",
+      "Completion time - burst time",
+      "Completion time - arrival time",
+      "Start time - burst time"
+    ],
+    "concept": "Turnaround time = completion - arrival; waiting time = turnaround - burst, the time spent in the ready queue.",
+    "why": "Subtracting the burst from turnaround leaves only time spent waiting. Completion - burst ignores the arrival time, completion - arrival is the turnaround time itself, and start - burst has no meaning.",
+    "tip": "In preemptive problems never use start - arrival for waiting time; a process can wait several times.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0047",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "P1, P2 and P3 arrive at time 0 (in that order) with bursts of 24, 3 and 3 ms. Using round robin with a time quantum of 4 ms, what is the average waiting time?",
+    "options": [
+      "5.67 ms",
+      "17 ms",
+      "4 ms",
+      "7.33 ms"
+    ],
+    "concept": "In RR each process runs for at most one quantum before going to the back of the ready queue.",
+    "why": "Gantt: P1 0-4, P2 4-7, P3 7-10, then P1 alone 10-30. Waiting: P1 = 30 - 24 = 6, P2 = 4, P3 = 7; average 17/3 = 5.67 ms. 17 ms is the FCFS answer.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0048",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which scheduling algorithm gives the minimum average waiting time for a given set of processes that all arrive at the same time?",
+    "options": [
+      "Shortest Job First",
+      "First Come First Served",
+      "Round Robin",
+      "Priority scheduling"
+    ],
+    "concept": "Running shorter jobs earlier reduces how long the others wait, which is why SJF is provably optimal for average waiting time.",
+    "why": "SJF is optimal for average waiting time (SRTF in the preemptive case). FCFS depends on arrival order, RR trades waiting time for response time, and priority order need not match burst length.",
+    "follow": [
+      "Why is SJF hard to implement in practice?"
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0049",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using SRTF (preemptive SJF), find the average waiting time. Arrival and burst times in ms: P1 (0, 7), P2 (2, 4), P3 (4, 1), P4 (5, 4).",
+    "options": [
+      "3 ms",
+      "4 ms",
+      "6.25 ms",
+      "2.5 ms"
+    ],
+    "concept": "SRTF always runs the process with the smallest remaining time, preempting when a shorter one arrives.",
+    "why": "Gantt: P1 0-2, P2 2-4, P3 4-5, P2 5-7, P4 7-11, P1 11-16. Completion: P1 16, P2 7, P3 5, P4 11. Waiting = TAT - BT: P1 9, P2 1, P3 0, P4 2; total 12, average 3 ms.",
+    "mistakes": [
+      "Computing waiting time as first start time minus arrival time."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0050",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What happens to round-robin scheduling when the time quantum is made larger than every process's CPU burst?",
+    "options": [
+      "It behaves like FCFS",
+      "It behaves like SJF",
+      "It behaves like priority scheduling",
+      "Every process starves"
+    ],
+    "concept": "If no process ever uses up its quantum, nobody is preempted, so processes simply run in queue order.",
+    "why": "With a huge quantum every process finishes its burst in one turn, exactly like FCFS. Nothing makes it pick the shortest job (SJF) or use priorities, and RR never starves processes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0051",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which technique prevents starvation in priority scheduling?",
+    "options": [
+      "Aging: raising the priority of long-waiting processes",
+      "Increasing the time quantum given to every process",
+      "Switching from preemptive to non-preemptive priority",
+      "Assigning random priorities to new processes"
+    ],
+    "concept": "Aging ensures a low-priority process eventually reaches a high enough priority to run.",
+    "why": "Raising priority with waiting time guarantees progress. The time quantum belongs to RR, making priority non-preemptive does not stop high-priority arrivals from jumping ahead, and random priorities give no guarantee.",
+    "companies": [
+      "service"
+    ]
+  }
+]

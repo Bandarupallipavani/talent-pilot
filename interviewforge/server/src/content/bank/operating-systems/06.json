@@ -1,0 +1,887 @@
+[
+  {
+    "id": "operating-systems-0259",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which scheduler temporarily swaps processes out of memory to reduce the degree of multiprogramming, and later brings them back?",
+    "options": [
+      "Medium-term scheduler",
+      "Long-term scheduler",
+      "Short-term scheduler",
+      "Dispatcher"
+    ],
+    "concept": "The long-term scheduler admits jobs, the short-term scheduler picks the next process for the CPU, and the medium-term scheduler handles swapping.",
+    "why": "Swapping a process out and in later is the medium-term scheduler's job, used when memory is overcommitted. The long-term scheduler decides which new jobs enter the system, the short-term (CPU) scheduler runs very often to choose among ready processes, and the dispatcher only performs the switch.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0260",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is an I/O-bound process?",
+    "options": [
+      "One with many short CPU bursts between I/O waits",
+      "One with a few long CPU bursts and little I/O",
+      "One that has been swapped out to disk",
+      "One that the scheduler has given top priority"
+    ],
+    "concept": "Processes are characterised by their CPU-burst pattern: I/O-bound processes compute briefly and then wait for I/O.",
+    "why": "An editor or a web server mostly waits for I/O and uses the CPU in short bursts. A few long bursts describe a CPU-bound process such as a compiler or video encoder. Being swapped out or having high priority says nothing about the burst pattern, though schedulers often favour I/O-bound processes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0261",
+    "subtopic": "Processes & PCB",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A process is blocked waiting for a disk read. When the read completes, what happens to the process?",
+    "options": [
+      "The device interrupt moves it from waiting to ready",
+      "It moves directly from waiting to running",
+      "It moves from waiting to terminated",
+      "It stays waiting until its time quantum expires"
+    ],
+    "concept": "In the five-state model, an event completion moves a process from waiting (blocked) to ready.",
+    "why": "The disk controller raises an interrupt, the kernel marks the process ready and puts it in the ready queue; the scheduler runs it later. Waiting to running is not a transition in the model, because the CPU may be busy with someone else, and a time quantum applies only to a running process.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0262",
+    "subtopic": "Processes & PCB",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In the seven-state process model, a process in the blocked-suspend state (swapped out and waiting for I/O) has its I/O complete. Which state does it move to?",
+    "options": [
+      "Ready-suspend",
+      "Ready",
+      "Running",
+      "Blocked"
+    ],
+    "concept": "Suspended states add 'swapped out to disk' to the ready and blocked states.",
+    "why": "Completion of the event removes the 'blocked' part, but the process is still on disk, so it becomes ready-suspend. It moves to ready only after the medium-term scheduler swaps it back into memory, and it can never jump straight to running from disk.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0263",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which queue holds the processes that are in main memory and waiting only for the CPU?",
+    "options": [
+      "Ready queue",
+      "Job queue",
+      "Device queue",
+      "Waiting queue"
+    ],
+    "concept": "The OS keeps PCBs on queues according to what each process is waiting for.",
+    "why": "The ready queue holds processes that could run immediately if given the CPU. The job queue holds all processes in the system (or jobs waiting for admission), and device or waiting queues hold processes blocked on I/O or events."
+  },
+  {
+    "id": "operating-systems-0264",
+    "subtopic": "Processes & PCB",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which field saved in the PCB lets a process resume at exactly the instruction where it stopped?",
+    "options": [
+      "Program counter",
+      "Page size",
+      "Interrupt vector",
+      "Process priority"
+    ],
+    "concept": "On a context switch the CPU registers, including the program counter, are saved in the PCB and restored later.",
+    "why": "The program counter holds the address of the next instruction, so restoring it continues the process where it left off. The page size is a hardware property, the interrupt vector is a system-wide table, and the priority only affects scheduling.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0265",
+    "subtopic": "Processes & PCB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "On a machine with 4 CPU cores and no hardware multithreading, what is the largest number of processes that can be in the running state at the same instant?",
+    "options": [
+      "4",
+      "1",
+      "Unlimited, with time sharing",
+      "As many as fit in memory"
+    ],
+    "concept": "A process is running only while it actually executes on a CPU; each core runs one thread of execution at a time.",
+    "why": "Each of the 4 cores can run one process at a time, so at most 4 are running; any others are ready or waiting. Time sharing gives the illusion that many run at once, but at a single instant they are in the ready queue. Memory size limits how many are loaded, not how many run."
+  },
+  {
+    "id": "operating-systems-0266",
+    "subtopic": "Process Synchronization",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is busy waiting?",
+    "options": [
+      "Repeatedly checking a condition in a loop while using the CPU",
+      "Sleeping in a queue until another process wakes you up",
+      "Waiting for an I/O operation in the blocked state",
+      "Waiting in the ready queue for a turn on the CPU"
+    ],
+    "concept": "Busy waiting (spinning) keeps the CPU busy doing nothing useful while waiting for a condition.",
+    "why": "A spinlock's `while (locked);` loop is busy waiting: the thread stays running and burns CPU. Sleeping on a queue, blocking for I/O and waiting in the ready queue all release the CPU to other work.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0267",
+    "subtopic": "Process Synchronization",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the bounded-waiting requirement of the critical-section problem say?",
+    "options": [
+      "Others can enter only a limited number of times before a waiting process gets in",
+      "Only one process at a time may be executing inside its critical section",
+      "A process running outside its critical section must not stop others from entering",
+      "Each critical section must finish executing within a fixed amount of time"
+    ],
+    "concept": "The three requirements are mutual exclusion, progress and bounded waiting.",
+    "why": "Bounded waiting means that once a process requests entry, there is a bound on how many times other processes can enter before it does, so it cannot starve. One-at-a-time is mutual exclusion, not blocking others from outside is part of progress, and no requirement fixes how long a critical section takes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0268",
+    "subtopic": "Process Synchronization",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`x` is shared and starts at 1. Two threads each run one statement once, and each statement compiles to load, compute, store:\n\n```c\n// thread 1\nx = x + 1;\n// thread 2\nx = x * 2;\n```\n\nWhich set contains every possible final value of x?",
+    "options": [
+      "{2, 3, 4}",
+      "{3, 4}",
+      "{2, 4}",
+      "{2, 3, 4, 5}"
+    ],
+    "concept": "Without synchronisation, list both serial orders and the interleavings where one thread's store overwrites the other's.",
+    "why": "Thread 1 then thread 2: (1 + 1) * 2 = 4. Thread 2 then thread 1: 1 * 2 + 1 = 3. If both load 1 before either stores, each computes 2, and whichever stores last leaves x = 2. 5 is impossible: it would need 1 to be added after doubling a value of 2, but each thread runs its statement only once.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0269",
+    "subtopic": "Process Synchronization",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A student swaps the first two lines of Peterson's entry section for process i (the other process is j):\n\n```c\nturn = j;\nflag[i] = true;\nwhile (flag[j] && turn == j)\n    ;   // wait\n/* critical section */\nflag[i] = false;\n```\n\nWhich property is lost?",
+    "options": [
+      "Mutual exclusion",
+      "Progress only",
+      "Bounded waiting only",
+      "None; the order does not matter"
+    ],
+    "concept": "In Peterson's solution, a process must announce its interest (flag) before giving the turn away.",
+    "why": "Interleaving: P0 sets turn = 1. P1 sets turn = 0, sets flag[1] = true, sees flag[0] false and enters. P0 then sets flag[0] = true, checks flag[1] && turn == 1, but turn is 0, so it enters too. Both are in the critical section, so mutual exclusion is broken.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0270",
+    "subtopic": "Process Synchronization",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Peterson's algorithm written with plain (non-atomic) shared variables can fail on a modern multicore x86 CPU. Why?",
+    "options": [
+      "A later load can pass an earlier store, so both may read the other's flag as false",
+      "x86 has no atomic exchange instruction, which Peterson's algorithm requires",
+      "Peterson's algorithm is only correct for processes, never for threads",
+      "Each core keeps a permanently separate cached copy of the `turn` variable"
+    ],
+    "concept": "Peterson's proof assumes sequential consistency; real CPUs and compilers reorder memory operations.",
+    "why": "x86 allows a load to be performed before an earlier store to a different address becomes visible (store buffering). Each process can store its flag, then read the other's flag as still false, and both enter. Memory fences or C11/Java atomics restore the ordering. Peterson's needs no special instruction, works for threads, and cache coherence keeps copies consistent.",
+    "follow": [
+      "What does a memory barrier guarantee?"
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0271",
+    "subtopic": "Process Synchronization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A simple spinlock built on test-and-set guarantees mutual exclusion. Which critical-section requirement does it fail to guarantee?",
+    "options": [
+      "Bounded waiting",
+      "Mutual exclusion",
+      "Progress",
+      "Freedom from deadlock between two threads"
+    ],
+    "concept": "With a plain test-and-set loop, whichever thread happens to win the next test-and-set gets the lock.",
+    "why": "Nothing orders the waiters, so an unlucky thread can lose every race and wait indefinitely. Mutual exclusion holds because test-and-set is atomic, and progress holds because the lock is free whenever no one holds it. Adding a waiting array or a ticket lock gives bounded waiting."
+  },
+  {
+    "id": "operating-systems-0272",
+    "subtopic": "Process Synchronization",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does a compare-and-swap (CAS) instruction do atomically?",
+    "options": [
+      "Writes a new value only if the location still holds the expected value",
+      "Swaps the contents of two registers without using memory",
+      "Compares two memory locations and swaps them if they differ",
+      "Locks the memory bus until the next interrupt arrives"
+    ],
+    "concept": "CAS(addr, expected, new) is the basis of most lock-free algorithms.",
+    "why": "CAS reads the location, compares it with the expected value and, only if they match, stores the new value, all as one indivisible step, returning whether it succeeded. A failed CAS means another thread changed the value, so the caller retries. It does not swap two memory locations or hold the bus until an interrupt.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0273",
+    "subtopic": "Process Synchronization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Two Java threads each call `count++` on a field declared `volatile int count`. Is the final count always correct?",
+    "options": [
+      "No; volatile does not make count++ atomic",
+      "Yes; volatile makes every access atomic",
+      "Yes, as long as the JVM runs on one core",
+      "Only if count is declared as a long"
+    ],
+    "concept": "volatile guarantees visibility and ordering of reads and writes, not atomicity of read-modify-write sequences.",
+    "why": "count++ is still read, add, write, so two threads can read the same value and lose an update. Use AtomicInteger or synchronized. Even on one core a thread can be preempted between the read and the write, and the type of the variable does not change this.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0274",
+    "subtopic": "Memory Management",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is internal fragmentation?",
+    "options": [
+      "Unused space inside an allocated block that is larger than requested",
+      "Free memory split into many small, non-contiguous holes",
+      "Memory taken up by each process's page table",
+      "Swap space that is reserved but never used"
+    ],
+    "concept": "Internal fragmentation is waste inside a block; external fragmentation is waste between blocks.",
+    "why": "If a 4 KB page or fixed partition holds a 3 KB request, the remaining 1 KB is internal fragmentation. Scattered free holes are external fragmentation. Page-table space is overhead, not fragmentation, and swap usage is unrelated.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0275",
+    "subtopic": "Memory Management",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A process's relocation (base) register holds 14000. What physical address does the logical address 346 map to?",
+    "options": [
+      "14346",
+      "13654",
+      "346",
+      "14000"
+    ],
+    "concept": "With dynamic relocation, the MMU adds the relocation register to every logical address.",
+    "why": "Physical = 14000 + 346 = 14346. Subtracting gives 13654, and 346 or 14000 alone would mean no translation or ignoring the offset. The limit register (not given here) would first check that 346 is within the process's size.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0276",
+    "subtopic": "Memory Management",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is swapping?",
+    "options": [
+      "Moving a whole process from memory to disk and back later",
+      "Exchanging two pages inside one process's page table",
+      "Switching the CPU from one process to another",
+      "Moving data between the CPU cache and main memory"
+    ],
+    "concept": "Swapping frees memory by temporarily moving an entire process to a backing store.",
+    "why": "A swapped-out process is brought back when memory is available, possibly at a different address if binding is done at run time. Switching the CPU between processes is a context switch, and cache-memory transfers are handled by hardware."
+  },
+  {
+    "id": "operating-systems-0277",
+    "subtopic": "Memory Management",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In a buddy system, a process requests 70 KB from a free 1 MB block. What size of block does it get, and how much is wasted?",
+    "options": [
+      "128 KB, wasting 58 KB",
+      "70 KB, wasting nothing",
+      "256 KB, wasting 186 KB",
+      "64 KB plus 8 KB, wasting nothing"
+    ],
+    "concept": "The buddy system splits blocks in halves and rounds each request up to the next power of two.",
+    "why": "1 MB is split to 512, 256 and then 128 KB, the smallest power of two that holds 70 KB. The unused 58 KB inside the block is internal fragmentation. Blocks are never exact sizes or combinations of two pieces, and 256 KB is larger than needed.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0278",
+    "subtopic": "Memory Management",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A buddy system manages 1 MB, initially free. Requests arrive for A = 100 KB, B = 240 KB, C = 64 KB and D = 256 KB, in that order, and each is placed in the smallest suitable free block (lowest address first). Which free blocks remain?",
+    "options": [
+      "One 64 KB block and one 256 KB block",
+      "One 320 KB block",
+      "One 64 KB block and one 128 KB block",
+      "Only one 256 KB block"
+    ],
+    "concept": "Each request takes a power-of-two block, splitting larger blocks into buddies when needed.",
+    "why": "A: split 1 MB to 512 + 512, then 256 + 256, then 128 + 128; A takes 128 KB at 0. B takes the 256 KB block at 256 KB. C: split the free 128 KB at 128 KB into 64 + 64 and take the first. D takes 256 KB from the second 512 KB half (at 512 KB), leaving its buddy. Free: 64 KB at 192 KB and 256 KB at 768 KB. 320 KB is not a power of two, so it can never be a block.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0279",
+    "subtopic": "Memory Management",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "The 50-percent rule for first fit says that with N allocated blocks, about 0.5N blocks are lost to external fragmentation. What fraction of memory is then unusable?",
+    "options": [
+      "About one third",
+      "About one half",
+      "About one quarter",
+      "About two thirds"
+    ],
+    "concept": "Statistical analysis of first fit shows that holes average about half the number of allocated blocks.",
+    "why": "If N blocks are in use and 0.5N blocks' worth is wasted in holes, the total is 1.5N, and 0.5N / 1.5N = 1/3. One half is the 0.5 in the rule misread as a fraction of all memory.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0280",
+    "subtopic": "Memory Management",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Segment table (base, length): 0 (219, 600), 1 (2300, 14), 2 (90, 100), 3 (1327, 580), 4 (1952, 96). Which logical address causes an addressing trap?",
+    "options": [
+      "(2, 500)",
+      "(0, 430)",
+      "(1, 10)",
+      "(3, 400)"
+    ],
+    "concept": "In segmentation the offset is checked against the segment's length before being added to its base.",
+    "why": "Segment 2 is only 100 bytes long, so offset 500 is out of range and the hardware traps to the OS. The others are valid: (0, 430) maps to 649, (1, 10) to 2310 and (3, 400) to 1727.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0281",
+    "subtopic": "Memory Management",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the main advantage of dynamic linking with shared libraries?",
+    "options": [
+      "Many programs share one in-memory copy of the library",
+      "Programs need no symbol resolution at load time",
+      "Each program gets a private copy of the library",
+      "Library code is copied into each executable file"
+    ],
+    "concept": "With dynamic linking, a stub or the dynamic loader resolves library references when the program is loaded or first calls them.",
+    "why": "A shared library such as libc.so is mapped once and shared by every process using it, saving memory and disk, and updating the library fixes all programs without relinking. Resolution does happen at load or run time, and copying the library into each executable is static linking."
+  },
+  {
+    "id": "operating-systems-0282",
+    "subtopic": "Paging & TLB",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "With a page size of P bytes, about how much memory does a process lose to internal fragmentation on average?",
+    "options": [
+      "About half a page",
+      "About one full page",
+      "None, since paging has no fragmentation",
+      "About a quarter of the process size"
+    ],
+    "concept": "Only the last page of a process is partly filled; on average, half of it is unused.",
+    "why": "Process sizes are not multiples of the page size, so the final page is on average half empty: P / 2 per process (worst case almost a whole page). Paging removes external fragmentation, not internal, and the loss does not grow with the process size.",
+    "follow": [
+      "How does this affect the choice of page size?"
+    ]
+  },
+  {
+    "id": "operating-systems-0283",
+    "subtopic": "Paging & TLB",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A system uses a three-level page table. A TLB lookup takes 20 ns and a memory access 100 ns. What TLB hit ratio is needed for an effective memory access time of 150 ns?",
+    "options": [
+      "90%",
+      "95%",
+      "80%",
+      "75%"
+    ],
+    "concept": "On a TLB miss with an n-level page table, the hardware makes n memory accesses for the walk plus one for the data.",
+    "why": "Hit: 20 + 100 = 120 ns. Miss: 20 + 3 * 100 + 100 = 420 ns. EAT = 120h + 420(1 - h) = 420 - 300h = 150, so h = 0.9. For comparison, 95% gives 135 ns and 80% gives 180 ns.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0284",
+    "subtopic": "Virtual Memory",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which page-table bit records that a page has been written since it was loaded, so it must be saved before being replaced?",
+    "options": [
+      "Dirty (modify) bit",
+      "Reference bit",
+      "Valid bit",
+      "Protection bit"
+    ],
+    "concept": "When a victim page is chosen, only modified pages need to be written back to disk.",
+    "why": "The hardware sets the dirty bit on a write. Clean victims can simply be discarded, halving the I/O on a fault. The reference bit records any access (used by clock/LRU approximations), the valid bit says whether the mapping is usable, and protection bits control read/write/execute rights.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0285",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "62 free frames are shared between two processes of 10 pages and 127 pages using proportional allocation. How many frames does each get?",
+    "options": [
+      "4 and 57",
+      "31 and 31",
+      "10 and 52",
+      "5 and 57"
+    ],
+    "concept": "Proportional allocation gives process i about (s_i / S) * m frames, where S is the total size and m the number of frames.",
+    "why": "S = 137. Process 1 gets 10 / 137 * 62 = 4.5, so 4; process 2 gets 127 / 137 * 62 = 57.5, so 57. 31 and 31 is equal allocation, and 10 and 52 gives the small process all its pages first, which is not proportional.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0286",
+    "subtopic": "Virtual Memory",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Using LRU replacement with 3 frames, initially empty, how many page faults occur for the reference string 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1?",
+    "options": [
+      "12",
+      "15",
+      "9",
+      "10"
+    ],
+    "concept": "LRU replaces the page whose last use is furthest in the past.",
+    "why": "Faults: 7, 0, 1 (cold), then 2 evicts 7, 3 evicts 1, 4 evicts 2, 2 evicts 3, 3 evicts 0, 0 evicts 4, 1 evicts 0, 0 evicts 3 and 7 evicts 2: 3 + 9 = 12 faults. Every other reference is a hit. FIFO gives 15 and Optimal gives 9 on this string.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0287",
+    "subtopic": "Virtual Memory",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "With 4 frames, initially empty, how many page faults do FIFO, LRU and Optimal replacement cause, respectively, for the reference string 0, 2, 1, 6, 4, 0, 1, 0, 3, 1, 2, 1?",
+    "options": [
+      "9, 8, 6",
+      "9, 9, 7",
+      "8, 9, 6",
+      "10, 8, 6"
+    ],
+    "concept": "Simulate each policy separately; the same string can rank the algorithms differently with more or fewer frames.",
+    "why": "FIFO: 0, 2, 1, 6 fault; 4 evicts 0; 0 evicts 2; 1 hits; 0 hits; 3 evicts 1; 1 evicts 6; 2 evicts 4; 1 hits: 9 faults. LRU: same first five, then 0 evicts 2, 1 and 0 hit, 3 evicts 6, 1 hits, 2 evicts 4, 1 hits: 8 faults. Optimal: 4 cold faults, then 4 evicts 6 (never used again), 3 evicts 0 (also never used again), and every other reference hits: 6 faults. 9, 9, 7 are the counts with 3 frames.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0288",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What determines the minimum number of frames that must be allocated to each process?",
+    "options": [
+      "The instruction set, since one instruction may touch several pages",
+      "The size of the process's code segment",
+      "The total amount of physical memory installed",
+      "The number of processes currently in the system"
+    ],
+    "concept": "If an instruction cannot complete with the frames it has, it would fault forever.",
+    "why": "An instruction and its operands (and, with indirect addressing, the pointers to them) may lie on different pages, and all of them must be in memory for the instruction to finish. So the architecture sets the minimum; the maximum is limited by available memory. Process size and the process count affect how many frames are given beyond the minimum.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0289",
+    "subtopic": "Virtual Memory",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is prepaging?",
+    "options": [
+      "Bringing in pages a process is likely to need before it faults on them",
+      "Swapping a whole process out to disk before it starts running",
+      "Locking pages in memory while an I/O transfer is in progress",
+      "Setting every page's reference bit before running the clock hand"
+    ],
+    "concept": "Pure demand paging takes many faults when a process starts or is swapped back in; prepaging tries to avoid them.",
+    "why": "Prepaging loads, for example, a process's saved working set or the next few pages of a file at once. It helps only if most of the prepaged pages are actually used. Locking pages during I/O is page locking (pinning), not prepaging."
+  },
+  {
+    "id": "operating-systems-0290",
+    "subtopic": "Virtual Memory",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Under the page-fault-frequency (PFF) scheme, what happens when a process's fault rate rises above the upper bound?",
+    "options": [
+      "It is given more frames, or suspended if none are free",
+      "It has frames taken away and given to others",
+      "All of its pages are written out to swap",
+      "The OS switches it to FIFO replacement"
+    ],
+    "concept": "PFF controls thrashing directly by keeping each process's fault rate between a lower and an upper bound.",
+    "why": "A high fault rate means the process needs more frames, so it gets one; if no frames are free, a process is suspended to release frames. A rate below the lower bound means it has too many frames, so some are taken away. Changing the replacement algorithm is not part of PFF.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0291",
+    "subtopic": "File Systems",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a drawback of indexed file allocation?",
+    "options": [
+      "Every file needs an index block, wasteful for small files",
+      "Direct access requires following a chain of blocks",
+      "Files cannot grow after they are created",
+      "It suffers from external fragmentation"
+    ],
+    "concept": "Indexed allocation keeps all of a file's block pointers together in an index block.",
+    "why": "Even a one-block file needs a whole index block, so overhead is high for tiny files. In exchange, it gives direct access without chains and no external fragmentation, and files grow by adding pointers. Chains describe linked allocation; growth problems and external fragmentation describe contiguous allocation.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0292",
+    "subtopic": "File Systems",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which file-allocation method gives fast sequential and direct access but suffers from external fragmentation and makes files hard to grow?",
+    "options": [
+      "Contiguous allocation",
+      "Linked allocation",
+      "Indexed allocation",
+      "FAT-based allocation"
+    ],
+    "concept": "Contiguous allocation stores each file in one run of consecutive blocks: (start, length).",
+    "why": "Block i is simply start + i, so both access patterns are fast, but variable-sized runs leave holes, and a file cannot grow past the next allocated block. Linked and FAT allocation avoid external fragmentation but make direct access slow (FAT less so); indexed allocation avoids both problems.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0293",
+    "subtopic": "File Systems",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Why do Unix file systems not let ordinary users create hard links to directories?",
+    "options": [
+      "They could create cycles that break traversal and link counting",
+      "Directories have no inode for a link to point to",
+      "Hard links can only point within the same directory",
+      "A directory's link count is fixed at exactly 2"
+    ],
+    "concept": "A directory hierarchy is kept as a tree (plus . and ..) so tools can walk it and reclaim space safely.",
+    "why": "A hard link from a subdirectory to an ancestor would form a cycle: find or du could loop forever, and a directory could become unreachable while its link count stays above zero, so its space is never freed. Directories do have inodes, hard links can be in any directory of the same file system, and a directory's link count grows with its subdirectories.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0294",
+    "subtopic": "File Systems",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "On ext4, you run `mkdir d`, then `mkdir d/a d/b d/c`, then `touch d/f`. What link count does `stat` show for directory d?",
+    "options": [
+      "5",
+      "2",
+      "4",
+      "6"
+    ],
+    "concept": "A directory's link count counts its name in the parent, its own `.` entry, and the `..` entry of each subdirectory.",
+    "why": "d starts with 2 (its entry in the parent and its own `.`). Each of the three subdirectories adds 1 through its `..` entry, giving 5. Regular files such as f do not add links to the directory, so 6 is wrong, and 4 forgets the `.` entry or one subdirectory.",
+    "tip": "For a directory, link count minus 2 equals the number of subdirectories on traditional Unix file systems.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0295",
+    "subtopic": "File Systems",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`out.txt` does not exist yet. What does it contain after this program runs?\n\n```c\n#include <fcntl.h>\n#include <unistd.h>\nint main(void) {\n    int a = open(\"out.txt\", O_WRONLY | O_CREAT | O_TRUNC, 0644);\n    int b = open(\"out.txt\", O_WRONLY);\n    write(a, \"AAAA\", 4);\n    write(b, \"BB\", 2);\n    close(a);\n    close(b);\n    return 0;\n}\n```",
+    "options": [
+      "BBAA",
+      "AAAABB",
+      "BB",
+      "AAAA"
+    ],
+    "concept": "Each open() call creates a separate open-file description with its own file offset.",
+    "why": "a and b both start at offset 0. Writing AAAA through a moves only a's offset; writing BB through b writes at offset 0 and overwrites the first two bytes, leaving BBAA. AAAABB would happen if the descriptors shared one offset, as after dup() or fork(), or with O_APPEND.",
+    "follow": [
+      "How would the result change if b came from dup(a)?"
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0296",
+    "subtopic": "File Systems",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An inode has 10 direct pointers and one each of single-, double- and triple-indirect pointers. Blocks are 1 KB and pointers 4 bytes. What is the approximate maximum file size?",
+    "options": [
+      "About 16 GB",
+      "About 64 MB",
+      "About 4 GB",
+      "About 256 MB"
+    ],
+    "concept": "Each indirect level multiplies the number of reachable blocks by the pointers per block.",
+    "why": "A 1 KB block holds 256 pointers. Blocks: 10 + 256 + 256^2 + 256^3 = 10 + 256 + 65,536 + 16,777,216, about 16.8 million blocks of 1 KB, which is about 16 GB. Without the triple-indirect pointer the limit is about 64 MB.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0297",
+    "subtopic": "File Systems",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "An inode has 12 direct pointers, one single-indirect and one double-indirect pointer. Blocks are 4 KB and pointers 4 bytes. How many disk blocks in total, counting data and index blocks, does an 8 MB file occupy?",
+    "options": [
+      "2051",
+      "2048",
+      "2049",
+      "2050"
+    ],
+    "concept": "Large files also need indirect blocks to hold their pointers, which take disk space beyond the data.",
+    "why": "Data: 8 MB / 4 KB = 2048 blocks. 12 are direct, 1024 go through the single-indirect block, and the remaining 1012 go through the double-indirect block plus one second-level block (1012 fits in one block of 1024 pointers). Index blocks: 1 + 1 + 1 = 3, so the total is 2051. 2048 counts only data, and 2049 or 2050 miss index blocks.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0298",
+    "subtopic": "File Systems",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which command shows the inode number of each file in a directory?",
+    "options": [
+      "ls -i",
+      "ls -l",
+      "df -i",
+      "du -a"
+    ],
+    "concept": "An inode number identifies a file within one file system; hard links share it.",
+    "why": "`ls -i` prints each entry's inode number. `ls -l` shows permissions, link count and sizes but not inode numbers, `df -i` shows how many inodes a file system has used and free, and `du -a` shows disk usage."
+  },
+  {
+    "id": "operating-systems-0299",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "The disk queue holds requests for cylinders 98, 183, 37, 122, 14, 124, 65, 67 (in arrival order), and the head is at cylinder 53. What is the total head movement under SSTF?",
+    "options": [
+      "236 cylinders",
+      "640 cylinders",
+      "299 cylinders",
+      "208 cylinders"
+    ],
+    "concept": "SSTF always serves the pending request closest to the current head position.",
+    "why": "Order: 53 -> 65 (12) -> 67 (2) -> 37 (30) -> 14 (23) -> 98 (84) -> 122 (24) -> 124 (2) -> 183 (59), a total of 236. 640 is FCFS, 299 is LOOK moving upwards, and 208 is LOOK moving downwards.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0300",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "The disk queue holds requests for cylinders 98, 183, 37, 122, 14, 124, 65, 67, and the head is at cylinder 53 moving towards higher cylinders. What is the total head movement under C-LOOK, counting the jump back?",
+    "options": [
+      "322 cylinders",
+      "299 cylinders",
+      "382 cylinders",
+      "236 cylinders"
+    ],
+    "concept": "C-LOOK serves requests in one direction up to the last one, then jumps back to the lowest pending request and continues upwards.",
+    "why": "Upwards: 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 is 130. Jump 183 -> 14 is 169. Then 14 -> 37 is 23. Total 322. 299 is LOOK (which reverses and serves 37 before 14), 382 is C-SCAN going to 199 and 0, and 236 is SSTF.",
+    "mistakes": [
+      "Serving 37 before 14 after the jump, which is LOOK's order, not C-LOOK's."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0301",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How does the LOOK disk-scheduling algorithm differ from SCAN?",
+    "options": [
+      "The head turns around at the last request instead of the disk's end",
+      "The head serves requests strictly in their arrival order",
+      "The head always moves to the closest pending request",
+      "The head returns to cylinder 0 without serving requests"
+    ],
+    "concept": "SCAN sweeps all the way to the end of the disk before reversing; LOOK only goes as far as the furthest request.",
+    "why": "LOOK saves the useless travel past the last request in each direction. Arrival order is FCFS, the closest request is SSTF, and returning to 0 without serving is C-SCAN's return sweep.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0302",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "The disk queue holds requests for cylinders 98, 183, 37, 122, 14, 124, 65, 67. The head is at cylinder 53, and the request it served just before was at cylinder 60. What is the total head movement under LOOK?",
+    "options": [
+      "208 cylinders",
+      "299 cylinders",
+      "236 cylinders",
+      "322 cylinders"
+    ],
+    "concept": "The previous position tells you the current direction: from 60 to 53 the head is moving towards cylinder 0.",
+    "why": "Moving down: 53 -> 37 (16) -> 14 (23), then reverse at the last request: 14 -> 65 (51) -> 67 -> 98 -> 122 -> 124 -> 183 (118). Total 16 + 23 + 51 + 118 = 208. 299 assumes the head is moving up, 236 is SSTF, and 322 is C-LOOK upwards.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0303",
+    "subtopic": "Disk Scheduling",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does the Master Boot Record (MBR) on a disk contain?",
+    "options": [
+      "Boot code and the partition table",
+      "The inode table of the root file system",
+      "The free-space bitmap for every partition",
+      "The swap area for virtual memory"
+    ],
+    "concept": "The MBR is the first sector of a BIOS-partitioned disk.",
+    "why": "It holds a small boot loader stage and the table of up to four primary partitions. Inode tables and free-space bitmaps belong to individual file systems inside partitions, and swap is its own partition or file. Newer systems use GPT with UEFI instead."
+  },
+  {
+    "id": "operating-systems-0304",
+    "subtopic": "IPC",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which IPC mechanism delivers an asynchronous notification, such as SIGINT when you press Ctrl+C, to a process?",
+    "options": [
+      "Signals",
+      "Pipes",
+      "Shared memory",
+      "Message queues"
+    ],
+    "concept": "A signal is a small, asynchronous notification identified only by its number.",
+    "why": "The kernel delivers the signal and the process runs a handler, the default action or ignores it. Pipes, shared memory and message queues carry data and require the receiver to read it deliberately.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0305",
+    "subtopic": "IPC",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does a POSIX message queue provide that an ordinary pipe does not?",
+    "options": [
+      "Separate messages with boundaries and priorities",
+      "A plain unstructured stream of bytes",
+      "Communication only between related processes",
+      "Data that is lost when the reader is slow"
+    ],
+    "concept": "A pipe is a byte stream; a message queue stores discrete messages.",
+    "why": "Each mq_send() message is received whole by one mq_receive(), and higher-priority messages are delivered first. Queues are named, so unrelated processes can use them. A byte stream is what pipes give, unnamed pipes are limited to related processes, and neither mechanism silently drops data when the reader is slow; the writer blocks instead."
+  },
+  {
+    "id": "operating-systems-0306",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A parent and child use two pipes, one for each direction. Each process first calls read() on its incoming pipe and only then writes its message to the other. What happens?",
+    "options": [
+      "Both block in read() forever, a deadlock",
+      "The parent's read() returns 0 immediately",
+      "The kernel detects the cycle and fails with EDEADLK",
+      "Each read() returns the other's message"
+    ],
+    "concept": "read() on an empty pipe blocks while some process still holds the write end open.",
+    "why": "Each process holds the write end the other is waiting on but never writes, because it is itself waiting in read(). Neither read can return, so they are deadlocked. read() returns 0 only when every write end is closed, and the kernel does not detect pipe deadlocks.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0307",
+    "subtopic": "IPC",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n\n```c\n#include <stdio.h>\n#include <sys/mman.h>\n#include <unistd.h>\n#include <sys/wait.h>\nint main(void) {\n    int *p = mmap(NULL, sizeof(int), PROT_READ | PROT_WRITE,\n                  MAP_SHARED | MAP_ANONYMOUS, -1, 0);\n    int *q = mmap(NULL, sizeof(int), PROT_READ | PROT_WRITE,\n                  MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);\n    *p = 1; *q = 1;\n    if (fork() == 0) {\n        *p = 2; *q = 2;\n        return 0;\n    }\n    wait(NULL);\n    printf(\"%d %d\\n\", *p, *q);\n    return 0;\n}\n```",
+    "options": [
+      "2 1",
+      "1 1",
+      "2 2",
+      "1 2"
+    ],
+    "concept": "A MAP_SHARED mapping stays shared between parent and child after fork(); a MAP_PRIVATE mapping becomes copy-on-write.",
+    "why": "The child's write through p changes the shared page that the parent also maps, so the parent sees 2. The write through q triggers copy-on-write and changes only the child's private copy, so the parent still sees 1.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0308",
+    "subtopic": "IPC",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which kind of socket lets processes on the same machine communicate through a path in the file system?",
+    "options": [
+      "UNIX domain socket (AF_UNIX)",
+      "TCP socket (AF_INET)",
+      "UDP socket (AF_INET)",
+      "Raw socket (SOCK_RAW)"
+    ],
+    "concept": "Sockets are endpoints for communication; their address family decides what an address looks like.",
+    "why": "AF_UNIX sockets are addressed by a file-system path such as /run/docker.sock and stay inside the kernel, with no network stack. AF_INET sockets use IP addresses and ports, even over the loopback interface, and raw sockets give access to IP packets."
+  }
+]

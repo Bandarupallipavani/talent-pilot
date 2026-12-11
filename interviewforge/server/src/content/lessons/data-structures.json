@@ -1,0 +1,350 @@
+{
+  "topic": "Data Structures",
+  "title": "Data Structures and Algorithms",
+  "summary": "Arrays, strings, linked lists, stacks, queues, hashing, trees, heaps, tries and graphs, with the complexity of every operation and the sorting and searching algorithms built on them. Placement tests ask traversal outputs, complexity and tracing questions on these topics constantly, and interviews use them to check whether you can pick the right structure for a problem.",
+  "sections": [
+    {
+      "subtopic": "Complexity Analysis",
+      "summary": "How to read Big-O, count loop work, solve common recurrences and reason about amortized cost.",
+      "body": "Complexity analysis tells you how the running time or memory of an algorithm **grows** as the input size `n` grows. We drop constants and lower-order terms because, for large `n`, only the fastest-growing term matters: `3n^2 + 10n + 7` is `O(n^2)`.\n\n### The three notations\n\n- **Big-O** `O(f)` is an upper bound: the algorithm grows no faster than `f`.\n- **Big-Omega** `Ω(f)` is a lower bound: it grows at least as fast as `f`.\n- **Big-Theta** `Θ(f)` is a tight bound: both at once.\n\nBest, average and worst case are a different idea from these notations. Linear search is `Θ(1)` in its best case (key at index 0) and `Θ(n)` in its worst case. When people say \"quicksort is O(n log n)\" they mean its average case; its worst case is `O(n^2)`.\n\n### Growth order to memorise\n\n`O(1) < O(log n) < O(sqrt n) < O(n) < O(n log n) < O(n^2) < O(n^3) < O(2^n) < O(n!)`\n\n### Counting loops\n\n- Two nested loops, each running `n` times: `O(n^2)`.\n- A loop where `i` doubles (`i = i * 2`) or halves runs `O(log n)` times.\n- `for i in 1..n: for j in 1..i` does `1 + 2 + ... + n = n(n+1)/2` steps, still `O(n^2)`.\n- `for i in 1..n: for j = 1; j < n; j *= 2` is `O(n log n)`.\n- Sequential blocks add: `O(n) + O(n^2) = O(n^2)`.\n\nA classic trap is the harmonic loop: `for i in 1..n: for j = i; j <= n; j += i` does `n/1 + n/2 + ... + n/n` steps, which is `O(n log n)`.\n\n### Recurrences\n\nRecursive algorithms are described by recurrences. The common ones:\n\n- `T(n) = T(n/2) + O(1)` (binary search): `O(log n)`\n- `T(n) = 2T(n/2) + O(n)` (merge sort): `O(n log n)`\n- `T(n) = T(n-1) + O(1)` (linear recursion): `O(n)`\n- `T(n) = T(n-1) + O(n)` (quicksort worst case, selection sort): `O(n^2)`\n- `T(n) = 2T(n-1) + O(1)` (naive Fibonacci, Tower of Hanoi): `O(2^n)`\n- `T(n) = 2T(n/2) + O(1)` (tree traversal): `O(n)`\n\nThe **Master theorem** handles `T(n) = aT(n/b) + f(n)`: compare `f(n)` with `n^(log_b a)`. If `f` is smaller, the answer is `Θ(n^(log_b a))`; if they are equal, multiply by `log n`; if `f` is larger (and regular), the answer is `Θ(f(n))`.\n\n### Space complexity and amortized cost\n\nSpace includes the recursion stack: a recursive DFS on a skewed tree uses `O(n)` stack space even though it allocates nothing else. **Amortized** cost is the average cost per operation over a worst-case sequence of operations. Appending to a doubling dynamic array is occasionally `O(n)` (when it resizes) but `O(1)` amortized, because the total copying work over `n` appends is under `2n`.",
+      "key_points": [
+        "Drop constants and lower-order terms: 5n^2 + 3n is O(n^2).",
+        "A loop variable that doubles or halves gives O(log n) iterations.",
+        "T(n) = 2T(n/2) + n solves to O(n log n); T(n) = T(n-1) + n solves to O(n^2).",
+        "Naive recursive Fibonacci is exponential, about O(1.618^n), usually quoted as O(2^n).",
+        "Recursion depth counts toward space complexity.",
+        "Amortized O(1) means the total cost of n operations is O(n), even if one operation is expensive."
+      ],
+      "example": "```python\ndef f(n):\n    count = 0\n    i = 1\n    while i < n:          # runs about log2(n) times\n        for j in range(n):  # n steps each time\n            count += 1\n        i *= 2\n    return count\n\nprint(f(16))  # 64 = 16 * 4, so the work is O(n log n)\n```",
+      "mistakes": [
+        "Confusing worst case with Big-O: Big-O is a bound, and you can state a Big-O for any case.",
+        "Calling a loop with j *= 2 inside a loop over n 'O(n^2)' instead of O(n log n).",
+        "Forgetting the recursion stack when asked for space complexity.",
+        "Treating amortized O(1) as 'every operation is O(1)'."
+      ],
+      "interview_tips": [
+        "State the case you mean: 'quicksort is O(n log n) on average and O(n^2) in the worst case'.",
+        "When asked for complexity, give both time and space, and mention the recursion stack if there is one."
+      ]
+    },
+    {
+      "subtopic": "Arrays and Strings",
+      "summary": "Static and dynamic arrays, their operation costs, amortized resizing, and string basics tests probe.",
+      "body": "An **array** stores elements of one type in a contiguous block of memory. Because element `i` lives at `base + i * size`, reading or writing any index is `O(1)`. That contiguity is also why inserting or deleting in the middle is `O(n)`: every later element must shift by one.\n\n### Operation costs\n\n- Access by index: `O(1)`\n- Search in an unsorted array: `O(n)`; in a sorted array with binary search: `O(log n)`\n- Insert or delete at the end: `O(1)` (amortized for a dynamic array)\n- Insert or delete at the front or middle: `O(n)`\n\nFor a 2-D array stored in **row-major** order (C, C++, Java's rows, NumPy default), element `a[i][j]` of an `R x C` array sits at offset `i * C + j`. Column-major (Fortran, MATLAB) uses `j * R + i`. Placement tests often ask you to compute an address: `base + (i * C + j) * elementSize` for 0-based indices.\n\n### Dynamic arrays\n\nA dynamic array (`ArrayList` in Java, `list` in Python, `std::vector` in C++) keeps a backing array with spare capacity. When it fills up, it allocates a bigger array (typically 1.5x to 2x) and copies everything across. A single append that triggers a resize costs `O(n)`, but resizes become rarer as the array grows. With doubling, appending `n` items copies at most `1 + 2 + 4 + ... < 2n` elements in total, so each append is **amortized O(1)**.\n\nGrowing by a fixed amount (say +10 each time) does not give this guarantee: `n` appends then cost `O(n^2)` in total. Java's `ArrayList` grows by about 1.5x; Python's list over-allocates by roughly 12.5% plus a small constant; both are geometric, so both are amortized `O(1)`.\n\n### Strings\n\nA string is an array of characters. In Java and Python strings are **immutable**, so `s = s + c` inside a loop creates a new string each time and the loop becomes `O(n^2)`. Use `StringBuilder` in Java or collect pieces in a list and call `\"\".join(parts)` in Python.\n\nCommon string techniques: two pointers (palindrome check, reversing), a frequency array of size 26 or a hash map (anagram check in `O(n)`), and a sliding window (longest substring without repeating characters in `O(n)`).\n\n### Classic array techniques\n\n- **Prefix sums** answer any range-sum query in `O(1)` after `O(n)` preprocessing.\n- **Two pointers** on a sorted array find a pair with a given sum in `O(n)`.\n- **Kadane's algorithm** finds the maximum subarray sum in `O(n)`.\n- Reversing an array in place uses two pointers and `O(1)` extra space.",
+      "key_points": [
+        "Index access is O(1) because the address is computed from the base address.",
+        "Insert or delete in the middle of an array is O(n) because elements shift.",
+        "Row-major address of a[i][j] in an R x C array: base + (i*C + j) * size.",
+        "Geometric growth (x1.5 or x2) makes append amortized O(1); fixed-step growth does not.",
+        "Java and Python strings are immutable, so repeated concatenation in a loop is O(n^2).",
+        "Prefix sums give O(1) range-sum queries after O(n) setup."
+      ],
+      "example": "```python\ndef max_subarray(a):          # Kadane's algorithm, O(n) time, O(1) space\n    best = cur = a[0]\n    for x in a[1:]:\n        cur = max(x, cur + x)   # extend the current run or start fresh\n        best = max(best, cur)\n    return best\n\nprint(max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))  # 6, from [4, -1, 2, 1]\n```",
+      "mistakes": [
+        "Saying arrays allow O(1) insertion anywhere; only the end is cheap.",
+        "Forgetting that a resize copies every element, which is why one append can be O(n).",
+        "Using 1-based indices in an address formula that expects 0-based ones.",
+        "Building a long string with + in a loop instead of StringBuilder or join."
+      ],
+      "interview_tips": [
+        "When you mention amortized O(1) append, explain the doubling argument in one sentence.",
+        "For string problems, say up front whether the string is mutable in your language."
+      ]
+    },
+    {
+      "subtopic": "Linked Lists",
+      "summary": "Singly, doubly and circular lists, their costs, and the pointer tricks: reversal, middle, cycle detection.",
+      "body": "A **linked list** stores each element in a separate node that holds the value and a pointer to the next node. Nodes can live anywhere in memory, so there is no index arithmetic: reaching the `k`-th node takes `O(k)` steps. In exchange, inserting or deleting at a known position only rewires pointers, which is `O(1)`.\n\n### Variants\n\n- **Singly linked**: each node has `next`. You can only walk forward.\n- **Doubly linked**: each node has `prev` and `next`. Deleting a node you already hold is `O(1)` because you can reach its predecessor. It costs an extra pointer per node.\n- **Circular**: the last node points back to the first. Keeping a pointer to the **tail** of a circular singly linked list gives `O(1)` insertion at both the front and the end, since `tail.next` is the head.\n\n### Costs (singly linked, with a head pointer)\n\n- Insert at head: `O(1)`\n- Insert at tail: `O(n)`, or `O(1)` if you also keep a tail pointer\n- Delete the head: `O(1)`\n- Delete the tail: `O(n)` even with a tail pointer, because you need the node before it\n- Search or access the k-th element: `O(n)`\n\n### Reversal\n\nIterative reversal uses three pointers and `O(1)` extra space:\n\n```python\ndef reverse(head):\n    prev = None\n    while head:\n        nxt = head.next\n        head.next = prev\n        prev, head = head, nxt\n    return prev\n```\n\nRecursive reversal also takes `O(n)` time but uses `O(n)` stack space.\n\n### Fast and slow pointers\n\n- **Middle node**: move `slow` one step and `fast` two steps; when `fast` reaches the end, `slow` is at the middle.\n- **Cycle detection (Floyd's algorithm)**: if the list has a cycle, the fast pointer eventually meets the slow one inside it. To find the start of the cycle, reset one pointer to the head and move both one step at a time; they meet at the cycle's first node. This is `O(n)` time and `O(1)` space; a hash set of visited nodes also works but needs `O(n)` space.\n- **k-th node from the end**: advance one pointer `k` steps, then move both until the leader hits the end.\n\n### Deleting a node given only a pointer to it\n\nIn a singly linked list you cannot reach the previous node, so copy the next node's value into this node and unlink the next node instead. This trick fails for the last node.\n\n### When to use which\n\nArrays win for random access and cache locality. Linked lists win when you insert and delete often at positions you already hold, and they are the building block for stacks, queues, LRU caches (a hash map plus a doubly linked list) and adjacency lists.",
+      "key_points": [
+        "Access to the k-th element is O(k); there is no index arithmetic.",
+        "Insert or delete at a node you already hold is O(1) in a doubly linked list.",
+        "Deleting the tail of a singly linked list is O(n) even with a tail pointer.",
+        "Floyd's cycle detection runs in O(n) time and O(1) space.",
+        "Slow and fast pointers find the middle in one pass.",
+        "A circular list with only a tail pointer gives O(1) insertion at both ends."
+      ],
+      "example": "```python\ndef has_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n```\nThe `while fast and fast.next` check protects both lists of odd and even length.",
+      "mistakes": [
+        "Losing the rest of the list during reversal by overwriting next before saving it.",
+        "Forgetting to update head when the first node is deleted or inserted.",
+        "Dereferencing fast.next.next without checking fast and fast.next first.",
+        "Assuming binary search works efficiently on a linked list."
+      ],
+      "interview_tips": [
+        "Draw three boxes and the arrows before writing reversal code; interviewers like seeing the pointer updates.",
+        "Mention that an LRU cache combines a hash map with a doubly linked list for O(1) get and put."
+      ]
+    },
+    {
+      "subtopic": "Stacks",
+      "summary": "LIFO stacks, their implementations, and the applications tests love: expression conversion and evaluation.",
+      "body": "A **stack** is a Last-In-First-Out (LIFO) collection: the last element pushed is the first popped. Its core operations, `push`, `pop` and `peek` (top), are all `O(1)`.\n\n### Implementations\n\n- **Array**: keep an index `top`. Push writes at `top + 1`; pop reads at `top`. A fixed array can **overflow**; a dynamic array grows in amortized `O(1)`.\n- **Linked list**: push and pop at the head. No overflow until memory runs out, at the cost of a pointer per element.\n\nPopping an empty stack is **underflow**. In Java prefer `ArrayDeque` over the legacy synchronized `Stack` class; in Python a plain `list` with `append` and `pop` is a stack.\n\n### Applications\n\n- Function calls: each call pushes a frame on the call stack, which is why deep recursion can overflow it.\n- Balanced brackets: push each opener, pop on each closer and check that it matches.\n- Undo, browser back button, DFS, and backtracking.\n- **Next greater element** and similar problems with a **monotonic stack** in `O(n)`.\n\n### Infix, postfix and prefix\n\nInfix `A + B * C` needs precedence rules and brackets. **Postfix** (Reverse Polish) puts the operator after its operands: `A B C * +`. **Prefix** (Polish) puts it before: `+ A * B C`. Postfix and prefix need no brackets.\n\n**Infix to postfix** (shunting-yard idea): scan left to right.\n\n1. Operand: write it to the output.\n2. `(`: push it.\n3. `)`: pop to the output until the matching `(`, then discard both brackets.\n4. Operator: pop operators with **higher** precedence, or **equal** precedence when the new operator is left-associative, then push the new one. `^` is right-associative, so an equal-precedence `^` is not popped.\n5. At the end, pop everything left.\n\n`(A + B) * C - D` becomes `A B + C * D -`.\n\n**Evaluating postfix**: scan left to right, push numbers; on an operator pop the top two, apply `second operator first` (the first popped is the right operand) and push the result. `5 3 - ` gives `5 - 3 = 2`, not `-2`.\n\nTo evaluate **prefix**, scan right to left; now the first value popped is the left operand.\n\n### Stack permutations\n\nPushing `1..n` in order and popping at any time can produce exactly the Catalan number `C(n) = (2n)! / ((n+1)! n!)` output orders: 5 for `n = 3`, 14 for `n = 4`. With input 1 2 3, the order `3 1 2` is impossible, because after 3 is popped, 2 is above 1.",
+      "key_points": [
+        "Push, pop and peek are O(1).",
+        "Postfix of (A+B)*C is AB+C*; prefix is *+ABC.",
+        "In postfix evaluation the first popped value is the right operand.",
+        "^ is right-associative: a^b^c means a^(b^c).",
+        "Pushing 1..n in order gives Catalan(n) possible pop orders: 5 for n = 3.",
+        "A monotonic stack solves next-greater-element in O(n).",
+        "Recursion uses the call stack, so deep recursion can overflow."
+      ],
+      "example": "```python\ndef eval_postfix(tokens):\n    st = []\n    for t in tokens.split():\n        if t in \"+-*/\":\n            b = st.pop(); a = st.pop()   # b is the right operand\n            st.append({\"+\": a + b, \"-\": a - b, \"*\": a * b, \"/\": a // b}[t])\n        else:\n            st.append(int(t))\n    return st[0]\n\nprint(eval_postfix(\"6 2 3 + - 3 8 2 / + *\"))  # (6 - 5) * (3 + 4) = 7\n```",
+      "mistakes": [
+        "Subtracting or dividing operands in the wrong order when evaluating postfix.",
+        "Popping an equal-precedence ^ during conversion, which treats it as left-associative.",
+        "Forgetting to pop the remaining operators at the end of the conversion.",
+        "Using Java's legacy Stack class in new code instead of ArrayDeque."
+      ],
+      "interview_tips": [
+        "When converting expressions by hand, show the stack contents after each token; it makes errors easy to spot.",
+        "Mention the call stack when asked where stacks are used in practice."
+      ]
+    },
+    {
+      "subtopic": "Queues and Deques",
+      "summary": "FIFO queues, circular queues and their full/empty conditions, deques, and queues built from stacks.",
+      "body": "A **queue** is First-In-First-Out (FIFO): elements are added at the **rear** (enqueue) and removed from the **front** (dequeue). Both operations should be `O(1)`.\n\n### Array implementation and the circular queue\n\nA naive array queue moves `front` forward on each dequeue, so the slots before `front` are wasted and the queue \"fills up\" even when it is mostly empty. A **circular queue** wraps the indices with modulo arithmetic:\n\n```text\nenqueue: rear = (rear + 1) % N; a[rear] = x\ndequeue: front = (front + 1) % N\n```\n\nA common textbook convention starts with `front = rear = 0` and leaves one slot unused so that full and empty differ:\n\n- empty: `front == rear`\n- full: `(rear + 1) % N == front`\n\nWith this convention a circular array of size `N` holds at most `N - 1` elements. Keeping a separate `count` field lets you use all `N` slots. The number of elements is `(rear - front + N) % N`.\n\n### Linked-list implementation\n\nKeep pointers to both the head (front) and the tail (rear). Enqueue appends after the tail and dequeue removes the head, both `O(1)`. Without a tail pointer, enqueue would be `O(n)`.\n\n### Deque\n\nA **double-ended queue** allows insertion and deletion at both ends in `O(1)`. It can act as a stack or a queue. Variants: **input-restricted** (insert at one end only, delete at both) and **output-restricted** (delete at one end only, insert at both). Java has `ArrayDeque`; Python has `collections.deque`. A deque also powers the **sliding window maximum** in `O(n)`: keep indices whose values are decreasing, and drop the front once it leaves the window.\n\n### Queue using two stacks\n\nPush every enqueue onto stack `in`. To dequeue, if stack `out` is empty, pop everything from `in` and push it onto `out` (which reverses the order), then pop from `out`. Each element moves at most twice, so dequeue is **amortized O(1)**, though a single dequeue can be `O(n)`. A stack can likewise be built from two queues, with either push or pop costing `O(n)`.\n\n### Priority queue\n\nA priority queue dequeues the element with the highest priority, not the oldest. It is usually built on a heap (see the heaps section).\n\n### Applications\n\nBFS, CPU and printer scheduling, buffering between producer and consumer, and level-order traversal of trees all use queues. In Python, never use `list.pop(0)` as a dequeue: it is `O(n)`; use `deque.popleft()`.",
+      "key_points": [
+        "Queue is FIFO: enqueue at the rear, dequeue at the front, both O(1).",
+        "Circular queue full condition (one slot unused): (rear + 1) % N == front.",
+        "With one slot left empty, a circular array of size N holds N - 1 items.",
+        "A deque supports O(1) insert and delete at both ends.",
+        "A queue built from two stacks has amortized O(1) dequeue.",
+        "Python list.pop(0) is O(n); use collections.deque.popleft()."
+      ],
+      "example": "```python\nclass Queue2Stacks:\n    def __init__(self):\n        self.inp, self.out = [], []\n    def enqueue(self, x):\n        self.inp.append(x)\n    def dequeue(self):\n        if not self.out:\n            while self.inp:\n                self.out.append(self.inp.pop())\n        return self.out.pop()\n\nq = Queue2Stacks()\nfor x in (1, 2, 3):\n    q.enqueue(x)\nprint(q.dequeue(), q.dequeue())  # 1 2\n```",
+      "mistakes": [
+        "Mixing up the full and empty conditions of a circular queue.",
+        "Forgetting the modulo when advancing front or rear.",
+        "Implementing a linked-list queue without a tail pointer, making enqueue O(n).",
+        "Claiming every dequeue in a two-stack queue is O(1) rather than amortized O(1)."
+      ],
+      "interview_tips": [
+        "For circular-queue questions, state the convention (one empty slot or a count field) before answering.",
+        "Explain the two-stack queue with the 'each element moves at most twice' argument."
+      ]
+    },
+    {
+      "subtopic": "Hashing",
+      "summary": "Hash functions, collision resolution by chaining and open addressing, load factor and rehashing.",
+      "body": "A **hash table** maps keys to slots with a **hash function** `h(key)` and stores the key in slot `h(key) mod m`, where `m` is the table size. Search, insert and delete are `O(1)` on average, and `O(n)` in the worst case when many keys land in the same slot.\n\n### Good hash functions\n\nA good hash function is fast, deterministic and spreads keys uniformly. The **division method** `h(k) = k mod m` works best when `m` is a prime not close to a power of 2; if `m = 2^p` it just keeps the low `p` bits. The **multiplication method** uses the fractional part of `k * A` for a constant `0 < A < 1`. Strings are hashed by combining characters, for example Java's `s[0]*31^(n-1) + ... + s[n-1]`.\n\n### Collisions\n\nTwo keys colliding is unavoidable once there are more keys than slots (pigeonhole principle), so we need a resolution strategy.\n\n**Separate chaining**: each slot holds a list (or tree) of entries. The load factor `α = n / m` can exceed 1. The expected chain length is `α`, so an unsuccessful search costs about `1 + α`. Java's `HashMap` (Java 8+) turns a bucket's list into a red-black tree when it holds 8 or more entries and the table has at least 64 buckets, so a bucket's worst case becomes `O(log n)`.\n\n**Open addressing**: all entries live in the array itself, so `α` must stay below 1. On a collision, probe other slots:\n\n- **Linear probing**: `h(k), h(k)+1, h(k)+2, ...` (mod m). Simple and cache friendly, but suffers **primary clustering**: long runs of filled slots grow longer.\n- **Quadratic probing**: `h(k) + 1^2, + 2^2, ...`. Avoids primary clustering but has **secondary clustering** (keys with the same home slot follow the same path), and may not visit every slot.\n- **Double hashing**: `h1(k) + i * h2(k)`. Different keys follow different probe sequences; `h2(k)` must never be 0 and should be coprime with `m`.\n\nDeleting from open addressing needs a **tombstone** (a \"deleted\" marker); simply emptying the slot would break the probe chain for keys inserted after it.\n\n### Load factor and rehashing\n\nWhen `α` passes a threshold, the table grows (usually doubles) and every key is reinserted, since `h(k) mod m` changes with `m`. Java's `HashMap` starts with 16 buckets and a default load factor of 0.75, so it resizes when the 13th entry is added. Rehashing is `O(n)` once, but `O(1)` amortized per insert.\n\n### Applications\n\nCounting frequencies, detecting duplicates, two-sum in `O(n)`, caching, symbol tables, and sets. Hash tables do not keep keys sorted; use a balanced BST (Java `TreeMap`) when you need ordered iteration or range queries.",
+      "key_points": [
+        "Average O(1) search, insert and delete; worst case O(n) when everything collides.",
+        "Load factor alpha = n / m; chaining allows alpha > 1, open addressing needs alpha < 1.",
+        "Linear probing causes primary clustering; quadratic probing causes secondary clustering.",
+        "Double hashing: h1(k) + i*h2(k), with h2(k) never zero.",
+        "Open-addressing deletion uses a tombstone marker.",
+        "Java HashMap: 16 buckets, load factor 0.75, buckets treeify at 8 entries (Java 8+).",
+        "For k mod m, choose m prime and away from powers of 2."
+      ],
+      "example": "Insert 18, 41, 22, 44, 59, 32 into a table of size 13 with `h(k) = k mod 13` and linear probing:\n\n```text\n18 -> 5        41 -> 2        22 -> 9\n44 -> 5 taken, 6               59 -> 7\n32 -> 6 taken, 7 taken, 8\nFinal: [2]=41 [5]=18 [6]=44 [7]=59 [8]=32 [9]=22\n```",
+      "mistakes": [
+        "Saying hash table lookup is O(1) in the worst case.",
+        "Emptying a slot on delete in open addressing, which breaks later searches.",
+        "Forgetting that rehashing must recompute every key's slot.",
+        "Expecting a hash map to iterate keys in sorted order."
+      ],
+      "interview_tips": [
+        "Always qualify: 'O(1) on average, assuming a good hash function and bounded load factor'.",
+        "If asked how Java's HashMap handles many collisions, mention treeification since Java 8."
+      ]
+    },
+    {
+      "subtopic": "Binary Trees",
+      "summary": "Tree terminology, traversals and their outputs, and the counting formulas placement tests ask.",
+      "body": "A **binary tree** is a tree where each node has at most two children, called left and right. Terms to know: **root** (no parent), **leaf** (no children), **depth** of a node (edges from the root), **height** of a node (edges on the longest path down to a leaf), and **level**. Some books count height in nodes instead of edges, so read each question's convention; this lesson counts edges, so a single node has height 0.\n\n### Kinds of binary trees\n\n- **Full (strict)**: every node has 0 or 2 children.\n- **Complete**: every level is full except possibly the last, which is filled from the left. Heaps are complete trees, which is why they fit in an array.\n- **Perfect**: every internal node has 2 children and all leaves are at the same depth.\n- **Skewed**: every node has one child; it behaves like a linked list.\n\n### Counting formulas\n\n- Maximum nodes at level `i` (root at level 0): `2^i`.\n- Maximum nodes in a tree of height `h`: `2^(h+1) - 1`.\n- Minimum height of a tree with `n` nodes: `ceil(log2(n + 1)) - 1`; maximum height: `n - 1`.\n- In any binary tree, leaves = nodes with two children + 1 (`n0 = n2 + 1`).\n- A full binary tree with `L` leaves has `L - 1` internal nodes and `2L - 1` nodes in total.\n- A binary tree with `n` nodes has `n + 1` null child pointers.\n- The number of structurally different binary trees with `n` nodes is the Catalan number `C(n) = (2n)! / ((n+1)! n!)`: 1, 1, 2, 5, 14, 42 for n = 0..5.\n\n### Traversals\n\n- **Preorder** (root, left, right): useful for copying a tree.\n- **Inorder** (left, root, right): gives sorted order for a BST.\n- **Postorder** (left, right, root): useful for deleting a tree or evaluating an expression tree.\n- **Level order** (BFS with a queue): visits level by level.\n\nAll four are `O(n)` time. Recursive traversal uses `O(h)` stack space, which is `O(n)` for a skewed tree and `O(log n)` for a balanced one.\n\nFor the tree with root `A`, children `B` and `C`, and `B` having children `D` and `E`: preorder `A B D E C`, inorder `D B E A C`, postorder `D E B C A`, level order `A B C D E`.\n\n### Reconstructing a tree\n\n**Inorder plus preorder**, or **inorder plus postorder**, uniquely determines a binary tree with distinct values: the preorder's first element (or postorder's last) is the root, and its position in the inorder splits the left and right subtrees. Preorder plus postorder alone does not determine a general binary tree (it does for a full binary tree).\n\n### Recursive patterns\n\nHeight, size, count of leaves, mirror, diameter and lowest common ancestor are all one recursive function over left and right subtrees. For example, `height(node) = 1 + max(height(left), height(right))` with `height(None) = -1` under the edge convention.",
+      "key_points": [
+        "Preorder: root-left-right; inorder: left-root-right; postorder: left-right-root.",
+        "Maximum nodes with height h (edges) is 2^(h+1) - 1.",
+        "In any binary tree, leaf count = (nodes with two children) + 1.",
+        "n nodes have n + 1 null child pointers.",
+        "Distinct binary tree shapes with n nodes: Catalan(n); 5 for n = 3.",
+        "Inorder plus preorder or postorder rebuilds a tree uniquely; preorder plus postorder does not.",
+        "Traversals are O(n) time and O(h) stack space."
+      ],
+      "example": "```python\nclass Node:\n    def __init__(self, v, l=None, r=None):\n        self.v, self.l, self.r = v, l, r\n\ndef pre(n):  return [n.v] + pre(n.l) + pre(n.r) if n else []\ndef ino(n):  return ino(n.l) + [n.v] + ino(n.r) if n else []\ndef post(n): return post(n.l) + post(n.r) + [n.v] if n else []\n\nt = Node(\"A\", Node(\"B\", Node(\"D\"), Node(\"E\")), Node(\"C\", None, Node(\"F\")))\nprint(pre(t))   # ['A', 'B', 'D', 'E', 'C', 'F']\nprint(ino(t))   # ['D', 'B', 'E', 'A', 'C', 'F']\nprint(post(t))  # ['D', 'E', 'B', 'F', 'C', 'A']\n```",
+      "mistakes": [
+        "Mixing up height counted in edges and in nodes.",
+        "Confusing complete and full binary trees.",
+        "Writing the root's position wrong when listing a traversal by hand.",
+        "Assuming preorder and postorder together are enough to rebuild any tree."
+      ],
+      "interview_tips": [
+        "Before answering a height question, say whether you count edges or nodes.",
+        "For traversal questions, write the recursion on the side: visit, recurse left, recurse right."
+      ]
+    },
+    {
+      "subtopic": "Binary Search Trees",
+      "summary": "The BST property, search, insert and delete (inorder successor), and why balance decides the cost.",
+      "body": "A **binary search tree** stores keys so that for every node, all keys in its left subtree are smaller and all keys in its right subtree are larger. That property makes search a walk from the root: go left if the key is smaller, right if larger.\n\n### Costs\n\nSearch, insert and delete all take `O(h)`, where `h` is the height. For a balanced tree `h = O(log n)`; for a skewed tree, such as one built by inserting already-sorted keys, `h = n - 1` and every operation is `O(n)`. Inserting `1, 2, 3, 4, 5` in that order gives a right-leaning chain.\n\n### Insert\n\nSearch for the key; when you fall off the tree, attach a new leaf there. New keys are always inserted as leaves. The shape depends on the insertion order: inserting `50, 30, 70, 20, 40, 60, 80` gives a perfect tree of height 2.\n\n### Delete\n\n1. **Leaf**: remove it.\n2. **One child**: replace the node with its child.\n3. **Two children**: replace its key with its **inorder successor** (the smallest key in its right subtree) or **inorder predecessor** (the largest key in its left subtree), then delete that successor or predecessor, which has at most one child.\n\n### Inorder successor\n\nThe successor of a node is the next key in sorted order:\n\n- If the node has a right subtree, the successor is the leftmost node of that subtree.\n- Otherwise it is the nearest ancestor for which the node lies in the left subtree.\n\nThe largest key in the tree has no successor.\n\n### Useful facts\n\n- Inorder traversal of a BST lists keys in ascending order, so \"is this a valid BST?\" can be answered by checking that the inorder sequence is strictly increasing.\n- Checking only `left < node < right` for each parent and its children is **not** enough; every key in a subtree must respect every ancestor. Pass down a `(low, high)` range instead.\n- The minimum is the leftmost node and the maximum is the rightmost.\n- The preorder of a BST alone determines it, because sorting the preorder gives the inorder.\n- The number of distinct BSTs on `n` distinct keys is the Catalan number: 5 for 3 keys, 14 for 4 keys.\n- Lowest common ancestor of `p` and `q` in a BST: walk from the root; the first node whose key lies between `p` and `q` (inclusive) is the LCA.\n\nJava's `TreeMap` and C++'s `std::map` are balanced BSTs (red-black trees), which is why they keep keys sorted and give `O(log n)` operations.",
+      "key_points": [
+        "Left subtree keys < node < right subtree keys, for every node.",
+        "Search, insert and delete are O(h): O(log n) balanced, O(n) skewed.",
+        "Inserting sorted keys into a plain BST produces a chain of height n - 1.",
+        "Inorder traversal of a BST is sorted.",
+        "Deleting a node with two children uses its inorder successor or predecessor.",
+        "Inorder successor: leftmost node of the right subtree, else the nearest ancestor reached from a left child.",
+        "Number of BSTs on n distinct keys is Catalan(n)."
+      ],
+      "example": "```python\ndef insert(root, k):\n    if root is None:\n        return {\"k\": k, \"l\": None, \"r\": None}\n    side = \"l\" if k < root[\"k\"] else \"r\"\n    root[side] = insert(root[side], k)\n    return root\n\ndef inorder(n):\n    return inorder(n[\"l\"]) + [n[\"k\"]] + inorder(n[\"r\"]) if n else []\n\nroot = None\nfor k in [50, 30, 70, 20, 40, 60, 80]:\n    root = insert(root, k)\nprint(inorder(root))  # [20, 30, 40, 50, 60, 70, 80]\n```",
+      "mistakes": [
+        "Validating a BST by checking only each node against its direct children.",
+        "Quoting O(log n) for BST operations without saying the tree must be balanced.",
+        "Taking the successor from the left subtree instead of the right.",
+        "Forgetting that the successor being deleted may itself have a right child."
+      ],
+      "interview_tips": [
+        "When validating a BST, explain the (low, high) range approach; it is what interviewers want to hear.",
+        "Mention that a plain BST degrades to O(n) and that balanced trees fix this."
+      ]
+    },
+    {
+      "subtopic": "AVL and Red-Black Trees",
+      "summary": "Self-balancing BSTs: balance factors, the four AVL rotation cases, and red-black rules.",
+      "body": "Self-balancing BSTs keep the height `O(log n)` no matter the insertion order, so search, insert and delete are always `O(log n)`.\n\n### AVL trees\n\nAn **AVL tree** stores a **balance factor** for every node: `height(left) - height(right)`, which must be -1, 0 or +1. After an insert or delete, walk back up; the first node whose balance factor becomes +2 or -2 is fixed with rotations.\n\nThe four cases, named by the path from the unbalanced node to the inserted key:\n\n- **LL** (inserted into the left child's left subtree): one **right rotation**.\n- **RR** (right child's right subtree): one **left rotation**.\n- **LR** (left child's right subtree): left rotation on the child, then right rotation on the node.\n- **RL** (right child's left subtree): right rotation on the child, then left rotation on the node.\n\nA rotation is `O(1)`: it changes a constant number of pointers and keeps the inorder order the same. After an **insertion**, one single or double rotation restores balance for the whole tree. After a **deletion**, rotations may be needed at several ancestors, up to `O(log n)` of them.\n\nExample: inserting 10, 20, 30 into an empty AVL tree makes 10 have balance factor -2 (RR case); a left rotation at 10 gives root 20 with children 10 and 30.\n\n**Height bounds**: the minimum number of nodes in an AVL tree of height `h` (edges) is `N(h) = N(h-1) + N(h-2) + 1` with `N(0) = 1` and `N(1) = 2`, giving 1, 2, 4, 7, 12, 20, 33. So an AVL tree's height is at most about `1.44 log2 n`.\n\n### Red-black trees\n\nA **red-black tree** colours each node red or black and enforces:\n\n1. The root is black.\n2. Every null leaf (NIL) is black.\n3. A red node has no red child.\n4. Every path from a node down to its NIL leaves has the same number of black nodes (the **black height**).\n\nThese rules guarantee height at most `2 log2(n + 1)`. New nodes are inserted red; violations are fixed by recolouring and at most 2 rotations per insertion (at most 3 per deletion).\n\n### AVL versus red-black\n\nAVL trees are more strictly balanced, so lookups are slightly faster; red-black trees do fewer rotations on updates. That is why most library ordered maps use red-black trees: Java `TreeMap`, C++ `std::map`, and the treeified buckets in Java's `HashMap`. Linux's CFS scheduler also uses one.\n\n### B-trees, briefly\n\nA **B-tree** of order `m` is a balanced multi-way search tree where each node holds many keys, which keeps the tree very shallow. Databases and file systems use B-trees and **B+ trees** (data only in leaves, leaves linked for range scans) because each node fits one disk page.",
+      "key_points": [
+        "AVL balance factor = height(left) - height(right), allowed -1, 0, +1.",
+        "LL: right rotation; RR: left rotation; LR: left then right; RL: right then left.",
+        "A rotation is O(1) and preserves inorder order.",
+        "One (single or double) rotation fixes an AVL insertion; deletion may need O(log n).",
+        "Minimum AVL nodes by height: 1, 2, 4, 7, 12, 20 for heights 0 to 5.",
+        "Red-black: root black, no red-red parent-child, equal black height on all paths.",
+        "Red-black height is at most 2 log2(n + 1); Java TreeMap and C++ std::map use red-black trees."
+      ],
+      "example": "Insert 30, 10, 20 into an empty AVL tree:\n\n```text\n   30            30           20\n  /             /            /  \\\n10     ->     20     ->    10    30\n  \\          /\n   20      10\n(LR at 30)  (left-rotate 10)  (right-rotate 30)\n```",
+      "mistakes": [
+        "Naming the rotation by the direction of the imbalance instead of the case (LL needs a right rotation).",
+        "Applying a single rotation to an LR or RL case.",
+        "Thinking red-black trees are more strictly balanced than AVL trees.",
+        "Forgetting that NIL leaves count as black."
+      ],
+      "interview_tips": [
+        "Name the case first (LL, RR, LR, RL), then the rotations; it shows you know the method.",
+        "Asked why libraries prefer red-black trees, answer: fewer rotations per update with still-logarithmic height."
+      ]
+    },
+    {
+      "subtopic": "Heaps and Priority Queues",
+      "summary": "Binary heaps in arrays, heapify, O(n) build-heap, heap operations, heap sort and priority queues.",
+      "body": "A **binary heap** is a **complete** binary tree with the **heap property**: in a **max-heap** every parent is greater than or equal to its children, so the maximum is at the root; in a **min-heap** every parent is less than or equal to its children. Siblings have no order, so a heap is not sorted and searching it for an arbitrary key is `O(n)`.\n\n### Array layout\n\nBecause the tree is complete, it fits in an array with no gaps. With 0-based indexing, the node at `i` has children `2i + 1` and `2i + 2` and parent `(i - 1) / 2` (integer division). With 1-based indexing they are `2i`, `2i + 1` and `i / 2`. The leaves are the last `ceil(n / 2)` positions.\n\n### Operations\n\n- **Peek** (find max or min): `O(1)`.\n- **Insert**: place the new element at the end and **sift up** (swap with the parent while it violates the order): `O(log n)`.\n- **Extract** the root: move the last element to the root and **sift down** (swap with the larger child in a max-heap): `O(log n)`.\n- **Build a heap from n elements**: calling sift-down on every non-leaf from index `n/2 - 1` down to 0 is `O(n)`, not `O(n log n)`. Most nodes are near the bottom and sift down only a little; the total is bounded by `sum of h / 2^h`, which is constant times `n`. Inserting the elements one by one would be `O(n log n)`.\n- Decrease-key or delete at a known index: `O(log n)`.\n\n### Heap sort\n\nBuild a max-heap (`O(n)`), then repeatedly swap the root with the last element, shrink the heap by one and sift down (`O(log n)` each). Total `O(n log n)` in the best, average and worst case, with `O(1)` extra space. It is **not stable**.\n\n### Priority queues in libraries\n\n- Java `PriorityQueue` is a **min-heap** by default; pass `Comparator.reverseOrder()` for a max-heap. Iterating it does not give sorted order.\n- Python `heapq` functions treat a list as a **min-heap**; push negated values for a max-heap. `heapq.heapify` is `O(n)`.\n- C++ `std::priority_queue` is a **max-heap** by default.\n\n### Classic uses\n\n- **k largest elements**: keep a min-heap of size `k`; `O(n log k)`.\n- **k-th smallest** in an unsorted array: a heap gives `O(n log k)`; quickselect averages `O(n)`.\n- **Merge k sorted lists**: a min-heap of the k current heads; `O(N log k)`.\n- **Running median**: a max-heap for the lower half and a min-heap for the upper half.\n- Dijkstra's and Prim's algorithms and event scheduling.",
+      "key_points": [
+        "A heap is a complete binary tree with the heap property; it is not a sorted structure.",
+        "0-based: children 2i+1 and 2i+2, parent (i-1)//2.",
+        "Insert and extract are O(log n); peek is O(1); search is O(n).",
+        "Bottom-up build-heap is O(n).",
+        "Heap sort is O(n log n) in all cases, in place, and not stable.",
+        "Java PriorityQueue and Python heapq are min-heaps; C++ priority_queue is a max-heap.",
+        "Top k largest: min-heap of size k, O(n log k)."
+      ],
+      "example": "```python\nimport heapq\na = [9, 4, 7, 1, 8, 2]\nheapq.heapify(a)          # O(n), min-heap in place\nprint(a[0])               # 1, the minimum\nprint(heapq.nlargest(3, [9, 4, 7, 1, 8, 2]))   # [9, 8, 7]\nprint([heapq.heappop(a) for _ in range(3)])    # [1, 2, 4]\n```",
+      "mistakes": [
+        "Saying building a heap is O(n log n) when the bottom-up method is O(n).",
+        "Assuming a heap's array is sorted, or that iterating a PriorityQueue gives sorted order.",
+        "Sifting down with the smaller child in a max-heap.",
+        "Using a max-heap of size k to find the k largest elements."
+      ],
+      "interview_tips": [
+        "Explain why build-heap is O(n): most nodes are near the leaves and move only a short distance.",
+        "For top-k questions, say which heap you use and why its size stays k."
+      ]
+    },
+    {
+      "subtopic": "Tries",
+      "summary": "Prefix trees for strings: structure, insert and search in O(L), prefix queries and space trade-offs.",
+      "body": "A **trie** (prefix tree) stores a set of strings character by character. Each node represents a prefix; each edge is labelled with one character; a flag on the node marks that a complete word ends there. The root represents the empty string.\n\n### Operations\n\n- **Insert** a word of length `L`: walk from the root, creating missing child nodes, then set the end-of-word flag: `O(L)`.\n- **Search** for a word: follow the characters; succeed only if every edge exists **and** the last node is marked as a word end: `O(L)`.\n- **startsWith(prefix)**: same walk without checking the flag: `O(L)`.\n- **Delete**: unset the flag, then remove nodes bottom-up that have no children and no flag.\n\nThese costs do not depend on how many words are stored, which is the trie's main selling point over a balanced BST of strings (`O(L log n)` comparisons) and its prefix support is what a hash set lacks.\n\n### Why the end-of-word flag matters\n\nAfter inserting only \"apple\", searching for \"app\" must return false even though the path a-p-p exists. Without the flag, every prefix would look like a stored word.\n\n### Representing children\n\n- A fixed array of 26 pointers per node (lowercase English): `O(1)` child lookup but a lot of wasted space.\n- A hash map per node: space proportional to the actual children, slightly slower.\n\nThe total number of nodes is at most the total number of characters inserted plus one (the root). Words that share prefixes share nodes: inserting \"car\", \"cart\" and \"care\" needs only 6 nodes including the root.\n\n### Applications\n\n- Autocomplete and search suggestions: walk to the prefix, then collect all words below it.\n- Spell checkers and word games (Boggle, word search with many words).\n- Longest common prefix of a set of strings.\n- IP routing (longest prefix match) with binary tries.\n- **Maximum XOR of two numbers**: insert numbers bit by bit into a binary trie, then greedily choose the opposite bit.\n\n### Compressed tries\n\nA **radix tree** (compressed trie, Patricia trie) merges chains of single-child nodes into one edge labelled with a string, saving space when words share long unbranched stretches. A **suffix tree** is a compressed trie of all suffixes of a text and supports substring search in `O(m)` for a pattern of length `m`.",
+      "key_points": [
+        "Insert, search and prefix search are O(L) for a word of length L.",
+        "Each node needs an end-of-word flag so prefixes are not mistaken for words.",
+        "Node count is at most total characters + 1; shared prefixes share nodes.",
+        "A 26-slot array per node is fast but space hungry; a map per node saves space.",
+        "Tries power autocomplete, spell checking and longest-prefix matching.",
+        "A binary trie solves the maximum XOR pair problem in O(n * bits)."
+      ],
+      "example": "```python\nclass Trie:\n    def __init__(self):\n        self.root = {}\n    def insert(self, w):\n        node = self.root\n        for ch in w:\n            node = node.setdefault(ch, {})\n        node[\"$\"] = True                  # end-of-word flag\n    def search(self, w, prefix=False):\n        node = self.root\n        for ch in w:\n            if ch not in node:\n                return False\n            node = node[ch]\n        return prefix or \"$\" in node\n\nt = Trie(); t.insert(\"apple\")\nprint(t.search(\"app\"), t.search(\"app\", prefix=True), t.search(\"apple\"))  # False True True\n```",
+      "mistakes": [
+        "Returning true for a prefix that is not a stored word because the end flag was not checked.",
+        "Claiming trie search depends on the number of stored words.",
+        "Forgetting that deletion must not remove nodes still used by other words."
+      ],
+      "interview_tips": [
+        "Mention the end-of-word flag explicitly; it is the most common bug interviewers look for.",
+        "Compare a trie with a hash set: both give fast exact lookup, only the trie gives prefix queries."
+      ]
+    },
+    {
+      "subtopic": "Graph Basics and Traversals",
+      "summary": "Graph terms, adjacency matrix versus list, BFS and DFS, cycle detection and topological sort.",
+      "body": "A **graph** `G = (V, E)` is a set of vertices and edges. Edges may be **directed** or **undirected**, **weighted** or unweighted. Useful facts:\n\n- An undirected simple graph with `n` vertices has at most `n(n-1)/2` edges; a directed one at most `n(n-1)`.\n- The sum of all degrees in an undirected graph is `2E` (the **handshaking lemma**), so the number of odd-degree vertices is even.\n- A **tree** is a connected acyclic undirected graph; with `n` vertices it has exactly `n - 1` edges.\n- A **DAG** is a directed acyclic graph.\n\n### Representations\n\n- **Adjacency matrix**: a `V x V` array; `O(V^2)` space, `O(1)` edge check, `O(V)` to list a vertex's neighbours. Good for dense graphs.\n- **Adjacency list**: each vertex keeps a list of neighbours; `O(V + E)` space, edge check `O(degree)`. Good for sparse graphs, which most real graphs are.\n- **Edge list**: just the edges; used by Kruskal's and Bellman-Ford.\n\n### BFS\n\nBreadth-first search uses a **queue** and visits vertices in order of distance (number of edges) from the source, so it finds **shortest paths in unweighted graphs**. Mark a vertex visited when you enqueue it, not when you dequeue it, or it may be enqueued twice.\n\n### DFS\n\nDepth-first search uses a **stack** (or recursion) and goes as deep as possible before backtracking. It is the basis for cycle detection, topological sort, connected components, and finding bridges and articulation points.\n\nBoth BFS and DFS are `O(V + E)` with an adjacency list and `O(V^2)` with an adjacency matrix.\n\n### Cycle detection\n\n- **Undirected**: during DFS, an edge to an already-visited vertex that is not the parent means a cycle. Union-find also works.\n- **Directed**: keep three states (unvisited, on the current path, finished). An edge to a vertex that is still on the current recursion path (a **back edge**) means a cycle. Simply seeing a visited vertex is not enough in a directed graph.\n\n### Topological sort\n\nA topological order lists the vertices of a **DAG** so every edge `u -> v` has `u` before `v`. It exists only when there is no directed cycle, and there can be many valid orders.\n\n- **Kahn's algorithm**: compute in-degrees, enqueue every vertex with in-degree 0, repeatedly dequeue one, append it to the order and decrement its neighbours' in-degrees. If the order ends with fewer than `V` vertices, the graph has a cycle.\n- **DFS method**: push each vertex after all its descendants finish; the reverse of the finish order is a topological order.\n\nBoth are `O(V + E)`. Typical uses: build systems, course prerequisites, task scheduling.\n\n### Other ideas tests mention\n\n**Connected components** in an undirected graph: run BFS or DFS from every unvisited vertex. **Strongly connected components** in a directed graph: Kosaraju's or Tarjan's algorithm, `O(V + E)`. A graph is **bipartite** if it can be 2-coloured, which BFS checks; it is bipartite exactly when it has no odd-length cycle.",
+      "key_points": [
+        "Adjacency matrix: O(V^2) space, O(1) edge check; adjacency list: O(V + E) space.",
+        "BFS uses a queue and gives shortest paths in unweighted graphs.",
+        "DFS uses a stack or recursion; both traversals are O(V + E) with adjacency lists.",
+        "Sum of degrees = 2E; a tree on n vertices has n - 1 edges.",
+        "Topological sort exists only for DAGs; Kahn's algorithm uses in-degrees and a queue.",
+        "A directed cycle shows up as a back edge to a vertex still on the DFS path.",
+        "A graph is bipartite exactly when it has no odd-length cycle."
+      ],
+      "example": "```python\nfrom collections import deque\ndef kahn(n, edges):\n    adj = [[] for _ in range(n)]; indeg = [0] * n\n    for u, v in edges:\n        adj[u].append(v); indeg[v] += 1\n    q = deque(i for i in range(n) if indeg[i] == 0)\n    order = []\n    while q:\n        u = q.popleft(); order.append(u)\n        for v in adj[u]:\n            indeg[v] -= 1\n            if indeg[v] == 0:\n                q.append(v)\n    return order if len(order) == n else None   # None means a cycle\n\nprint(kahn(4, [(0, 1), (0, 2), (1, 3), (2, 3)]))  # [0, 1, 2, 3]\n```",
+      "mistakes": [
+        "Using DFS when the question needs shortest paths in an unweighted graph.",
+        "Marking vertices visited at dequeue time in BFS, which enqueues duplicates.",
+        "Detecting cycles in a directed graph with only a visited set.",
+        "Assuming a topological order is unique."
+      ],
+      "interview_tips": [
+        "Say which representation you assume before quoting a complexity.",
+        "For 'course schedule' style problems, name topological sort and mention cycle detection."
+      ]
+    },
+    {
+      "subtopic": "Shortest Paths, MST, Union-Find",
+      "summary": "Dijkstra, Bellman-Ford and Floyd-Warshall; Prim's and Kruskal's MST; disjoint sets with path compression.",
+      "body": "### Single-source shortest paths\n\n- **Unweighted graph**: BFS, `O(V + E)`.\n- **Dijkstra's algorithm** (non-negative weights): keep tentative distances, repeatedly take the unvisited vertex with the smallest distance from a min-priority queue and **relax** its edges (`if d[u] + w < d[v]: d[v] = d[u] + w`). With a binary heap it runs in `O((V + E) log V)`; with a simple array, `O(V^2)`, which is better for dense graphs. It is greedy and can give wrong answers if any edge weight is negative.\n- **Bellman-Ford**: relax every edge `V - 1` times, `O(V * E)`. It handles negative weights, and a further round that still improves some distance proves a **negative cycle** reachable from the source.\n- **DAG shortest paths**: relax edges in topological order, `O(V + E)`, even with negative weights.\n\n### All-pairs shortest paths\n\n**Floyd-Warshall** uses dynamic programming over intermediate vertices: `d[i][j] = min(d[i][j], d[i][k] + d[k][j])` for each `k`. It is `O(V^3)` time and `O(V^2)` space, handles negative edges, and a negative value on the diagonal reveals a negative cycle. The `k` loop must be outermost.\n\n### Minimum spanning tree\n\nA **spanning tree** of a connected undirected graph connects all `V` vertices with `V - 1` edges and no cycle. A **minimum spanning tree** has the least total weight. If all edge weights are distinct, the MST is unique.\n\n- **Kruskal's algorithm**: sort edges by weight; add each edge if it joins two different components (checked with union-find). `O(E log E)`, which equals `O(E log V)`. Natural for sparse graphs and edge lists.\n- **Prim's algorithm**: grow one tree from a start vertex, always adding the cheapest edge leaving the tree. `O(E log V)` with a binary heap, `O(V^2)` with an array (good for dense graphs).\n\nBoth are greedy and rely on the **cut property**: the lightest edge crossing any cut belongs to some MST. The heaviest edge on a cycle (if unique) belongs to no MST. An MST does not give shortest paths between vertices; those are different problems.\n\n### Union-Find (disjoint set union)\n\nUnion-find keeps a forest where each set is a tree identified by its root.\n\n- `find(x)`: follow parent pointers to the root.\n- `union(a, b)`: link one root under the other.\n\nTwo optimisations make it nearly constant time:\n\n- **Path compression**: during `find`, point every visited node directly at the root.\n- **Union by rank or size**: attach the shorter (or smaller) tree under the taller one.\n\nWith both, a sequence of `m` operations costs `O(m α(n))`, where `α` is the inverse Ackermann function, at most 4 for any practical `n`. With union by rank alone, trees stay `O(log n)` tall.\n\nUses: Kruskal's algorithm, cycle detection in undirected graphs (an edge whose endpoints already share a root closes a cycle), counting connected components, and grouping problems such as accounts merge.",
+      "key_points": [
+        "Dijkstra requires non-negative weights; O((V + E) log V) with a binary heap.",
+        "Bellman-Ford: V - 1 rounds of relaxing all edges, O(VE), detects negative cycles.",
+        "Floyd-Warshall: all pairs, O(V^3), k loop outermost.",
+        "An MST of V vertices has V - 1 edges; distinct weights make it unique.",
+        "Kruskal: sort edges plus union-find, O(E log E); Prim: grow from a vertex, O(E log V) with a heap.",
+        "Union-find with path compression and union by rank: O(alpha(n)) amortized per operation."
+      ],
+      "example": "```python\ndef find(p, x):\n    while p[x] != x:\n        p[x] = p[p[x]]        # path halving, a form of compression\n        x = p[x]\n    return x\n\ndef kruskal(n, edges):        # edges: (w, u, v)\n    p = list(range(n)); total = 0\n    for w, u, v in sorted(edges):\n        ru, rv = find(p, u), find(p, v)\n        if ru != rv:\n            p[ru] = rv; total += w\n    return total\n\nprint(kruskal(4, [(1, 0, 1), (3, 1, 2), (4, 0, 2), (2, 2, 3), (5, 1, 3)]))  # 6\n```",
+      "mistakes": [
+        "Running Dijkstra on a graph with negative edge weights.",
+        "Thinking the MST contains the shortest path between every pair of vertices.",
+        "Putting the k loop inside the i and j loops in Floyd-Warshall.",
+        "Forgetting that Kruskal needs a cycle check, which union-find provides."
+      ],
+      "interview_tips": [
+        "When choosing a shortest-path algorithm, ask about negative weights first.",
+        "For MST questions, say whether the graph is dense or sparse before picking Prim or Kruskal."
+      ]
+    },
+    {
+      "subtopic": "Sorting and Searching",
+      "summary": "Best, average and worst cases, stability, in-place sorting, and binary search with its variants.",
+      "body": "### Comparison sorts at a glance\n\n- **Bubble sort**: best `O(n)` (with an early-exit flag on sorted input), average and worst `O(n^2)`; stable; in place.\n- **Selection sort**: `O(n^2)` in every case; at most `n - 1` swaps; **not stable** in its usual swapping form; in place.\n- **Insertion sort**: best `O(n)` (already sorted), worst `O(n^2)` (reverse sorted); stable; in place. Excellent for small or nearly sorted inputs; its running time is `O(n + inversions)`.\n- **Merge sort**: `O(n log n)` in every case; stable; needs `O(n)` extra space for arrays. Good for linked lists and external sorting.\n- **Quicksort**: average `O(n log n)`, worst `O(n^2)` when the pivot is always the smallest or largest (for example, a first-element pivot on sorted input). In place apart from the `O(log n)` average recursion stack; not stable. Random or median-of-three pivots make the worst case unlikely.\n- **Heap sort**: `O(n log n)` in every case; in place; not stable.\n\nAny comparison sort needs `Ω(n log n)` comparisons in the worst case, because there are `n!` possible orders and each comparison has two outcomes.\n\n### Non-comparison sorts\n\n- **Counting sort**: `O(n + k)` for integer keys in range `0..k`; stable when done carefully.\n- **Radix sort**: sorts digit by digit (least significant first) with a stable sort per digit, `O(d * (n + b))`.\n- **Bucket sort**: `O(n)` on average for uniformly distributed input.\n\n### Stability\n\nA sort is **stable** if equal keys keep their original relative order. It matters when you sort by one field after another, for example by name and then by department. Java's `Arrays.sort` on objects and `Collections.sort` use TimSort (stable); `Arrays.sort` on primitive arrays uses dual-pivot quicksort (not stable, which does not matter for primitives). Python's `sorted` and `list.sort` are stable.\n\n### Searching\n\n**Linear search** is `O(n)` and works on any list. **Binary search** works on a **sorted** random-access array and halves the range each step, so it needs at most `floor(log2 n) + 1` comparisons: 10 for 1000 elements, 20 for a million.\n\n```python\ndef lower_bound(a, x):      # first index with a[i] >= x\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```\n\nWatch the details: use `lo <= hi` with `hi = len(a) - 1` for the exact-match version, and `mid = lo + (hi - lo) / 2` in Java or C to avoid integer overflow. Variants find the first or last occurrence, the insertion point, the minimum of a rotated sorted array, or the smallest value satisfying a monotonic condition (\"binary search on the answer\").\n\n**Quickselect** finds the k-th smallest element in `O(n)` on average and `O(n^2)` in the worst case.",
+      "key_points": [
+        "Stable: bubble, insertion, merge, counting, radix. Not stable: selection, quick, heap.",
+        "Insertion sort is O(n) on sorted input and O(n^2) on reverse-sorted input.",
+        "Quicksort worst case O(n^2): pivot always the minimum or maximum.",
+        "Merge sort is O(n log n) in every case but needs O(n) extra space.",
+        "Comparison sorting needs Omega(n log n) comparisons in the worst case.",
+        "Selection sort makes at most n - 1 swaps.",
+        "Binary search needs sorted random-access data and at most floor(log2 n) + 1 comparisons."
+      ],
+      "example": "```python\ndef insertion_sort(a):\n    for i in range(1, len(a)):\n        key, j = a[i], i - 1\n        while j >= 0 and a[j] > key:   # '>' (not '>=') keeps the sort stable\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key\n    return a\n\nprint(insertion_sort([5, 2, 4, 6, 1, 3]))  # [1, 2, 3, 4, 5, 6]\n```",
+      "mistakes": [
+        "Calling merge sort in place for arrays.",
+        "Calling quicksort O(n log n) without saying 'on average'.",
+        "Using binary search on an unsorted array or a linked list.",
+        "Computing mid as (lo + hi) / 2 in Java or C without thinking about overflow."
+      ],
+      "interview_tips": [
+        "For any sorting question, quote best, average and worst cases plus space and stability.",
+        "Mention TimSort when asked what Java or Python actually use."
+      ]
+    }
+  ]
+}

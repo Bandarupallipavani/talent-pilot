@@ -1,0 +1,954 @@
+[
+  {
+    "id": "databases-and-sql-0209",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the key difference between `SUM(salary) OVER (PARTITION BY dept)` and `SUM(salary) ... GROUP BY dept`?",
+    "options": [
+      "The window version keeps every row and repeats the dept total on each",
+      "The window version returns one row per dept, like GROUP BY",
+      "GROUP BY keeps every row; the window version collapses them",
+      "They are identical; OVER is just newer syntax for GROUP BY"
+    ],
+    "concept": "Window functions compute over a set of related rows without collapsing them; GROUP BY returns one row per group.",
+    "why": "With OVER (PARTITION BY dept) each employee row stays in the result and carries its department's total, so you can show name, salary and dept total side by side. GROUP BY collapses each department to a single row. The two are not interchangeable: they return different numbers of rows.",
+    "tip": "Say 'window functions add a column, GROUP BY reduces rows' and give the per-department total example.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0210",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which window function gives every row a distinct sequential number within its partition, even when the ORDER BY values tie?",
+    "options": [
+      "ROW_NUMBER()",
+      "RANK()",
+      "DENSE_RANK()",
+      "NTILE(1)"
+    ],
+    "concept": "ROW_NUMBER never repeats a number; RANK and DENSE_RANK give tied rows the same number.",
+    "why": "ROW_NUMBER numbers rows 1, 2, 3, ... regardless of ties; which tied row gets the lower number is arbitrary unless you add a tie-breaker column. RANK and DENSE_RANK both repeat numbers for ties. NTILE(1) puts every row in bucket 1.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0211",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "`SELECT day, amount, LAG(amount) OVER (ORDER BY day) AS prev FROM sales;` What is `prev` on the row with the earliest day?",
+    "options": [
+      "NULL",
+      "0",
+      "The same row's amount",
+      "The last day's amount"
+    ],
+    "concept": "LAG reads a value from an earlier row; when no such row exists it returns the default, which is NULL unless given.",
+    "why": "The first row in window order has no previous row, so LAG returns NULL. You get 0 only if you write `LAG(amount, 1, 0)`. LAG never returns the current row's value and does not wrap around to the last row.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0212",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Salaries ordered descending are 5000, 4000, 4000, 4000, 3000. What do `RANK()` and `DENSE_RANK()` give the 3000 row?",
+    "options": [
+      "RANK 5, DENSE_RANK 3",
+      "RANK 3, DENSE_RANK 3",
+      "RANK 5, DENSE_RANK 5",
+      "RANK 3, DENSE_RANK 5"
+    ],
+    "concept": "RANK leaves gaps after ties (it counts rows ahead); DENSE_RANK does not (it counts distinct values ahead).",
+    "why": "Four rows come before 3000, so RANK gives 4 + 1 = 5. Only two distinct salaries (5000, 4000) come before it, so DENSE_RANK gives 3. 'Both 3' ignores RANK's gap, 'both 5' ignores that DENSE_RANK has no gaps, and the last option swaps the two. Verified in SQLite.",
+    "mistakes": [
+      "Thinking RANK and DENSE_RANK differ only for the tied rows themselves"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0213",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`sales` holds (day, amount) = (1, 100), (2, 200), (3, 50). What does this return in the `running` column, in day order?\n\n```sql\nSELECT day, SUM(amount) OVER (ORDER BY day) AS running\nFROM sales;\n```",
+    "options": [
+      "100, 300, 350",
+      "350, 350, 350",
+      "100, 200, 50",
+      "350, 250, 50"
+    ],
+    "concept": "An aggregate with ORDER BY inside OVER becomes a running (cumulative) total.",
+    "why": "With ORDER BY and no frame clause, each row sums from the first row up to itself: 100, then 100 + 200 = 300, then 350. 350 on every row is `SUM() OVER ()` with no ORDER BY. 100, 200, 50 is just the amounts. 350, 250, 50 is a reverse running total, which would need ORDER BY day DESC. Verified in SQLite.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0214",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why does this query fail?\n\n```sql\nSELECT name, dept\nFROM emp\nWHERE ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) = 1;\n```",
+    "options": [
+      "Window functions are evaluated after WHERE, so WHERE cannot use them",
+      "ROW_NUMBER needs a GROUP BY dept clause to work",
+      "PARTITION BY cannot be combined with ORDER BY in one OVER clause",
+      "WHERE can test window functions only with HAVING, not with ="
+    ],
+    "concept": "Window functions are computed after FROM, WHERE, GROUP BY and HAVING, so you filter on them in an outer query or CTE.",
+    "why": "The engine rejects the query (SQLite: 'misuse of window function'). Compute the row number in a subquery or CTE and filter `WHERE rn = 1` outside. ROW_NUMBER does not need GROUP BY, PARTITION BY and ORDER BY are normally used together, and HAVING also runs before window functions, so it cannot filter on them either.",
+    "tip": "Write the fix immediately: `SELECT * FROM (SELECT ..., ROW_NUMBER() OVER (...) rn FROM emp) t WHERE rn = 1`.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0215",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which query returns the employees who have the second-highest distinct salary in each department?",
+    "options": [
+      "Rank with DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) in a subquery and keep rank 2",
+      "Rank with RANK() OVER (ORDER BY salary DESC) in a subquery and keep rank 2",
+      "Rank with ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary) in a subquery and keep 2",
+      "Use GROUP BY dept with ORDER BY salary DESC LIMIT 1 OFFSET 1"
+    ],
+    "concept": "Per-group Nth highest needs PARTITION BY the group and DENSE_RANK so that ties at the top don't skip a value.",
+    "why": "DENSE_RANK partitioned by dept and ordered by salary descending gives 1 to each department's top salary and 2 to its next distinct salary, including all tied employees. Without PARTITION BY you rank the whole company. ROW_NUMBER ascending finds the second-lowest single row. LIMIT/OFFSET applies to the whole result, not per group.",
+    "follow": [
+      "What changes if you use RANK instead and two people tie for first?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0216",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which query lists every email that appears more than once in `users`?",
+    "options": [
+      "SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1;",
+      "SELECT email FROM users WHERE COUNT(*) > 1 GROUP BY email;",
+      "SELECT DISTINCT email FROM users HAVING COUNT(email) > 1;",
+      "SELECT email, COUNT(*) FROM users GROUP BY email, id HAVING COUNT(*) > 1;"
+    ],
+    "concept": "Finding duplicates: group by the column that should be unique and keep groups with more than one row.",
+    "why": "GROUP BY email forms one group per email, and HAVING COUNT(*) > 1 keeps the repeated ones. WHERE cannot contain aggregates. DISTINCT with HAVING and no GROUP BY treats the whole table as one group. Grouping by email and id makes every group a single row (id is unique), so nothing is returned.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0217",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`emp(id, name, salary, manager_id)`, where `manager_id` refers to `emp.id`. Which query lists employees who earn more than their own manager?",
+    "options": [
+      "SELECT e.name FROM emp e JOIN emp m ON e.manager_id = m.id WHERE e.salary > m.salary;",
+      "SELECT e.name FROM emp e JOIN emp m ON e.id = m.manager_id WHERE e.salary > m.salary;",
+      "SELECT name FROM emp WHERE salary > (SELECT salary FROM emp WHERE id = manager_id);",
+      "SELECT e.name FROM emp e JOIN emp m ON e.manager_id = m.manager_id WHERE e.salary > m.salary;"
+    ],
+    "concept": "A self join pairs each employee row (e) with the row of their manager (m) through e.manager_id = m.id.",
+    "why": "Joining e.manager_id to m.id makes m the manager of e, so the WHERE compares an employee with their manager. Joining e.id = m.manager_id reverses the roles and returns managers who out-earn a report. The subquery is not correlated: `id = manager_id` looks for someone who manages themselves. Matching manager_id on both sides pairs colleagues who share a manager. Verified in SQLite.",
+    "tip": "Name the aliases out loud: e for employee, m for manager, then the join condition follows naturally.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0218",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`monthly(month, revenue)` has one row per month. Which expression gives each month's change from the previous month?",
+    "options": [
+      "revenue - LAG(revenue) OVER (ORDER BY month)",
+      "revenue - LEAD(revenue) OVER (ORDER BY month)",
+      "revenue - SUM(revenue) OVER (ORDER BY month)",
+      "revenue - FIRST_VALUE(revenue) OVER (ORDER BY month)"
+    ],
+    "concept": "LAG fetches the previous row's value in window order, which is how month-over-month differences are written.",
+    "why": "LAG(revenue) is the prior month's revenue, so the subtraction is the month-over-month change (NULL for the first month). LEAD gives the next month. Subtracting a running SUM gives minus the earlier months' total. FIRST_VALUE compares every month with the first month, not the previous one.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0219",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using this data, the query below should return the top earner of each department. How many rows does it return?\n\n```sql\n-- emp(id, name, dept, salary)\n(1, 'Asha',  'IT', 90)\n(2, 'Bala',  'IT', 90)\n(3, 'Chitra','IT', 80)\n(4, 'Dev',   'HR', 70)\n(5, 'Esha',  'HR', 60)\n```\n\n```sql\nSELECT name, dept FROM (\n  SELECT e.*, RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r\n  FROM emp e) t\nWHERE r = 1;\n```",
+    "options": [
+      "3",
+      "2",
+      "5",
+      "1"
+    ],
+    "concept": "RANK keeps ties at rank 1, so a department with a tied top salary contributes several rows; ROW_NUMBER would keep exactly one.",
+    "why": "In IT, Asha and Bala both earn 90, so both get rank 1; in HR, Dev gets rank 1. That is 3 rows. 2 would be the ROW_NUMBER result (one per department). 5 would mean no filter at all, and 1 assumes a single company-wide winner, which PARTITION BY rules out. Verified in SQLite.",
+    "follow": [
+      "How would you return exactly one top earner per department, breaking ties by lowest id?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0220",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "`users(id, email)` holds (1, 'a'), (2, 'b'), (3, 'a'), (4, 'a'), (5, 'b'), (6, 'c'). After this statement, which ids remain?\n\n```sql\nDELETE FROM users\nWHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY email);\n```",
+    "options": [
+      "1, 2, 6",
+      "4, 5, 6",
+      "6",
+      "1, 2, 3, 6"
+    ],
+    "concept": "Deleting duplicates while keeping one copy: keep the MIN (or MAX) id of each group and delete the rest.",
+    "why": "The subquery returns the smallest id per email: 1 for 'a', 2 for 'b', 6 for 'c'. Every other row is deleted, leaving 1, 2 and 6. 4, 5, 6 is what MAX(id) would keep. Keeping only 6 would mean deleting every email that was ever duplicated. Id 3 is a duplicate of 'a', so it goes. Verified in SQLite (MySQL needs the subquery wrapped in a derived table because it reads the table being deleted from).",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0221",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "`t(day, amount)` holds (1, 10), (2, 20), (2, 30), (3, 40). What does `SUM(amount) OVER (ORDER BY day)` return, in row order?",
+    "options": [
+      "10, 60, 60, 100",
+      "10, 30, 60, 100",
+      "10, 20, 30, 40",
+      "100, 100, 100, 100"
+    ],
+    "concept": "With ORDER BY and no frame clause the default frame is RANGE ... CURRENT ROW, which includes every row that ties with the current one.",
+    "why": "Both day-2 rows are peers, so each includes the other: 10 + 20 + 30 = 60 for both. 10, 30, 60, 100 is the strict row-by-row total you get with `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. 10, 20, 30, 40 is no aggregation, and 100 everywhere is `OVER ()`. Verified in SQLite; PostgreSQL and MySQL use the same default frame.",
+    "mistakes": [
+      "Assuming a running total always grows by exactly one row's amount"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0222",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Salaries are 100, 90, 90, 80, 70. What does this query return?\n\n```sql\nSELECT DISTINCT salary FROM emp e1\nWHERE 2 = (SELECT COUNT(DISTINCT e2.salary)\n           FROM emp e2\n           WHERE e2.salary > e1.salary);\n```",
+    "options": [
+      "80",
+      "90",
+      "70",
+      "100"
+    ],
+    "concept": "The correlated-subquery form of Nth highest: a salary is Nth highest when exactly N − 1 distinct salaries are greater.",
+    "why": "For 80, the distinct greater salaries are 100 and 90: count 2, so it matches. For 90 the count is 1, for 100 it is 0 and for 70 it is 3. So the query returns the 3rd highest distinct salary, 80. Choosing 90 confuses 'count = 2' with 'second highest'. Verified in SQLite.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0223",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Salaries are 100, 90, 90, 80. A student wants the 3rd highest distinct salary and writes:\n\n```sql\nSELECT salary FROM emp ORDER BY salary DESC LIMIT 1 OFFSET 2;\n```\n\nWhat does it return?",
+    "options": [
+      "90",
+      "80",
+      "100",
+      "No row, because of the duplicate"
+    ],
+    "concept": "LIMIT/OFFSET counts rows, not distinct values, so duplicates shift the answer unless you add DISTINCT.",
+    "why": "The sorted rows are 100, 90, 90, 80; skipping two rows lands on the second 90. The intended 80 needs `SELECT DISTINCT salary ... LIMIT 1 OFFSET 2`. 100 would be OFFSET 0, and duplicates don't stop a row from being returned. Verified in SQLite.",
+    "tip": "Always ask whether 'Nth highest' means distinct values; then choose DISTINCT or DENSE_RANK accordingly.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0224",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A table has 7 rows. How many rows land in each bucket with `NTILE(3) OVER (ORDER BY id)`?",
+    "options": [
+      "3, 2, 2",
+      "2, 2, 3",
+      "3, 3, 1",
+      "2, 3, 2"
+    ],
+    "concept": "NTILE(n) splits rows into n buckets whose sizes differ by at most one, with the larger buckets first.",
+    "why": "7 / 3 is 2 remainder 1, so the first bucket gets one extra row: 3, 2, 2. NTILE never puts the extra rows at the end (2, 2, 3) or in the middle, and 3, 3, 1 is unbalanced by more than one. Verified in SQLite.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0225",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`t(day, amount)` holds (1, 10), (2, 20), (3, 30), (4, 40). What does `LEAD(amount, 2, 0) OVER (ORDER BY day)` return, in day order?",
+    "options": [
+      "30, 40, 0, 0",
+      "20, 30, 40, 0",
+      "0, 0, 10, 20",
+      "30, 40, NULL, NULL"
+    ],
+    "concept": "LEAD(col, k, default) reads the value k rows ahead and uses the default when that row does not exist.",
+    "why": "Two rows ahead of day 1 is day 3 (30), of day 2 is day 4 (40); days 3 and 4 have nothing two rows ahead, so they get the default 0. 20, 30, 40, 0 is an offset of 1. 0, 0, 10, 20 is LAG(amount, 2, 0). NULLs appear only when no default is given. Verified in SQLite.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0226",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`t(day, amount)` holds (1, 10), (2, 20), (3, 30), (4, 40). What does this return, in day order?\n\n```sql\nSELECT AVG(amount) OVER (ORDER BY day\n         ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)\nFROM t;\n```",
+    "options": [
+      "15, 20, 30, 35",
+      "10, 15, 20, 25",
+      "20, 20, 30, 30",
+      "25, 25, 25, 25"
+    ],
+    "concept": "A ROWS frame defines a sliding window of physical rows; at the edges it simply contains fewer rows.",
+    "why": "Day 1 averages days 1–2: (10 + 20) / 2 = 15. Day 2 averages 10, 20, 30 = 20. Day 3 averages 20, 30, 40 = 30. Day 4 averages 30, 40 = 35. 10, 15, 20, 25 is a running average, and 25 everywhere is the overall average. The frame does not pad missing rows with zeros or repeat values. Verified in SQLite.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0227",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`logins(user_id, d)` stores login days as integers; user 1 has days 1, 2, 3, 5, 6, 9. Which expression gives the same value to every day in one consecutive streak, so you can GROUP BY it to measure streak lengths?",
+    "options": [
+      "d - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY d)",
+      "d - LAG(d) OVER (PARTITION BY user_id ORDER BY d)",
+      "DENSE_RANK() OVER (PARTITION BY user_id ORDER BY d)",
+      "d - COUNT(*) OVER (PARTITION BY user_id)"
+    ],
+    "concept": "Gaps and islands: within a run of consecutive values, the value and its row number rise together, so their difference is constant.",
+    "why": "Row numbers are 1–6, so d − rn gives 0, 0, 0, 1, 1, 3: one value per streak (1–3, 5–6, 9). d − LAG(d) is 1 inside a streak, so all streaks share the value 1 and the first day gets NULL. DENSE_RANK is unique per day. Subtracting the total count shifts every day by the same amount and never groups them. Verified in SQLite.",
+    "follow": [
+      "How would you then find each user's longest streak?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0228",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Salaries are 5000, 4000, 4000, 3000. What does `LAST_VALUE(salary) OVER (ORDER BY salary DESC)` return on the 5000 row?",
+    "options": [
+      "5000",
+      "3000",
+      "4000",
+      "NULL"
+    ],
+    "concept": "LAST_VALUE uses the default frame, which ends at the current row and its peers, not at the end of the partition.",
+    "why": "With ORDER BY and no frame clause, the frame is from the first row to the current row (plus ties). For the 5000 row that frame holds only itself, so LAST_VALUE is 5000. To get 3000 on every row you must write `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`. 4000 would be the tied peers' value on the 4000 rows. Verified in SQLite.",
+    "mistakes": [
+      "Expecting LAST_VALUE to return the partition's last row without changing the frame"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0229",
+    "subtopic": "Window Functions & Classic Queries",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`emp` has 2 rows in HR, 2 in IT and 1 in Ops. What does the second column show?\n\n```sql\nSELECT dept, COUNT(*) OVER () AS c\nFROM emp\nGROUP BY dept;\n```",
+    "options": [
+      "3 on every row",
+      "5 on every row",
+      "2, 2, 1",
+      "1 on every row"
+    ],
+    "concept": "Window functions run after GROUP BY, so they see the grouped rows, not the original table rows.",
+    "why": "GROUP BY leaves three rows (HR, IT, Ops). COUNT(*) OVER () then counts the rows of that grouped result: 3, repeated on each row. 5 would be the count before grouping, 2, 2, 1 is the plain `COUNT(*)` per group, and 1 would require a partition per department. Verified in SQLite.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0230",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How many clustered indexes can a single table have?",
+    "options": [
+      "One",
+      "One per column",
+      "Up to 16",
+      "As many as needed"
+    ],
+    "concept": "A clustered index defines the physical order of the table's rows, and rows can be stored in only one order.",
+    "why": "Because the clustered index is the table's storage order (its leaves are the rows), there can be only one. Secondary, non-clustered indexes are separate structures, so a table can have many of those; no limit like 16 or one per column applies to clustered indexes.",
+    "follow": [
+      "Which index is the clustered one in MySQL InnoDB?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0231",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the main cost of adding many indexes to a table?",
+    "options": [
+      "Inserts, updates and deletes slow down, and storage grows",
+      "SELECT queries become slower because of extra lookups",
+      "The table can no longer have a primary key",
+      "Transactions on the table lose their durability"
+    ],
+    "concept": "Every index must be kept in sync with the table, which costs write time and disk space.",
+    "why": "Each INSERT and DELETE, and each UPDATE of an indexed column, must also update every affected index, and each index takes space. Reads usually get faster, not slower; the optimiser can ignore an index it doesn't need. Indexes have no effect on primary keys or durability.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0232",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In a B+ tree index, where are all the keys (with pointers to the rows) stored?",
+    "options": [
+      "In the leaf nodes, which are linked in key order",
+      "Only in the root node",
+      "Spread across internal nodes, with empty leaves",
+      "In a separate hash table beside the tree"
+    ],
+    "concept": "B+ tree internal nodes only route the search; every key lives in the leaf level, and the leaves form a linked list.",
+    "why": "All keys appear in the leaves, and linked leaves let range queries walk forward in order. Internal nodes hold copies of separator keys only to guide the search. A plain B tree stores records in internal nodes too; no hash table is involved.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0233",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which kind of index gives fast lookups for `WHERE id = 42` but cannot help `WHERE id BETWEEN 10 AND 50` or `ORDER BY id`?",
+    "options": [
+      "Hash index",
+      "B+ tree index",
+      "Clustered index",
+      "Composite index"
+    ],
+    "concept": "A hash index maps keys to buckets by a hash, which destroys key order.",
+    "why": "Hashing gives O(1) average equality lookups, but neighbouring keys land in unrelated buckets, so ranges and sorting can't use it. B+ tree indexes, clustered or not, single-column or composite, keep keys sorted and support both.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0234",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does running `EXPLAIN` before a SELECT show you?",
+    "options": [
+      "The plan the optimiser chose, such as index use and join order",
+      "The query's results along with column data types",
+      "The SQL text rewritten into relational algebra symbols",
+      "The locks the query is currently holding on each table"
+    ],
+    "concept": "EXPLAIN exposes the query plan, which is how you check whether an index is used or a full scan happens.",
+    "why": "EXPLAIN reports the access path (full scan vs index seek), join order and join method, with cost or row estimates. It doesn't return the data; PostgreSQL's `EXPLAIN ANALYZE` runs the query and adds real timings. It shows no relational algebra or current locks.",
+    "tip": "Mention EXPLAIN whenever you are asked how you would debug a slow query.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0235",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "An index exists on `orders(customer_id, order_date)`. Which query can it serve without a separate sort step?",
+    "options": [
+      "SELECT * FROM orders WHERE customer_id = 7 ORDER BY order_date DESC;",
+      "SELECT * FROM orders WHERE order_date > '2025-01-01' ORDER BY customer_id;",
+      "SELECT * FROM orders ORDER BY order_date;",
+      "SELECT * FROM orders WHERE customer_id > 7 ORDER BY order_date;"
+    ],
+    "concept": "A composite index is sorted by its first column, then by the second within equal first values.",
+    "why": "With customer_id fixed by equality, the matching index entries are already in order_date order, so the engine reads them backwards for DESC with no sort. Filtering on order_date alone or ordering by order_date across all customers needs a sort, because order_date is sorted only within each customer. A range on customer_id spans many customers, so order_date is not in a single order across them.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0236",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`email` has a B-tree index, yet this query does a full table scan. Why?\n\n```sql\nSELECT * FROM users WHERE UPPER(email) = 'RAVI@MAIL.COM';\n```",
+    "options": [
+      "The function on the column hides the indexed values from a seek",
+      "B-tree indexes cannot store strings longer than 32 characters",
+      "Equality comparisons on text never use indexes",
+      "The literal is in capitals, and indexes are case-sensitive only"
+    ],
+    "concept": "An index stores the raw column values; wrapping the column in a function means the engine must compute the function for every row.",
+    "why": "The index is sorted by email, not by UPPER(email), so it can't be searched for the uppercase value. Fixes: an expression (function-based) index on UPPER(email), or store emails in one case and compare directly. Text equality uses indexes all the time, and length or literal case is not the reason.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0237",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In MySQL, `name` has a B-tree index. Which condition can use the index to seek?",
+    "options": [
+      "WHERE name LIKE 'Ram%'",
+      "WHERE name LIKE '%kumar'",
+      "WHERE name LIKE '%esh%'",
+      "WHERE name LIKE '_ani%'"
+    ],
+    "concept": "A B-tree is sorted from the leftmost character, so only patterns with a fixed prefix can narrow the search.",
+    "why": "'Ram%' becomes a range scan from 'Ram' up to the next prefix. A leading `%` or `_` (as in '%kumar', '%esh%' or '_ani%') means the first character is unknown, so matching names could be anywhere in the index, and the engine scans instead.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0238",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "An index exists on `emp(dept_id, salary)`. What is special about this query?\n\n```sql\nSELECT dept_id, salary FROM emp WHERE dept_id = 3;\n```",
+    "options": [
+      "It can be answered from the index alone, without reading table rows",
+      "It must ignore the index because salary isn't in the WHERE clause",
+      "It needs a second index on salary to run efficiently",
+      "It forces a full scan because two columns are selected"
+    ],
+    "concept": "A covering index contains every column a query uses, which allows an index-only scan.",
+    "why": "Both the filtered column and the selected columns are in the index, so the engine seeks to dept_id = 3 and reads salaries straight from the index entries. A column need not appear in WHERE to be read from the index, no second index is needed, and selecting two columns doesn't force a scan.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0239",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A 10-million-row `customers` table has a `gender` column with three possible values. Why does an ordinary index on `gender` rarely speed up `WHERE gender = 'F'`?",
+    "options": [
+      "A third of the rows match, so a scan beats millions of index lookups",
+      "Indexes can't be built on columns with fewer than ten distinct values",
+      "Indexes work only on numeric columns, not on text",
+      "The optimiser never uses an index when the WHERE uses ="
+    ],
+    "concept": "Indexes pay off when they are selective, that is, when a condition matches a small fraction of rows.",
+    "why": "Fetching several million rows through the index means scattered page reads, which costs more than one sequential scan, so the optimiser ignores the index. Low-cardinality columns can be indexed and text columns are indexable; equality is the best case for an index when it is selective.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0240",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In MySQL InnoDB, a secondary index exists on `email`, and `id` is the primary key. How is `SELECT * FROM users WHERE email = ?` executed?",
+    "options": [
+      "Get the primary key from the email index, then search the clustered index",
+      "Follow a physical disk address stored in the email index to the row",
+      "Read the full row directly from the leaf of the email index",
+      "Scan the clustered index, using the email index only to sort"
+    ],
+    "concept": "InnoDB secondary index leaves store the primary key value, and rows live in the clustered (primary key) index.",
+    "why": "The email index gives the id, and a second B+ tree search on the clustered index fetches the row. That is why a long primary key enlarges every secondary index. Storing physical addresses is how heap-organised tables (such as PostgreSQL) work, not InnoDB. Only the clustered index leaves hold full rows, and the email index is used for the search, not just ordering.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0241",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which statement about dense and sparse indexes is correct?",
+    "options": [
+      "A sparse index covers only some keys and needs the file sorted on them",
+      "A dense index has entries for only some keys, one per disk block",
+      "A sparse index can be built on any column, sorted or not",
+      "A dense index is the same thing as a clustered index"
+    ],
+    "concept": "Dense: an index entry for every search-key value. Sparse: entries for only some values, such as the first key of each block.",
+    "why": "A sparse index works by finding the largest entry not greater than the key and scanning forward in that block, which only makes sense when the data is sorted on the key. The second option describes sparse, not dense. Secondary indexes on unsorted columns must be dense. Dense vs sparse is about entry count, not physical order.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0242",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In MySQL, `phone VARCHAR(15)` has an index. Why does `WHERE phone = 9876543210` (no quotes) scan the whole table?",
+    "options": [
+      "Comparing a string column with a number converts every phone value first",
+      "Numbers larger than INT range cannot be compared with indexed columns",
+      "Indexes on VARCHAR columns are used only by LIKE conditions",
+      "MySQL needs the column declared NOT NULL to use its index"
+    ],
+    "concept": "An implicit type conversion applied to the column acts like a function on it and blocks an index seek.",
+    "why": "MySQL compares a string with a number numerically, so it must convert each stored phone string, and many strings ('09876543210', ' 9876543210') convert to the same number. The index on the string can't be used. Quote the literal: `phone = '9876543210'`. Range limits, LIKE-only use and NOT NULL are not the cause.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0243",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A B+ tree index has about 100 entries per node, at every level. Roughly how many levels does it need for 1,000,000 keys?",
+    "options": [
+      "3",
+      "6",
+      "20",
+      "1,000"
+    ],
+    "concept": "B+ trees have a very high fanout, so height grows as log base fanout of n and stays small.",
+    "why": "1,000,000 keys at 100 per leaf need 10,000 leaves; 100 nodes above them point to those leaves, and one root points to those 100 nodes: 3 levels, since 100³ = 1,000,000. 20 is roughly log₂ of a million, the height of a binary tree. 6 and 1,000 don't follow from the fanout.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0244",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Why do random UUIDs as the primary key often make inserts slower than an auto-increment id in MySQL InnoDB?",
+    "options": [
+      "Random keys hit pages all over the clustered index, causing page splits",
+      "UUIDs cannot be stored in a B+ tree, so InnoDB keeps them in a hash index",
+      "InnoDB locks the whole table for every insert with a UUID key",
+      "UUID keys cannot be indexed, so each insert checks uniqueness by a scan"
+    ],
+    "concept": "InnoDB stores rows in primary-key order, so the pattern of key values decides where each insert goes.",
+    "why": "Increasing ids always append to the rightmost leaf, which stays in memory. Random UUIDs insert into arbitrary pages, so pages split, fill only partly and must be read from disk, and the larger key also bloats every secondary index. UUIDs are stored in a normal B+ tree, are indexed and don't cause table locks.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0245",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "An index exists on `t(a, b, c)`. For `WHERE a = 1 AND c = 3`, how can a B-tree seek use the index?",
+    "options": [
+      "It seeks on a = 1 only; c is then checked on the entries read",
+      "It seeks on columns a plus c, since both are in the index",
+      "It can't use the index at all, because b is missing",
+      "It seeks on c first, then filters a within those entries"
+    ],
+    "concept": "Leftmost prefix rule: a seek can use the index columns from the left up to the first column without an equality condition.",
+    "why": "Entries with a = 1 are contiguous, so the seek narrows on a. Within them, c = 3 values are scattered across different b values, so c can only be filtered while reading those entries (MySQL calls this index condition pushdown). The index is still useful because a is the leading column, and it can never be searched by c first.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0246",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Queries filter `WHERE status = 'PAID' AND created_at >= '2025-06-01'`. Which composite index serves them best?",
+    "options": [
+      "(status, created_at)",
+      "(created_at, status)",
+      "(created_at) alone",
+      "(status) alone"
+    ],
+    "concept": "In a composite index, put equality columns first and the range column last.",
+    "why": "With status first, all PAID entries are contiguous and already sorted by created_at, so the seek jumps to the first date and reads a single range. With created_at first, the range spans every status and status must be filtered entry by entry. A single-column index narrows on only one condition.",
+    "tip": "State the rule 'equality first, then range' and explain it with the sort order of the index.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0247",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`orders` has an index on `region`. A query with `WHERE region = 'South'` matches 40% of the rows, and EXPLAIN shows a full table scan. What is the most likely reason?",
+    "options": [
+      "The optimiser estimates that a sequential scan costs less than millions of index lookups",
+      "The index is corrupt, because a valid index is always used for equality",
+      "Indexes are used only when the WHERE clause names the primary key",
+      "EXPLAIN always shows a full scan when statistics haven't been updated in a day"
+    ],
+    "concept": "A cost-based optimiser compares plans; for non-selective conditions, a full scan beats index access.",
+    "why": "Reading 40% of the rows through an index means random page reads plus index traversal, while a scan reads pages sequentially. The optimiser picks the cheaper plan, which is correct behaviour. A healthy index is not always used, non-key indexes are used routinely, and stale statistics can mislead the optimiser but don't force a scan after a day.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0248",
+    "subtopic": "Indexes & Query Execution",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "`t` has an index on `a` and none on `b`. How does the database most likely run `SELECT * FROM t WHERE a = 1 OR b = 2`?",
+    "options": [
+      "A full table scan, because rows with b = 2 could be anywhere",
+      "An index seek on a = 1, then stop, since one condition is indexed",
+      "An index seek on a = 1, then a seek on b using the same index",
+      "An index seek on a = 1 for half the rows, a scan for the rest"
+    ],
+    "concept": "With OR, every branch must be answerable by an index; otherwise the engine needs a scan to find the other branch's rows.",
+    "why": "The index finds the a = 1 rows, but the b = 2 rows can only be found by reading every row, so the engine scans once and tests both conditions. Stopping after the a seek would miss rows. The index on a is sorted by a, so it can't locate b values. With indexes on both columns, engines can combine two index lookups (index merge or bitmap OR), or the query can be rewritten as a UNION.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0249",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A bank transfer debits account A and then the server crashes before account B is credited. Which ACID property guarantees the debit is undone on restart?",
+    "options": [
+      "Atomicity",
+      "Consistency",
+      "Isolation",
+      "Durability"
+    ],
+    "concept": "Atomicity: a transaction's changes all happen or none do.",
+    "why": "The transfer never committed, so atomicity requires recovery to roll back its partial work using the undo log. Consistency is about constraints and valid states, isolation about concurrent transactions not interfering, and durability about committed changes surviving, which is the opposite case.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0250",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a dirty read?",
+    "options": [
+      "Reading data another transaction has written but not yet committed",
+      "Reading a row twice and getting different committed values",
+      "Re-running a range query and finding new rows",
+      "Reading data from a page that has not been flushed to disk"
+    ],
+    "concept": "A dirty read sees another transaction's uncommitted change, which may later be rolled back.",
+    "why": "If the writer rolls back, the reader has used a value that never officially existed. Different values on re-reading one row is a non-repeatable read, new rows in a re-run range query is a phantom, and whether a page has been flushed to disk is a buffer-management detail invisible to transactions.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0251",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "T1 runs `SELECT * FROM emp WHERE salary > 50000` twice. In between, T2 inserts a new employee with salary 60000 and commits. T1's second run returns an extra row. What is this anomaly called?",
+    "options": [
+      "Phantom read",
+      "Dirty read",
+      "Non-repeatable read",
+      "Lost update"
+    ],
+    "concept": "A phantom read changes the set of rows a repeated query returns, because of inserts or deletes by another transaction.",
+    "why": "No existing row changed; a new row appeared in T1's range, which is a phantom. A dirty read involves uncommitted data, and T2 committed here. A non-repeatable read is the same row returning a different value. A lost update is one write overwriting another.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0252",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which SQL standard isolation level prevents dirty reads, non-repeatable reads and phantom reads?",
+    "options": [
+      "SERIALIZABLE",
+      "REPEATABLE READ",
+      "READ COMMITTED",
+      "READ UNCOMMITTED"
+    ],
+    "concept": "SERIALIZABLE is the strictest level: the result must equal some serial execution.",
+    "why": "Only SERIALIZABLE rules out all three standard anomalies. Per the standard, REPEATABLE READ still allows phantoms, READ COMMITTED allows non-repeatable reads and phantoms, and READ UNCOMMITTED allows all three.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0253",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the default transaction isolation level in MySQL with the InnoDB engine?",
+    "options": [
+      "REPEATABLE READ",
+      "READ COMMITTED",
+      "SERIALIZABLE",
+      "READ UNCOMMITTED"
+    ],
+    "concept": "Default isolation differs by database: InnoDB uses REPEATABLE READ; PostgreSQL, Oracle and SQL Server use READ COMMITTED.",
+    "why": "InnoDB defaults to REPEATABLE READ, with consistent snapshots for plain SELECTs. READ COMMITTED is the default in PostgreSQL, Oracle and SQL Server. SERIALIZABLE and READ UNCOMMITTED are not the default in any of these.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0254",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A transaction has executed its final statement, but its commit has not yet been confirmed. Which transaction state is it in?",
+    "options": [
+      "Partially committed",
+      "Active",
+      "Committed",
+      "Aborted"
+    ],
+    "concept": "Transaction states: active, partially committed, committed, or failed and then aborted.",
+    "why": "After the last statement runs, the transaction is partially committed: it may still fail (for example, if writing the commit log record fails) and go to failed and aborted. Active means statements are still running, committed means the commit is durable, and aborted means it was rolled back.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0255",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Two users book the last seat on a flight at the same moment. Both transactions read '1 seat left', both insert a booking and both commit, so the flight is overbooked. Which ACID property was not enforced?",
+    "options": [
+      "Isolation",
+      "Atomicity",
+      "Durability",
+      "Availability"
+    ],
+    "concept": "Isolation means concurrent transactions must give the same result as if they ran one after another.",
+    "why": "Run serially, the second booking would have seen 0 seats and failed. Here each transaction acted on data the other was changing, which is an isolation failure. Each transaction completed fully (atomicity held), the bookings were saved (durability held), and availability is a CAP term, not part of ACID.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0256",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does `t` contain after these statements run in SQLite (or PostgreSQL)?\n\n```sql\nCREATE TABLE t (x INT);\nBEGIN;\nINSERT INTO t VALUES (1);\nSAVEPOINT s;\nINSERT INTO t VALUES (2);\nROLLBACK TO s;\nINSERT INTO t VALUES (3);\nCOMMIT;\n```",
+    "options": [
+      "1 and 3",
+      "1 only",
+      "1, 2 and 3",
+      "No rows"
+    ],
+    "concept": "ROLLBACK TO a savepoint undoes only the work done after it; the transaction stays open.",
+    "why": "The rollback discards the insert of 2 but keeps 1, and the transaction continues, so 3 is inserted and everything commits: 1 and 3. '1 only' assumes the transaction ended at ROLLBACK TO. Keeping 2 ignores the rollback, and 'no rows' treats ROLLBACK TO like a full ROLLBACK. Verified in SQLite.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0257",
+    "subtopic": "Transactions & Isolation",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "T1 reads account A's balance as 500. T2 updates it to 300 and commits. T1 reads A again in the same transaction and gets 300. What is the lowest standard isolation level that would have prevented this?",
+    "options": [
+      "REPEATABLE READ",
+      "READ COMMITTED",
+      "SERIALIZABLE",
+      "READ UNCOMMITTED"
+    ],
+    "concept": "Re-reading the same row and getting a different committed value is a non-repeatable read; REPEATABLE READ is the first level that stops it.",
+    "why": "T2 committed, so this isn't a dirty read, and READ COMMITTED allows it. REPEATABLE READ guarantees a row you read keeps its value. SERIALIZABLE also prevents it but is not the lowest such level, and READ UNCOMMITTED is weaker than READ COMMITTED.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  }
+]

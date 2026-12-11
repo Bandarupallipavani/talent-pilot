@@ -1,0 +1,967 @@
+[
+  {
+    "id": "computer-networks-0051",
+    "subtopic": "OSI & TCP/IP Models",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Host A sends a frame to host B on another subnet, passing through a switch and then a router. Which device creates a new Ethernet header for the frame?",
+    "options": [
+      "Only the router",
+      "Only the switch",
+      "Both the switch and the router",
+      "Neither; the original header is kept end to end"
+    ],
+    "concept": "Switches forward frames unchanged within a LAN; routers end one link and start another, so they build a fresh frame for the next hop.",
+    "why": "The switch reads the destination MAC and forwards the frame as it is. The router strips the frame, routes on the IP header and builds a new frame with its own MAC as source. Ethernet headers never survive across a router.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0052",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A single parity bit (even parity) is added to each byte. Which errors is it guaranteed to detect?",
+    "options": [
+      "Any error that flips an odd number of bits",
+      "Any error that flips an even number of bits",
+      "Any burst error of up to 8 bits",
+      "Any error, as long as only one byte is affected"
+    ],
+    "concept": "A parity bit records whether the count of 1s is even or odd; flipping an odd number of bits changes that count's parity, flipping an even number does not.",
+    "why": "Odd numbers of flipped bits change the parity and are caught. Two (or any even number of) flips leave parity unchanged and go unnoticed, so even-count errors, many bursts and multi-bit errors within one byte can slip through.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0053",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Using odd parity, which parity bit is appended to the data bits 1011001?",
+    "options": [
+      "1",
+      "0",
+      "4",
+      "It depends on the receiver's clock"
+    ],
+    "concept": "With odd parity the parity bit is chosen so that the total number of 1s, including the parity bit, is odd.",
+    "why": "1011001 contains four 1s (even), so the parity bit must be 1 to make the total five. 0 would be the even-parity bit. 4 is the count of ones, not a bit value, and parity has nothing to do with clocks.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0054",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What can two-dimensional (row and column) parity do that a single parity bit cannot?",
+    "options": [
+      "Locate and correct any single-bit error",
+      "Correct any burst error of any length",
+      "Detect every possible error pattern",
+      "Correct any 2-bit error in one row"
+    ],
+    "concept": "In 2D parity a single flipped bit makes exactly one row check and one column check fail; their intersection pinpoints the bit.",
+    "why": "The failing row and column identify the flipped bit, so it can be corrected. It cannot correct arbitrary bursts, some 4-bit rectangle patterns are not even detected, and two errors in one row leave that row's parity correct, so they cannot be corrected.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0055",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Data 1101011011 is sent with CRC using the generator 10011 (x^4 + x + 1). What 4-bit CRC is appended?",
+    "options": [
+      "1110",
+      "0111",
+      "1011",
+      "0011"
+    ],
+    "concept": "CRC: append r zeros (r = degree of the generator), divide modulo 2 (XOR) by the generator, and append the r-bit remainder.",
+    "why": "Appending four zeros gives 11010110110000; dividing by 10011 with XOR leaves remainder 1110, so the frame sent is 11010110111110. The other values come from slips such as appending only three zeros, reading the remainder in reverse or using ordinary subtraction.",
+    "mistakes": [
+      "Appending as many zeros as the generator has bits (5) instead of its degree (4)."
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0056",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A CRC uses the generator polynomial x^4 + x + 1. How many check bits does it append to each frame?",
+    "options": [
+      "4",
+      "5",
+      "3",
+      "2"
+    ],
+    "concept": "The number of CRC bits equals the degree of the generator polynomial, which is one less than the number of bits in its binary form.",
+    "why": "x^4 + x + 1 is 10011 in binary (5 bits) with degree 4, so the CRC is 4 bits. 5 counts the generator's bits; 3 and 2 count its terms or misread the degree.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0057",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "How does a receiver check a frame protected by CRC?",
+    "options": [
+      "It divides the whole received frame by the generator; a non-zero remainder means an error",
+      "It adds the frame's 16-bit words and compares the sum with the trailer",
+      "It counts the 1s in the frame and checks they are even",
+      "It recomputes a hash of the data with a shared secret key"
+    ],
+    "concept": "Because the sender appended the remainder, the transmitted frame is an exact multiple of the generator; any non-zero remainder at the receiver signals corruption.",
+    "why": "Dividing data plus CRC by the generator yields 0 when nothing changed. Adding 16-bit words is the Internet checksum, counting 1s is parity, and a keyed hash is a message authentication code, not CRC.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0058",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A CRC uses a well-chosen generator polynomial of degree 16. Which errors is it guaranteed to detect?",
+    "options": [
+      "All burst errors of length 16 or less",
+      "All burst errors of any length",
+      "All errors affecting up to 32 bits",
+      "Only single-bit errors"
+    ],
+    "concept": "A CRC with an r-bit check field detects every burst of length up to r; longer bursts are detected with very high, but not total, probability.",
+    "why": "Bursts of length at most 16 always leave a non-zero remainder. Longer bursts slip through with probability about 2^-16, so 'any length' is wrong; there is no 32-bit guarantee; and CRC catches far more than single-bit errors.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0059",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the Hamming distance between the codewords 10101 and 11110?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "5"
+    ],
+    "concept": "Hamming distance is the number of bit positions in which two codewords differ: XOR them and count the 1s.",
+    "why": "10101 XOR 11110 = 01011, which has three 1s, so the distance is 3. 2 and 4 are miscounts; 5 would mean every bit differs.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0060",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What minimum Hamming distance must a code have to detect up to 3 bit errors in any codeword?",
+    "options": [
+      "4",
+      "3",
+      "7",
+      "6"
+    ],
+    "concept": "To detect s errors, the minimum distance must be at least s + 1, so s errors can never turn one valid codeword into another.",
+    "why": "d_min = 3 + 1 = 4. With d_min = 3, three errors could land exactly on another codeword and go unnoticed. 7 is the requirement to correct 3 errors (2t + 1), and 6 has no rule behind it.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0061",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What minimum Hamming distance is needed to correct up to 2 bit errors?",
+    "options": [
+      "5",
+      "3",
+      "4",
+      "2"
+    ],
+    "concept": "To correct t errors, d_min must be at least 2t + 1, so a received word is always closer to the original codeword than to any other.",
+    "why": "2 x 2 + 1 = 5. A distance of 3 corrects only 1 error; 4 corrects 1 and detects 3; 2 cannot correct anything.",
+    "mistakes": [
+      "Using the detection rule (t + 1) for correction."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0062",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A code has a minimum Hamming distance of 4. What can it guarantee?",
+    "options": [
+      "Detect up to 3 errors, or correct up to 1 error",
+      "Detect up to 4 errors, or correct up to 2 errors",
+      "Detect up to 2 errors, or correct up to 2 errors",
+      "Detect up to 3 errors, or correct up to 3 errors"
+    ],
+    "concept": "From d_min: detectable errors = d_min - 1; correctable errors = floor((d_min - 1) / 2).",
+    "why": "With d_min = 4: detect 4 - 1 = 3 errors, correct floor(3/2) = 1 error. Detecting 4 would need d_min = 5, correcting 2 needs d_min = 5, and correcting 3 needs d_min = 7.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0063",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How many redundant (parity) bits does a Hamming code need to correct single-bit errors in 7 data bits?",
+    "options": [
+      "4",
+      "3",
+      "7",
+      "5"
+    ],
+    "concept": "For m data bits, choose the smallest r with 2^r >= m + r + 1, so the syndrome can name every bit position plus 'no error'.",
+    "why": "r = 3 gives 8 < 7 + 3 + 1 = 11; r = 4 gives 16 >= 12, so 4 parity bits (an 11-bit codeword). 3 is enough only for 4 data bits; 5 and 7 are more than needed.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0064",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "For single-bit error correction with a Hamming code, how many parity bits are needed for 16 data bits?",
+    "options": [
+      "5",
+      "4",
+      "6",
+      "16"
+    ],
+    "concept": "The parity bit count r is the smallest value satisfying 2^r >= m + r + 1.",
+    "why": "r = 4 gives 16 < 21, too few. r = 5 gives 32 >= 22, so 5 parity bits (21-bit codeword). 6 works but is not the minimum, and 16 confuses parity bits with data bits.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0065",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A 7-bit even-parity Hamming code places parity bits at positions 1, 2 and 4 (positions numbered 1 to 7 from left to right). Each parity bit checks the positions whose binary index contains it (P1: 1,3,5,7; P2: 2,3,6,7; P4: 4,5,6,7). The received word is 0110001. Assuming at most one bit error, which position is wrong?",
+    "options": [
+      "Position 6",
+      "Position 3",
+      "Position 5",
+      "No error occurred"
+    ],
+    "concept": "The syndrome is formed by re-checking each parity group; the failing parity positions add up to the index of the flipped bit.",
+    "why": "Bits by position: 1=0, 2=1, 3=1, 4=0, 5=0, 6=0, 7=1. P1 group (1,3,5,7) = 0+1+0+1 = even: passes. P2 group (2,3,6,7) = 1+1+0+1 = odd: fails (2). P4 group (4,5,6,7) = 0+0+0+1 = odd: fails (4). Syndrome = 2 + 4 = 6, so bit 6 is wrong and the correct word is 0110011. Position 3 or 5 would fail different groups, and 'no error' needs all groups to pass.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0066",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "How is the Internet checksum (used by IPv4, TCP and UDP) computed?",
+    "options": [
+      "One's-complement sum of 16-bit words, then the complement of that sum",
+      "Modulo-2 division of the data by a generator polynomial",
+      "A single parity bit over every byte of the header",
+      "A SHA-256 hash of the header truncated to 16 bits"
+    ],
+    "concept": "The Internet checksum adds data as 16-bit words with end-around carry (one's-complement arithmetic) and transmits the complement of the result.",
+    "why": "That is the RFC 1071 algorithm. Modulo-2 polynomial division is CRC, per-byte parity is a different scheme, and cryptographic hashes are not used for these header checksums.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0067",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Why must every router recompute the IPv4 header checksum when it forwards a packet?",
+    "options": [
+      "The router decrements TTL, which changes the header",
+      "The checksum covers the payload, which the router re-encrypts",
+      "Each link uses a different checksum algorithm",
+      "The destination IP address is rewritten at each hop"
+    ],
+    "concept": "The IPv4 checksum covers only the header, and routers change a header field (TTL) at every hop.",
+    "why": "Decrementing TTL alters the header, so the checksum must be updated. The IPv4 checksum does not cover the payload and routers do not encrypt; the algorithm is the same everywhere; and the destination IP stays the same unless NAT is involved. IPv6 dropped this checksum to save routers the work.",
+    "follow": [
+      "Why can IPv6 omit the header checksum safely?"
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0068",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which corruption could the 16-bit Internet checksum miss that a CRC would catch?",
+    "options": [
+      "Two 16-bit words of the data swapped in order",
+      "A single flipped bit",
+      "Two flipped bits in different words",
+      "An odd number of flipped bits in one word"
+    ],
+    "concept": "Addition is commutative, so reordering words leaves a sum-based checksum unchanged; CRC depends on bit positions and catches reordering.",
+    "why": "Swapping words gives the same one's-complement sum, so the checksum passes. A single flipped bit always changes the sum, and the other two patterns change it in almost all cases; CRC is stronger in general because position matters.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0069",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A sender computes the 16-bit Internet checksum over three words: 0x1234, 0xF0F0 and 0x8001. What checksum value does it transmit?",
+    "options": [
+      "0x7CD9",
+      "0x8326",
+      "0x7CDA",
+      "0x8325"
+    ],
+    "concept": "Add 16-bit words, folding any carry out of bit 15 back into the low bits (one's-complement addition), then invert all bits of the final sum.",
+    "why": "0x1234 + 0xF0F0 = 0x10324; folding the carry gives 0x0325. Adding 0x8001 gives 0x8326. Its complement is 0x7CD9. 0x8326 forgets to invert; 0x8325 drops the end-around carry; 0x7CDA is the complement of that wrong sum.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0070",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which error-detection method does Ethernet use in its frame trailer (FCS)?",
+    "options": [
+      "32-bit CRC",
+      "16-bit one's-complement checksum",
+      "Even parity per byte",
+      "Hamming code"
+    ],
+    "concept": "Ethernet's Frame Check Sequence is a CRC-32 computed by the network card over the frame.",
+    "why": "The 4-byte FCS holds a CRC-32. The one's-complement checksum is used by IP, TCP and UDP; per-byte parity and Hamming codes are not used in Ethernet frames.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0071",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which error pattern can escape detection by two-dimensional parity?",
+    "options": [
+      "Four flipped bits at the corners of a rectangle",
+      "A single flipped bit",
+      "Two flipped bits in the same row",
+      "Three flipped bits anywhere in the block"
+    ],
+    "concept": "2D parity fails when every affected row and every affected column has an even number of flipped bits.",
+    "why": "Four bits at rectangle corners flip two bits in each of two rows and two columns, so all parity checks still pass. One bit fails a row and a column; two bits in a row fail two column checks; any three bits leave at least one row or column odd.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0072",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is forward error correction (FEC)?",
+    "options": [
+      "Adding enough redundancy for the receiver to fix errors without a retransmission",
+      "Asking the sender to retransmit any frame that fails its CRC",
+      "Encrypting frames so that an attacker cannot change them",
+      "Sending every frame twice and keeping whichever copy arrives first"
+    ],
+    "concept": "FEC lets the receiver correct errors itself; it is used where retransmission is slow or impossible (satellite, live media, storage).",
+    "why": "That is the definition. Retransmitting on a failed check is ARQ, encryption is about confidentiality not noise, and blind duplication is neither standard FEC nor a reliable way to choose the correct copy.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0073",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A byte protected by even parity has exactly two of its bits flipped in transit. What happens at the receiver?",
+    "options": [
+      "The error goes undetected because the count of 1s is still even",
+      "The receiver detects the error and corrects both bits",
+      "The receiver detects the error but cannot correct it",
+      "The receiver detects the error only if the bits are adjacent"
+    ],
+    "concept": "Flipping two bits changes the number of 1s by -2, 0 or +2, which never changes its parity.",
+    "why": "Parity is still even, so the frame looks fine and is accepted. Parity can never correct, and adjacency makes no difference to a simple parity check.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0074",
+    "subtopic": "Error Detection & Correction",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A CRC generator detects every error with an odd number of flipped bits if it has (x + 1) as a factor. Which of these generators has that property?",
+    "options": [
+      "x^3 + 1",
+      "x^3 + x + 1",
+      "x^2 + x + 1",
+      "x^4 + x + 1"
+    ],
+    "concept": "Over GF(2), (x + 1) divides a polynomial exactly when the polynomial evaluates to 0 at x = 1, that is, when it has an even number of terms.",
+    "why": "x^3 + 1 has two terms, so at x = 1 it gives 1 + 1 = 0 and (x + 1) divides it: x^3 + 1 = (x + 1)(x^2 + x + 1). The other three each have three terms, give 1 at x = 1, and so lack the factor; x^2 + x + 1 and x^3 + x + 1 are in fact irreducible.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0075",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "The transmission delay of a frame on a link depends on which two quantities?",
+    "options": [
+      "Frame length and link bandwidth",
+      "Link length and signal speed",
+      "Router queue length and traffic load",
+      "Frame length and link length"
+    ],
+    "concept": "Transmission delay is the time to push all bits of a frame onto the link: Tt = L / B.",
+    "why": "Only the number of bits and the bit rate matter for Tt. Link length and signal speed determine propagation delay; queue length and load determine queuing delay; link length has no effect on how long it takes to emit the bits.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0076",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the transmission delay of a 1500-byte frame on a 100 Mbps link?",
+    "options": [
+      "120 microseconds",
+      "15 microseconds",
+      "12 microseconds",
+      "1.2 milliseconds"
+    ],
+    "concept": "Tt = L / B, with L converted from bytes to bits.",
+    "why": "1500 x 8 = 12,000 bits; 12,000 / 10^8 = 1.2 x 10^-4 s = 120 microseconds. 15 microseconds forgets the factor 8; 1.2 ms is the answer for 10 Mbps and 12 microseconds for 1 Gbps.",
+    "mistakes": [
+      "Dividing bytes by bits per second."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0077",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A signal travels 2000 km through fibre at 2 x 10^8 m/s. What is the propagation delay?",
+    "options": [
+      "10 ms",
+      "1 ms",
+      "100 ms",
+      "10 microseconds"
+    ],
+    "concept": "Propagation delay is distance divided by signal speed: Tp = d / v.",
+    "why": "2 x 10^6 m / 2 x 10^8 m/s = 10^-2 s = 10 ms. The other answers come from treating km as 100 m or 10 km, or slipping a power of ten.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0078",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In Stop-and-Wait, the transmission delay of a frame is 1 ms and the one-way propagation delay is 2 ms. Ignoring ACK size and processing, what is the link utilisation?",
+    "options": [
+      "20%",
+      "33%",
+      "50%",
+      "67%"
+    ],
+    "concept": "Stop-and-Wait sends one frame per cycle of Tt + 2Tp, so efficiency = Tt / (Tt + 2Tp) = 1 / (1 + 2a).",
+    "why": "Cycle = 1 + 2 x 2 = 5 ms, of which 1 ms is spent sending: 1/5 = 20%. 33% uses Tt + Tp (forgetting the ACK's trip back); 50% and 67% use other wrong ratios.",
+    "mistakes": [
+      "Using 1 + a instead of 1 + 2a."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0079",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A 1 Mbps link with a one-way propagation delay of 0.5 ms uses Stop-and-Wait with 1000-bit frames. Ignoring ACK transmission time, what is the effective throughput?",
+    "options": [
+      "500 kbps",
+      "1 Mbps",
+      "667 kbps",
+      "333 kbps"
+    ],
+    "concept": "Throughput = efficiency x bandwidth, with Stop-and-Wait efficiency 1 / (1 + 2a).",
+    "why": "Tt = 1000 / 10^6 = 1 ms; a = 0.5 / 1 = 0.5; efficiency = 1 / (1 + 1) = 50%, so throughput = 500 kbps. 1 Mbps ignores waiting for ACKs; 667 kbps uses 1 + a; 333 kbps uses 1 + 4a.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0080",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Go-Back-N uses 3-bit sequence numbers. What is the maximum sender window size?",
+    "options": [
+      "7",
+      "8",
+      "4",
+      "3"
+    ],
+    "concept": "With k-bit sequence numbers, Go-Back-N's sender window can be at most 2^k - 1.",
+    "why": "2^3 - 1 = 7. A window of 8 would let the receiver mistake a retransmitted old frame 0 for a new frame 0 if all ACKs were lost. 4 is the Selective Repeat limit, and 3 is just the number of bits.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0081",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Selective Repeat uses 5-bit sequence numbers. What is the largest window size that works correctly?",
+    "options": [
+      "16",
+      "31",
+      "32",
+      "8"
+    ],
+    "concept": "Selective Repeat's sender and receiver windows must each be at most half the sequence space: 2^(k-1).",
+    "why": "2^(5-1) = 16. 31 (2^k - 1) is the Go-Back-N limit; with SR it lets the receiver's window overlap old and new frame numbers. 32 is the whole sequence space and 8 is unnecessarily small.",
+    "follow": [
+      "Why does Selective Repeat need a smaller window than Go-Back-N?"
+    ],
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0082",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the receiver window size in Go-Back-N?",
+    "options": [
+      "1",
+      "Equal to the sender window",
+      "2^k - 1",
+      "Half the sequence space"
+    ],
+    "concept": "A Go-Back-N receiver accepts only the next in-order frame and discards everything else, so its window holds one frame.",
+    "why": "The window of 1 is what keeps GBN receivers simple and is why later frames are resent after a loss. Equal windows of half the sequence space describe Selective Repeat, and 2^k - 1 is the GBN sender limit.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0083",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Go-Back-N with window 7 has sent frames 0 to 6. Frame 3 is lost; the others arrive. When the timer for frame 3 expires, which frames does the sender retransmit?",
+    "options": [
+      "Frames 3, 4, 5 and 6",
+      "Only frame 3",
+      "Frames 0 to 6",
+      "Frames 4, 5 and 6"
+    ],
+    "concept": "In Go-Back-N the receiver discards frames after a gap, so the sender goes back and resends the lost frame and everything sent after it.",
+    "why": "Frames 4, 5 and 6 were discarded because 3 was missing, so 3 through 6 are resent. Resending only frame 3 is Selective Repeat; frames 0 to 2 were acknowledged; and skipping frame 3 makes no sense.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0084",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Selective Repeat with window 7 sends frames 0 to 6, and only frame 3 is lost. What does the sender retransmit?",
+    "options": [
+      "Only frame 3",
+      "Frames 3 to 6",
+      "Frames 0 to 6",
+      "Frames 3 and 4"
+    ],
+    "concept": "A Selective Repeat receiver buffers out-of-order frames and acknowledges each one individually, so only missing frames are resent.",
+    "why": "Frames 4 to 6 were buffered and acknowledged, so only 3 needs resending; the receiver then delivers 3 to 6 in order. Resending 3 to 6 is Go-Back-N behaviour, and the other options resend frames that arrived safely.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0085",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Why must the Selective Repeat window be no larger than half the sequence number space?",
+    "options": [
+      "Otherwise the receiver cannot tell a retransmitted old frame from a new frame with the same number",
+      "Otherwise the sender's buffer would overflow before any ACK arrives",
+      "Otherwise cumulative ACKs would acknowledge frames that were lost",
+      "Otherwise the CRC cannot cover the sequence number field"
+    ],
+    "concept": "If all ACKs are lost, the sender resends old frames; the receiver's window has already moved on and, if windows overlap in numbering, it would accept those duplicates as new data.",
+    "why": "Keeping the window at most 2^(k-1) ensures the receiver's new window never contains numbers of the old one. Buffer size, cumulative ACKs (which SR does not use) and CRC coverage are unrelated to the limit.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0086",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "On a link the transmission time of a frame is 1 ms and the one-way propagation delay is 12.5 ms. What is the minimum sender window (in frames) for 100% utilisation?",
+    "options": [
+      "26",
+      "13",
+      "25",
+      "14"
+    ],
+    "concept": "To keep the link busy until the first ACK returns, the sender needs W >= 1 + 2a frames outstanding, with a = Tp / Tt.",
+    "why": "a = 12.5, so W = 1 + 25 = 26 frames. 13 uses 1 + a; 25 forgets the frame being sent itself; 14 has no basis in the formula.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0087",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "A link needs a window of 26 frames for full utilisation. What is the minimum number of sequence number bits if the protocol is Selective Repeat?",
+    "options": [
+      "6",
+      "5",
+      "4",
+      "26"
+    ],
+    "concept": "Selective Repeat requires window <= 2^(k-1), so the sequence space must be at least twice the window.",
+    "why": "We need 2^(k-1) >= 26: k = 5 gives 16 (too small), k = 6 gives 32. So 6 bits. 5 bits would suffice for Go-Back-N (2^5 - 1 = 31 >= 26) but not for SR; 4 bits is too few for either; 26 is the window, not a bit count.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0088",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A satellite link has a bandwidth of 1 Mbps and a one-way propagation delay of 270 ms. Frames are 1000 bytes. Approximately what utilisation does Stop-and-Wait achieve?",
+    "options": [
+      "About 1.5%",
+      "About 2.9%",
+      "About 0.2%",
+      "About 0.7%"
+    ],
+    "concept": "Stop-and-Wait efficiency is 1 / (1 + 2a); long-delay links make a huge and the efficiency tiny.",
+    "why": "Tt = 8000 / 10^6 = 8 ms; a = 270 / 8 = 33.75; efficiency = 1 / (1 + 67.5) = 1/68.5, about 1.46%. 2.9% uses 1 + a; 0.2% treats 1000 bytes as 1000 bits; 0.7% uses 1 + 4a, counting the round trip twice.",
+    "follow": [
+      "What window size would keep this link fully busy?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0089",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A 10 Mbps link has a one-way propagation delay of 20 ms. How many bits can be in transit on the link at once (its bandwidth-delay product)?",
+    "options": [
+      "200,000 bits",
+      "500,000 bits",
+      "20,000 bits",
+      "400,000 bits"
+    ],
+    "concept": "The bandwidth-delay product B x Tp is the number of bits the link holds while they propagate.",
+    "why": "10^7 bit/s x 0.02 s = 2 x 10^5 bits. 400,000 bits uses the round-trip time, which is what a sender needs outstanding, not what the one-way link holds. 500,000 and 20,000 come from unit slips.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0090",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A sliding window protocol uses a window of 3 frames on a link where a = Tp / Tt = 2. What is the link utilisation?",
+    "options": [
+      "60%",
+      "100%",
+      "20%",
+      "75%"
+    ],
+    "concept": "With window W, utilisation = min(1, W / (1 + 2a)).",
+    "why": "1 + 2a = 5, so 3/5 = 60%. 100% would need W >= 5; 20% is Stop-and-Wait (W = 1); 75% (3/4) divides by a wrong cycle length.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0091",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is piggybacking in data link protocols?",
+    "options": [
+      "Carrying an acknowledgement inside a data frame going the other way",
+      "Sending a frame twice to make sure it arrives",
+      "Attaching a CRC to the end of every frame",
+      "Combining several small frames into one large frame"
+    ],
+    "concept": "On a two-way link a receiver that also has data to send can put its ACK in the header of its own data frame instead of sending a separate ACK.",
+    "why": "Piggybacking saves bandwidth by reusing data frames for ACKs. Duplicate sending, CRC trailers and frame aggregation are different techniques.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0092",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "How many distinct sequence numbers does a basic Stop-and-Wait ARQ protocol need?",
+    "options": [
+      "2 (0 and 1)",
+      "1",
+      "8",
+      "As many as frames sent"
+    ],
+    "concept": "With one outstanding frame, alternating 0 and 1 is enough for the receiver to recognise a duplicate caused by a lost ACK.",
+    "why": "A 1-bit sequence number (0, 1) suffices; this is why it is also called the alternating bit protocol. One number cannot distinguish a duplicate from a new frame, and more numbers are unnecessary.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0093",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A 1000-byte frame is sent over an 8 Mbps link 200 km long (signal speed 2 x 10^8 m/s). How long after the first bit is sent does the last bit arrive?",
+    "options": [
+      "2 ms",
+      "1 ms",
+      "1.125 ms",
+      "3 ms"
+    ],
+    "concept": "The total delay for one frame on one link is transmission delay plus propagation delay.",
+    "why": "Tt = 8000 / 8 x 10^6 = 1 ms; Tp = 200,000 / 2 x 10^8 = 1 ms; total 2 ms. 1 ms counts only one of them; 1.125 ms treats 1000 bytes as 1000 bits; 3 ms adds a second propagation delay as if waiting for an ACK.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0094",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which change increases Stop-and-Wait efficiency on a given link, all else equal?",
+    "options": [
+      "Sending larger frames",
+      "Using a longer cable",
+      "Upgrading to a higher bandwidth",
+      "Moving the receiver farther away"
+    ],
+    "concept": "Efficiency is 1 / (1 + 2a) with a = Tp / Tt; it improves when a falls, that is, when Tt grows relative to Tp.",
+    "why": "Larger frames raise Tt and lower a. A longer cable or a more distant receiver raises Tp; higher bandwidth shrinks Tt; all of these increase a and lower efficiency (even though higher bandwidth may raise absolute throughput).",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0095",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In Go-Back-N, each ACK carries the number of the next frame the receiver expects. The sender has frames 2, 3, 4, 5 and 6 outstanding and receives ACK 5. What can it now do?",
+    "options": [
+      "Treat frames 2, 3 and 4 as acknowledged and slide the window",
+      "Treat only frame 5 as acknowledged",
+      "Retransmit frames 2, 3 and 4",
+      "Treat frames 2 to 6 as acknowledged"
+    ],
+    "concept": "Go-Back-N uses cumulative acknowledgements: ACK n confirms every frame before n.",
+    "why": "ACK 5 means frames up to 4 arrived, so 2, 3 and 4 are released and the window slides. It does not confirm 5 itself or 6, and nothing acknowledged needs resending.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0096",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Station A sends 10 packets to B using Go-Back-N with a window of 4. Every 6th packet that A transmits is lost (counting retransmissions); no ACK is ever lost. Each ACK lets A send the next new packet, and after a timeout A resends from the oldest unacknowledged packet. How many transmissions does A make in total?",
+    "options": [
+      "17",
+      "16",
+      "14",
+      "20"
+    ],
+    "concept": "In Go-Back-N a loss forces the lost packet and everything sent after it to be resent, so it pays to trace transmissions carefully.",
+    "why": "Transmissions 1-4 send P1-P4; ACKs trigger P5 (tx 5), P6 (tx 6, lost), P7, P8, P9 (tx 7-9, discarded). Timeout: P6-P9 (tx 10-13), and tx 12 (P8) is lost; the ACK for P6 triggers P10 (tx 14); P9 and P10 are discarded. Timeout: P8, P9, P10 (tx 15-17) all arrive. Total 17. 16 forgets one of the resent packets, 14 counts only the first resend round, and 20 assumes whole windows of 4 are always resent.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0097",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What extra capability must a Selective Repeat receiver have compared with a Go-Back-N receiver?",
+    "options": [
+      "Buffers to hold out-of-order frames until the gaps are filled",
+      "A larger CRC to detect more errors",
+      "A clock synchronised with the sender",
+      "The ability to send cumulative ACKs only"
+    ],
+    "concept": "SR accepts frames out of order and must store them until missing ones arrive so it can deliver data in order.",
+    "why": "Buffering out-of-order frames is the key cost of SR. CRC length and clock sync are unrelated, and SR acknowledges frames individually rather than only cumulatively.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0098",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which protocol makes better use of a long-delay link with a noticeable frame error rate?",
+    "options": [
+      "Selective Repeat",
+      "Go-Back-N",
+      "Stop-and-Wait",
+      "Pure ALOHA"
+    ],
+    "concept": "On a long, lossy link each loss in Go-Back-N triggers resending a whole window, while Selective Repeat resends only the lost frames.",
+    "why": "Selective Repeat avoids wasting bandwidth on frames that already arrived. Go-Back-N resends many good frames per error; Stop-and-Wait wastes the link waiting for every ACK; ALOHA is a medium access method, not an ARQ protocol.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0099",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A 1 Mbps link has a one-way propagation delay of 10 ms. Go-Back-N uses 1000-bit frames and 3-bit sequence numbers with the maximum window. What throughput does it achieve?",
+    "options": [
+      "About 333 kbps",
+      "1 Mbps",
+      "About 381 kbps",
+      "About 48 kbps"
+    ],
+    "concept": "Throughput = min(1, W / (1 + 2a)) x B, with the GBN window at most 2^k - 1.",
+    "why": "Tt = 1 ms, a = 10, so 1 + 2a = 21. W = 2^3 - 1 = 7, utilisation = 7/21 = 1/3, throughput about 333 kbps. 381 kbps uses W = 8; 48 kbps is Stop-and-Wait (1/21); 1 Mbps would need W >= 21.",
+    "companies": [
+      "product",
+      "startup"
+    ]
+  },
+  {
+    "id": "computer-networks-0100",
+    "subtopic": "Delays & Sliding Window Protocols",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A Stop-and-Wait link has a bandwidth of 1 Mbps and a one-way propagation delay of 5 ms. What is the minimum frame size needed for at least 50% utilisation?",
+    "options": [
+      "10,000 bits",
+      "5,000 bits",
+      "20,000 bits",
+      "2,500 bits"
+    ],
+    "concept": "Efficiency 1 / (1 + 2a) >= 1/2 requires a <= 1/2, that is Tt >= 2Tp, so L >= 2 x Tp x B.",
+    "why": "L >= 2 x 0.005 x 10^6 = 10,000 bits (1250 bytes). 5,000 bits makes Tt equal to Tp (a = 1, efficiency 33%); 20,000 bits gives 67%, more than the minimum; 2,500 bits gives only 20%.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]

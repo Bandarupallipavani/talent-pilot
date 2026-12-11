@@ -1,0 +1,981 @@
+[
+  {
+    "id": "operating-systems-0205",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Using FCFS, find the average turnaround time. Arrival and burst times in ms: P1 (0, 5), P2 (1, 3), P3 (2, 8), P4 (3, 6).",
+    "options": [
+      "11.25 ms",
+      "5.75 ms",
+      "12.75 ms",
+      "10.5 ms"
+    ],
+    "concept": "Turnaround time = completion time - arrival time. Under FCFS, processes run to completion in order of arrival.",
+    "why": "Gantt: P1 0-5, P2 5-8, P3 8-16, P4 16-22. Turnaround: P1 5 - 0 = 5, P2 8 - 1 = 7, P3 16 - 2 = 14, P4 22 - 3 = 19; total 45, average 11.25 ms. 5.75 ms is the average waiting time (0, 4, 6, 13), and 12.75 ms is the average completion time, which forgets to subtract the arrival times.",
+    "mistakes": [
+      "Averaging completion times instead of subtracting each arrival time."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0206",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using non-preemptive SJF, find the average waiting time. Arrival and burst times in ms: P1 (0, 8), P2 (1, 4), P3 (2, 9), P4 (3, 5).",
+    "options": [
+      "7.75 ms",
+      "6.5 ms",
+      "8.75 ms",
+      "7.25 ms"
+    ],
+    "concept": "Non-preemptive SJF picks the shortest job among those that have already arrived, and never interrupts the running job.",
+    "why": "Only P1 has arrived at time 0, so it runs 0-8. Then the shortest waiting job runs: P2 8-12, P4 12-17, P3 17-26. Waiting = start - arrival: P1 0, P2 7, P4 9, P3 15; total 31, average 7.75 ms. 6.5 ms is the SRTF (preemptive) answer, and 8.75 ms is FCFS.",
+    "mistakes": [
+      "Choosing P2 at time 0 even though it has not arrived yet."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0207",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Using SRTF (preemptive SJF) with arrival and burst times in ms P1 (0, 8), P2 (1, 4), P3 (2, 9) and P4 (3, 5), at what time does P1 complete?",
+    "options": [
+      "17 ms",
+      "8 ms",
+      "26 ms",
+      "10 ms"
+    ],
+    "concept": "In SRTF, a newly arrived process preempts the running one if its burst is shorter than the running process's remaining time.",
+    "why": "P1 runs 0-1. At time 1, P2 (4) is shorter than P1's remaining 7, so P2 runs 1-5. Then the shortest remaining is P4 (5), which runs 5-10, then P1 (7) runs 10-17 and P3 runs 17-26. 8 ms would be non-preemptive SJF, 26 ms is when the last process (P3) finishes, and 10 ms is P4's completion.",
+    "follow": [
+      "What is the average waiting time for this schedule?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0208",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Round robin with a quantum of 2 ms. P1, P2 and P3 all arrive at time 0, in that order, with bursts of 6, 3 and 4 ms. Every switch from one process to another costs 1 ms, and there is no switch before the first slice. At what time does P1 complete?",
+    "options": [
+      "19 ms",
+      "13 ms",
+      "17 ms",
+      "16 ms"
+    ],
+    "concept": "Context-switch overhead is added between consecutive time slices of different processes and delays everything that follows.",
+    "why": "Gantt: P1 0-2, switch, P2 3-5, switch, P3 6-8, switch, P1 9-11, switch, P2 12-13, switch, P3 14-16, switch, P1 17-19. There are 6 switches, so the 13 ms of pure work ends at 19 ms. 13 ms ignores the switches, 16 ms is when P3 finishes, and 17 ms is when P1 starts its last slice.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0209",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Using non-preemptive Highest Response Ratio Next, where response ratio = (waiting time + burst time) / burst time, in which order do the processes complete? Arrival and burst times in ms: A (0, 3), B (2, 6), C (4, 4), D (6, 5), E (8, 2).",
+    "options": [
+      "A, B, C, E, D",
+      "A, B, E, C, D",
+      "A, B, C, D, E",
+      "A, B, D, C, E"
+    ],
+    "concept": "HRRN recomputes each waiting process's response ratio whenever the CPU becomes free, so a long wait raises a job's priority.",
+    "why": "A runs 0-3; B is the only one waiting, runs 3-9. At 9: C = (5 + 4)/4 = 2.25, D = (3 + 5)/5 = 1.6, E = (1 + 2)/2 = 1.5, so C runs 9-13. At 13: D = (7 + 5)/5 = 2.4, E = (5 + 2)/2 = 3.5, so E runs 13-15, then D 15-20. A, B, E, C, D is non-preemptive SJF, which picks E at 9; A, B, C, D, E is FCFS.",
+    "follow": [
+      "Why can HRRN not starve a long job?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0210",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In Highest Response Ratio Next scheduling, W is the time a process has waited so far and S is its expected burst time. How is its response ratio calculated?",
+    "options": [
+      "(W + S) / S",
+      "S / (W + S)",
+      "(W + S) / W",
+      "S / W"
+    ],
+    "concept": "HRRN picks the job with the largest (W + S) / S, where W is time spent waiting and S is the expected burst.",
+    "why": "The ratio starts at 1 and grows as the job waits, faster for short jobs, so short jobs are favoured but long ones are not starved. S / (W + S) and S / W shrink as the job waits, which would starve it, and (W + S) / W is undefined for a job that has just arrived and falls as waiting grows."
+  },
+  {
+    "id": "operating-systems-0211",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Three processes arrive at time 0 with CPU bursts P0 = 2, P1 = 4 and P2 = 8 ms. They are scheduled with preemptive Longest Remaining Time First, ties broken in favour of the lower process id. What is the average turnaround time?",
+    "options": [
+      "13 ms",
+      "14 ms",
+      "8.33 ms",
+      "7.33 ms"
+    ],
+    "concept": "LRTF always runs the process with the most remaining time; with preemption, remaining times are levelled until all processes finish almost together.",
+    "why": "P2 runs until its remaining time drops to 4 (time 4), then P1 and P2 alternate until both have 2 left (time 8), then all three alternate one unit at a time. P0 finishes at 12, P1 at 13 and P2 at 14, so the average is 39 / 3 = 13 ms. 14 ms is the last completion only, 8.33 ms is the average waiting time, and 7.33 ms is SJF's average turnaround.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0212",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Three processes need 10, 20 and 30 time units and all arrive at time 0. Each spends the first 20% of its time doing I/O, the next 70% on the CPU and the last 10% doing I/O, and I/O of different processes can overlap. Using SRTF, what percentage of the time is the CPU idle?",
+    "options": [
+      "About 10.6%",
+      "About 4.3%",
+      "About 6.4%",
+      "About 8.5%"
+    ],
+    "concept": "The CPU is idle whenever no process is ready to run: before the first I/O burst ends and after the last CPU burst ends.",
+    "why": "CPU bursts are 7, 14 and 21; first I/O lasts 2, 4 and 6. P1 runs 2-9, P2 9-23, P3 23-44, and P3's final I/O ends at 47. The CPU is idle from 0 to 2 and from 44 to 47, 5 of 47 units, about 10.6%. 4.3% counts only the idle start (2/47), and 6.4% counts only the idle end (3/47).",
+    "mistakes": [
+      "Forgetting that the schedule ends only when the last I/O finishes."
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0213",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is dispatch latency?",
+    "options": [
+      "The time the dispatcher takes to stop one process and start another",
+      "The time from a process's submission to its completion",
+      "The total time a process spends in the ready queue",
+      "The time from a request until the first response appears"
+    ],
+    "concept": "The dispatcher gives the CPU to the process chosen by the scheduler: it switches context, switches to user mode and jumps to the right instruction.",
+    "why": "Dispatch latency is the overhead of that hand-over. Submission to completion is turnaround time, time in the ready queue is waiting time, and request to first response is response time.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0214",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Under non-preemptive scheduling, when does the scheduler choose a new process to run?",
+    "options": [
+      "Only when the running process blocks or terminates",
+      "Whenever a new process arrives in the ready queue",
+      "Whenever the hardware timer interrupt fires",
+      "Whenever a higher-priority process becomes ready"
+    ],
+    "concept": "A non-preemptive scheduler lets the running process keep the CPU until it gives it up voluntarily.",
+    "why": "The process gives the CPU up by blocking (for example on I/O) or by finishing. Reacting to new arrivals, timer interrupts or higher-priority processes is exactly what preemptive scheduling adds.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0215",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In round robin, what happens if the time quantum is made very small compared with the context-switch time?",
+    "options": [
+      "Most CPU time is spent on context switches",
+      "It behaves exactly like FCFS",
+      "Average waiting time drops to its minimum",
+      "Short processes start to starve"
+    ],
+    "concept": "Every quantum ends in a context switch, so a tiny quantum multiplies switching overhead.",
+    "why": "If the quantum is close to or smaller than the switch time, the CPU spends a large share of its time switching rather than running processes. A very large quantum, not a small one, turns RR into FCFS, and RR does not starve any process.",
+    "follow": [
+      "What rule of thumb is used for choosing the quantum?"
+    ]
+  },
+  {
+    "id": "operating-systems-0216",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What distinguishes a multilevel feedback queue scheduler from a plain multilevel queue scheduler?",
+    "options": [
+      "Processes can move between queues based on their CPU usage",
+      "Each queue may use its own scheduling algorithm",
+      "The queues are scheduled with fixed priority among themselves",
+      "Interactive and batch processes go in separate queues"
+    ],
+    "concept": "In a multilevel queue, a process is assigned to one queue permanently; a feedback queue moves processes up or down.",
+    "why": "MLFQ demotes processes that use their full quantum and can promote processes that wait long (ageing). Per-queue algorithms, fixed priority between queues and separating interactive from batch work are all features of the plain multilevel queue too.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0217",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "How many times is \"1\" printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    if (fork() || fork())\n        fork();\n    printf(\"1\\n\");\n    return 0;\n}\n```",
+    "options": [
+      "5",
+      "4",
+      "6",
+      "3"
+    ],
+    "concept": "|| short-circuits: if the first fork() returns a non-zero value (in the parent), the second fork() is not executed.",
+    "why": "The original process gets a child PID from the first fork, so the condition is true without the second fork, and it forks once more: 2 processes. The first child gets 0, so it runs the second fork. There the parent side gets a PID (true) and forks again, giving 2 processes, while the new child gets 0 (false) and does not fork: 1 process. Total 2 + 2 + 1 = 5.",
+    "mistakes": [
+      "Assuming both fork() calls in the condition always run."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0218",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "How many times is \"1\" printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    fork();\n    fork() && fork() || fork();\n    fork();\n    printf(\"1\\n\");\n    return 0;\n}\n```",
+    "options": [
+      "20",
+      "16",
+      "24",
+      "18"
+    ],
+    "concept": "Count how many processes each statement turns one process into, then multiply.",
+    "why": "The first fork doubles: 2. For `A && B || C`, one process becomes 5: the parent (A and B non-zero, C skipped); B's child (B is 0, so C runs: 2 processes); A's child (A is 0, B skipped, C runs: 2 processes). The last fork doubles again, so 2 * 5 * 2 = 20. 16 assumes the middle line makes 4 processes, and 24 assumes 6.",
+    "tip": "Draw the tree for the middle statement once; it always yields 5.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0219",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How many times is \"1\" printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    for (int i = 0; i < 4; i++)\n        if (fork() == 0)\n            break;\n    printf(\"1\\n\");\n    return 0;\n}\n```",
+    "options": [
+      "5",
+      "16",
+      "4",
+      "8"
+    ],
+    "concept": "A child that breaks out of the loop does not fork again, so only the original process keeps creating children.",
+    "why": "Each iteration the parent creates one child, and that child (which sees 0) leaves the loop immediately. After 4 iterations there is the parent plus 4 children, and all 5 print. 16 would be the answer without the break, and 4 forgets the parent.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0220",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Assuming every call succeeds, what is printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    if (fork() == 0) {\n        fork();\n        printf(\"A\\n\");\n    } else {\n        printf(\"B\\n\");\n    }\n    return 0;\n}\n```",
+    "options": [
+      "A twice and B once",
+      "A once and B once",
+      "A twice and B twice",
+      "A once and B twice"
+    ],
+    "concept": "Only the process that receives 0 from the first fork() enters the if branch.",
+    "why": "The parent takes the else branch and prints B once. The child forks again, and both it and its new child print A, so A appears twice. The order of the lines may vary, but the counts do not."
+  },
+  {
+    "id": "operating-systems-0221",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Assuming every call succeeds, what is printed?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    int i;\n    for (i = 0; i < 3; i++)\n        if (fork() > 0)\n            break;\n    printf(\"%d\\n\", i);\n    return 0;\n}\n```",
+    "options": [
+      "0, 1, 2 and 3 once each",
+      "3 eight times",
+      "0, 1 and 2 once each",
+      "3 four times"
+    ],
+    "concept": "Here the parent breaks out after forking and the child continues the loop, so the processes form a chain.",
+    "why": "The original process forks and breaks with i = 0. Its child continues with i = 1, forks and breaks; the next breaks with i = 2; the last child finds i = 3 and the loop ends. Four processes print 0, 1, 2 and 3, in some order. Eight copies of 3 would need every process to keep forking.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0222",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\n#include <sys/wait.h>\nint main(void) {\n    if (fork() == 0) {\n        printf(\"child\\n\");\n        return 3;\n    }\n    int status;\n    wait(&status);\n    printf(\"%d\\n\", WEXITSTATUS(status));\n    return 0;\n}\n```",
+    "options": [
+      "child, then 3",
+      "3, then child",
+      "child, then 0",
+      "child, then 768"
+    ],
+    "concept": "wait() blocks until a child exits and stores an encoded status; WEXITSTATUS extracts the child's exit code.",
+    "why": "The parent cannot print until wait() returns, which is after the child has printed and exited with 3, so the order is fixed. WEXITSTATUS(status) gives 3. 768 is the raw status value (3 shifted left by 8) that you would see by printing status directly.",
+    "follow": [
+      "What is the difference between wait() and waitpid() with WNOHANG?"
+    ]
+  },
+  {
+    "id": "operating-systems-0223",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "After a successful execve(), which of these stays the same in the process?",
+    "options": [
+      "The PID and open file descriptors",
+      "The code and global variables",
+      "The heap and the stack contents",
+      "Installed signal handlers"
+    ],
+    "concept": "exec replaces the process's memory image with a new program but keeps the same process.",
+    "why": "The PID, parent, and open file descriptors (except those marked close-on-exec) survive, which is how shells set up redirection before exec. Code, data, heap and stack are replaced by the new program, and caught signals are reset to their default action because the handler code no longer exists.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0224",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "How does vfork() differ from fork()?",
+    "options": [
+      "The child shares the parent's memory and the parent waits until the child execs or exits",
+      "The child gets a full private copy of the parent's memory, without using copy-on-write",
+      "The child runs as a new thread inside the parent, sharing its PID and signal handlers",
+      "Parent and child run in parallel, each with its own page tables marked copy-on-write"
+    ],
+    "concept": "vfork() was designed for the fork-then-exec pattern: it skips copying the address space altogether.",
+    "why": "With vfork() the child borrows the parent's address space and the parent is suspended until the child calls exec or _exit, so the child must not modify memory or return. A private copy without COW describes the oldest fork implementations, a thread is what clone with shared flags creates, and COW page tables are how modern fork() works.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0225",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "On Linux, what is the range of nice values, and which end means higher priority?",
+    "options": [
+      "-20 to 19; -20 is the highest priority",
+      "-20 to 19; 19 is the highest priority",
+      "1 to 20; 1 is the highest priority",
+      "-19 to 20; 20 is the highest priority"
+    ],
+    "concept": "The nice value adjusts a normal process's scheduling priority; a 'nicer' process gives way to others.",
+    "why": "Nice values run from -20 to 19 and the default is 0. Lower values mean higher priority, so -20 is the most favoured; only root can lower a process's nice value. The other ranges are invented or have the direction reversed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0226",
+    "subtopic": "fork, exec & Linux Processes",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which process has PID 1 on most modern Linux distributions?",
+    "options": [
+      "systemd, the init process",
+      "kthreadd, the kernel thread creator",
+      "The login shell of the first user",
+      "The CPU scheduler"
+    ],
+    "concept": "The kernel starts one user-space process at boot, which becomes the ancestor of all others.",
+    "why": "On modern distributions that first process is systemd (older systems used SysV init). It also adopts orphaned processes. kthreadd is PID 2 and spawns kernel threads; shells start much later, and the scheduler is kernel code, not a process."
+  },
+  {
+    "id": "operating-systems-0227",
+    "subtopic": "Threads",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does `pthread_join(t, NULL)` do?",
+    "options": [
+      "Waits for thread t to terminate",
+      "Starts running thread t",
+      "Detaches t so it is cleaned up automatically",
+      "Merges t's stack into the calling thread"
+    ],
+    "concept": "pthread_join is the thread equivalent of wait(): it blocks until the given thread finishes.",
+    "why": "The calling thread blocks until t terminates and can collect its return value through the second argument. Threads start in pthread_create, detaching is pthread_detach, and stacks are never merged.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0228",
+    "subtopic": "Threads",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which threading model multiplexes many user-level threads onto a smaller or equal number of kernel threads?",
+    "options": [
+      "Many-to-many",
+      "Many-to-one",
+      "One-to-one",
+      "One-to-many"
+    ],
+    "concept": "The three classic models map user threads to kernel threads as many-to-one, one-to-one or many-to-many.",
+    "why": "Many-to-many lets the thread library run many user threads on a pool of kernel threads, so a blocking call does not stop the whole process and parallelism is still possible. Many-to-one uses a single kernel thread, one-to-one creates a kernel thread per user thread, and one-to-many is not a standard model.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0229",
+    "subtopic": "Threads",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Two threads run `worker` at the same time. Which of the variables g, s and local is private to each thread?\n\n```c\nint g = 0;\nvoid *worker(void *arg) {\n    static int s = 0;\n    int local = 0;\n    g++; s++; local++;\n    return NULL;\n}\n```",
+    "options": [
+      "Only local",
+      "local and s",
+      "local, s and g",
+      "Only s"
+    ],
+    "concept": "Threads share the data segment and the heap; each thread has its own stack.",
+    "why": "`local` is an automatic variable on each thread's own stack. `g` is a global and `s` is a static local, and both live in the data segment that all threads share, so `g++` and `s++` race. Being declared inside the function does not make a static variable thread-private.",
+    "mistakes": [
+      "Assuming a static variable inside a function is per-thread."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0230",
+    "subtopic": "Threads",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In a POSIX program with 4 running threads, one thread calls fork(). How many threads does the child process start with?",
+    "options": [
+      "One, a copy of the thread that called fork",
+      "Four, copies of all of the parent's threads",
+      "None until the child calls pthread_create",
+      "One per CPU core available to the child"
+    ],
+    "concept": "POSIX fork() duplicates the whole address space but only the calling thread.",
+    "why": "The child gets a single thread, a copy of the caller, while the memory of the other threads (their stacks and any locks they held) is copied as it was. That is why fork in a threaded program is usually followed quickly by exec. A process always has at least one thread, and the core count is irrelevant.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0231",
+    "subtopic": "Threads",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "In a multithreaded process, thread A holds a mutex when thread B calls fork(). The child later calls a function that locks the same mutex. What happens in the child?",
+    "options": [
+      "It deadlocks: the mutex is still locked and its owner thread does not exist in the child",
+      "It fails with an error, because a child may not lock its parent's mutexes",
+      "It succeeds, because fork() resets every mutex in the child to unlocked",
+      "It blocks until thread A in the parent unlocks the mutex"
+    ],
+    "concept": "fork() copies memory, including lock state, but not the other threads.",
+    "why": "The child's copy of the mutex is still marked locked, and thread A, which would unlock it, was not copied, so the child waits forever. This is why only async-signal-safe functions should be used between fork and exec in threaded programs (many library functions, such as stdio, take internal locks). The child's mutex is a separate copy, so the parent's thread A cannot unlock it.",
+    "follow": [
+      "What does pthread_atfork() help with?"
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0232",
+    "subtopic": "Threads",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is deferred cancellation of a thread?",
+    "options": [
+      "The target thread terminates only when it reaches a cancellation point",
+      "The target thread is terminated immediately wherever it is",
+      "The cancelling thread blocks until the target finishes on its own",
+      "The OS cancels the thread when its current time slice ends"
+    ],
+    "concept": "Cancellation ends a thread before it completes; it can be asynchronous or deferred.",
+    "why": "With deferred cancellation (the pthreads default) the request is only acted on at cancellation points such as blocking calls or pthread_testcancel(), so the thread can release resources safely. Immediate termination is asynchronous cancellation, which can leave data half-updated."
+  },
+  {
+    "id": "operating-systems-0233",
+    "subtopic": "Threads",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "One thread of a process with 4 threads calls `exit(0)`. What happens?",
+    "options": [
+      "The whole process terminates, with all its threads",
+      "Only the calling thread terminates",
+      "The other threads keep running until they finish",
+      "The calling thread becomes a zombie until joined"
+    ],
+    "concept": "exit() terminates the process; pthread_exit() terminates only the calling thread.",
+    "why": "exit() runs atexit handlers, flushes stdio and ends the entire process, so all threads stop. To end just one thread, the thread returns from its start function or calls pthread_exit(). Unjoined terminated threads keep some resources, but that applies to pthread_exit, not exit.",
+    "mistakes": [
+      "Calling exit() in a worker thread when only that thread should stop."
+    ]
+  },
+  {
+    "id": "operating-systems-0234",
+    "subtopic": "Deadlocks",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Banker's algorithm with resources A, B, C. Available = (3, 3, 2). Allocation: P0 (0, 1, 0), P1 (2, 0, 0), P2 (3, 0, 2), P3 (2, 1, 1), P4 (0, 0, 2). Max: P0 (7, 5, 3), P1 (3, 2, 2), P2 (9, 0, 2), P3 (2, 2, 2), P4 (4, 3, 3). P1 requests (1, 0, 2). What should the system do?",
+    "options": [
+      "Grant it; the new state is safe (e.g. P1, P3, P4, P0, P2)",
+      "Refuse it, because it is more than P1's remaining Need (1, 2, 2)",
+      "Make P1 wait, because the request is more than Available",
+      "Make P1 wait, because granting it leaves an unsafe state"
+    ],
+    "concept": "The resource-request algorithm checks Request <= Need, then Request <= Available, then pretends to grant and runs the safety algorithm.",
+    "why": "Need of P1 = (3, 2, 2) - (2, 0, 0) = (1, 2, 2), and (1, 0, 2) is within both Need and Available. After granting, Available = (2, 3, 0). P1 (need 0, 2, 0) can finish: (5, 3, 2); then P3 (0, 1, 1): (7, 4, 3); P4 (4, 3, 1): (7, 4, 5); P0 (7, 4, 3): (7, 5, 5); P2 (6, 0, 0): (10, 5, 7). A safe sequence exists, so the request is granted.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0235",
+    "subtopic": "Deadlocks",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A Banker's-algorithm system has resources A, B, C with Available = (2, 3, 0). Allocation: P0 (0, 1, 0), P1 (3, 0, 2), P2 (3, 0, 2), P3 (2, 1, 1), P4 (0, 0, 2). Max: P0 (7, 5, 3), P1 (3, 2, 2), P2 (9, 0, 2), P3 (2, 2, 2), P4 (4, 3, 3). Now P0 asks for (0, 2, 0). What does the algorithm decide?",
+    "options": [
+      "P0 waits: there are enough free units, but the result is unsafe",
+      "Grant it, since Available (2, 3, 0) covers the request",
+      "P0 waits, since the request is larger than Available",
+      "Abort P0, since the request exceeds its declared Max"
+    ],
+    "concept": "Having enough free resources is not sufficient; the state after granting must also be safe.",
+    "why": "The request is within P0's Need (7, 4, 3) and within Available. Pretending to grant it leaves Available = (2, 1, 0). Needs are then P0 (7, 2, 3), P1 (0, 2, 0), P2 (6, 0, 0), P3 (0, 1, 1), P4 (4, 3, 1); none fits in (2, 1, 0), so no process can be guaranteed to finish. The state is unsafe and P0 must wait even though the units are free.",
+    "mistakes": [
+      "Granting any request that fits in Available without running the safety check."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0236",
+    "subtopic": "Deadlocks",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Deadlock detection with resources A, B, C and Available = (0, 0, 0). Allocation: P0 (0, 1, 0), P1 (2, 0, 0), P2 (3, 0, 3), P3 (2, 1, 1), P4 (0, 0, 2). Outstanding requests: P0 (0, 0, 0), P1 (2, 0, 2), P2 (0, 0, 1), P3 (1, 0, 0), P4 (0, 0, 2). Which processes are deadlocked?",
+    "options": [
+      "P1, P2, P3 and P4",
+      "None; every process can finish",
+      "Only P1 and P2",
+      "All five processes"
+    ],
+    "concept": "The detection algorithm uses current requests (not maximum needs): repeatedly finish any process whose request fits in Work and add its allocation back.",
+    "why": "Work starts at (0, 0, 0). P0 requests nothing, so it finishes and releases (0, 1, 0). Now Work = (0, 1, 0), and no other request fits: P1 needs A and C, P2 needs C, P3 needs A, P4 needs C. P1 to P4 can never finish, so they are deadlocked. P0 is not, because it needs nothing more.",
+    "follow": [
+      "How would you recover from this deadlock?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0237",
+    "subtopic": "Deadlocks",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Three processes need at most 3, 4 and 5 units of a resource respectively. What is the minimum number of units that guarantees deadlock cannot occur?",
+    "options": [
+      "10",
+      "12",
+      "9",
+      "13"
+    ],
+    "concept": "Deadlock is possible only if every process holds one unit less than its maximum and no unit is free.",
+    "why": "In the worst case the processes hold 2, 3 and 4 units, a total of 9, and all wait. With 10 units, one more is free, some process reaches its maximum, finishes and releases its units. So 10 is the minimum; 9 still allows deadlock, and 12 (the sum of maxima) is safe but not minimal.",
+    "tip": "General rule: sum of (max_i - 1) + 1.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0238",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A process that holds some resources requests another that cannot be granted immediately, so the OS makes it release everything it holds and retry later. Which deadlock condition does this break?",
+    "options": [
+      "No preemption",
+      "Hold and wait",
+      "Mutual exclusion",
+      "Circular wait"
+    ],
+    "concept": "Deadlock prevention denies one of the four Coffman conditions.",
+    "why": "Taking resources away from a process that is waiting is a form of preemption, so it breaks the no-preemption condition. Breaking hold and wait would require requesting everything up front or holding nothing while requesting; ordering resources breaks circular wait.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0239",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How does starvation differ from deadlock?",
+    "options": [
+      "A starving process could run but keeps getting skipped; deadlocked ones wait on each other forever",
+      "Starvation needs all four Coffman conditions, while deadlock needs only circular wait",
+      "Starvation is a deadlock with one process; deadlock always involves two or more",
+      "Starvation ends when a timer interrupt fires, while deadlock ends only at a reboot"
+    ],
+    "concept": "Deadlock is a cycle of processes each waiting for another; starvation is indefinite postponement by an unfair policy.",
+    "why": "In starvation the process is not blocked by others in a cycle; the scheduler or allocator simply keeps choosing someone else (low priority, SSTF far requests). Ageing fixes it. Deadlock requires the four Coffman conditions and needs recovery. Neither definition involves timers or reboots.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0240",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Two threads keep detecting a conflict, releasing their locks, waiting the same fixed time and retrying, forever. Neither is blocked, yet neither makes progress. What is this called?",
+    "options": [
+      "Livelock",
+      "Deadlock",
+      "Priority inversion",
+      "Convoy effect"
+    ],
+    "concept": "In a livelock, processes keep changing state in response to each other without making progress.",
+    "why": "Unlike deadlock, the threads are not blocked; they are busy retrying in lockstep. Adding random back-off usually breaks it. Priority inversion is a high-priority task waiting behind a low-priority one, and the convoy effect is short jobs stuck behind a long one in FCFS.",
+    "follow": [
+      "How does randomised back-off help?"
+    ]
+  },
+  {
+    "id": "operating-systems-0241",
+    "subtopic": "Deadlocks",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "With one instance of each resource type, deadlock avoidance can use a resource-allocation graph with claim edges. When is a request granted?",
+    "options": [
+      "When turning the claim edge into an assignment edge creates no cycle",
+      "Whenever the requested resource is currently free",
+      "Only if the requesting process holds no other resources",
+      "Only if the graph contains no other claim edges"
+    ],
+    "concept": "Claim edges show resources a process may request in future; a cycle after granting would mean an unsafe state.",
+    "why": "The request edge is converted to an assignment edge only if the resulting graph, including claim edges, has no cycle. A free resource can still lead to an unsafe state, holding no resources is a prevention rule, and claim edges are normally present for every future request."
+  },
+  {
+    "id": "operating-systems-0242",
+    "subtopic": "Deadlocks",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In a wait-for graph used for deadlock detection, what does an edge Pi -> Pj mean?",
+    "options": [
+      "Pi is waiting for a resource held by Pj",
+      "Pj is waiting for a resource held by Pi",
+      "Pi has asked the OS to terminate Pj",
+      "Pi and Pj hold the same resource"
+    ],
+    "concept": "A wait-for graph removes resource nodes from the resource-allocation graph and keeps only process-to-process waits.",
+    "why": "An edge from Pi to Pj means Pi is waiting for Pj to release a resource. With single-instance resources, a cycle in this graph means deadlock. The reversed reading is the most common slip."
+  },
+  {
+    "id": "operating-systems-0243",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "`mutex` is a semaphore initialised to 1. Processes P1 to P9 each run:\n\n```c\nwait(mutex);\n/* critical section */\nsignal(mutex);\n```\n\nP10 runs once:\n\n```c\nsignal(mutex);\n/* critical section */\nsignal(mutex);\n```\n\nWhat is the largest number of processes that can be inside the critical section at the same time?",
+    "options": [
+      "3",
+      "2",
+      "10",
+      "1"
+    ],
+    "concept": "Each signal() adds a permit. P10's mistaken signal before its critical section lets extra processes in.",
+    "why": "Start: one permit, P1 enters. P10 signals (one permit) and enters; P2 enters. Now P1, P2 and P10 are inside: 3. When P10 leaves it signals again and P3 enters, still 3 inside (P1, P2, P3). There are at most 3 permits in total (1 initial + 2 from P10), so no more than 3 can be inside at once.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0244",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Statement S2 in process P2 must run only after statement S1 in process P1 has finished. Which use of a semaphore `synch` guarantees this?",
+    "options": [
+      "synch = 0; P1 does S1 then signal(synch); P2 does wait(synch) then S2",
+      "synch = 1; P1 does S1 then signal(synch); P2 does wait(synch) then S2",
+      "synch = 0; P1 does wait(synch) then S1; P2 does S2 then signal(synch)",
+      "synch = 1; P1 does signal(synch) then S1; P2 does wait(synch) then S2"
+    ],
+    "concept": "A semaphore initialised to 0 makes the waiter block until the other process signals, which enforces ordering.",
+    "why": "With synch = 0, P2's wait blocks until P1 has done S1 and signalled. Initialising it to 1 lets P2 pass straight away, and putting the wait in P1 reverses the order: P1 blocks until P2 has already run S2.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0245",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Semaphores s1 and s2 are both initialised to 0, and three processes run once each:\n\n```c\nP1: print(\"A\"); signal(s1);\nP2: wait(s1); print(\"B\"); signal(s2);\nP3: print(\"C\"); wait(s2); print(\"D\");\n```\n\nWhich output is impossible?",
+    "options": [
+      "ABDC",
+      "CABD",
+      "ACBD",
+      "ABCD"
+    ],
+    "concept": "Find the ordering constraints: A before B (s1), B before D (s2), and C before D (program order in P3).",
+    "why": "D can only be printed after B and after C, so it must be last. ABDC prints D before C, which is impossible. CABD, ACBD and ABCD all keep A before B and both B and C before D.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0246",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "With Mesa-style (signal-and-continue) monitors, why should a waiting thread re-check its condition in a `while` loop rather than an `if`?",
+    "options": [
+      "The state may change between the signal and the woken thread running",
+      "A wait() call always returns immediately the first time",
+      "signal() always wakes every thread waiting on the condition",
+      "The while loop is what releases the monitor's lock"
+    ],
+    "concept": "In Mesa semantics the signalling thread keeps running; the woken thread only becomes ready and must reacquire the lock later.",
+    "why": "By the time the woken thread runs, another thread may have entered the monitor and consumed the item, so the condition must be tested again; spurious wake-ups are also allowed in pthreads. Hoare-style monitors hand over the lock immediately, so an if would suffice there. wait() releases the lock, not the loop.",
+    "follow": [
+      "How does pthread_cond_wait behave?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0247",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In the first readers-writers solution, a writer is writing when a reader arrives. What happens to the reader?",
+    "options": [
+      "It blocks until the writer finishes",
+      "It reads alongside the writer",
+      "It preempts the writer and reads first",
+      "It reads the old copy of the data"
+    ],
+    "concept": "Writers need exclusive access; readers may share only with other readers.",
+    "why": "The first reader to arrive waits on the writer semaphore (rw_mutex), and later readers queue behind it on the mutex, so no reader enters while a writer is active. Reading during a write would see inconsistent data, and the basic solution keeps no old copies.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0248",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which change prevents deadlock in the dining philosophers problem?",
+    "options": [
+      "Odd philosophers take the left chopstick first, even ones the right",
+      "Every philosopher takes the left chopstick first, then the right",
+      "Every philosopher waits a fixed time before taking the right one",
+      "Each chopstick becomes a counting semaphore initialised to 2"
+    ],
+    "concept": "Deadlock needs a cycle in which everyone holds one chopstick and waits for the next.",
+    "why": "Making neighbours pick up in opposite orders breaks circular wait, so the cycle cannot form. Left-then-right for everyone is exactly the deadlocking version, a fixed delay can still deadlock (or livelock), and a semaphore of 2 lets two philosophers share one chopstick, which breaks mutual exclusion. Allowing at most 4 philosophers at the table is another valid fix.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0249",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In the bounded-buffer solution, a programmer initialises `empty = 0` instead of N (with `mutex = 1` and `full = 0`). What happens?",
+    "options": [
+      "Producers block on wait(empty) and consumers on wait(full), so nothing happens",
+      "Producers can overwrite items the consumers have not read yet",
+      "Consumers can remove items from empty slots in the buffer",
+      "It still works, but the buffer only ever holds one item"
+    ],
+    "concept": "empty counts free slots and full counts filled slots; both start the system in a consistent state only if empty = N and full = 0.",
+    "why": "With empty = 0 the very first producer blocks on wait(empty), and every consumer blocks on wait(full) because nothing was produced. No one ever signals, so all processes are stuck. Overwriting would come from initialising empty too high, not to zero."
+  },
+  {
+    "id": "operating-systems-0250",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What values can a binary semaphore take?",
+    "options": [
+      "Only 0 and 1",
+      "Any non-negative integer",
+      "Only -1, 0 and 1",
+      "0 up to the number of processes"
+    ],
+    "concept": "A binary semaphore is a semaphore whose value is restricted to 0 or 1.",
+    "why": "It behaves like a lock: 1 means available, 0 means taken. A counting semaphore can take any non-negative value (or a negative one in implementations that count waiters).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0251",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why must wait() and signal() on a semaphore execute atomically?",
+    "options": [
+      "Otherwise two processes could both see S > 0 and both enter",
+      "So the semaphore's value can never become negative",
+      "So the process cannot be preempted inside its critical section",
+      "Because semaphore values are stored in kernel memory"
+    ],
+    "concept": "wait() is a test followed by a decrement; if two processes interleave between them, both pass.",
+    "why": "If S = 1 and two processes each test S > 0 before either decrements, both proceed and mutual exclusion is lost. Atomicity is about that test-and-decrement, not about the sign of the value (blocking implementations even allow negative values) or preventing preemption inside the critical section."
+  },
+  {
+    "id": "operating-systems-0252",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How does the CPU know whether it is currently executing in kernel mode or user mode?",
+    "options": [
+      "A mode bit in a CPU status register",
+      "The address of the current instruction",
+      "A flag in the running process's PCB",
+      "The value of the stack pointer"
+    ],
+    "concept": "Dual-mode operation is supported by hardware: a mode bit says kernel (0) or user (1).",
+    "why": "The hardware sets the mode bit to kernel on a trap or interrupt and back to user before returning, and privileged instructions check it. The PCB is software and is not consulted on every instruction, and neither the instruction address nor the stack pointer defines the mode.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0253",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "When a computer is powered on, what loads the operating system kernel into memory?",
+    "options": [
+      "Firmware and a bootstrap loader",
+      "The init process",
+      "The login shell",
+      "The device drivers"
+    ],
+    "concept": "Booting starts from firmware (BIOS or UEFI) in non-volatile memory.",
+    "why": "The firmware initialises the hardware and runs a boot loader (such as GRUB), which loads the kernel and starts it. init/systemd is the first user process the kernel starts after it is running, and drivers are part of or loaded by the kernel.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0254",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Print jobs are written to a queue on disk so that several programs can 'print' at once while the printer handles one job at a time. What is this called?",
+    "options": [
+      "Spooling",
+      "Buffering",
+      "Caching",
+      "Paging"
+    ],
+    "concept": "Spooling holds output for a device that cannot interleave jobs, such as a printer.",
+    "why": "SPOOL stands for simultaneous peripheral operations online. Buffering smooths a speed mismatch within a single data transfer, caching keeps copies of data for faster reuse, and paging is memory management."
+  },
+  {
+    "id": "operating-systems-0255",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why is interrupt-driven I/O usually better than polling for a slow device such as a keyboard?",
+    "options": [
+      "The CPU can do other work instead of repeatedly checking the device",
+      "Interrupts move data faster than the device bus allows",
+      "Polling only works with a DMA controller",
+      "Interrupt-driven I/O needs no device driver"
+    ],
+    "concept": "Polling (busy waiting) repeatedly reads a device's status register; with interrupts the device signals the CPU when it is ready.",
+    "why": "For a slow device, polling wastes almost all of those checks. With interrupts the CPU runs other processes and is interrupted only when a key is pressed. Interrupts do not speed up the bus, polling does not need DMA, and both approaches need a driver. Polling can win for very fast devices where an interrupt costs more than a few checks."
+  },
+  {
+    "id": "operating-systems-0256",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A system call needs more parameters than there are free registers. How are they commonly passed to the kernel?",
+    "options": [
+      "In a memory block whose address is passed in a register",
+      "Encoded inside the system call number",
+      "Written to a temporary file the kernel reads",
+      "Split across several separate system calls"
+    ],
+    "concept": "Parameters reach the kernel in registers, in a memory block, or on the stack.",
+    "why": "When there are too many, the program stores them in a block (or table) in memory and passes the block's address in a register; 32-bit x86 Linux's socketcall(), for example, works this way. The system call number only selects the service, and files or extra calls would be slow and unnecessary."
+  },
+  {
+    "id": "operating-systems-0257",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "On Linux x86-64, `clock_gettime()` usually returns without the CPU ever entering kernel mode. How?",
+    "options": [
+      "The kernel maps a vDSO with code and time data that run in user mode",
+      "glibc caches the time from the last real system call and returns it",
+      "The CPU handles the call with a special instruction that skips the mode switch",
+      "glibc forwards the request to a kernel thread through a shared queue"
+    ],
+    "concept": "The vDSO (virtual dynamic shared object) is a small library the kernel maps into every process.",
+    "why": "The kernel keeps a page of timekeeping data up to date and maps it, with vDSO code, into each process. clock_gettime reads that data and the CPU's timestamp counter entirely in user mode, avoiding the trap. A cached value would go stale, and no instruction or kernel thread is involved.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0258",
+    "subtopic": "OS Basics & System Calls",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the difference between a type 1 and a type 2 hypervisor?",
+    "options": [
+      "Type 1 runs directly on hardware; type 2 runs on a host OS",
+      "Type 1 runs on a host OS; type 2 runs directly on hardware",
+      "Type 1 runs only Linux guests; type 2 runs any guest OS",
+      "Type 1 runs containers; type 2 runs full virtual machines"
+    ],
+    "concept": "A hypervisor (virtual machine monitor) runs guest operating systems in virtual machines.",
+    "why": "A type 1 (bare-metal) hypervisor such as ESXi or Xen runs directly on the hardware; a type 2 hypervisor such as VirtualBox runs as an application on a host operating system. Neither type limits guest OSes in that way, and containers share the host kernel instead of using a hypervisor."
+  }
+]

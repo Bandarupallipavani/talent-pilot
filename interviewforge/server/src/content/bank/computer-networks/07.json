@@ -1,0 +1,917 @@
+[
+  {
+    "id": "computer-networks-0258",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A site has moved permanently to a new URL, and browsers and search engines should update their links. Which status code should the old URL return?",
+    "options": [
+      "301 Moved Permanently",
+      "302 Found",
+      "304 Not Modified",
+      "404 Not Found"
+    ],
+    "concept": "3xx codes redirect; 301 is permanent and 302 is temporary.",
+    "why": "301 tells clients and crawlers that the new location replaces the old one, so they can update bookmarks and indexes. 302 is a temporary redirect, 304 tells a client its cached copy is still valid, and 404 says the resource does not exist, with no new location.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0259",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "HTTP is described as a stateless protocol. How do websites keep a user logged in across requests?",
+    "options": [
+      "The server sets a cookie or issues a token that the client sends with each request",
+      "The TCP connection stays open for the whole session and identifies the user",
+      "The server remembers the client's IP address and trusts every request from it",
+      "HTTP/1.1 added a built-in session field that holds the logged-in user"
+    ],
+    "concept": "Each HTTP request stands alone; state is added on top with cookies or tokens.",
+    "why": "After login the server sets a session cookie (or returns a token such as a JWT), and the client sends it on every request so the server can identify the user. Connections are closed and reopened freely, IP addresses are shared behind NAT and change on mobile networks, and HTTP has no session field.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0260",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which port does HTTPS use by default?",
+    "options": [
+      "443",
+      "80",
+      "8080",
+      "8443"
+    ],
+    "concept": "HTTP defaults to port 80 and HTTPS to port 443.",
+    "why": "A URL starting with https:// and no explicit port connects to 443. Port 80 is plain HTTP, and 8080 and 8443 are common alternative ports for development servers and proxies, used only when written in the URL.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0261",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why was the Host header made mandatory in HTTP/1.1?",
+    "options": [
+      "So one IP address can serve many websites (virtual hosting)",
+      "So the server can find the client's IP address for the reply",
+      "So the browser can choose which TCP port the server uses",
+      "So proxies can encrypt the request body for the client"
+    ],
+    "concept": "Many domains can share one server IP; the Host header tells the server which one is meant.",
+    "why": "Two domains can resolve to the same IP, so the request line alone cannot tell the server which site's page to return; the Host header names the site. The client's IP comes from the IP header, the port comes from the URL, and the Host header has nothing to do with encryption.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0262",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A client times out waiting for a response and automatically resends the same request. For which method is this blind retry most likely to cause a duplicate side effect, such as a second order?",
+    "options": [
+      "POST",
+      "PUT",
+      "DELETE",
+      "GET"
+    ],
+    "concept": "Idempotent means repeating the same request leaves the server in the same state as sending it once.",
+    "why": "Sending the same POST twice usually creates two resources or two orders. PUT replaces a resource with the same content each time, DELETE removes it (a second delete changes nothing more), and GET only reads. This is why clients and proxies may safely retry PUT, DELETE and GET.",
+    "follow": [
+      "How would you make a POST payment endpoint safe to retry?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0263",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A logged-in user requests an admin page they are not allowed to see. Which status code fits best?",
+    "options": [
+      "403 Forbidden",
+      "401 Unauthorized",
+      "400 Bad Request",
+      "404 Not Found"
+    ],
+    "concept": "401 means not authenticated; 403 means authenticated but not permitted.",
+    "why": "The server knows who the user is but refuses the action, which is 403. 401 is for missing or invalid credentials and asks the client to authenticate. 400 means the request itself is malformed, and 404 says the resource does not exist (some sites use it to hide resources, but 403 is the accurate code).",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0264",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Many HTTPS websites share one IP address on a server. How does the server know which certificate to present during the TLS handshake?",
+    "options": [
+      "The client sends the hostname in the SNI field of the ClientHello",
+      "The server reads the Host header from the first HTTP request",
+      "The client's DNS resolver tells the server which name was looked up",
+      "The server sends every certificate and lets the client choose one"
+    ],
+    "concept": "Server Name Indication puts the hostname into the TLS handshake.",
+    "why": "The certificate is needed before any HTTP data flows, so the Host header arrives too late. SNI in the ClientHello names the site, and the server picks the matching certificate. DNS resolvers do not contact web servers, and servers do not send every certificate.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0265",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why does HTTPS use asymmetric cryptography in the handshake but symmetric encryption for the page data?",
+    "options": [
+      "Asymmetric operations are slow, so they only authenticate and agree on a key for fast symmetric ciphers",
+      "Symmetric encryption is stronger, so asymmetric keys are kept only for older browsers",
+      "Asymmetric encryption cannot encrypt data larger than one packet on the Internet",
+      "Symmetric keys are publicly listed, so they must first be hidden with asymmetric keys"
+    ],
+    "concept": "TLS is hybrid: public-key crypto for authentication and key agreement, symmetric crypto for bulk data.",
+    "why": "RSA and elliptic-curve operations cost far more CPU than AES or ChaCha20, so TLS uses them once per handshake to verify the server and derive a shared session key, then encrypts the traffic symmetrically. Neither kind is used for compatibility reasons, asymmetric encryption is not limited by packet size, and session keys are secret, not published.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0266",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A user types http://bank.example, yet the browser connects straight to https://bank.example without first sending any plain HTTP request. What makes this happen?",
+    "options": [
+      "The site is on the browser's HSTS list, from a past visit or the preload list",
+      "The DNS A record for the site includes the https scheme and port",
+      "The server's 301 redirect is cached inside the TCP connection",
+      "TLS 1.3 forces every connection on port 80 to upgrade to TLS"
+    ],
+    "concept": "HTTP Strict Transport Security tells browsers to use only HTTPS for a domain.",
+    "why": "After a site sends the Strict-Transport-Security header (or is built into the browser's preload list), the browser rewrites http:// to https:// locally, so no insecure request is sent that an attacker could intercept. A records hold only addresses, a TCP connection does not cache redirects, and TLS does not change what happens on port 80.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0267",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A user on a video call over HTTP/3 walks out of Wi-Fi range and the phone switches to mobile data, getting a new IP address. Why can the QUIC connection continue?",
+    "options": [
+      "QUIC identifies connections by connection IDs rather than the IP and port 4-tuple",
+      "Mobile networks keep the same public IP address as the user's Wi-Fi router",
+      "UDP has no connections at all, so no connection state exists to be lost",
+      "The HTTP/3 server re-runs DNS and reconnects without the user noticing"
+    ],
+    "concept": "QUIC supports connection migration.",
+    "why": "A TCP connection is tied to its 4-tuple, so a new IP breaks it. QUIC packets carry connection IDs, so the server can recognise the same connection from a new address after validating the path. Wi-Fi and mobile addresses differ, QUIC keeps plenty of state even though it runs over UDP, and a fresh DNS lookup and reconnect would be visible as a new connection.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0268",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A user sees '502 Bad Gateway' when opening a site that sits behind an Nginx reverse proxy. What does this most likely mean?",
+    "options": [
+      "The proxy got an invalid or no response from the backend application server",
+      "The user's browser sent a malformed request the proxy could not parse",
+      "The user's credentials were rejected by the reverse proxy",
+      "The requested page does not exist on the backend server"
+    ],
+    "concept": "5xx codes are server-side errors; 502 and 504 come from gateways and proxies.",
+    "why": "502 means the gateway or proxy reached for the upstream server and got a bad answer: the app may have crashed, refused the connection or returned garbage. (504 is the related code when the upstream is too slow.) A malformed request gives 400, bad credentials 401, and a missing page 404.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0269",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "A browser opens a fresh HTTPS connection over TCP with TLS 1.2 to a server whose IP it already knows. How many round trips pass before the first byte of the HTTP response arrives?",
+    "options": [
+      "4",
+      "3",
+      "2",
+      "5"
+    ],
+    "concept": "Count the TCP handshake, the TLS handshake and the request itself.",
+    "why": "TCP's handshake takes 1 RTT, a full TLS 1.2 handshake 2 RTTs, and the HTTP request and response 1 more, so 4. With TLS 1.3 the TLS part is 1 RTT, giving 3, and HTTP/3 over QUIC merges transport and crypto setup, giving 2. 5 would add a DNS lookup, which the question excludes.",
+    "follow": [
+      "How does session resumption or 0-RTT change the count?"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0270",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A page needs 30 small images from one host. The browser uses HTTP/1.1 with 6 persistent connections already open and no pipelining, and each request-response takes 1 RTT. Over HTTP/2 the same requests share one connection. Ignoring transfer time, how many RTTs do the images take in each case?",
+    "options": [
+      "5 RTTs with HTTP/1.1, 1 RTT with HTTP/2",
+      "30 RTTs with HTTP/1.1, 6 RTTs with HTTP/2",
+      "6 RTTs with HTTP/1.1, 5 RTTs with HTTP/2",
+      "1 RTT with HTTP/1.1, 1 RTT with HTTP/2"
+    ],
+    "concept": "Without pipelining each HTTP/1.1 connection carries one outstanding request; HTTP/2 multiplexes them all.",
+    "why": "Six connections each carry one request per RTT, so 30 requests need 30 / 6 = 5 rounds. HTTP/2 can send all 30 requests at once on one connection, so they finish in about 1 RTT. 30 RTTs ignores the parallel connections, and HTTP/1.1 cannot fit 30 requests into 1 RTT without multiplexing.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0271",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "TLS 1.3 lets a returning client send 0-RTT 'early data' with its first flight. What is the main risk, and how do servers usually limit it?",
+    "options": [
+      "An attacker can replay the early data, so servers accept it only for idempotent requests",
+      "Early data is sent unencrypted, so servers allow it only for public pages",
+      "Early data skips certificate checks, so servers allow it only on internal networks",
+      "Early data cannot be acknowledged, so servers allow it only over UDP"
+    ],
+    "concept": "0-RTT data has no protection against replay.",
+    "why": "Early data is encrypted with a key from an earlier session, but because it is sent before the server's fresh contribution, a captured copy can be replayed. Servers therefore accept it only for safe, idempotent requests such as a GET, or not at all. It is encrypted, the resumed session was already authenticated, and TCP or QUIC acknowledges it like any other data.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0272",
+    "subtopic": "HTTP, HTTPS & Typing a URL",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "An attacker records months of HTTPS traffic to a server and later steals the server's private key. With TLS 1.3, why can the attacker still not decrypt the recorded sessions?",
+    "options": [
+      "Session keys came from ephemeral Diffie-Hellman, so the long-term key never encrypted them",
+      "TLS 1.3 deletes recorded traffic from routers after each session ends",
+      "The private key is changed automatically after each connection closes",
+      "TLS 1.3 uses only hashing, so there is nothing to decrypt"
+    ],
+    "concept": "Ephemeral key exchange gives forward secrecy.",
+    "why": "In TLS 1.3 every session derives its keys from a fresh (EC)DHE exchange whose secrets are discarded, and the server's private key is used only to sign the handshake. Stealing that key later lets an attacker impersonate the server in future, but not recover old session keys. TLS cannot erase captured traffic, certificate keys are not rotated per connection, and the data is encrypted, not merely hashed.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0273",
+    "subtopic": "Network Security Basics",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these is a symmetric-key encryption algorithm?",
+    "options": [
+      "AES",
+      "RSA",
+      "Diffie-Hellman",
+      "ECDSA"
+    ],
+    "concept": "Symmetric ciphers use one shared secret key for both encryption and decryption.",
+    "why": "AES encrypts and decrypts with the same key and is the standard bulk cipher. RSA is a public-key algorithm, Diffie-Hellman is a key-agreement method, and ECDSA is an elliptic-curve signature scheme: all three are asymmetric.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0274",
+    "subtopic": "Network Security Basics",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A DDoS attack floods a web server until legitimate users cannot reach it. Which goal of the CIA triad does it attack?",
+    "options": [
+      "Availability",
+      "Confidentiality",
+      "Integrity",
+      "Non-repudiation"
+    ],
+    "concept": "CIA stands for confidentiality, integrity and availability.",
+    "why": "Denial-of-service attacks aim to make a service unusable, which attacks availability. Confidentiality is about keeping data secret, integrity is about preventing undetected changes, and non-repudiation (not part of the triad) is about a sender being unable to deny a message.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0275",
+    "subtopic": "Network Security Basics",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is the difference between an IDS and an IPS?",
+    "options": [
+      "An IDS detects and alerts; an IPS sits inline and can block traffic",
+      "An IDS blocks traffic; an IPS only records it for later review",
+      "An IDS protects one host; an IPS encrypts traffic between sites",
+      "An IDS works at layer 2; an IPS works only at layer 7"
+    ],
+    "concept": "Intrusion detection observes; intrusion prevention acts.",
+    "why": "An IDS watches a copy of traffic and raises alerts for suspicious patterns. An IPS is placed in the traffic path so it can drop malicious packets as well. The roles are not reversed, encrypting site-to-site traffic is a VPN's job, and both kinds can inspect several layers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0276",
+    "subtopic": "Network Security Basics",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Alice wants to send Bob a message that only Bob can read, using public-key cryptography. Which key does she encrypt it with?",
+    "options": [
+      "Bob's public key",
+      "Bob's private key",
+      "Alice's private key",
+      "Alice's public key"
+    ],
+    "concept": "Encrypt for confidentiality with the receiver's public key.",
+    "why": "Anyone can have Bob's public key, but only Bob's private key can decrypt what it encrypts. Alice never has Bob's private key. Encrypting with Alice's private key is signing, which anyone with her public key can undo, and encrypting with her own public key would only let Alice read it.",
+    "tip": "Remember the pair: encrypt with their public key, sign with your private key.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0277",
+    "subtopic": "Network Security Basics",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "How is a digital signature created and checked?",
+    "options": [
+      "The sender signs a hash with its private key; anyone verifies with the sender's public key",
+      "The sender encrypts the message with the receiver's public key; the receiver decrypts it",
+      "The sender and receiver share a secret key and both compute the same hash",
+      "The certificate authority signs every message, and the receiver checks the CA's key"
+    ],
+    "concept": "Signing uses the signer's private key; verification uses its public key.",
+    "why": "The sender hashes the message and signs the hash with its private key; the receiver recomputes the hash and checks the signature with the sender's public key. Encrypting with the receiver's public key gives confidentiality, not a signature. A shared-key hash is an HMAC, and a CA signs certificates, not every message.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0278",
+    "subtopic": "Network Security Basics",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Ten users each want to communicate privately with every other user. How many keys are needed with symmetric cryptography, and how many with public-key cryptography?",
+    "options": [
+      "45 symmetric keys, 20 public-key keys",
+      "90 symmetric keys, 10 public-key keys",
+      "10 symmetric keys, 45 public-key keys",
+      "100 symmetric keys, 20 public-key keys"
+    ],
+    "concept": "Symmetric needs one key per pair; public-key needs one key pair per user.",
+    "why": "Pairs among 10 users: 10 x 9 / 2 = 45 shared keys. With public-key cryptography each user has a public and a private key, 2 x 10 = 20 keys in total. 90 counts each pair twice, 100 squares the users, and 10 counts only the public keys or only the users.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0279",
+    "subtopic": "Network Security Basics",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does a stateful firewall do that a simple stateless packet filter cannot?",
+    "options": [
+      "Track connections so replies to outgoing traffic are allowed and unsolicited packets blocked",
+      "Inspect HTTP request bodies to block SQL injection attempts",
+      "Encrypt traffic between two offices over the Internet",
+      "Translate private IP addresses into one public address"
+    ],
+    "concept": "Stateful firewalls keep a table of active connections.",
+    "why": "A stateless filter judges each packet on its own fields, so allowing replies means opening wide port ranges. A stateful firewall remembers outgoing connections and lets only their matching return traffic in. Inspecting HTTP bodies is a web application firewall's job, encryption between sites is a VPN, and address translation is NAT.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0280",
+    "subtopic": "Network Security Basics",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A company wants its public web and mail servers reachable from the Internet while keeping the internal network isolated. Where should those servers go?",
+    "options": [
+      "In a DMZ, separated by firewalls from both the Internet and the internal LAN",
+      "On the internal LAN, with the firewall allowing all inbound traffic to them",
+      "Outside every firewall, directly on the Internet with no filtering",
+      "On the same VLAN as employee laptops, protected by host antivirus"
+    ],
+    "concept": "A DMZ is a buffer network for publicly reachable servers.",
+    "why": "Placing public servers in a DMZ lets the firewall allow Internet traffic to them while blocking connections from the DMZ into the internal network, so a compromised web server does not expose everything. Opening inbound traffic to the internal LAN, leaving servers unfiltered, or mixing them with laptops all remove that separation.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0281",
+    "subtopic": "Network Security Basics",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Attackers keep sending SQL injection payloads in HTTP request parameters to a web app. Which kind of firewall can inspect and block these requests?",
+    "options": [
+      "A web application firewall that inspects layer 7 content",
+      "A stateless packet filter that checks IP addresses and ports",
+      "A stateful firewall that tracks TCP connection states",
+      "A router access list that filters by source subnet"
+    ],
+    "concept": "Only application-layer devices understand HTTP content.",
+    "why": "SQL injection hides inside an ordinary request to an allowed port, so only a device that parses HTTP (a WAF or application proxy) can spot it. Packet filters, stateful firewalls and router ACLs look at addresses, ports and connection state, which all look legitimate here.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0282",
+    "subtopic": "Network Security Basics",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the recommended way for a web application to store user passwords?",
+    "options": [
+      "A salted, deliberately slow hash such as bcrypt, scrypt or Argon2",
+      "AES encryption with a key kept in the application's config file",
+      "A plain SHA-256 hash of each password with no salt",
+      "Base64 encoding so the original can be recovered if needed"
+    ],
+    "concept": "Passwords should be hashed with a unique salt and a slow password-hashing function.",
+    "why": "A slow salted hash makes each guess expensive and stops precomputed tables, while the server can still check a login by hashing the attempt. Reversible encryption means one stolen key exposes every password, a fast unsalted SHA-256 is cheap to brute force and gives equal hashes for equal passwords, and Base64 is just an encoding.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0283",
+    "subtopic": "Network Security Basics",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Two services authenticate their messages with an HMAC using a shared secret key. Why does this not give non-repudiation, unlike a digital signature?",
+    "options": [
+      "Both parties hold the same key, so either could have produced the HMAC",
+      "An HMAC can be removed from a message without anyone noticing",
+      "An HMAC proves integrity only for messages shorter than the key",
+      "HMAC values are sent in clear text, so anyone can recompute them"
+    ],
+    "concept": "Non-repudiation needs a secret that only the sender holds.",
+    "why": "With an HMAC the receiver knows the same key as the sender, so a third party cannot tell which of them created a tagged message. A signature uses the sender's private key, which only the sender has. Removing the HMAC would be detected because verification fails, its protection does not depend on message length, and recomputing it needs the secret key.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0284",
+    "subtopic": "Network Security Basics",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Opening https://bank.example, a browser warns that the certificate was issued for shop.example. What should the user conclude?",
+    "options": [
+      "The certificate does not match the site, so the connection may be intercepted and should not be trusted",
+      "The certificate has expired and simply needs to be renewed by the bank's administrator",
+      "The connection is still secure because the certificate was signed by a trusted CA",
+      "The browser's DNS cache is stale, and clearing it will make the warning go away"
+    ],
+    "concept": "A valid certificate must be trusted, unexpired and issued for the hostname being visited.",
+    "why": "A hostname mismatch means the server proved it owns shop.example, not bank.example, which is exactly what a man-in-the-middle or a misconfiguration looks like, so the user should not continue. Expiry is a different warning, a trusted CA signature means nothing if the name is wrong, and DNS caching does not change the certificate presented.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0285",
+    "subtopic": "Network Security Basics",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "An attacker captures a valid, encrypted 'transfer money' request and sends the same bytes again later. Which defence stops this replay?",
+    "options": [
+      "Including a nonce or timestamp that the server checks and refuses to accept twice",
+      "Encrypting the request with a longer symmetric key",
+      "Hashing the request with SHA-256 before sending it",
+      "Moving the server behind a stateful firewall"
+    ],
+    "concept": "Replay attacks reuse valid messages, so freshness must be checked.",
+    "why": "The captured message is still valid, so stronger encryption or a hash does nothing: the attacker never needs to read or change it. A unique nonce, sequence number or timestamp lets the server detect a message it has already seen. A firewall cannot tell a replayed request from the original.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0286",
+    "subtopic": "Network Security Basics",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "In toy RSA with p = 5, q = 11 and public exponent e = 3, what is the private exponent d?",
+    "options": [
+      "27",
+      "7",
+      "13",
+      "40"
+    ],
+    "concept": "d is the inverse of e modulo phi(n) = (p - 1)(q - 1).",
+    "why": "n = 55 and phi(n) = 4 x 10 = 40. We need 3d = 1 (mod 40); 3 x 27 = 81 = 2 x 40 + 1, so d = 27. 7 is the answer for the common p = 3, q = 11 example (phi = 20), 13 gives 39, which is -1 mod 40, and 40 is phi(n) itself.",
+    "follow": [
+      "Encrypt m = 2 with this key: what is the ciphertext? (2^3 mod 55 = 8)"
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0287",
+    "subtopic": "Network Security Basics",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "In a Diffie-Hellman exchange with p = 23 and g = 5, Alice picks secret a = 4 and Bob picks secret b = 3. What shared secret do they compute?",
+    "options": [
+      "18",
+      "4",
+      "10",
+      "12"
+    ],
+    "concept": "Each side raises the other's public value to its own secret, modulo p.",
+    "why": "Alice sends A = 5^4 mod 23 = 625 mod 23 = 4, and Bob sends B = 5^3 mod 23 = 125 mod 23 = 10. Alice computes 10^4 mod 23 = 18 and Bob computes 4^3 mod 23 = 64 mod 23 = 18. 4 and 10 are the public values, and 12 is just a x b, not a modular exponent.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0288",
+    "subtopic": "Network Security Basics",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Why is a plain, unauthenticated Diffie-Hellman exchange vulnerable to a man-in-the-middle attack, and how does TLS prevent it?",
+    "options": [
+      "An attacker can swap in its own public values; TLS has the server sign the exchange with its certified key",
+      "An attacker can compute the shared secret from the public values; TLS uses larger primes",
+      "An attacker can read the private exponents in transit; TLS encrypts them with AES first",
+      "An attacker can replay old public values; TLS adds a timestamp to the prime"
+    ],
+    "concept": "Key agreement alone does not tell you who you agreed a key with.",
+    "why": "Without authentication, an attacker in the middle runs one exchange with each side and relays traffic, holding both keys. In TLS the server signs the handshake with the private key matching its CA-signed certificate, so a swapped value is detected. The discrete-log problem stops computing the secret from public values, the private exponents are never sent, and timestamps on primes are not how TLS works.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0289",
+    "subtopic": "Network Security Basics",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Bob signs a message with his private key and then encrypts the result with Alice's public key. What does Alice gain?",
+    "options": [
+      "Confidentiality and proof that the message came from Bob",
+      "Confidentiality only, because the signature is hidden by the encryption",
+      "Proof of origin only, because anyone can remove the encryption",
+      "Neither, because two asymmetric steps cancel each other out"
+    ],
+    "concept": "Signing gives authenticity; encrypting for the receiver gives confidentiality; together they give both.",
+    "why": "Only Alice's private key can remove the outer encryption, so the content stays secret, and after decrypting she verifies the signature with Bob's public key, which proves Bob sent it and gives non-repudiation. The signature is still checkable after decryption, only Alice can remove the encryption, and the two operations use different key pairs, so they do not cancel.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0290",
+    "subtopic": "Network Commands",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which command checks whether a remote host is reachable by sending ICMP Echo Requests and timing the replies?",
+    "options": [
+      "ping",
+      "nslookup",
+      "netstat",
+      "curl"
+    ],
+    "concept": "ping is the basic reachability and round-trip-time test.",
+    "why": "ping sends ICMP Echo Requests and reports each reply's round-trip time, TTL and the packet loss. nslookup queries DNS, netstat lists sockets and connections, and curl makes HTTP and other application-level requests.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0291",
+    "subtopic": "Network Commands",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "On Windows, which command shows the IP address, subnet mask and default gateway of each network adapter?",
+    "options": [
+      "ipconfig",
+      "ifconfig",
+      "ip addr",
+      "tracert"
+    ],
+    "concept": "ipconfig is Windows; ifconfig and ip are Linux and Unix tools.",
+    "why": "ipconfig (ipconfig /all for full detail including DNS servers and MAC addresses) shows adapter settings on Windows. ifconfig is the older Unix tool, ip addr is its modern Linux replacement, and tracert shows the route to a host.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0292",
+    "subtopic": "Network Commands",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which command-line tool captures packets on an interface so you can inspect the actual traffic?",
+    "options": [
+      "tcpdump",
+      "traceroute",
+      "nslookup",
+      "ipconfig"
+    ],
+    "concept": "tcpdump (and Wireshark with a GUI) are packet capture tools.",
+    "why": "tcpdump -i eth0 port 53, for example, prints every DNS packet on eth0. traceroute shows the routers along a path, nslookup queries DNS, and ipconfig shows adapter settings; none of them capture traffic.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0293",
+    "subtopic": "Network Commands",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "On a Linux machine, which command shows the routing table, including the default gateway?",
+    "options": [
+      "ip route",
+      "ip neigh",
+      "ss -tan",
+      "dig +short"
+    ],
+    "concept": "The ip command family replaces route, arp and ifconfig on modern Linux.",
+    "why": "ip route lists the routes and the 'default via' gateway. ip neigh shows the ARP (neighbour) cache, ss -tan lists TCP connections, and dig +short prints DNS answers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0294",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "On a Linux server, which command lists all listening TCP and UDP ports, with numeric addresses and the process that owns each socket?",
+    "options": [
+      "ss -tulpn",
+      "ping -c 4",
+      "ip addr show",
+      "dig +trace"
+    ],
+    "concept": "ss (or the older netstat) shows sockets; -t TCP, -u UDP, -l listening, -p process, -n numeric.",
+    "why": "ss -tulpn (or netstat -tulpn) is the standard way to see which service listens on which port. ping tests reachability, ip addr shows interface addresses, and dig +trace follows a DNS delegation.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0295",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which command shows the mail servers configured for example.com?",
+    "options": [
+      "dig MX example.com",
+      "dig -x example.com",
+      "ping example.com",
+      "curl -I example.com"
+    ],
+    "concept": "dig takes the record type as an argument.",
+    "why": "dig MX example.com asks for MX records and shows each mail server with its preference. dig -x does a reverse lookup and expects an IP address, ping only resolves the A or AAAA record and tests reachability, and curl -I fetches HTTP headers.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0296",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "You suspect the office DNS resolver is returning stale results. Which command asks Google's public resolver directly instead?",
+    "options": [
+      "nslookup example.com 8.8.8.8",
+      "nslookup 8.8.8.8 example.com",
+      "ping example.com 8.8.8.8",
+      "traceroute -n example.com"
+    ],
+    "concept": "nslookup takes an optional second argument naming the DNS server to ask.",
+    "why": "nslookup name server sends the query to that server, bypassing the configured resolver (dig @8.8.8.8 example.com does the same). Swapping the arguments asks the server example.com to look up 8.8.8.8, ping does not take a DNS server argument, and traceroute -n only disables name lookups for the hops.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0297",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which curl command prints only the HTTP response headers of a page?",
+    "options": [
+      "curl -I https://example.com",
+      "curl -o https://example.com",
+      "curl -d https://example.com",
+      "curl -L https://example.com"
+    ],
+    "concept": "curl -I sends a HEAD request.",
+    "why": "-I makes curl send HEAD and print the status line and headers. -o saves the body to a file (and needs a file name), -d sends data in a POST body, and -L follows redirects.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0298",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "`curl http://example.com/docs` prints only a short '301 Moved Permanently' page. Which option makes curl fetch the final page instead?",
+    "options": [
+      "-L",
+      "-I",
+      "-v",
+      "-k"
+    ],
+    "concept": "curl does not follow redirects unless asked.",
+    "why": "-L (--location) makes curl request the URL in the Location header, repeating until it reaches a non-redirect response. -I prints headers only, -v shows the request and response details but still stops at the 301, and -k skips TLS certificate verification.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0299",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which command finds the hostname registered for the IP address 8.8.8.8 through a reverse DNS lookup?",
+    "options": [
+      "dig -x 8.8.8.8",
+      "dig MX 8.8.8.8",
+      "ping -n 8.8.8.8",
+      "ip neigh 8.8.8.8"
+    ],
+    "concept": "dig -x builds the in-addr.arpa PTR query for you.",
+    "why": "dig -x 8.8.8.8 asks for the PTR record of 8.8.8.8.in-addr.arpa and returns dns.google. MX records belong to domain names, ping only tests reachability, and ip neigh shows the local ARP cache, which holds MAC addresses only for hosts on the same LAN.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "computer-networks-0300",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "`ping 142.250.183.14` gets replies, but `ping example.com` fails with 'unknown host'. Where is the problem most likely to be?",
+    "options": [
+      "Name resolution: the DNS settings or resolver",
+      "The default gateway or the route to the Internet",
+      "The remote web server's application software",
+      "The network cable or Wi-Fi connection"
+    ],
+    "concept": "If an IP address works but a name does not, the network path is fine and DNS is broken.",
+    "why": "Replies from the IP address prove that the link, gateway and routing work. 'Unknown host' means the name could not be translated, so check the configured DNS servers or the resolver. A broken gateway or cable would make the IP ping fail too, and ping never talks to a web application.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0301",
+    "subtopic": "Network Commands",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which command quickly tests whether TCP port 5432 on db.internal accepts connections, without a database client installed?",
+    "options": [
+      "nc -zv db.internal 5432",
+      "ping -p 5432 db.internal",
+      "dig db.internal 5432",
+      "ip route get db.internal"
+    ],
+    "concept": "netcat in zero-I/O scan mode tests a TCP port.",
+    "why": "nc -zv tries a TCP connection and reports success or 'connection refused' (telnet db.internal 5432 works similarly). ping uses ICMP, which has no ports (on Linux -p sets a padding pattern), dig queries DNS, and ip route get only shows which route would be used.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0302",
+    "subtopic": "Network Commands",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A Linux server's ping replies show ttl=57. Linux starts outgoing packets at TTL 64. How many routers did the reply pass through?",
+    "options": [
+      "7",
+      "57",
+      "64",
+      "8"
+    ],
+    "concept": "Each router decrements the TTL by one.",
+    "why": "The reply left the server with TTL 64 and arrived with 57, so 64 - 57 = 7 routers decremented it. 57 and 64 are the received and initial values, not hop counts, and 8 counts the destination as a hop. (Windows uses 128 and many network devices 255 as their initial TTL.)",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0303",
+    "subtopic": "Network Commands",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A traceroute shows `* * *` at hop 5, but hops 6 to 12 respond normally and the destination is reached. What does this most likely mean?",
+    "options": [
+      "The router at hop 5 does not send, or rate-limits, ICMP Time Exceeded replies",
+      "Packets are being dropped at hop 5, so later hops are cached results",
+      "Hop 5 is the destination's firewall blocking all incoming traffic",
+      "The DNS server failed to resolve the name of the router at hop 5"
+    ],
+    "concept": "Asterisks mean no reply arrived in time, not necessarily that traffic is blocked.",
+    "why": "Traffic clearly passes through hop 5, because later hops and the destination answer. Many routers are set not to generate ICMP Time Exceeded, or to rate-limit it, so they show as stars. traceroute does not cache hops, the destination is hop 12 or beyond, and a failed name lookup prints the IP address rather than stars.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "computer-networks-0304",
+    "subtopic": "Network Commands",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "From a laptop, `curl https://api.internal:8443` to host A fails immediately with 'Connection refused', while the same command to host B hangs for a long time and then times out. What do these results most likely indicate?",
+    "options": [
+      "A is reachable but nothing listens on 8443; B's packets are silently dropped, likely by a firewall",
+      "A is behind a firewall dropping packets; B is reachable but nothing listens on 8443",
+      "A has an invalid TLS certificate; B's DNS name failed to resolve",
+      "Both hosts are down; the different messages only reflect different curl versions"
+    ],
+    "concept": "An RST gives 'refused'; silence gives a timeout.",
+    "why": "'Connection refused' means host A answered the SYN with RST, so it is up and reachable but has no listener on that port. A timeout means no answer came back at all, which usually points to a firewall dropping the SYN, a routing problem or a host that is down. TLS errors and DNS failures produce their own distinct messages.",
+    "tip": "Interviewers like this one: refused = host up, port closed; timeout = packets dropped somewhere.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0305",
+    "subtopic": "Network Commands",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Linux traceroute sends UDP probes to high, unlikely port numbers. How does it know when a probe has reached the destination itself?",
+    "options": [
+      "The destination replies with ICMP Port Unreachable instead of Time Exceeded",
+      "The destination replies with ICMP Echo Reply to the UDP probe",
+      "The destination sends a TCP RST because the UDP port is closed",
+      "The last router sets a 'destination reached' flag in its Time Exceeded reply"
+    ],
+    "concept": "Routers answer expiring probes with Time Exceeded; the target answers with Port Unreachable.",
+    "why": "Intermediate routers drop probes whose TTL reaches zero and send ICMP Time Exceeded. When a probe finally reaches the host, the TTL is still valid, but no application listens on the high UDP port, so the host returns ICMP Port Unreachable and traceroute stops. Echo Replies answer Echo Requests (as Windows tracert uses), RST is a TCP response, and ICMP has no such flag.",
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "computer-networks-0306",
+    "subtopic": "Network Commands",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "A client service makes thousands of short outbound HTTP requests per second, each on a new TCP connection. `ss -tan` shows tens of thousands of sockets in TIME_WAIT and new connections start failing. What is the best fix?",
+    "options": [
+      "Reuse connections with HTTP keep-alive or a connection pool",
+      "Restart the remote server so it forgets the old connections",
+      "Increase the server's listen() backlog to accept more connections",
+      "Lower the TCP receive window so each connection closes faster"
+    ],
+    "concept": "The side that closes first holds TIME_WAIT, which ties up ephemeral ports.",
+    "why": "Each closed connection keeps its local port in TIME_WAIT for 2 x MSL, so a client opening new connections at a high rate can run out of ephemeral ports to that destination. Reusing connections removes most of the setup and teardown. Restarting the remote server does not clear the client's TIME_WAIT sockets, the backlog limits pending connections on a listening server, and the receive window has nothing to do with how long TIME_WAIT lasts.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]

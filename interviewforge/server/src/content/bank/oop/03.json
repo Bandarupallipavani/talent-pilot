@@ -1,0 +1,944 @@
+[
+  {
+    "id": "oop-0102",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which pair of classes is best modelled with inheritance?",
+    "options": [
+      "SavingsAccount and BankAccount",
+      "Car and Engine",
+      "Library and Book",
+      "Order and Customer"
+    ],
+    "concept": "Inheritance fits a true is-a relationship; has-a relationships should use composition or association.",
+    "why": "A savings account is a bank account, so `SavingsAccount extends BankAccount` makes sense. A car has an engine, a library has books, and an order refers to a customer; none of those is an is-a relationship.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0103",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "`class C extends B` and `class B extends A`. Which type of inheritance is this?",
+    "options": [
+      "Multilevel",
+      "Multiple",
+      "Hierarchical",
+      "Hybrid"
+    ],
+    "concept": "Multilevel inheritance is a chain where a derived class itself becomes a base class.",
+    "why": "A to B to C is a chain, so it is multilevel. Multiple means one class with two direct parents, hierarchical means several children of one parent, and hybrid mixes kinds.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0104",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "`Dog`, `Cat` and `Cow` all extend `Animal`, and nothing else. Which type of inheritance is this?",
+    "options": [
+      "Hierarchical",
+      "Multilevel",
+      "Multiple",
+      "Single"
+    ],
+    "concept": "Hierarchical inheritance means several subclasses share one superclass.",
+    "why": "One parent with many children is hierarchical. There is no chain (multilevel), no class with two parents (multiple), and the structure as a whole is more than a single parent-child pair.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0105",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How does Java let a class inherit behaviour contracts from more than one source?",
+    "options": [
+      "By implementing several interfaces",
+      "By extending several classes",
+      "By using the virtual keyword on extends",
+      "By declaring several superclass constructors"
+    ],
+    "concept": "Java supports multiple inheritance of type through interfaces, but a class extends exactly one class.",
+    "why": "`class C extends A implements X, Y, Z` is legal. `extends A, B` is not, Java has no virtual inheritance keyword, and constructors are unrelated to which types a class inherits.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0106",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the main reason Java does not allow a class to extend two classes?",
+    "options": [
+      "To avoid ambiguity when both parents define the same members",
+      "Because the JVM cannot store two parent references",
+      "Because interfaces were invented before classes",
+      "To make every class compile faster"
+    ],
+    "concept": "Multiple inheritance of classes creates the diamond problem: conflicting methods and duplicated state.",
+    "why": "If two parents had different implementations or fields with the same name, which one would the child get? Java's designers avoided this complexity and allow multiple inheritance only of types (interfaces). It is a language design choice, not a JVM storage limit or compile-speed issue.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0107",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\nclass A: pass\nclass B(A): pass\nclass C(A): pass\nclass D(C, B): pass\n\nprint([k.__name__ for k in D.__mro__])\n```",
+    "options": [
+      "['D', 'C', 'B', 'A', 'object']",
+      "['D', 'B', 'C', 'A', 'object']",
+      "['D', 'C', 'A', 'B', 'object']",
+      "['D', 'A', 'B', 'C', 'object']"
+    ],
+    "concept": "Python's C3 linearisation keeps the order of the base list and places a shared base after all of its subclasses.",
+    "why": "D lists C before B, so C comes first. A is a base of both B and C, so it comes only after both of them, followed by object.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0108",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when this Python code runs?\n```python\nclass A: pass\nclass B(A): pass\nclass C(A, B): pass\n```",
+    "options": [
+      "TypeError: Python cannot create a consistent MRO",
+      "It runs; C's MRO is C, A, B, object",
+      "It runs; C's MRO is C, B, A, object",
+      "SyntaxError: A is listed twice"
+    ],
+    "concept": "C3 linearisation must keep each class before its own bases and preserve the order of every base list; some hierarchies make that impossible.",
+    "why": "C lists A before B, but B is a subclass of A and must come before A. Both constraints cannot hold, so class creation raises TypeError. Writing `class C(B, A)` works.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0109",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nclass Printer { void print() {} }\nclass Scanner { void scan() {} }\nclass AllInOne extends Printer, Scanner { }\n```",
+    "options": [
+      "Compile error: a class can extend only one class",
+      "It compiles; AllInOne gets both methods",
+      "It compiles only if both parents are abstract",
+      "It compiles with a warning about the diamond problem"
+    ],
+    "concept": "Java allows a single superclass per class.",
+    "why": "The `extends` clause accepts exactly one class, so javac rejects `extends Printer, Scanner` with a syntax error. Abstract parents don't change that; the alternative is interfaces or composition.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0110",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nimport java.util.*;\nclass CountingSet<E> extends HashSet<E> {\n    int added = 0;\n    @Override public boolean add(E e) { added++; return super.add(e); }\n    @Override public boolean addAll(Collection<? extends E> c) {\n        added += c.size();\n        return super.addAll(c);\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        CountingSet<String> s = new CountingSet<>();\n        s.addAll(List.of(\"a\", \"b\", \"c\"));\n        System.out.println(s.added);\n    }\n}\n```",
+    "options": [
+      "6",
+      "3",
+      "0",
+      "9"
+    ],
+    "concept": "A subclass that overrides several methods can break when the parent's methods call each other internally (the fragile base class problem).",
+    "why": "addAll adds 3, then HashSet's inherited addAll calls `add` for each element, which is dynamically dispatched to the override and adds 3 more. The result 6 depends on an implementation detail of the parent, which is why composition (wrapping a Set) is safer.",
+    "tip": "This is the standard argument for 'favour composition over inheritance'.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0111",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Camera { void info() { std::cout << \"camera \"; } };\nstruct Phone  { void info() { std::cout << \"phone \"; } };\nstruct SmartPhone : Camera, Phone {};\nint main() {\n    SmartPhone s;\n    s.Phone::info();\n    s.Camera::info();\n    return 0;\n}\n```",
+    "options": [
+      "phone camera",
+      "camera phone",
+      "Compile error: info is ambiguous",
+      "phone phone"
+    ],
+    "concept": "When two bases of a C++ class define the same member, qualifying the name with the base class removes the ambiguity.",
+    "why": "`s.info()` alone would be ambiguous, but `s.Phone::info()` and `s.Camera::info()` name the base explicitly. They are called in the order written: phone then camera.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0112",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Given interfaces `A` and `B` and a class `Base`, which Java declaration is legal?",
+    "options": [
+      "interface C extends A, B {}",
+      "class C extends A, B {}",
+      "class C implements A extends Base {}",
+      "interface C implements A {}"
+    ],
+    "concept": "An interface may extend several interfaces; a class lists `extends` (one class) before `implements`.",
+    "why": "Interfaces can have multiple superinterfaces via `extends`. A class cannot extend two types, the `extends` clause must come before `implements`, and interfaces never use `implements`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0113",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "`java.util.Stack` extends `Vector`. Why is this often cited as an inheritance design mistake?",
+    "options": [
+      "Stack inherits methods such as insertElementAt that break LIFO order",
+      "Stack cannot store null elements because of Vector",
+      "Vector is final, so Stack must copy its code",
+      "Stack loses thread safety by extending Vector"
+    ],
+    "concept": "Inheriting from a class exposes its whole public API, even operations that violate the subclass's own rules.",
+    "why": "Because a Stack is-a Vector, callers can insert or remove elements at any index, bypassing push and pop. Wrapping a list (composition) or using `ArrayDeque` exposes only stack operations. Vector is not final, allows null, and is synchronized.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0114",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass A {\n    int v = 1;\n    int get() { return v; }\n}\nclass B extends A {\n    int v = 2;\n}\npublic class Main {\n    public static void main(String[] args) {\n        B b = new B();\n        System.out.println(b.v + \" \" + b.get());\n    }\n}\n```",
+    "options": [
+      "2 1",
+      "2 2",
+      "1 1",
+      "1 2"
+    ],
+    "concept": "A field declared again in a subclass hides the parent's field; code in the parent still uses the parent's field.",
+    "why": "`b.v` uses the static type B, so it reads B's v (2). `get()` is defined only in A, and inside A the name v means A's field, so it returns 1. B did not override get(), so no dispatch changes that.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0115",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is method overloading?",
+    "options": [
+      "Several methods with one name but different parameter lists",
+      "A subclass redefining a parent method with the same signature",
+      "A method that calls itself with smaller inputs",
+      "Several classes that share one method name"
+    ],
+    "concept": "Overloading lets one class offer several versions of a method that differ in their parameters.",
+    "why": "`print(int)` and `print(String)` in the same class are overloads. Redefining an inherited method with the same signature is overriding; a method calling itself is recursion.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0116",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Method overloading in Java is an example of which kind of polymorphism?",
+    "options": [
+      "Compile-time (static) polymorphism",
+      "Runtime (dynamic) polymorphism",
+      "Parametric polymorphism only",
+      "Subtype polymorphism"
+    ],
+    "concept": "The compiler chooses among overloads using the argument types known at compile time.",
+    "why": "Because the decision is made by javac, overloading is static or compile-time polymorphism. Runtime and subtype polymorphism come from overriding, and parametric polymorphism refers to generics.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0117",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when you compile this class?\n```java\nclass Calculator {\n    int compute(int a) { return a * 2; }\n    double compute(int a) { return a * 2.5; }\n}\n```",
+    "options": [
+      "Compile error: compute(int) is already defined",
+      "It compiles; the call's context picks the version",
+      "It compiles; the double version always wins",
+      "It compiles; the first version always wins"
+    ],
+    "concept": "Overloads must differ in their parameter lists; the return type is not part of the signature for overloading.",
+    "why": "Both methods have the signature `compute(int)`, so javac reports a duplicate method. A call like `compute(3)` could not otherwise be resolved, especially when its result is ignored.",
+    "mistakes": [
+      "Thinking a different return type is enough to overload."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0118",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    static void f(Object o) { System.out.println(\"Object\"); }\n    static void f(long l)   { System.out.println(\"long\"); }\n    public static void main(String[] args) {\n        f(10);\n    }\n}\n```",
+    "options": [
+      "long",
+      "Object",
+      "Compile error: ambiguous call",
+      "Integer"
+    ],
+    "concept": "Overload resolution first tries methods reachable without boxing (widening allowed), then with boxing, then varargs.",
+    "why": "`int` to `long` is primitive widening, which is allowed in the first phase. `f(Object)` would need boxing to Integer, which is only tried in the second phase. So f(long) wins.",
+    "mistakes": [
+      "Assuming boxing to Integer beats widening to long."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0119",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    static void show(Object o) { System.out.println(\"Object\"); }\n    static void show(String s) { System.out.println(\"String\"); }\n    public static void main(String[] args) {\n        show(null);\n    }\n}\n```",
+    "options": [
+      "String",
+      "Object",
+      "Compile error: ambiguous call",
+      "It throws a NullPointerException"
+    ],
+    "concept": "When several overloads apply, Java picks the most specific one.",
+    "why": "`null` can be passed to both, but String is a subtype of Object, so `show(String)` is more specific and is chosen. Nothing is dereferenced, so there is no exception.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0120",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\npublic class Main {\n    static void show(String s)  { System.out.println(\"String\"); }\n    static void show(Integer i) { System.out.println(\"Integer\"); }\n    public static void main(String[] args) {\n        show(null);\n    }\n}\n```",
+    "options": [
+      "Compile error: reference to show is ambiguous",
+      "It prints String",
+      "It prints Integer",
+      "It throws a NullPointerException"
+    ],
+    "concept": "If two applicable overloads are unrelated types, neither is more specific and the call is ambiguous.",
+    "why": "`null` fits both String and Integer, and neither type is a subtype of the other. javac cannot choose, so it reports an ambiguous reference. A cast like `show((String) null)` resolves it.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0121",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    static void f(int... xs) { System.out.println(\"varargs\"); }\n    static void f(Integer x) { System.out.println(\"Integer\"); }\n    public static void main(String[] args) {\n        f(5);\n    }\n}\n```",
+    "options": [
+      "Integer",
+      "varargs",
+      "Compile error: ambiguous call",
+      "int"
+    ],
+    "concept": "Varargs methods are considered only in the last phase of overload resolution, after boxing.",
+    "why": "No method takes `int` directly. In the second phase, boxing 5 to Integer matches `f(Integer)`, so the varargs version is never reached.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0122",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\npublic class Main {\n    static void m(long a, int b) { System.out.println(\"long,int\"); }\n    static void m(int a, long b) { System.out.println(\"int,long\"); }\n    public static void main(String[] args) {\n        m(1, 1);\n    }\n}\n```",
+    "options": [
+      "Compile error: reference to m is ambiguous",
+      "It prints long,int",
+      "It prints int,long",
+      "It prints long,int then int,long"
+    ],
+    "concept": "A method is more specific only if each of its parameters is at least as specific as the other method's; mixed cases are ambiguous.",
+    "why": "Both overloads need exactly one widening. m(long,int) is more specific in the second parameter but less specific in the first, and vice versa, so neither wins and javac rejects the call.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0123",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\nclass Shape {\n    public void draw() { }\n}\nclass Circle extends Shape {\n    void draw() { }\n}\n```",
+    "options": [
+      "Compile error: draw() cannot have weaker access than public",
+      "It compiles; Circle hides Shape's draw()",
+      "It compiles; Circle's draw() is a separate overload",
+      "It compiles with a warning about visibility"
+    ],
+    "concept": "An overriding method cannot be less accessible than the method it overrides.",
+    "why": "Circle's draw() has package access, weaker than public, which would break code holding a Shape reference. javac reports 'attempting to assign weaker access privileges'. Widening access (protected to public) is allowed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0124",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Animal {\n    Animal create() { return new Animal(); }\n    public String toString() { return \"Animal\"; }\n}\nclass Cat extends Animal {\n    @Override Cat create() { return new Cat(); }\n    public String toString() { return \"Cat\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = new Cat();\n        System.out.println(a.create());\n    }\n}\n```",
+    "options": [
+      "Cat",
+      "Animal",
+      "Compile error: return types differ",
+      "Compile error: @Override not allowed here"
+    ],
+    "concept": "Since Java 5, an override may return a subtype of the parent method's return type (covariant return type).",
+    "why": "`Cat create()` legally overrides `Animal create()` because Cat is a subtype of Animal. Calling it through an Animal reference dispatches to Cat's version, which returns a Cat, whose toString prints Cat.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0125",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nimport java.io.*;\nclass Reader {\n    void read() throws IOException { }\n}\nclass FileReader2 extends Reader {\n    @Override void read() throws Exception { }\n}\n```",
+    "options": [
+      "Compile error: the override throws a broader checked exception",
+      "It compiles because Exception is unchecked",
+      "It compiles because overrides may throw anything",
+      "Compile error: read() must be declared public"
+    ],
+    "concept": "An overriding method may not declare new or broader checked exceptions than the method it overrides.",
+    "why": "Exception is broader than IOException and is checked, so a caller holding a Reader would not be prepared for it. Throwing IOException, a subclass of it, nothing, or any unchecked exception is fine.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0126",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A parent method is declared `void save() throws IOException`. Which overriding declaration in a subclass compiles?",
+    "options": [
+      "void save() throws FileNotFoundException",
+      "void save() throws Exception",
+      "void save() throws IOException, SQLException",
+      "void save() throws Throwable"
+    ],
+    "concept": "Overrides may throw the same checked exceptions, subclasses of them, fewer, or none, plus any unchecked exceptions.",
+    "why": "FileNotFoundException is a subclass of IOException, so it is allowed. Exception and Throwable are broader, and SQLException is a new checked exception unrelated to IOException.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0127",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\nclass Point {\n    int x;\n    @Override\n    public boolean equals(Point other) {\n        return other != null && x == other.x;\n    }\n}\n```",
+    "options": [
+      "Compile error: the method does not override a superclass method",
+      "It compiles and correctly overrides Object.equals",
+      "It compiles; @Override is ignored for overloads",
+      "Compile error: equals must be declared final"
+    ],
+    "concept": "`@Override` makes the compiler verify that the method really overrides an inherited one.",
+    "why": "Object declares `equals(Object)`. `equals(Point)` has a different parameter type, so it is a new overload, and @Override turns that mistake into a compile error. Without the annotation it would compile silently and collections would ignore it.",
+    "mistakes": [
+      "Declaring equals with the class type as parameter."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0128",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Pt {\n    int x;\n    Pt(int x) { this.x = x; }\n    public boolean equals(Pt o) { return o != null && x == o.x; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Pt p = new Pt(1);\n        Object o = new Pt(1);\n        System.out.println(p.equals(o) + \" \" + p.equals(new Pt(1)));\n    }\n}\n```",
+    "options": [
+      "false true",
+      "true true",
+      "false false",
+      "true false"
+    ],
+    "concept": "Overload selection uses the compile-time type of the argument; an `equals(Pt)` overload does not replace `Object.equals(Object)`.",
+    "why": "For `p.equals(o)` the argument's static type is Object, so the compiler picks the inherited `equals(Object)`, which compares references: false. For `p.equals(new Pt(1))` the static type is Pt, so the overload runs and compares x: true.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0129",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is required for method overriding to happen in Java?",
+    "options": [
+      "An inheritance relationship between the two classes",
+      "Two methods in one class with different parameters",
+      "A static method in both classes",
+      "A method marked final in the parent"
+    ],
+    "concept": "Overriding happens when a subclass redefines an instance method it inherits.",
+    "why": "Without inheritance (or interface implementation) there is nothing to override. Two methods in the same class with different parameters are overloads, static methods are hidden, and final methods cannot be overridden.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0130",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass A {\n    private void greet() { System.out.println(\"A\"); }\n    void call() { greet(); }\n}\nclass B extends A {\n    void greet() { System.out.println(\"B\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new B().call();\n    }\n}\n```",
+    "options": [
+      "A",
+      "B",
+      "Compile error: greet() has weaker access in B",
+      "Compile error: greet() is private in A"
+    ],
+    "concept": "Private methods are not inherited, so a same-named method in a subclass does not override them.",
+    "why": "Inside A, `greet()` refers to A's private method, which is bound statically. B's greet() is an unrelated new method. call() therefore prints A. There is no access error because B's method is not an override.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0131",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when this Python code runs?\n```python\nclass MathOps:\n    def add(self, a, b):\n        return a + b\n    def add(self, a, b, c):\n        return a + b + c\n\nprint(MathOps().add(1, 2))\n```",
+    "options": [
+      "TypeError: add() is missing an argument",
+      "It prints 3",
+      "It prints 3 then None",
+      "SyntaxError: add is defined twice"
+    ],
+    "concept": "Python does not support method overloading; a later `def` with the same name replaces the earlier one.",
+    "why": "Only the three-argument `add` exists on the class, so calling it with two arguments raises TypeError about the missing argument `c`. Redefinition is legal syntax.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0132",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Python has no method overloading. How do Python programmers usually let one method accept different numbers of arguments?",
+    "options": [
+      "Default parameter values or *args",
+      "Declaring the method twice",
+      "Adding a static type to each parameter",
+      "Using the @overload decorator at runtime"
+    ],
+    "concept": "Default arguments, *args and **kwargs let a single function handle several call shapes.",
+    "why": "Declaring the method twice just keeps the last version. Type hints are not enforced at runtime, and `typing.overload` only informs type checkers; the real implementation still has to handle every case itself. `functools.singledispatchmethod` is another option for dispatch on type.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0133",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Base {\n    void f(double x) { std::cout << \"B\" << x; }\n};\nstruct Derived : Base {\n    void f(int x) { std::cout << \"D\" << x; }\n};\nint main() {\n    Derived d;\n    d.f(2.5);\n    return 0;\n}\n```",
+    "options": [
+      "D2",
+      "B2.5",
+      "D2.5",
+      "Compile error: ambiguous call to f"
+    ],
+    "concept": "In C++, declaring a member named f in a derived class hides every base member named f, regardless of parameter types.",
+    "why": "Name lookup finds Derived::f first and stops, so Base::f(double) is never considered. 2.5 is converted to int 2 and Derived prints D2. Adding `using Base::f;` in Derived would make the double overload visible again.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0134",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Printer {\n    void print(int x) { System.out.print(\"int \"); }\n}\nclass FancyPrinter extends Printer {\n    void print(String s) { System.out.print(\"String \"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        FancyPrinter p = new FancyPrinter();\n        p.print(1);\n        p.print(\"x\");\n    }\n}\n```",
+    "options": [
+      "int String",
+      "String String",
+      "Compile error: print(int) is hidden",
+      "Compile error: print is defined twice"
+    ],
+    "concept": "In Java, a subclass method with the same name but different parameters adds an overload; the inherited one stays available.",
+    "why": "FancyPrinter has both print(int), inherited, and print(String), its own. Each call picks the matching overload. Unlike C++, Java does not hide inherited overloads by name.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0135",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass A {\n    void m(A a) { System.out.println(\"A.m(A)\"); }\n    void m(B b) { System.out.println(\"A.m(B)\"); }\n}\nclass B extends A {\n    void m(A a) { System.out.println(\"B.m(A)\"); }\n    void m(B b) { System.out.println(\"B.m(B)\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A x = new B();\n        A y = new B();\n        x.m(y);\n    }\n}\n```",
+    "options": [
+      "B.m(A)",
+      "B.m(B)",
+      "A.m(A)",
+      "A.m(B)"
+    ],
+    "concept": "Java chooses the overload at compile time from the static argument types, then chooses the override at runtime from the receiver's actual class.",
+    "why": "The argument y has static type A, so the compiler selects the signature m(A). At runtime x is a B, so B's override of m(A) runs. Java dispatches dynamically only on the receiver, not on arguments (single dispatch).",
+    "mistakes": [
+      "Expecting the argument's runtime type to pick m(B)."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0136",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    public static void main(int n) {\n        System.out.println(\"int \" + n);\n    }\n    public static void main(String[] args) {\n        System.out.print(\"start \");\n        main(7);\n    }\n}\n```",
+    "options": [
+      "start int 7",
+      "int 7",
+      "Compile error: main is defined twice",
+      "start"
+    ],
+    "concept": "main can be overloaded like any static method, but the JVM only starts the `main(String[])` version.",
+    "why": "The JVM invokes main(String[]), which prints start and then calls the overload main(int) explicitly, printing int 7. The two methods have different parameters, so there is no duplicate definition.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0137",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    static void f(int x)  { System.out.println(\"int\"); }\n    static void f(long x) { System.out.println(\"long\"); }\n    public static void main(String[] args) {\n        byte b = 5;\n        f(b);\n    }\n}\n```",
+    "options": [
+      "int",
+      "long",
+      "Compile error: no f(byte) exists",
+      "Compile error: ambiguous call"
+    ],
+    "concept": "Among overloads reachable by widening, Java picks the most specific one.",
+    "why": "A byte can widen to both int and long. int is more specific than long (int widens to long), so f(int) is chosen.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0138",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement is true of method overriding but not of method overloading?",
+    "options": [
+      "The subclass method keeps the same name and parameter types",
+      "The methods must have different parameter lists",
+      "The method to call is fixed by the compiler",
+      "The methods may differ only in return type"
+    ],
+    "concept": "Overriding redefines an inherited method with the same signature; overloading adds methods with different parameter lists.",
+    "why": "Different parameter lists and compile-time selection describe overloading. Differing only in return type is not allowed for either.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0139",
+    "subtopic": "Overloading and Overriding",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Base {\n    void m(int x) { System.out.println(\"Base int\"); }\n}\nclass Sub extends Base {\n    void m(Integer x) { System.out.println(\"Sub Integer\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Base ref = new Sub();\n        ref.m(5);\n    }\n}\n```",
+    "options": [
+      "Base int",
+      "Sub Integer",
+      "Compile error: ambiguous call",
+      "Compile error: m(Integer) must use @Override"
+    ],
+    "concept": "Changing a parameter type, even from `int` to `Integer`, creates an overload, not an override.",
+    "why": "Sub's m(Integer) does not override m(int). Through a Base reference the compiler sees only m(int), and since Sub does not override it, Base's version runs.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0140",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "How is runtime polymorphism achieved in Java?",
+    "options": [
+      "Through method overriding",
+      "Through method overloading",
+      "Through constructor chaining",
+      "Through static methods"
+    ],
+    "concept": "Runtime (dynamic) polymorphism means the method to run is decided by the object's actual class at runtime.",
+    "why": "Overriding lets a subclass replace an inherited method; calls through a parent reference reach it at runtime. Overloading is resolved at compile time, and static methods are hidden, not dispatched.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0141",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is upcasting?",
+    "options": [
+      "Treating a subclass object through a superclass reference",
+      "Converting a superclass object into a subclass object",
+      "Converting an int value into a long value",
+      "Copying an object into a newly created parent object"
+    ],
+    "concept": "Upcasting is going from a more specific type to a more general one, such as `Animal a = new Dog();`.",
+    "why": "Upcasting is implicit and always safe because every Dog is an Animal. The object is not converted or copied; only the reference type changes. Going the other way is downcasting.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0142",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Animal { String sound() { return \"...\"; } }\nclass Dog extends Animal { String sound() { return \"Bark\"; } }\nclass Cat extends Animal { String sound() { return \"Meow\"; } }\npublic class Main {\n    public static void main(String[] args) {\n        Animal[] zoo = { new Dog(), new Cat(), new Animal() };\n        for (Animal a : zoo) System.out.print(a.sound() + \" \");\n    }\n}\n```",
+    "options": [
+      "Bark Meow ...",
+      "... ... ...",
+      "Bark Bark Bark",
+      "Compile error: zoo holds mixed types"
+    ],
+    "concept": "Calls through a superclass reference run the override of each object's actual class.",
+    "why": "The array's element type is Animal, but each call is dispatched on the real object: Dog, then Cat, then the plain Animal.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0143",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\nclass Animal { void eat() { } }\nclass Dog extends Animal { void fetch() { } }\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = new Dog();\n        a.fetch();\n    }\n}\n```",
+    "options": [
+      "Compile error: fetch() is not defined in Animal",
+      "It compiles and calls Dog's fetch()",
+      "It compiles and throws ClassCastException",
+      "It compiles and does nothing at runtime"
+    ],
+    "concept": "The compiler decides which methods may be called using the reference's declared type.",
+    "why": "Even though the object is a Dog, the variable's type is Animal, which has no fetch(). javac rejects the call. `((Dog) a).fetch()` or `if (a instanceof Dog d) d.fetch();` would work.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0144",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What happens when this program runs?\n```java\nclass Animal { }\nclass Dog extends Animal { }\nclass Cat extends Animal { }\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = new Cat();\n        Dog d = (Dog) a;\n        System.out.println(\"done\");\n    }\n}\n```",
+    "options": [
+      "It throws ClassCastException at runtime",
+      "It prints done",
+      "Compile error: incompatible types",
+      "The Cat is converted into a Dog"
+    ],
+    "concept": "A downcast compiles when the types are related, but the JVM checks the actual object at runtime.",
+    "why": "Animal to Dog is a legal downcast at compile time, because an Animal reference might point to a Dog. At runtime the object is a Cat, so the cast fails with ClassCastException. Casts never convert objects.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0145",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this code?\n```java\nclass Dog { }\nclass Car { }\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog();\n        Car c = (Car) d;\n    }\n}\n```",
+    "options": [
+      "Compile error: incompatible types Dog cannot be converted to Car",
+      "It compiles and throws ClassCastException",
+      "It compiles and c refers to the Dog",
+      "It compiles and c is null"
+    ],
+    "concept": "A cast between two unrelated classes can never succeed, so the compiler rejects it.",
+    "why": "Dog and Car are classes with no subtype relationship, so no object could be both. javac reports inconvertible types. Casting to an interface would compile, because a subclass of Dog might implement it.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0146",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Animal { }\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = null;\n        System.out.println(a instanceof Animal);\n    }\n}\n```",
+    "options": [
+      "false",
+      "true",
+      "It throws a NullPointerException",
+      "Compile error: a is null"
+    ],
+    "concept": "`instanceof` returns false for a null reference and never throws.",
+    "why": "Even though a's declared type is Animal, null is not an instance of anything, so the test is false. That is why `instanceof` is the safe guard before a downcast.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0147",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\ninterface Shape { }\nrecord Circle(double r) implements Shape { }\nrecord Square(double side) implements Shape { }\npublic class Main {\n    static String describe(Shape s) {\n        if (s instanceof Circle c) return \"circle \" + c.r();\n        if (s instanceof Square q) return \"square \" + q.side();\n        return \"unknown\";\n    }\n    public static void main(String[] args) {\n        System.out.println(describe(new Square(2)));\n    }\n}\n```",
+    "options": [
+      "square 2.0",
+      "square 2",
+      "circle 2.0",
+      "unknown"
+    ],
+    "concept": "Pattern matching for instanceof (Java 16+) tests the type and binds a typed variable in one step.",
+    "why": "The Circle test fails, the Square test succeeds and binds q. The component is a double, so 2 is printed as 2.0.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0148",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass A {\n    int x = 1;\n    int get() { return x; }\n}\nclass B extends A {\n    int x = 2;\n    @Override int get() { return x; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A ref = new B();\n        System.out.println(ref.x + \" \" + ((B) ref).x + \" \" + ref.get());\n    }\n}\n```",
+    "options": [
+      "1 2 2",
+      "2 2 2",
+      "1 1 2",
+      "1 2 1"
+    ],
+    "concept": "Fields are resolved using the reference's static type; overridden methods are resolved using the object's runtime type.",
+    "why": "`ref.x` uses type A, giving 1. After the cast the static type is B, giving 2. `ref.get()` dispatches to B's override, which reads B's x, giving 2.",
+    "mistakes": [
+      "Expecting fields to be polymorphic."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0149",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Dynamic method dispatch is also known as what?",
+    "options": [
+      "Late binding",
+      "Early binding",
+      "Static binding",
+      "Name mangling"
+    ],
+    "concept": "Dynamic dispatch binds a method call to its implementation at runtime, which is called late binding.",
+    "why": "Early or static binding is what happens for overloads, static, private and final methods. Name mangling is unrelated: it's how compilers encode names (and how Python renames `__attr`).",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0150",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In Java, which of these method calls is bound at compile time rather than dispatched at runtime?",
+    "options": [
+      "A call to a private method of the same class",
+      "A call to an overridden public method",
+      "A call through an interface reference",
+      "A call to an abstract method"
+    ],
+    "concept": "Private, static and final methods cannot be overridden, so they are bound statically.",
+    "why": "Overridden methods, interface methods and abstract methods all depend on the actual object and are dispatched at runtime. A private method has exactly one possible implementation.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0151",
+    "subtopic": "Runtime Polymorphism and Casting",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nabstract class Shape { abstract double area(); }\nclass Rect extends Shape {\n    double w, h;\n    Rect(double w, double h) { this.w = w; this.h = h; }\n    double area() { return w * h; }\n}\nclass Sq extends Rect {\n    Sq(double s) { super(s, s); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Shape[] shapes = { new Rect(2, 3), new Sq(4) };\n        double total = 0;\n        for (Shape s : shapes) total += s.area();\n        System.out.println(total);\n    }\n}\n```",
+    "options": [
+      "22.0",
+      "6.0",
+      "16.0",
+      "22"
+    ],
+    "concept": "A polymorphic loop works with any subtype, including subclasses that inherit an implementation.",
+    "why": "Rect(2,3) has area 6. Sq inherits Rect's area() with w and h both 4, giving 16. The total is a double, so it prints 22.0.",
+    "companies": [
+      "service"
+    ]
+  }
+]

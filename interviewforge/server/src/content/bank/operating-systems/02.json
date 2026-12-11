@@ -1,0 +1,957 @@
+[
+  {
+    "id": "operating-systems-0052",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Five processes arrive at time 0. Burst (ms) and priority (lower number = higher priority): P1 (10, 3), P2 (1, 1), P3 (2, 4), P4 (1, 5), P5 (5, 2). What is the average waiting time under non-preemptive priority scheduling?",
+    "options": [
+      "8.2 ms",
+      "9.6 ms",
+      "7.6 ms",
+      "3.2 ms"
+    ],
+    "concept": "Priority scheduling runs the highest-priority ready process; with everything arriving together the non-preemptive and preemptive versions give the same schedule.",
+    "why": "Order by priority: P2 (0-1), P5 (1-6), P1 (6-16), P3 (16-18), P4 (18-19). Waiting: P2 0, P5 1, P1 6, P3 16, P4 18; total 41, average 8.2 ms. 9.6 ms is the FCFS average in the given order, and 3.2 ms is the SJF average.",
+    "mistakes": [
+      "Treating a larger priority number as higher priority when the question says otherwise."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0053",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Using preemptive priority scheduling (lower number = higher priority), find the average waiting time. Arrival, burst, priority: P1 (0, 4, 3), P2 (1, 3, 1), P3 (2, 5, 4), P4 (3, 2, 2).",
+    "options": [
+      "3.25 ms",
+      "4.5 ms",
+      "2.75 ms",
+      "6.75 ms"
+    ],
+    "concept": "In preemptive priority scheduling a newly arrived process with higher priority immediately takes the CPU.",
+    "why": "Gantt: P1 0-1, P2 1-4 (preempts P1), P4 4-6, P1 6-9, P3 9-14. Waiting = TAT - BT: P1 9 - 4 = 5, P2 3 - 3 = 0, P3 12 - 5 = 7, P4 3 - 2 = 1; total 13, average 3.25 ms. 6.75 ms is the average turnaround time.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0054",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Round robin with quantum 2 ms. Arrival and burst: P1 (0, 5), P2 (1, 3), P3 (2, 1), P4 (3, 2), P5 (4, 3). A process arriving at the same moment another is preempted joins the ready queue first. What is the average turnaround time?",
+    "options": [
+      "8.6 ms",
+      "5.8 ms",
+      "9.2 ms",
+      "7.4 ms"
+    ],
+    "concept": "In RR, track the ready queue carefully: new arrivals join the tail, and the preempted process goes behind them.",
+    "why": "Gantt: P1 0-2, P2 2-4, P3 4-5, P1 5-7, P4 7-9, P5 9-11, P2 11-12, P1 12-13, P5 13-14. Completion: P1 13, P2 12, P3 5, P4 9, P5 14. TAT: 13, 11, 3, 6, 10; total 43, average 8.6 ms. 5.8 ms is the average waiting time.",
+    "mistakes": [
+      "Putting the preempted process ahead of a process that arrived at the same instant."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0055",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "SJF predicts the next CPU burst with exponential averaging, tau(n+1) = alpha * t(n) + (1 - alpha) * tau(n). With alpha = 0.5, an initial guess tau(0) = 10 ms and actual bursts of 6, 4 and 6 ms, what is the prediction for the fourth burst?",
+    "options": [
+      "6 ms",
+      "5.33 ms",
+      "8 ms",
+      "7 ms"
+    ],
+    "concept": "Exponential averaging weighs the most recent burst by alpha and the past history by 1 - alpha.",
+    "why": "tau1 = 0.5 * 6 + 0.5 * 10 = 8; tau2 = 0.5 * 4 + 0.5 * 8 = 6; tau3 = 0.5 * 6 + 0.5 * 6 = 6. 5.33 ms is the plain average of the three bursts, which ignores the initial guess and the weighting.",
+    "follow": [
+      "What happens with alpha = 0 and alpha = 1?"
+    ]
+  },
+  {
+    "id": "operating-systems-0056",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which kind of process does a multilevel feedback queue scheduler tend to favour?",
+    "options": [
+      "Short and I/O-bound processes",
+      "Long CPU-bound processes",
+      "Processes that arrived first",
+      "Processes with the largest memory footprint"
+    ],
+    "concept": "In MLFQ a process that uses up its whole quantum is demoted, so processes with short CPU bursts stay in the high-priority queues.",
+    "why": "I/O-bound and interactive processes give up the CPU before their quantum ends and remain at high priority. CPU-bound processes sink to lower queues. Arrival order and memory size are not what MLFQ looks at.",
+    "follow": [
+      "How does MLFQ prevent starvation of demoted processes?"
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0057",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these scheduling algorithms is preemptive?",
+    "options": [
+      "Shortest Remaining Time First",
+      "First Come First Served",
+      "Non-preemptive Shortest Job First",
+      "Non-preemptive priority"
+    ],
+    "concept": "Preemptive algorithms can take the CPU away from a running process; SRTF does so whenever a shorter job arrives.",
+    "why": "SRTF is by definition the preemptive form of SJF. FCFS never preempts, and the other two are explicitly the non-preemptive variants.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0058",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Five processes share a CPU under round robin with a 20 ms quantum and no I/O. Ignoring context-switch time, what is the longest a process can wait in the ready queue between two of its turns?",
+    "options": [
+      "80 ms",
+      "100 ms",
+      "20 ms",
+      "40 ms"
+    ],
+    "concept": "With n processes and quantum q, each process waits at most (n - 1) * q for its next turn.",
+    "why": "The four other processes may each run a full 20 ms quantum before this process runs again: 4 * 20 = 80 ms. 100 ms wrongly counts the process's own quantum.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0059",
+    "subtopic": "CPU Scheduling",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Under round robin, every process always uses its full 4 ms quantum, and each context switch takes 1 ms. What fraction of CPU time does useful work?",
+    "options": [
+      "80%",
+      "75%",
+      "96%",
+      "25%"
+    ],
+    "concept": "Every quantum of useful work is followed by a context switch, so efficiency is q / (q + s).",
+    "why": "Each cycle is 4 ms of work plus 1 ms of switching: 4 / 5 = 80%. 75% would come from 3/4, and 25% is the switching overhead relative to the quantum rather than the useful fraction.",
+    "tip": "Use this to explain why the quantum must be large compared with the context-switch time."
+  },
+  {
+    "id": "operating-systems-0060",
+    "subtopic": "Process Synchronization",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is a race condition?",
+    "options": [
+      "When the result depends on the timing of unsynchronised accesses to shared data",
+      "When two processes compete for the CPU and the faster one finishes first",
+      "When a process waits forever for a resource held by another process",
+      "When the scheduler always picks the process with the shortest burst"
+    ],
+    "concept": "Race conditions arise when several threads read and write shared data without synchronization and the outcome depends on their interleaving.",
+    "why": "Different interleavings of the same code giving different results is the definition. Competing for the CPU is ordinary scheduling, waiting forever for a held resource is deadlock or starvation, and the last option describes SJF.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0061",
+    "subtopic": "Process Synchronization",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these is NOT a requirement for a correct solution to the critical-section problem?",
+    "options": [
+      "All processes must run at the same speed",
+      "Mutual exclusion",
+      "Progress",
+      "Bounded waiting"
+    ],
+    "concept": "A solution must guarantee mutual exclusion, progress and bounded waiting, while assuming nothing about relative process speeds.",
+    "why": "The three requirements are mutual exclusion, progress and bounded waiting. A correct solution must work no matter how fast or slow each process is, so equal speed is explicitly not assumed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0062",
+    "subtopic": "Process Synchronization",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Two threads run this code concurrently on a shared int `count` that starts at 0. `count++` compiles to load, add, store and the threads can be interleaved at any point. What is the minimum possible final value of `count`?\n\n```c\nfor (int i = 0; i < 10; i++)\n    count++;\n```",
+    "options": [
+      "2",
+      "10",
+      "1",
+      "0"
+    ],
+    "concept": "Lost updates in an unsynchronised increment can be far worse than 'a few' lost increments.",
+    "why": "Thread A loads 0 and is paused. B runs 9 iterations (count = 9). A stores 1. B loads 1 and is paused. A runs its remaining 9 iterations (count = 10). B adds 1 to its stale 1 and stores 2. It cannot be 1 or 0: every store writes at least 1, and each thread's last load happens after a store, so the last store writes at least 2.",
+    "follow": [
+      "What is the maximum possible final value?"
+    ],
+    "companies": [
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0063",
+    "subtopic": "Process Synchronization",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Two processes use this entry/exit code, with `turn` shared and initially 0. Which requirement does it violate?\n\n```c\n// process i (other is j)\nwhile (turn != i)\n    ;            // wait\n/* critical section */\nturn = j;\n```",
+    "options": [
+      "Progress",
+      "Mutual exclusion",
+      "Both bounded waiting and mutual exclusion",
+      "No requirement; it is fully correct"
+    ],
+    "concept": "Strict alternation forces the processes to take turns even when one of them does not want to enter.",
+    "why": "Only the process whose turn it is can enter, so mutual exclusion holds, and the strict alternation also bounds waiting. But if process 0 finishes and wants to enter again while process 1 stays in its remainder section, process 0 is blocked by a process that is not even trying: progress is violated.",
+    "mistakes": [
+      "Assuming mutual exclusion alone makes a solution correct."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0064",
+    "subtopic": "Process Synchronization",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which shared variables does Peterson's solution for two processes use?",
+    "options": [
+      "A boolean array flag[2] and an integer turn",
+      "A single integer turn only",
+      "A counting semaphore and a mutex",
+      "A test-and-set lock variable"
+    ],
+    "concept": "Peterson's algorithm combines intent (flag[i] = true) with politeness (turn = j) to give a correct two-process solution in software.",
+    "why": "Using both flag and turn is what makes Peterson's solution meet all three requirements. turn alone is strict alternation, and semaphores or test-and-set are hardware or OS-level tools, not part of Peterson's pure-software solution.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0065",
+    "subtopic": "Process Synchronization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In Peterson's solution, both processes set their flags to true at almost the same time. Process 0 executes `turn = 1` and then process 1 executes `turn = 0`. Which process enters the critical section first?\n\n```c\nflag[i] = true;\nturn = j;\nwhile (flag[j] && turn == j)\n    ;\n```",
+    "options": [
+      "Process 0",
+      "Process 1",
+      "Both enter together",
+      "Neither; they deadlock"
+    ],
+    "concept": "In Peterson's algorithm the last process to write turn gives way, so the other one enters.",
+    "why": "turn ends up as 0. Process 0 tests flag[1] && turn == 1, which is false, so it enters. Process 1 tests flag[0] && turn == 0, which is true, so it waits. They cannot both enter or deadlock, because turn has a single value.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0066",
+    "subtopic": "Process Synchronization",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What makes the test-and-set instruction useful for building locks?",
+    "options": [
+      "It reads the old value and sets a new value in one atomic step",
+      "It disables all interrupts while the lock is held",
+      "It puts the calling thread to sleep until the lock is free",
+      "It works without any shared memory between processors"
+    ],
+    "concept": "Atomic read-modify-write instructions such as test-and-set and compare-and-swap cannot be interrupted between the read and the write.",
+    "why": "Because no other processor can slip in between reading and setting the lock word, only one thread sees the old value false. It does not disable interrupts or sleep (a test-and-set lock spins), and it operates on shared memory.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0067",
+    "subtopic": "Process Synchronization",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "When is a spinlock a better choice than a lock that puts the waiting thread to sleep?",
+    "options": [
+      "On a multiprocessor, when the lock is held only for a very short time",
+      "On a single-processor system with long critical sections",
+      "When the critical section performs disk I/O",
+      "When hundreds of threads compete for the lock at once"
+    ],
+    "concept": "Spinning wastes CPU but avoids the cost of two context switches, which pays off only if the wait is shorter than that cost.",
+    "why": "With very short critical sections on a multicore machine, the lock is usually released before a sleep and wake-up would finish. On a single CPU the holder cannot run while the waiter spins, and with long or I/O-bound sections or heavy contention, spinning burns CPU for nothing.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0068",
+    "subtopic": "Process Synchronization",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why is disabling interrupts not a suitable way to protect a critical section on a multiprocessor?",
+    "options": [
+      "It only affects the current CPU, so threads on other CPUs can still enter",
+      "It is too slow, taking several milliseconds",
+      "It causes every process to be swapped out to disk",
+      "It permanently changes the process priority"
+    ],
+    "concept": "Interrupt disabling stops preemption only on the processor that executes it.",
+    "why": "Other processors keep running their own threads and can still access the shared data. It is also dangerous to let user code do this. Disabling interrupts is fast, and it has nothing to do with swapping or priorities."
+  },
+  {
+    "id": "operating-systems-0069",
+    "subtopic": "Process Synchronization",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A low-priority task L holds a lock needed by high-priority task H, while a medium-priority task M, which needs no lock, keeps running and prevents L from finishing. What is this called, and what is the usual fix?",
+    "options": [
+      "Priority inversion; fixed by priority inheritance",
+      "Deadlock; fixed by Banker's algorithm",
+      "Starvation; fixed by aging",
+      "Convoy effect; fixed by round robin"
+    ],
+    "concept": "Priority inversion lets a lower-priority task indirectly block a higher-priority one; priority inheritance raises the lock holder's priority temporarily.",
+    "why": "With inheritance, L runs at H's priority until it releases the lock, so M cannot preempt it. There is no cycle of waiting, so it is not deadlock; aging is a slow, general fix for starvation; and the convoy effect is an FCFS phenomenon.",
+    "follow": [
+      "Describe a real system that suffered from priority inversion."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "operating-systems-0070",
+    "subtopic": "Process Synchronization",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What is wrong with this lock, assuming `lock` is shared and starts at 0?\n\n```c\nvoid acquire(void) {\n    while (lock == 1)\n        ;          // wait\n    lock = 1;\n}\nvoid release(void) { lock = 0; }\n```",
+    "options": [
+      "Two threads can both see 0 and both set it, so mutual exclusion fails",
+      "It deadlocks as soon as two threads call acquire",
+      "It works correctly but wastes CPU while spinning",
+      "release() must be called twice to free the lock"
+    ],
+    "concept": "Checking a flag and then setting it in two separate steps is a race; locks need an atomic test-and-set or compare-and-swap.",
+    "why": "Both threads can exit the loop after reading 0 before either stores 1, and both enter the critical section. It does not deadlock, and it is not correct just because it spins. One release clears the lock.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0071",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A counting semaphore S is initialised to 7. Then 20 wait (P) operations and 15 signal (V) operations are performed in some order. What is the final value of S?",
+    "options": [
+      "2",
+      "-13",
+      "12",
+      "22"
+    ],
+    "concept": "Each wait subtracts 1 and each signal adds 1, so the final value is initial - waits + signals.",
+    "why": "7 - 20 + 15 = 2. -13 ignores the signals, 12 is 7 + 20 - 15 with the roles swapped, and 22 adds the signals but ignores the waits.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0072",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the wait (P) operation on a semaphore do?",
+    "options": [
+      "It decrements the semaphore and blocks the caller if no unit is available",
+      "It increments the semaphore and wakes a waiting process",
+      "It reads the semaphore without changing it",
+      "It destroys the semaphore and frees all waiting processes"
+    ],
+    "concept": "wait (P, down) takes a unit from the semaphore, blocking if none is available; signal (V, up) returns a unit and may wake a waiter.",
+    "why": "wait decreases the count and may block. Incrementing and waking is signal. A plain read without modification is not a semaphore operation at all, and destroying it is unrelated.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0073",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In the bounded-buffer producer-consumer problem with N slots, what are the initial values of the semaphores mutex, empty and full?",
+    "options": [
+      "mutex = 1, empty = N, full = 0",
+      "mutex = 0, empty = N, full = 0",
+      "mutex = 1, empty = 0, full = N",
+      "mutex = N, empty = 1, full = 0"
+    ],
+    "concept": "empty counts free slots, full counts filled slots, and mutex protects the buffer itself.",
+    "why": "At the start the buffer is empty, so all N slots are free (empty = N) and none are filled (full = 0). mutex must start at 1 so that the first process can enter; 0 would block everybody.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0074",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A producer is written as below (mutex = 1, empty = N, full = 0). What can happen?\n\n```c\nwait(mutex);\nwait(empty);\nadd_item();\nsignal(mutex);\nsignal(full);\n```",
+    "options": [
+      "Deadlock when the buffer is full",
+      "Two producers can write the same slot",
+      "The consumer may read an empty slot",
+      "Nothing; this order is equivalent to the standard one"
+    ],
+    "concept": "Never block on a counting condition while holding the mutex that the other side needs to change that condition.",
+    "why": "If the buffer is full, the producer takes the mutex and then sleeps on empty. The consumer needs the mutex to remove an item and signal empty, so it blocks too: deadlock. The mutex still prevents two producers in the buffer, and full still protects the consumer.",
+    "mistakes": [
+      "Thinking the order of wait calls does not matter."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0075",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "A system has 4 identical printers. How should a semaphore controlling access to them be initialised?",
+    "options": [
+      "As a counting semaphore with value 4",
+      "As a binary semaphore with value 1",
+      "As a counting semaphore with value 0",
+      "As a binary semaphore with value 0"
+    ],
+    "concept": "A counting semaphore initialised to N lets up to N processes hold one of N identical resources.",
+    "why": "Each wait takes one printer and blocks when all 4 are in use. A binary semaphore would allow only one printer to be used, and a starting value of 0 (binary or counting) would block everyone until someone signals.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0076",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In the first readers-writers solution, which uses a read_count and lets readers in whenever another reader is reading, who may starve?",
+    "options": [
+      "Writers",
+      "Readers",
+      "Neither readers nor writers",
+      "Only the first reader"
+    ],
+    "concept": "The first readers-writers solution gives readers priority: a writer must wait until no reader is active.",
+    "why": "If readers keep arriving, read_count never drops to 0 and rw_mutex is never released, so writers can wait forever. Readers do not starve in this version; the second (writer-preference) version is the one where readers can starve.",
+    "follow": [
+      "How would you make the solution starvation-free?"
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0077",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In the dining philosophers problem, every philosopher picks up the left chopstick and then waits for the right one. Which deadlock condition does this setup create?",
+    "options": [
+      "Circular wait",
+      "Preemption",
+      "Bounded waiting",
+      "Progress"
+    ],
+    "concept": "Each philosopher holds one chopstick and waits for the neighbour's, forming a cycle of five waiting processes.",
+    "why": "Philosopher 0 waits for 1, 1 for 2, ..., 4 for 0: a circular wait. Preemption would be a cure, not a cause, and bounded waiting and progress are critical-section requirements, not deadlock conditions.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0078",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A thread calls x.signal() on a monitor condition variable x when no thread is waiting on x. What happens?",
+    "options": [
+      "Nothing; the signal is lost and a later x.wait() still blocks",
+      "The signal is stored, so the next x.wait() returns immediately",
+      "The calling thread blocks until some thread calls x.wait()",
+      "The monitor raises an error and terminates the caller"
+    ],
+    "concept": "Unlike a semaphore's signal, a condition variable's signal has no memory: it only wakes a thread that is already waiting.",
+    "why": "Condition variables have no counter, so a signal with no waiter has no effect. Remembering the signal is semaphore behaviour. The signaller is not blocked, and no error is raised.",
+    "mistakes": [
+      "Treating condition variables like semaphores."
+    ],
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0079",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "With the blocking implementation of semaphores, a semaphore's value is -3. What does this tell you?",
+    "options": [
+      "Three processes are blocked waiting on it",
+      "Three resource units are available",
+      "The semaphore has been signalled three times too often",
+      "The value is invalid and the system has crashed"
+    ],
+    "concept": "When wait decrements before checking, a negative value -k means k processes are in the semaphore's waiting queue.",
+    "why": "Each blocked process made the value one lower, so -3 means three are waiting. Available units would be a positive value, extra signals would make it larger, and negative values are normal in this implementation."
+  },
+  {
+    "id": "operating-systems-0080",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Semaphores S and Q are both initialised to 1. Process P0 runs `wait(S); wait(Q); ... signal(S); signal(Q);` and P1 runs `wait(Q); wait(S); ... signal(Q); signal(S);`. What can happen?",
+    "options": [
+      "Deadlock, if P0 gets S and P1 gets Q before either takes its second semaphore",
+      "Starvation of P1 only, but never deadlock",
+      "Both processes enter the critical section together",
+      "Nothing harmful, because each semaphore starts at 1"
+    ],
+    "concept": "Acquiring the same locks in different orders creates the possibility of circular wait.",
+    "why": "If P0 takes S and then P1 takes Q, P0 blocks on Q and P1 blocks on S forever. Mutual exclusion still holds, so they cannot enter together, and the initial values do not prevent this interleaving. Acquiring S and Q in the same order in both processes fixes it.",
+    "tip": "State the fix as 'always acquire locks in one global order'.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0081",
+    "subtopic": "Semaphores & Classic Problems",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which construct guarantees that only one process at a time can be active inside it, and provides condition variables for waiting?",
+    "options": [
+      "A monitor",
+      "A counting semaphore",
+      "A pipe",
+      "A spinlock"
+    ],
+    "concept": "A monitor packages shared data with the procedures that access it and enforces mutual exclusion automatically.",
+    "why": "Monitors give automatic mutual exclusion plus condition variables (wait/signal). A counting semaphore can admit several processes, a pipe is an IPC channel, and a spinlock gives mutual exclusion without condition variables.",
+    "follow": [
+      "How do Java's synchronized, wait() and notify() relate to monitors?"
+    ]
+  },
+  {
+    "id": "operating-systems-0082",
+    "subtopic": "Deadlocks",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Banker's algorithm is an example of which deadlock-handling strategy?",
+    "options": [
+      "Deadlock avoidance",
+      "Deadlock prevention",
+      "Deadlock detection",
+      "Deadlock recovery"
+    ],
+    "concept": "Avoidance examines each request at run time and grants it only if the system stays in a safe state.",
+    "why": "Banker's algorithm uses each process's declared maximum need to check safety before granting a request, which is avoidance. Prevention removes one of the four conditions by design; detection finds deadlocks after they happen; recovery breaks them.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0083",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "For a process, Max = (7, 5, 3) and Allocation = (0, 1, 0). What is its Need in Banker's algorithm?",
+    "options": [
+      "(7, 4, 3)",
+      "(7, 6, 3)",
+      "(0, 1, 0)",
+      "(7, 5, 3)"
+    ],
+    "concept": "Need = Max - Allocation, the resources a process may still request.",
+    "why": "(7 - 0, 5 - 1, 3 - 0) = (7, 4, 3). Adding the allocation gives (7, 6, 3), which is wrong; the other two simply repeat the Allocation or the Max vector.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0084",
+    "subtopic": "Deadlocks",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Available = (1, 1, 1). Allocation: P0 (1, 0, 0), P1 (2, 1, 1), P2 (0, 1, 2), P3 (1, 1, 0). Max: P0 (4, 2, 2), P1 (3, 2, 2), P2 (1, 3, 3), P3 (2, 2, 3). Which is a safe sequence?",
+    "options": [
+      "P1, P0, P2, P3",
+      "P0, P1, P2, P3",
+      "P1, P3, P0, P2",
+      "P2, P1, P0, P3"
+    ],
+    "concept": "Run the safety algorithm: a process can finish if its Need fits in Work, after which its Allocation is added to Work.",
+    "why": "Need: P0 (3,2,2), P1 (1,1,1), P2 (1,2,1), P3 (1,1,3). Only P1 fits Work (1,1,1); Work becomes (3,2,2). P0 fits -> (4,2,2); P2 fits -> (4,3,4); P3 fits -> (5,4,4). P0 or P2 cannot go first, and P3 cannot go second because it needs 3 units of C when only 2 are free.",
+    "mistakes": [
+      "Adding the finished process's Need instead of its Allocation to Work."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0085",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Requiring every process to request resource types in a fixed increasing order (for example, always tape before disk before printer) prevents deadlock by eliminating which condition?",
+    "options": [
+      "Circular wait",
+      "Mutual exclusion",
+      "Hold and wait",
+      "No preemption"
+    ],
+    "concept": "A global ordering of resource types makes a cycle of waiting processes impossible.",
+    "why": "If everyone requests in increasing order, a process waiting for resource k holds only resources below k, so a cycle would need some resource to be below itself. Processes still hold and wait, resources are still exclusive and still not preempted.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0086",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In a resource-allocation graph where every resource type has exactly one instance, what does a cycle indicate?",
+    "options": [
+      "A deadlock exists",
+      "A deadlock may or may not exist",
+      "The system is in a safe state",
+      "One process is starving but there is no deadlock"
+    ],
+    "concept": "With single-instance resources, a cycle is both necessary and sufficient for deadlock.",
+    "why": "Each process in the cycle waits for the only instance held by the next, so none can proceed. 'May or may not' is the multiple-instance case. A cycle never indicates a safe state.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0087",
+    "subtopic": "Deadlocks",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "A resource-allocation graph has a cycle, and some resource types in the cycle have several instances. What can you conclude?",
+    "options": [
+      "A deadlock is possible but not certain",
+      "A deadlock definitely exists",
+      "Deadlock is impossible",
+      "The graph must be converted to a wait-for graph to prove deadlock"
+    ],
+    "concept": "With multiple instances, a process in the cycle may get an instance released by a process outside the cycle, breaking it.",
+    "why": "A cycle is necessary but not sufficient when resources have several instances; you need a detection algorithm (similar to Banker's) to decide. A wait-for graph is used only when every resource has a single instance.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0088",
+    "subtopic": "Deadlocks",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Four processes share 'R' identical tape drives. Each process may need up to 3 drives at once. What is the minimum value of R that guarantees no deadlock?",
+    "options": [
+      "9",
+      "12",
+      "8",
+      "10"
+    ],
+    "concept": "Deadlock is impossible when R >= n(k - 1) + 1: even if every process holds k - 1 units, one unit is left to let some process finish.",
+    "why": "n = 4, k = 3: 4 * 2 + 1 = 9. With 8 drives, each process could hold 2 and wait for a third forever. 12 (= 4 * 3) is enough but not the minimum.",
+    "mistakes": [
+      "Answering n * k, which is sufficient but not minimal."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0089",
+    "subtopic": "Deadlocks",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A system has 6 identical resources, and each process needs at most 2 of them. What is the largest number of processes for which deadlock is impossible?",
+    "options": [
+      "5",
+      "6",
+      "3",
+      "4"
+    ],
+    "concept": "Solve n(k - 1) + 1 <= R for n.",
+    "why": "With k = 2, n * 1 + 1 <= 6 gives n <= 5. With 6 processes each could hold one resource and wait for another, leaving none free. 3 is the number that could all hold their maximum at once, which is safe but not the largest.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0090",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Requiring a process to request all the resources it needs before it starts executing prevents deadlock by eliminating which condition?",
+    "options": [
+      "Hold and wait",
+      "Circular wait",
+      "Mutual exclusion",
+      "No preemption"
+    ],
+    "concept": "If a process can never hold some resources while waiting for others, the hold-and-wait condition cannot occur.",
+    "why": "Requesting everything at once means a process either has all it needs or holds nothing. The downside is poor utilisation and possible starvation. The other conditions are untouched."
+  },
+  {
+    "id": "operating-systems-0091",
+    "subtopic": "Deadlocks",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which statement about safe and unsafe states is correct?",
+    "options": [
+      "An unsafe state may lead to deadlock, but is not itself a deadlock",
+      "An unsafe state always means the system is already deadlocked",
+      "A safe state may still contain a deadlock",
+      "Safe and unsafe states apply only to single-instance resources"
+    ],
+    "concept": "Safe states can never deadlock; unsafe states only mean the OS can no longer guarantee that deadlock will be avoided.",
+    "why": "In an unsafe state, deadlock will occur only if processes actually request their maximums in an unlucky order. A safe state has a sequence that lets every process finish, so it cannot contain a deadlock. The concept applies to multiple-instance resources too.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0092",
+    "subtopic": "Deadlocks",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which of these is a method of recovering from a deadlock once it has been detected?",
+    "options": [
+      "Abort one or more of the deadlocked processes",
+      "Run Banker's algorithm on the next request",
+      "Number all resource types in order",
+      "Require processes to request everything at the start"
+    ],
+    "concept": "Recovery breaks a deadlock after detection by terminating processes or preempting resources (with rollback).",
+    "why": "Killing deadlocked processes (all at once or one by one) frees their resources. Banker's algorithm is avoidance, ordering resources and requesting everything at once are prevention techniques; none of them undo a deadlock that already exists.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0093",
+    "subtopic": "Deadlocks",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What is the 'ostrich algorithm' for deadlocks?",
+    "options": [
+      "Ignoring the problem and assuming deadlocks are rare",
+      "Killing the oldest process whenever a deadlock occurs",
+      "Detecting deadlocks by building a wait-for graph",
+      "Avoiding deadlocks by always granting the smallest request first"
+    ],
+    "concept": "Many general-purpose OSes simply ignore deadlocks among user processes because prevention and avoidance are costly.",
+    "why": "The ostrich approach does nothing and relies on deadlocks being rare (and on the user or administrator restarting things). It neither kills processes automatically, nor detects, nor avoids."
+  },
+  {
+    "id": "operating-systems-0094",
+    "subtopic": "Memory Management",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What is external fragmentation?",
+    "options": [
+      "Enough total free memory exists, but it is split into holes too small to use",
+      "Memory wasted inside an allocated block that is larger than the request",
+      "Memory used by the page table instead of by the program",
+      "Free space lost on disk because files are deleted"
+    ],
+    "concept": "External fragmentation is free memory outside allocated regions that is scattered into small, non-contiguous holes.",
+    "why": "A 50 KB request can fail even with 60 KB free if the free memory is in three 20 KB holes. Waste inside an allocated block is internal fragmentation. Page-table overhead and disk space are separate topics.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0095",
+    "subtopic": "Memory Management",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Free memory holes, in order, are 200, 400, 600, 500, 300 and 250 KB. Requests of 357, 210, 468 and 491 KB arrive in that order. Which placement strategy satisfies all four requests?",
+    "options": [
+      "Best fit",
+      "First fit",
+      "Worst fit",
+      "First fit and worst fit, but not best fit"
+    ],
+    "concept": "Placement strategies differ in which hole they pick; the leftover pieces decide whether later requests fit.",
+    "why": "Best fit: 357 -> 400, 210 -> 250, 468 -> 500, 491 -> 600; all fit. First fit: 357 -> 400, 210 -> 600 (leaves 390), 468 -> 500, and 491 finds no hole. Worst fit: 357 -> 600, 210 -> 500, and 468 already fails.",
+    "mistakes": [
+      "Forgetting that a used hole shrinks and may be reused by later requests."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "operating-systems-0096",
+    "subtopic": "Memory Management",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which placement strategy allocates the smallest free hole that is large enough for the request?",
+    "options": [
+      "Best fit",
+      "First fit",
+      "Worst fit",
+      "Next fit"
+    ],
+    "concept": "Best fit minimises the leftover piece; it must search the entire list unless the list is kept sorted by size.",
+    "why": "Best fit chooses the tightest hole. First fit takes the first adequate hole, next fit continues from the previous position, and worst fit picks the largest hole.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0097",
+    "subtopic": "Memory Management",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Compaction can reduce external fragmentation only if the system supports what?",
+    "options": [
+      "Dynamic relocation, with addresses bound at execution time",
+      "Compile-time address binding",
+      "Fixed-size partitions",
+      "A larger page size"
+    ],
+    "concept": "Moving a process in memory is safe only if its addresses are translated at run time, for example through a base register.",
+    "why": "With execution-time binding, the OS can move a process and just update its base register. With compile-time binding the code contains absolute addresses and would break. Fixed partitions do not have external fragmentation to compact, and page size concerns paging."
+  },
+  {
+    "id": "operating-systems-0098",
+    "subtopic": "Memory Management",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A process has base register 3000 and limit register 1200. What happens when it accesses logical address 1300?",
+    "options": [
+      "The hardware traps to the OS with an addressing error",
+      "It accesses physical address 4300",
+      "It accesses physical address 1300",
+      "It accesses physical address 4200, the last valid byte"
+    ],
+    "concept": "In contiguous allocation each logical address is checked against the limit before the base is added.",
+    "why": "1300 >= 1200, so the address is outside the process's space and the MMU traps. 4300 would be the result of adding the base without the check; addresses are never silently clamped to the last valid byte.",
+    "mistakes": [
+      "Adding the base before checking the limit."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0099",
+    "subtopic": "Memory Management",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Segment 3 has base 2400 and limit 600. What physical address does the logical address (3, 452) map to?",
+    "options": [
+      "2852",
+      "3052",
+      "1948",
+      "3000"
+    ],
+    "concept": "In segmentation, physical address = segment base + offset, provided the offset is less than the segment's limit.",
+    "why": "452 < 600, so the access is legal and maps to 2400 + 452 = 2852. 3052 adds the limit as well, 1948 subtracts, and 3000 is base + limit, the first address beyond the segment.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0100",
+    "subtopic": "Memory Management",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which memory-management scheme suffers from external fragmentation?",
+    "options": [
+      "Segmentation",
+      "Paging",
+      "Fixed-size partitions",
+      "Pure paging with 4 KB pages"
+    ],
+    "concept": "Segments have different sizes, so as they are allocated and freed memory breaks into variable-sized holes.",
+    "why": "Variable-sized allocation units cause external fragmentation. Paging uses fixed-size frames, so any free frame can be used; fixed partitions and paging suffer internal fragmentation instead.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0101",
+    "subtopic": "Memory Management",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which hardware unit translates logical addresses to physical addresses at run time?",
+    "options": [
+      "The memory management unit (MMU)",
+      "The arithmetic logic unit (ALU)",
+      "The DMA controller",
+      "The interrupt controller"
+    ],
+    "concept": "The MMU sits between the CPU and memory and translates every address the program uses.",
+    "why": "Translation and protection checks happen in the MMU (with the TLB inside it). The ALU does arithmetic, the DMA controller moves blocks for devices, and the interrupt controller routes device interrupts.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "operating-systems-0102",
+    "subtopic": "Memory Management",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A system uses fixed partitions of 100 KB each. Processes of 72 KB, 95 KB and 40 KB are loaded into three partitions. How much memory is lost to internal fragmentation?",
+    "options": [
+      "93 KB",
+      "207 KB",
+      "300 KB",
+      "0 KB, because the processes fit"
+    ],
+    "concept": "Internal fragmentation is the unused space inside allocated partitions.",
+    "why": "Waste per partition: 100 - 72 = 28, 100 - 95 = 5, 100 - 40 = 60, total 93 KB. 207 KB is the memory actually used, 300 KB is the total of the partitions, and fitting does not mean there is no waste.",
+    "companies": [
+      "service"
+    ]
+  }
+]

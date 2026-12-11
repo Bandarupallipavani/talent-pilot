@@ -1,0 +1,1021 @@
+[
+  {
+    "id": "databases-and-sql-0054",
+    "subtopic": "Relational Algebra",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which relational algebra operator returns only the tuples of a relation that satisfy a condition, such as salary > 50000?",
+    "options": [
+      "Selection (σ)",
+      "Projection (π)",
+      "Rename (ρ)",
+      "Cartesian product (×)"
+    ],
+    "concept": "Selection filters rows by a predicate; projection picks columns.",
+    "why": "σ salary>50000 (Employee) keeps the qualifying rows with all their columns, like SQL WHERE. Projection keeps chosen columns, rename changes names, and the Cartesian product pairs every tuple of two relations.",
+    "mistakes": [
+      "Mixing up σ (rows) and π (columns)."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0055",
+    "subtopic": "Relational Algebra",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Employee has 10 tuples spread over 3 distinct cities. How many tuples does π city (Employee) return in relational algebra?",
+    "options": [
+      "3",
+      "10",
+      "1",
+      "30"
+    ],
+    "concept": "Relational algebra works on sets, so projection removes duplicate tuples.",
+    "why": "Projecting onto city leaves 10 city values, but duplicates collapse, giving one tuple per distinct city: 3. SQL `SELECT city FROM employee` would return 10 rows, because SQL keeps duplicates unless you add DISTINCT. 1 and 30 have no basis.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0056",
+    "subtopic": "Relational Algebra",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "R has 4 tuples and 3 attributes; S has 5 tuples and 2 attributes. What does R × S contain?",
+    "options": [
+      "20 tuples and 5 attributes",
+      "9 tuples and 5 attributes",
+      "20 tuples and 6 attributes",
+      "9 tuples and 6 attributes"
+    ],
+    "concept": "The Cartesian product pairs every tuple of R with every tuple of S, so rows multiply and attributes add.",
+    "why": "Tuples: 4 × 5 = 20. Attributes: 3 + 2 = 5. Adding the tuple counts (9) or multiplying the attribute counts (6) is the usual mix-up.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0057",
+    "subtopic": "Relational Algebra",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which condition must hold before you can compute R ∪ S, R ∩ S or R − S?",
+    "options": [
+      "R and S must have the same number of attributes with compatible domains",
+      "R and S must share at least one attribute with the same name",
+      "R and S must have the same number of tuples",
+      "R and S must both have a primary key on the first attribute"
+    ],
+    "concept": "Set operations require union-compatible relations: same arity and matching domains, attribute by attribute.",
+    "why": "Union, intersection and difference compare whole tuples, so the tuples must have the same shape. A shared attribute name is what a natural join uses, the row counts can differ freely, and keys don't matter for set operations.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0058",
+    "subtopic": "Relational Algebra",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What is the result of the natural join R(A, B) ⋈ S(C, D), where the relations have no attribute in common?",
+    "options": [
+      "The Cartesian product R × S",
+      "An empty relation",
+      "Only R, since no attributes match",
+      "An error, as the join is undefined"
+    ],
+    "concept": "A natural join equates all common attributes; with none in common, there is no condition, so every pair qualifies.",
+    "why": "With no shared attributes the join condition is empty (always true), so the natural join degenerates to R × S with |R|·|S| tuples. It is not empty, it doesn't return R alone, and it is well defined.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0059",
+    "subtopic": "Relational Algebra",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which relational algebra operator directly expresses a query like 'find students who have taken every course offered by the department'?",
+    "options": [
+      "Division (÷)",
+      "Natural join (⋈)",
+      "Set difference (−)",
+      "Union (∪)"
+    ],
+    "concept": "Division answers 'for all' queries: the values of R that are paired with every tuple of S.",
+    "why": "Takes(roll, course) ÷ DeptCourses(course) returns rolls paired with all department courses. A join finds students who took at least one such course. Set difference is used to build division from basic operators, but on its own it doesn't express 'for all'. Union only combines relations.",
+    "tip": "In SQL, 'for all' queries are usually written with a double NOT EXISTS.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0060",
+    "subtopic": "Relational Algebra",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which of these operators is NOT one of the fundamental relational algebra operators, because it can be expressed using the others?",
+    "options": [
+      "Intersection (∩)",
+      "Selection (σ)",
+      "Set difference (−)",
+      "Cartesian product (×)"
+    ],
+    "concept": "The basic set is σ, π, ∪, −, × and ρ; intersection, joins and division are derived.",
+    "why": "R ∩ S can be written as R − (R − S), so intersection is derived. Selection, set difference and Cartesian product are fundamental: none can be built from the others.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0061",
+    "subtopic": "Relational Algebra",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which expression is equivalent to R ∩ S using only set difference?",
+    "options": [
+      "R − (R − S)",
+      "R − S",
+      "(R ∪ S) − R",
+      "S − (R ∪ S)"
+    ],
+    "concept": "Removing from R the tuples that are not in S leaves exactly the tuples in both.",
+    "why": "R − S is what is only in R; subtracting that from R leaves the common tuples. R − S alone is the opposite, (R ∪ S) − R gives what is only in S, and S − (R ∪ S) is always empty.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0062",
+    "subtopic": "Relational Algebra",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Takes(roll, course) = {(1, DB), (1, OS), (2, DB), (3, OS), (3, DB), (3, CN)} and Courses(course) = {(DB), (OS)}. What is Takes ÷ Courses?",
+    "options": [
+      "{1, 3}",
+      "{1, 2, 3}",
+      "{3}",
+      "{1}"
+    ],
+    "concept": "R ÷ S returns the values that appear in R together with every tuple of S.",
+    "why": "Student 1 has DB and OS. Student 2 has only DB, so it fails. Student 3 has DB and OS (plus CN, which doesn't matter). So the result is {1, 3}. {1, 2, 3} is a projection, not a division, {3} wrongly requires exactly the extra course, and {1} wrongly drops 3 for having more courses.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0063",
+    "subtopic": "Relational Algebra",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "R(A, B) has 3 tuples and S(B, C) has 4 tuples. B is the primary key of S, and every B value in R exists in S. How many tuples does R ⋈ S have?",
+    "options": [
+      "3",
+      "4",
+      "12",
+      "7"
+    ],
+    "concept": "When the join attribute is a key of S and every R value has a match, each R tuple joins with exactly one S tuple.",
+    "why": "B is unique in S, so each of R's 3 tuples finds exactly one partner, giving 3 tuples. 4 would be the size of S, 12 is the Cartesian product and 7 just adds the sizes.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0064",
+    "subtopic": "Relational Algebra",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which SQL query is exactly equivalent to the relational algebra expression π name (σ salary > 50000 (Emp))?",
+    "options": [
+      "SELECT DISTINCT name FROM emp WHERE salary > 50000;",
+      "SELECT name FROM emp WHERE salary > 50000;",
+      "SELECT DISTINCT name FROM emp HAVING salary > 50000;",
+      "SELECT name, salary FROM emp WHERE salary > 50000;"
+    ],
+    "concept": "σ maps to WHERE and π maps to the SELECT list, but π also removes duplicates, so the exact equivalent needs DISTINCT.",
+    "why": "Without DISTINCT, two employees named Ravi both earning over 50000 give two rows, whereas the algebra result has one. HAVING without GROUP BY works on the whole table as one group and is not a row filter here; the last query projects salary as well.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0065",
+    "subtopic": "Relational Algebra",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "R and S are union compatible, with |R| = 5 and |S| = 8 tuples. What are the possible sizes of R ∪ S?",
+    "options": [
+      "From 8 to 13",
+      "From 5 to 13",
+      "From 0 to 13",
+      "Exactly 13"
+    ],
+    "concept": "Union removes duplicates, so the result has at least as many tuples as the larger input and at most the sum.",
+    "why": "If every tuple of R is also in S, the union has 8 tuples; if none overlap it has 5 + 8 = 13. It can't drop below 8 because all of S is kept, so 5 and 0 are impossible lower bounds, and 13 is only the maximum.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0066",
+    "subtopic": "Relational Algebra",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Emp(id, sal). Which relational algebra expression returns the ids of employees with the maximum salary, without any aggregate operator? (E1 and E2 are renamed copies of Emp.)",
+    "options": [
+      "π id (Emp) − π E1.id (σ E1.sal < E2.sal (E1 × E2))",
+      "π E1.id (σ E2.sal < E1.sal (E1 × E2))",
+      "π id (Emp) − π E1.id (σ E2.sal < E1.sal (E1 × E2))",
+      "π E1.id (σ E1.sal ≥ E2.sal (E1 × E2))"
+    ],
+    "concept": "Find everyone who earns less than someone else, then subtract them from all employees.",
+    "why": "σ E1.sal < E2.sal pairs each employee with someone richer, so its projection is everyone who is not the maximum; subtracting them leaves the top earners. 'E2.sal < E1.sal' alone returns everyone above the minimum, and subtracting that set leaves the lowest earners. '≥' matches every employee with itself, so it returns all ids.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0067",
+    "subtopic": "Relational Algebra",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which relational algebra operator is used to give a relation or its attributes a new name, for example to join a table with itself?",
+    "options": [
+      "Rename (ρ)",
+      "Projection (π)",
+      "Selection (σ)",
+      "Division (÷)"
+    ],
+    "concept": "Rename lets the same relation appear twice under different names, as needed for self-joins.",
+    "why": "ρ E1 (Emp) creates a copy named E1 so you can compare E1 with another copy E2. Projection chooses columns, selection filters rows and division handles 'for all' queries.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0068",
+    "subtopic": "Relational Algebra",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which expression is equivalent to σ c1 (σ c2 (R))?",
+    "options": [
+      "σ c1 AND c2 (R)",
+      "σ c1 OR c2 (R)",
+      "σ c1 (R) × σ c2 (R)",
+      "π c1, c2 (R)"
+    ],
+    "concept": "Cascading selections can be combined into one selection with AND, and the order of selections doesn't matter.",
+    "why": "A tuple survives both filters only if it satisfies c1 and c2. OR would keep tuples passing either filter, the product pairs rows from two filtered copies, and projection picks columns rather than filtering rows. Optimisers use this rule to merge or reorder filters.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0069",
+    "subtopic": "Relational Algebra",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "How does relational algebra differ from tuple relational calculus?",
+    "options": [
+      "Algebra is procedural, giving steps; calculus is declarative, describing the result",
+      "Algebra is declarative, describing the result; calculus gives the steps",
+      "Calculus can express aggregates, which relational algebra cannot",
+      "Algebra works on tuples, while calculus works only on single attributes"
+    ],
+    "concept": "Relational algebra specifies a sequence of operations; relational calculus states the properties the result must have.",
+    "why": "An algebra expression is an operator tree: first select, then project. A calculus formula such as {t | t ∈ Emp ∧ t.sal > 50000} only describes the result. Neither basic form includes aggregates, and safe calculus has the same power as algebra. Tuple calculus uses tuple variables, and domain calculus uses attribute-domain variables.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0070",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the functional dependency X → Y mean in a relation R?",
+    "options": [
+      "Any two tuples that agree on X also agree on Y",
+      "Any two tuples that agree on Y also agree on X",
+      "X and Y are both candidate keys of R",
+      "Every value of X appears in exactly one tuple"
+    ],
+    "concept": "X → Y: the value of X determines the value of Y.",
+    "why": "If two rows have the same X, they must have the same Y; for example roll_no → name. The reverse direction is Y → X, a different FD. X → Y doesn't make either side a key, and X values may repeat as long as Y repeats with them.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0071",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which functional dependency is trivial?",
+    "options": [
+      "{roll_no, name} → name",
+      "roll_no → name",
+      "name → roll_no",
+      "{roll_no, course} → grade"
+    ],
+    "concept": "An FD X → Y is trivial when Y is a subset of X, so it holds in every relation.",
+    "why": "name is part of {roll_no, name}, so the FD always holds and says nothing about the data. The other three have right sides outside the left side, so they are non-trivial and may or may not hold.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0072",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which three rules make up Armstrong's axioms?",
+    "options": [
+      "Reflexivity, augmentation and transitivity",
+      "Union, decomposition and transitivity",
+      "Reflexivity, union and pseudo-transitivity",
+      "Augmentation, decomposition and union"
+    ],
+    "concept": "Armstrong's axioms are reflexivity, augmentation and transitivity; union, decomposition and pseudo-transitivity are derived from them.",
+    "why": "The three axioms are sound and complete: they derive every implied FD and only those. Union, decomposition and pseudo-transitivity are useful, but they are derived rules, so any set that includes them in place of an axiom is not Armstrong's original set.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0073",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Given AB → C, which of these can NOT be concluded using Armstrong's axioms?",
+    "options": [
+      "A → C",
+      "AB → AC",
+      "ABD → C",
+      "AB → ABC"
+    ],
+    "concept": "Inference rules can split or combine the right side of an FD, but never the left side.",
+    "why": "AB → C says nothing about A alone, so A → C doesn't follow. AB → AC comes from augmenting with A, ABD → C from augmenting with D and then decomposing, and AB → ABC from augmenting with AB.",
+    "mistakes": [
+      "Applying 'decomposition' to the left side of an FD."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0074",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "R(A, B, C, D, E) has F = {A → B, B → C, C → D}. What is the closure A⁺?",
+    "options": [
+      "{A, B, C, D}",
+      "{A, B}",
+      "{A, B, C, D, E}",
+      "{A, B, C}"
+    ],
+    "concept": "Attribute closure: keep applying FDs whose left side is already in the set until nothing new is added.",
+    "why": "Start {A}; A → B adds B; B → C adds C; C → D adds D. Nothing determines E, so A⁺ = {A, B, C, D} and A is not a key. {A, B} and {A, B, C} stop too early; E is never added.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0075",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "R(A, B, C, D, E, H) has F = {A → B, C → D, BD → E, E → H}. Which statement is true?",
+    "options": [
+      "AC is the only candidate key",
+      "A is a candidate key",
+      "ACE is a candidate key",
+      "BD is a candidate key"
+    ],
+    "concept": "Attributes on no right-hand side must be in every key; compute their closure to see whether it covers everything.",
+    "why": "A and C appear on no right side, so every key contains AC. AC⁺: A gives B, C gives D, BD gives E, E gives H, so AC⁺ is everything: AC is the only candidate key. A⁺ = {A, B} is not a key. ACE is a super key but not minimal. BD⁺ = {B, D, E, H} misses A and C.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0076",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "R(A, B, C, D) has F = {A → B, B → C, C → D, D → A}. How many candidate keys does R have?",
+    "options": [
+      "4",
+      "1",
+      "2",
+      "3"
+    ],
+    "concept": "In a cycle of FDs that covers every attribute, each attribute determines all the others.",
+    "why": "A⁺ = {A, B, C, D}, and similarly B⁺, C⁺ and D⁺ each reach everything through the cycle. Each single attribute is therefore a minimal super key, giving 4 candidate keys: A, B, C and D.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0077",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "R(A, B, C, D, E) has F = {AB → C, C → D, D → E}. What is the candidate key of R?",
+    "options": [
+      "AB",
+      "A",
+      "ABC",
+      "ABD"
+    ],
+    "concept": "Start from the attributes that never appear on a right-hand side.",
+    "why": "A and B appear on no right side, so both are in every key. AB⁺ = {A, B, C, D, E}, so AB is a super key, and neither A⁺ nor B⁺ covers everything, so AB is minimal and the only key. ABC and ABD are super keys but not minimal.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0078",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "R(A, B, C, D, E) has F = {A → B, BC → E, ED → A}. What are all the candidate keys of R?",
+    "options": [
+      "ACD, BCD and CDE",
+      "ACD only",
+      "CD only",
+      "ACD and BCD"
+    ],
+    "concept": "Put the never-determined attributes in the key, then try adding each remaining attribute and check minimality.",
+    "why": "C and D are on no right side, and CD⁺ = {C, D}, which is not enough. ACD⁺ adds B (A → B) and E (BC → E): everything. BCD⁺ adds E (BC → E) and A (ED → A): everything. CDE⁺ adds A (ED → A) and B (A → B): everything. All three are minimal because CD alone fails, so the keys are ACD, BCD and CDE.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0079",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "When finding candidate keys from a set of FDs, which attributes are guaranteed to be part of every candidate key?",
+    "options": [
+      "Attributes that appear on no right-hand side",
+      "Attributes that appear on every left-hand side",
+      "Attributes that appear only on right-hand sides",
+      "Attributes that appear on both sides of some FD"
+    ],
+    "concept": "If no FD determines an attribute, the only way to know its value is to include it in the key.",
+    "why": "An attribute absent from every right side can't be derived, so every key must contain it. Attributes that appear only on right sides are never in a candidate key. Attributes on both sides may or may not be, and 'every left-hand side' is not a meaningful test.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0080",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Are F = {A → B, B → C} and G = {A → B, B → C, A → C} equivalent?",
+    "options": [
+      "Yes, since A → C follows from F by transitivity",
+      "No, since G has an extra dependency",
+      "No, since F is missing a key",
+      "Yes, but only if A is a key of R"
+    ],
+    "concept": "Two FD sets are equivalent if every FD in each can be derived from the other.",
+    "why": "Everything in F is in G, and G's extra FD A → C follows from A → B and B → C, so F⁺ = G⁺. Having more FDs listed doesn't make sets different when the extra ones are derivable, and equivalence doesn't depend on keys.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0081",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What is a minimal (canonical) cover of F = {A → BC, B → C, A → B, AB → C}?",
+    "options": [
+      "{A → B, B → C}",
+      "{A → BC, B → C}",
+      "{A → B, A → C}",
+      "{A → C, B → C}"
+    ],
+    "concept": "A minimal cover has single-attribute right sides, no extraneous left attributes and no redundant FDs.",
+    "why": "Split A → BC into A → B and A → C. AB → C is redundant because B → C already holds. A → C is redundant because A → B and B → C give it. What remains is {A → B, B → C}. A → BC has a non-singleton right side and a redundant part, {A → B, A → C} loses B → C, and {A → C, B → C} loses A → B.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0082",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "When is the decomposition of R into R1 and R2 guaranteed to be lossless?",
+    "options": [
+      "When R1 ∩ R2 is a super key of R1 or of R2",
+      "When R1 ∪ R2 contains every attribute of R",
+      "When R1 and R2 have the same number of attributes",
+      "When every FD of R is preserved in R1 or R2"
+    ],
+    "concept": "A binary decomposition is lossless if the common attributes functionally determine all of R1 or all of R2.",
+    "why": "If the shared attributes are a key of one part, each tuple of the other part matches at most one tuple when joining back, so no spurious tuples appear. Covering every attribute is required but not sufficient, equal sizes are irrelevant, and dependency preservation is a separate property.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0083",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "R(A, B, C) has the single FD A → B. Which decomposition is lossless?",
+    "options": [
+      "R1(A, B) and R2(A, C)",
+      "R1(A, B) and R2(B, C)",
+      "R1(A, C) and R2(B, C)",
+      "R1(A) and R2(B, C)"
+    ],
+    "concept": "Check whether the common attributes of the two parts are a key of at least one part.",
+    "why": "R1(A, B) and R2(A, C) share A, and A → B makes A a key of R1, so the join is lossless. Sharing B fails because B determines nothing, sharing C fails the same way, and R1(A) with R2(B, C) share nothing, so joining them gives a Cartesian product with spurious tuples.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0084",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "R(A, B, C) with F = {A → B, B → C} is decomposed into R1(A, B) and R2(A, C). Which statement is correct?",
+    "options": [
+      "It is lossless but not dependency preserving",
+      "It is dependency preserving but lossy",
+      "It is both lossless and dependency preserving",
+      "It is neither lossless nor dependency preserving"
+    ],
+    "concept": "Check losslessness with the common attribute, and dependency preservation by checking whether each FD can be enforced within the parts.",
+    "why": "The common attribute A is a key of R1 (A → B), so the decomposition is lossless. A → B lives in R1, but B → C cannot be checked in either part, and the FDs that hold in the parts (A → B, A → C) don't imply it, so a dependency is lost. Decomposing into (A, B) and (B, C) would be both lossless and dependency preserving.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0085",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A relation currently holds these rows (A, B, C):\n\n```\n(1, x, p)\n(1, x, q)\n(2, y, p)\n```\n\nWhich functional dependency is definitely violated by this data?",
+    "options": [
+      "A → C",
+      "A → B",
+      "B → A",
+      "AC → B"
+    ],
+    "concept": "Sample data can disprove an FD (two rows agree on X but differ on Y) but can never prove that it holds.",
+    "why": "The first two rows have A = 1 but C = p and q, so A → C is violated. A → B holds in this sample (1 → x, 2 → y), B → A holds (x → 1, y → 2) and AC → B holds because every AC pair is unique here. The data can't prove those three, but it doesn't violate them.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0086",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In the functional dependency X → Y, what is X called?",
+    "options": [
+      "The determinant",
+      "The dependent",
+      "The closure",
+      "The partial key"
+    ],
+    "concept": "The left side of an FD is the determinant; the right side is the dependent.",
+    "why": "X determines Y, so X is the determinant and Y is the dependent attribute set. The closure X⁺ is everything X determines, and a partial key belongs to a weak entity.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0087",
+    "subtopic": "Functional Dependencies",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Given F = {A → B, BC → D}, which FD can be derived?",
+    "options": [
+      "AC → D",
+      "A → D",
+      "C → D",
+      "B → D"
+    ],
+    "concept": "Pseudo-transitivity: if X → Y and WY → Z, then WX → Z.",
+    "why": "Augment A → B with C to get AC → BC, then apply transitivity with BC → D to get AC → D. A alone gives only B, which is not enough without C, so A → D fails. C → D and B → D each drop part of the left side of BC → D.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0088",
+    "subtopic": "Normalization",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "A `student` table has a column `phones` that holds values like '98450 11111, 99001 22222'. Which normal form does it violate?",
+    "options": [
+      "1NF",
+      "2NF",
+      "3NF",
+      "BCNF"
+    ],
+    "concept": "1NF requires every column to hold a single atomic value, with no lists or repeating groups.",
+    "why": "A comma-separated list of phones is not atomic, so the table fails 1NF; querying or updating one phone becomes string surgery. 2NF, 3NF and BCNF all assume 1NF first and deal with dependencies between attributes, not with multi-value cells. The fix is a separate student_phone table.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0089",
+    "subtopic": "Normalization",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "In an un-normalized `enrollment` table that stores course details with each enrolled student, a new course cannot be recorded until at least one student enrolls in it. Which anomaly is this?",
+    "options": [
+      "Insertion anomaly",
+      "Deletion anomaly",
+      "Update anomaly",
+      "Dirty read anomaly"
+    ],
+    "concept": "An insertion anomaly means you can't add a fact without also adding an unrelated fact.",
+    "why": "Course details can only be stored as part of an enrollment row, so a course without students can't be inserted (its key would need a NULL roll_no). A deletion anomaly loses facts on delete, an update anomaly leaves copies inconsistent, and a dirty read is a transaction anomaly, not a design one.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0090",
+    "subtopic": "Normalization",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In the same un-normalized `enrollment` table, deleting the last student enrolled in a course also removes the only record of that course's name and credits. Which anomaly is this?",
+    "options": [
+      "Deletion anomaly",
+      "Insertion anomaly",
+      "Update anomaly",
+      "Phantom anomaly"
+    ],
+    "concept": "A deletion anomaly loses an unrelated fact when a row is deleted.",
+    "why": "Removing the enrollment also removes the course details stored in it. An insertion anomaly is about being unable to add data, an update anomaly about inconsistent copies, and phantoms are a concurrency issue with range queries.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0091",
+    "subtopic": "Normalization",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "R(roll, course, name, grade) has the FDs roll → name and {roll, course} → grade. The key is {roll, course}. What is the highest normal form of R?",
+    "options": [
+      "1NF",
+      "2NF",
+      "3NF",
+      "BCNF"
+    ],
+    "concept": "A non-prime attribute that depends on part of a composite key is a partial dependency, which violates 2NF.",
+    "why": "name depends on roll alone, which is only part of the key {roll, course}, so R is in 1NF but not 2NF. The fix is Student(roll, name) and Result(roll, course, grade). 3NF and BCNF require 2NF first.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0092",
+    "subtopic": "Normalization",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "R(emp_id, dept_id, dept_name) has the FDs emp_id → dept_id and dept_id → dept_name. What is the highest normal form of R?",
+    "options": [
+      "2NF",
+      "1NF",
+      "3NF",
+      "BCNF"
+    ],
+    "concept": "With a single-attribute key there can be no partial dependency, but a non-prime attribute determined by another non-prime attribute is a transitive dependency.",
+    "why": "The key emp_id is a single attribute, so 2NF holds automatically. dept_name depends on dept_id, which is not a super key, and dept_name is non-prime, so R is not in 3NF and therefore not BCNF. Splitting off Dept(dept_id, dept_name) fixes it.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0093",
+    "subtopic": "Normalization",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What is the condition for a relation to be in BCNF?",
+    "options": [
+      "For every non-trivial FD X → Y, X is a super key",
+      "For every non-trivial FD X → Y, Y is a prime attribute",
+      "For every non-trivial FD X → Y, X is a candidate key or Y is prime",
+      "No non-prime attribute depends on part of a candidate key"
+    ],
+    "concept": "BCNF: every determinant of a non-trivial FD must be a super key.",
+    "why": "BCNF drops the 3NF escape clause that allows Y to be prime. 'X is a super key or Y is prime' is the 3NF rule (with super key, not candidate key), 'Y is prime' alone is not a normal form, and 'no partial dependency' is the 2NF condition.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0094",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "R(student, course, teacher) has FDs {student, course} → teacher and teacher → course. Each teacher teaches one course. What is the highest normal form of R?",
+    "options": [
+      "3NF",
+      "BCNF",
+      "2NF",
+      "1NF"
+    ],
+    "concept": "3NF allows X → A where X is not a super key if A is a prime attribute; BCNF does not.",
+    "why": "Candidate keys are {student, course} and {student, teacher}, so every attribute is prime. teacher → course has a non-super-key determinant, which breaks BCNF, but course is prime, so 3NF allows it. With every attribute prime there are no partial or transitive dependencies of non-prime attributes, so 2NF and 3NF hold.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0095",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A relation has exactly two attributes. Which normal form is it guaranteed to satisfy, assuming atomic values?",
+    "options": [
+      "BCNF",
+      "3NF but not necessarily BCNF",
+      "2NF but not necessarily 3NF",
+      "Only 1NF"
+    ],
+    "concept": "In a two-attribute relation, any non-trivial FD has a single attribute on the left that determines the whole relation.",
+    "why": "For R(A, B), the only possible non-trivial FDs are A → B and B → A. If A → B holds, A determines everything, so A is a super key; the same goes for B. So every determinant is a super key, which is BCNF. The weaker answers understate it.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0096",
+    "subtopic": "Normalization",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "A relation is in 1NF and every candidate key consists of a single attribute. What can you conclude?",
+    "options": [
+      "It is automatically in 2NF",
+      "It is automatically in 3NF",
+      "It is automatically in BCNF",
+      "It cannot be in 2NF"
+    ],
+    "concept": "Partial dependencies need a composite key, since 'part of a key' is only possible when the key has several attributes.",
+    "why": "With single-attribute keys, no non-prime attribute can depend on a proper subset of a key, so 2NF holds. Transitive dependencies may still exist, so 3NF and BCNF are not guaranteed, and the last claim is the opposite of the truth.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0097",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What exactly does 3NF permit that BCNF does not?",
+    "options": [
+      "An FD X → A where X is not a super key but A is a prime attribute",
+      "An FD X → A where X is a super key and A is not prime",
+      "A partial dependency of a non-prime attribute on a key",
+      "A multivalued dependency that is not trivial"
+    ],
+    "concept": "3NF: for each non-trivial X → A, X is a super key or A is prime. BCNF removes the second option.",
+    "why": "The difference between the two forms is exactly the 'A is prime' case. An FD whose left side is a super key is allowed by both. Partial dependencies of non-prime attributes are already banned by 2NF, and multivalued dependencies are the concern of 4NF.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0098",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which statement about decomposing relations is correct?",
+    "options": [
+      "BCNF decomposition is always lossless but may not preserve all FDs",
+      "BCNF decomposition always preserves all FDs but may be lossy",
+      "3NF decomposition may be lossy if it preserves every FD",
+      "Neither 3NF nor BCNF decomposition can ever be lossless"
+    ],
+    "concept": "You can always reach 3NF losslessly while preserving dependencies; BCNF guarantees losslessness but not dependency preservation.",
+    "why": "The standard BCNF algorithm splits on a violating FD X → Y into (X ∪ Y) and (R − Y). The shared X is a key of the first part, so the split is lossless, but some FDs may end up spanning parts. 3NF synthesis from a minimal cover gives both properties, so the other claims are wrong.",
+    "companies": [
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0099",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "R(A, B, C, D) has F = {AB → C, C → D}. What is the highest normal form of R?",
+    "options": [
+      "2NF",
+      "1NF",
+      "3NF",
+      "BCNF"
+    ],
+    "concept": "Find the key, then check partial dependencies (for 2NF) and transitive dependencies (for 3NF).",
+    "why": "A and B are on no right side and AB⁺ = {A, B, C, D}, so AB is the only key. C and D are non-prime. AB → C uses the whole key, and C → D has a determinant that is not part of the key, so there's no partial dependency: 2NF holds. C is not a super key and D is non-prime, so C → D is transitive and 3NF fails.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0100",
+    "subtopic": "Normalization",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "R(A, B, C, D) has F = {A → B, B → C, C → A}. What is the highest normal form of R?",
+    "options": [
+      "3NF",
+      "BCNF",
+      "2NF",
+      "1NF"
+    ],
+    "concept": "If every attribute is prime, 3NF holds automatically; BCNF still needs every determinant to be a super key.",
+    "why": "D is on no right side and every key needs it. DA⁺, DB⁺ and DC⁺ are each everything, so the keys are AD, BD and CD, and all four attributes are prime. So no FD can violate 3NF. But A → B has A, which is not a super key, so BCNF fails.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0101",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "R(A, B, C, D, E) has F = {A → BC, D → E}. What is the highest normal form of R?",
+    "options": [
+      "1NF",
+      "2NF",
+      "3NF",
+      "BCNF"
+    ],
+    "concept": "With a composite key, check whether any non-prime attribute depends on only part of it.",
+    "why": "A and D appear on no right side and AD⁺ is everything, so AD is the key. B and C depend on A alone and E depends on D alone: partial dependencies of non-prime attributes, so R is not in 2NF and stays at 1NF. Splitting into (A, B, C), (D, E) and (A, D) fixes it.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0102",
+    "subtopic": "Normalization",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "R(A, B, C, D, E) has F = {AB → C, C → D, B → E}. Which decomposition is both lossless and in BCNF?",
+    "options": [
+      "(B, E), (C, D), (A, B, C)",
+      "(A, B, C), (C, D, E)",
+      "(A, B), (C, D), (B, E)",
+      "(B, E), (A, B, C, D)"
+    ],
+    "concept": "Split on each BCNF-violating FD; each piece must have only super-key determinants, and each join must share a key of one piece.",
+    "why": "AB is the key. B → E and C → D violate BCNF. (B, E), (C, D) and (A, B, C) are each in BCNF, and joining on C (a key of (C, D)) and on B (a key of (B, E)) is lossless. (C, D, E) still has C → D with C not a key, and it shares only C with (A, B, C), which is a key of neither, so it is lossy. (A, B), (C, D), (B, E) lose the link between AB and C. (A, B, C, D) still contains C → D.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0103",
+    "subtopic": "Normalization",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why might a team deliberately denormalize a reporting table?",
+    "options": [
+      "To speed up frequent reads by avoiding joins, at the cost of redundancy",
+      "To remove update anomalies that normalization introduces",
+      "To make inserts cheaper by storing each fact exactly once",
+      "To satisfy BCNF, which forbids splitting large tables"
+    ],
+    "concept": "Denormalization adds controlled redundancy to make read-heavy queries cheaper.",
+    "why": "Storing precomputed or duplicated data (an order total, a customer name on an order) avoids joins and aggregation at read time, but every copy must be kept in sync. Normalization removes anomalies rather than causing them, storing facts once is what normalization does, and BCNF doesn't forbid splitting tables.",
+    "companies": [
+      "startup",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0104",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Table teacher_info(teacher, subject, language) lists every combination of a teacher's subjects and the languages they speak, which are independent of each other. A teacher with 3 subjects and 2 languages needs 6 rows. Which normal form addresses this redundancy?",
+    "options": [
+      "4NF",
+      "3NF",
+      "BCNF",
+      "2NF"
+    ],
+    "concept": "4NF removes non-trivial multivalued dependencies: independent multi-valued facts stored in the same table.",
+    "why": "teacher →→ subject and teacher →→ language are multivalued dependencies. The table has no non-trivial FDs at all (the key is all three columns), so it is already in BCNF, and 2NF and 3NF are satisfied too. 4NF splits it into (teacher, subject) and (teacher, language), giving 3 + 2 rows instead of 6.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0105",
+    "subtopic": "Normalization",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "An instructor's phone number is stored in each of the 200 rows for their students. An update changes it in only 199 rows. Which problem does this show?",
+    "options": [
+      "Update anomaly",
+      "Insertion anomaly",
+      "Deletion anomaly",
+      "Lost update"
+    ],
+    "concept": "Redundant copies of a fact can be updated inconsistently: an update anomaly.",
+    "why": "The same fact lives in 200 places, so one missed row leaves the database with two phone numbers for the instructor. Insertion and deletion anomalies concern adding and removing rows. A lost update is a concurrency problem where one transaction's write overwrites another's.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0106",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which statement about normal forms is FALSE?",
+    "options": [
+      "Every relation in 3NF is also in BCNF",
+      "Every relation in BCNF is also in 3NF",
+      "Every relation in 3NF is also in 2NF",
+      "Every relation in 2NF is also in 1NF"
+    ],
+    "concept": "Normal forms are nested: BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF. The reverse inclusions don't hold.",
+    "why": "A 3NF relation can still have X → A with X not a super key and A prime (the student-course-teacher example), so it may fail BCNF. The other three statements follow from the nesting and are true.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0107",
+    "subtopic": "Normalization",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "R(A, B, C) has F = {A → B, B → A, A → C}. What is the highest normal form of R?",
+    "options": [
+      "BCNF",
+      "3NF",
+      "2NF",
+      "1NF"
+    ],
+    "concept": "Find all candidate keys; if every FD's left side is a super key, the relation is in BCNF.",
+    "why": "A⁺ = {A, B, C}, and B⁺ = {B, A, C} via B → A, so A and B are both candidate keys. Every FD has A or B on the left, which are super keys, so R is in BCNF. The circular A ↔ B dependency looks suspicious but is harmless.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "databases-and-sql-0108",
+    "subtopic": "Normalization",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which of these is NOT a goal of normalization?",
+    "options": [
+      "Making every read query faster",
+      "Reducing redundant data",
+      "Avoiding insertion, update and deletion anomalies",
+      "Keeping each fact stored in one place"
+    ],
+    "concept": "Normalization targets redundancy and anomalies; it can make some reads slower because they need more joins.",
+    "why": "Splitting tables means queries that need the combined data must join them, so read speed is not a goal and can get worse. Reducing redundancy, avoiding anomalies and storing each fact once are the very purpose of normalization.",
+    "companies": [
+      "service"
+    ]
+  }
+]

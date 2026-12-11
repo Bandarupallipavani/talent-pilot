@@ -1,0 +1,965 @@
+[
+  {
+    "id": "verbal-ability-0117",
+    "subtopic": "Synonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to ABANDON.",
+    "options": [
+      "Desert",
+      "Adopt",
+      "Retain",
+      "Rescue"
+    ],
+    "concept": "Synonym questions test whether you know the core meaning of a common word.",
+    "why": "To abandon something is to leave it behind for good, which is what 'desert' means. 'Adopt' and 'retain' mean taking in or keeping, the opposite idea, and 'rescue' means saving something from danger.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0118",
+    "subtopic": "Synonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word closest in meaning to CANDID.",
+    "options": [
+      "Frank",
+      "Secretive",
+      "Cautious",
+      "Polite"
+    ],
+    "concept": "Candid describes speech that is open and honest, even when the truth is uncomfortable.",
+    "why": "A candid opinion is a frank one: said openly, without hiding anything. 'Secretive' is nearly the opposite. 'Cautious' and 'polite' describe careful or courteous speech, which may well avoid the plain truth that 'candid' implies.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0119",
+    "subtopic": "Synonyms",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "In the sentence below, which word is closest in meaning to TERSE?\n\"The manager's TERSE reply made it clear that she had no time for further discussion.\"",
+    "options": [
+      "Curt",
+      "Insulting",
+      "Detailed",
+      "Hesitant"
+    ],
+    "concept": "Terse means using very few words, often in a way that seems abrupt.",
+    "why": "A terse reply is short and abrupt, which is what 'curt' means; the context ('no time for further discussion') confirms it. 'Insulting' is too strong: a terse reply need not contain an insult. 'Detailed' is the opposite, and 'hesitant' suggests uncertainty, not shortness.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0120",
+    "subtopic": "Synonyms",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the word closest in meaning to LACONIC.",
+    "options": [
+      "Concise",
+      "Lethargic",
+      "Sorrowful",
+      "Indifferent"
+    ],
+    "concept": "Laconic describes a person or remark that uses very few words.",
+    "why": "A laconic speaker says a lot in few words, so 'concise' is the match. 'Lethargic' (sluggish) is a trap because it sounds similar to 'laconic' and 'lackadaisical'. 'Sorrowful' and 'indifferent' describe feelings, not the length of speech.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0121",
+    "subtopic": "Antonyms",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to EXPAND.",
+    "options": [
+      "Contract",
+      "Enlarge",
+      "Extend",
+      "Spread"
+    ],
+    "concept": "An antonym question asks for the opposite meaning, so words with the same meaning are traps.",
+    "why": "To expand is to grow larger; to contract is to grow smaller. 'Enlarge', 'extend' and 'spread' all mean growing or stretching out, so they are synonyms, not antonyms.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0122",
+    "subtopic": "Antonyms",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to HOSTILE.",
+    "options": [
+      "Friendly",
+      "Aggressive",
+      "Hesitant",
+      "Indifferent"
+    ],
+    "concept": "Hostile means unfriendly and ready to oppose or attack.",
+    "why": "The opposite of hostile is friendly. 'Aggressive' is close in meaning to hostile. 'Indifferent' means not caring either way, which is neutral rather than opposite, and 'hesitant' is about uncertainty, not attitude towards others.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0123",
+    "subtopic": "Antonyms",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to BENEVOLENT.",
+    "options": [
+      "Malevolent",
+      "Generous",
+      "Indolent",
+      "Ambivalent"
+    ],
+    "concept": "The prefixes bene- (good) and male- (bad) give many antonym pairs: benevolent/malevolent, benefactor/malefactor.",
+    "why": "Benevolent means wishing good to others; malevolent means wishing harm. 'Generous' is a near-synonym of benevolent. 'Indolent' (lazy) and 'ambivalent' (having mixed feelings) only share the ending '-lent' and are unrelated in meaning.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0124",
+    "subtopic": "Antonyms",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "Choose the word most nearly OPPOSITE in meaning to PERFIDIOUS.",
+    "options": [
+      "Loyal",
+      "Treacherous",
+      "Reckless",
+      "Timid"
+    ],
+    "concept": "Perfidious means deceitful and untrustworthy, the kind of person who betrays others.",
+    "why": "A perfidious ally betrays you, so the opposite is 'loyal'. 'Treacherous' is a synonym of perfidious. 'Reckless' and 'timid' describe how boldly someone acts, not whether they can be trusted.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0125",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the correctly spelt word.",
+    "options": [
+      "Separate",
+      "Seperate",
+      "Separete",
+      "Saparate"
+    ],
+    "concept": "Separate is one of the most commonly misspelt words in English; it has 'a' in the second syllable.",
+    "why": "The correct spelling is s-e-p-a-r-a-t-e. A common memory aid is that there is 'a rat' in separate. The other three spellings put the wrong vowel in the second or third syllable.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0126",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the correct word for the blank:\n\"The red scarf is a perfect ____ to her grey coat.\"",
+    "options": [
+      "complement",
+      "compliment",
+      "complimentary",
+      "supplement"
+    ],
+    "concept": "Complement (with an e) means something that completes or goes well with another thing; compliment (with an i) means praise.",
+    "why": "The scarf completes the look of the coat, so 'complement' fits. A 'compliment' is a remark of praise, and 'complimentary' is an adjective meaning free or flattering. 'Supplement' means an addition that makes up for something lacking, which does not describe matching clothes.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0127",
+    "subtopic": "Spelling & confused words",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Choose the sentence in which ADVICE or ADVISE (shown in capitals) is used correctly.",
+    "options": [
+      "The doctor ADVISED him to take complete rest.",
+      "The doctor gave him a sound ADVISE on his diet.",
+      "Please ADVICE me on which course I should choose.",
+      "Her ADVICES were always simple and practical."
+    ],
+    "concept": "Advice (with c) is an uncountable noun; advise (with s) is the verb.",
+    "why": "'Advised' is the past tense of the verb 'advise', so the first sentence is correct. A noun is needed after 'a sound', so it should be 'advice' (and without 'a'). 'Please advise me' needs the verb. 'Advice' is uncountable, so 'advices' is wrong; say 'her advice was'.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0128",
+    "subtopic": "One-word substitution",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "One word for: \"a person who travels on foot, especially along a road\".",
+    "options": [
+      "Pedestrian",
+      "Passenger",
+      "Pilgrim",
+      "Commuter"
+    ],
+    "concept": "Many one-word substitutions come from Latin roots: ped- means foot.",
+    "why": "A pedestrian is a person walking, especially in a street. A passenger travels in a vehicle driven by someone else. A pilgrim travels to a holy place, by any means, and a commuter travels regularly between home and work.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0129",
+    "subtopic": "One-word substitution",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "One word for: \"the study of the origin and history of words\".",
+    "options": [
+      "Etymology",
+      "Entomology",
+      "Lexicography",
+      "Ornithology"
+    ],
+    "concept": "-logy words name fields of study; the first part tells you what is studied.",
+    "why": "Etymology traces where words come from. Entomology, the commonly confused look-alike, is the study of insects. Lexicography is the work of compiling dictionaries, and ornithology is the study of birds.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0130",
+    "subtopic": "One-word substitution",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "One word for: \"government by the wealthy\".",
+    "options": [
+      "Plutocracy",
+      "Oligarchy",
+      "Autocracy",
+      "Theocracy"
+    ],
+    "concept": "-cracy words name a form of rule; the root tells you who rules.",
+    "why": "Pluto- refers to wealth, so plutocracy is rule by the rich. Oligarchy is rule by a small group, which need not be wealthy. Autocracy is rule by a single person with absolute power, and theocracy is rule by religious leaders.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0131",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "What does the idiom \"a piece of cake\" mean?",
+    "options": [
+      "Something very easy to do",
+      "A small share of a reward",
+      "A pleasant surprise",
+      "A tempting offer"
+    ],
+    "concept": "An idiom's meaning cannot be worked out from its individual words.",
+    "why": "If a task is 'a piece of cake', it is very easy: 'The first round of the test was a piece of cake.' The other options read meaning into the words 'piece' or 'cake', which is the usual trap in idiom questions.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0132",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does the idiom \"to hit the nail on the head\" mean?",
+    "options": [
+      "To describe something exactly right",
+      "To act violently in anger",
+      "To make a costly mistake",
+      "To finish a task in a hurry"
+    ],
+    "concept": "To hit the nail on the head is to say precisely what is true or what is causing a problem.",
+    "why": "When someone pinpoints the real issue, we say they hit the nail on the head: 'You hit the nail on the head when you said the bug was in the login code.' The other options take 'hit' literally or have no link to the idiom.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0133",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "\"Stop beating about the bush and tell me whether you got the job.\" What does \"beating about the bush\" mean here?",
+    "options": [
+      "Avoiding the main point",
+      "Boasting about success",
+      "Wasting money foolishly",
+      "Searching very carefully"
+    ],
+    "concept": "To beat about (or around) the bush is to talk without coming to the point.",
+    "why": "The speaker wants a direct answer, so the listener is avoiding the main point. The idiom has nothing to do with boasting, money or searching, though 'beating' a bush might suggest a search.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0134",
+    "subtopic": "Idioms & phrases",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does the idiom \"to take the bull by the horns\" mean?",
+    "options": [
+      "To face a difficulty boldly",
+      "To act in a reckless way",
+      "To seize control by force",
+      "To lose one's temper"
+    ],
+    "concept": "To take the bull by the horns is to deal with a difficult situation directly and with courage.",
+    "why": "The idiom praises courage: 'She took the bull by the horns and confronted the vendor about the delays.' It does not suggest recklessness or violence, which is why 'reckless' and 'by force' are traps, and it has nothing to do with anger.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0135",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"Bread and butter ____ his usual breakfast.\"",
+    "options": [
+      "is",
+      "are",
+      "have",
+      "were"
+    ],
+    "concept": "Two nouns joined by 'and' that together name one thing or idea take a singular verb.",
+    "why": "'Bread and butter' here is one dish, so the verb is singular: 'is'. 'Are' and 'were' treat it as two separate things, and 'have' does not fit the sentence's meaning at all.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0136",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"The children ____ playing in the park since morning.\"",
+    "options": [
+      "have been",
+      "has been",
+      "is",
+      "was"
+    ],
+    "concept": "A plural subject takes a plural verb; 'since morning' calls for the present perfect continuous.",
+    "why": "'Children' is plural, so it takes 'have been'. 'Has been' is singular. 'Is' and 'was' are singular and also cannot be used with 'since morning', which describes an action continuing up to now.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0137",
+    "subtopic": "Subject-verb agreement",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Fill in the blank: \"The committee ____ divided in their opinions about the new policy.\"",
+    "options": [
+      "are",
+      "is",
+      "has",
+      "was"
+    ],
+    "concept": "A collective noun takes a plural verb when its members act as individuals, as the word 'their' shows.",
+    "why": "The members hold different opinions, so the committee is thought of as individuals; 'their' confirms the plural sense, so 'are' is correct. 'Is' and 'was' are singular and clash with 'their'. 'Has divided' would change the meaning to the committee dividing something.",
+    "mistakes": [
+      "Always treating a collective noun as singular, even when the sentence shows the members acting separately."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0138",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blanks with the correct articles:\n\"She wants to become ____ engineer, and her brother is ____ university student.\"",
+    "options": [
+      "an, a",
+      "a, an",
+      "an, an",
+      "a, a"
+    ],
+    "concept": "'A' or 'an' depends on the first sound of the next word, not its first letter.",
+    "why": "'Engineer' begins with a vowel sound, so it takes 'an'. 'University' begins with a 'yoo' (consonant) sound, so it takes 'a'. The other pairs get one or both of these sounds wrong.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0139",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"The guard prevented me ____ entering the server room.\"",
+    "options": [
+      "from",
+      "to",
+      "against",
+      "of"
+    ],
+    "concept": "Some verbs take a fixed preposition: prevent, stop and prohibit take 'from' before an -ing form.",
+    "why": "The correct pattern is 'prevent someone from doing something'. 'Prevent to', 'prevent against' and 'prevent of' are not used in standard English.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0140",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"When I reached the station, the train ____.\"",
+    "options": [
+      "had already left",
+      "has already left",
+      "have already left",
+      "would already leave"
+    ],
+    "concept": "Use the past perfect for the earlier of two past actions.",
+    "why": "The train left before I reached the station, and both events are in the past, so the earlier one takes the past perfect: 'had already left'. 'Has already left' is present perfect and does not fit a past narrative. 'Have' does not agree with 'train', and 'would already leave' is not a meaningful tense here.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0141",
+    "subtopic": "Articles, prepositions & tenses",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Which sentence uses articles correctly?",
+    "options": [
+      "Mount Everest is the highest peak in the world.",
+      "The Mount Everest is the highest peak in the world.",
+      "Mount Everest is highest peak in the world.",
+      "The Mount Everest is a highest peak in the world."
+    ],
+    "concept": "Names of single mountains take no article, while superlatives take 'the'.",
+    "why": "Individual peaks such as Mount Everest take no article (ranges such as the Himalayas do). A superlative like 'highest' needs 'the'. The other sentences either add 'the' before the peak's name, drop 'the' before the superlative, or wrongly use 'a' with a superlative.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0142",
+    "subtopic": "Error spotting",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"She do not / like to travel / by bus / No error\"",
+    "options": [
+      "She do not",
+      "like to travel",
+      "by bus",
+      "No error"
+    ],
+    "concept": "A third-person singular subject (he, she, it) takes 'does' in the present simple.",
+    "why": "'She' needs 'does not' (or 'doesn't'), so the first part is wrong. 'Like to travel' and 'by bus' are correct as they stand.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0143",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"The quality of these mangoes / are not / as good as / last year's.\"",
+    "options": [
+      "are not",
+      "The quality of these mangoes",
+      "as good as",
+      "last year's."
+    ],
+    "concept": "The verb agrees with the head noun of the subject, not with the nearest noun in a phrase after 'of'.",
+    "why": "The subject is 'the quality', which is singular, so the verb should be 'is not'. 'Mangoes' sits next to the verb and tempts a plural. 'As good as last year's' is a correct comparison of one year's quality with another's.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0144",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"I have seen / that film / last week / No error\"",
+    "options": [
+      "I have seen",
+      "that film",
+      "last week",
+      "No error"
+    ],
+    "concept": "The present perfect cannot be used with a finished past time such as yesterday, last week or in 2020.",
+    "why": "'Last week' is a finished time, so the simple past is needed: 'I saw that film last week.' The time phrase itself is fine; it is the verb that has to change. 'That film' is correct.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0145",
+    "subtopic": "Error spotting",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"No sooner had he / reached the platform / when the train / left.\"",
+    "options": [
+      "when the train",
+      "No sooner had he",
+      "reached the platform",
+      "left."
+    ],
+    "concept": "'No sooner' is always paired with 'than', while 'hardly' and 'scarcely' are paired with 'when'.",
+    "why": "The correct form is 'No sooner had he reached the platform than the train left.' The inversion 'had he' after 'No sooner' is correct, and 'reached' is the right past participle; only 'when' must change to 'than'.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0146",
+    "subtopic": "Error spotting",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"The police has / arrested the thief / who stole / the jewellery.\"",
+    "options": [
+      "The police has",
+      "arrested the thief",
+      "who stole",
+      "the jewellery."
+    ],
+    "concept": "'Police', 'cattle' and 'people' are plural nouns even though they have no -s.",
+    "why": "'Police' always takes a plural verb: 'The police have arrested the thief.' 'Who stole' correctly refers to the thief, and 'jewellery' is the standard British and Indian spelling.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0147",
+    "subtopic": "Error spotting",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Which part of the sentence contains an error?\n\"He is one of those / people who always / tries to help / others in need.\"",
+    "options": [
+      "tries to help",
+      "He is one of those",
+      "people who always",
+      "others in need."
+    ],
+    "concept": "In 'one of those + plural noun + who', the relative pronoun refers to the plural noun, so its verb is plural.",
+    "why": "'Who' refers to 'people', not to 'one', so the verb must be plural: 'people who always try to help'. Many students see 'He is one' and choose a singular verb. The other parts are correct.",
+    "mistakes": [
+      "Matching the verb after 'who' to 'one' instead of the plural noun just before 'who'."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0148",
+    "subtopic": "Sentence improvement",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"He [did not went] to college yesterday.\"",
+    "options": [
+      "did not go",
+      "has not gone",
+      "does not went",
+      "not went"
+    ],
+    "concept": "After the auxiliary 'did' (or 'does', 'do'), the main verb is always in its base form.",
+    "why": "'Did' already marks the past, so the main verb stays in the base form: 'did not go'. 'Has not gone' cannot be used with 'yesterday'. 'Does not went' mixes present and past, and 'not went' lacks an auxiliary.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0149",
+    "subtopic": "Sentence improvement",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"We [discussed about] the issue at length in the meeting.\"",
+    "options": [
+      "discussed",
+      "discussed on",
+      "discussed regarding",
+      "have discussed about"
+    ],
+    "concept": "'Discuss' is a transitive verb: it takes a direct object without a preposition.",
+    "why": "We discuss something, not discuss about it, so the preposition must go: 'We discussed the issue'. Replacing 'about' with 'on' or 'regarding' keeps the same mistake, and 'have discussed about' keeps it while also changing the tense needlessly. (The noun takes a preposition: 'a discussion about the issue'.)",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0150",
+    "subtopic": "Sentence improvement",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"The reason he failed [is because] he did not revise the syllabus.\"",
+    "options": [
+      "is that",
+      "is due to",
+      "was because of",
+      "being that"
+    ],
+    "concept": "'The reason ... is because' repeats the idea of cause; the standard form is 'the reason ... is that'.",
+    "why": "'Reason' already means cause, so 'because' is redundant; 'The reason he failed is that he did not revise' is the accepted form. 'Is due to' and 'was because of' must be followed by a noun phrase, not a full clause, and 'being that' is non-standard.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0151",
+    "subtopic": "Sentence improvement",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "Choose the best replacement for the part in square brackets:\n\"[Having finished the report, the computer was shut down by Ravi.]\"",
+    "options": [
+      "Having finished the report, Ravi shut down the computer.",
+      "Having finished the report, the computer was shut down.",
+      "Having been finished the report, Ravi shut down the computer.",
+      "After finishing the report, the computer was shut down."
+    ],
+    "concept": "An opening participle phrase must describe the subject that follows it; otherwise it 'dangles'.",
+    "why": "In the original, the computer seems to have finished the report. Making 'Ravi' the subject fixes this. Removing 'by Ravi' or changing to 'After finishing' leaves the computer as the doer of 'finishing', and 'Having been finished' is a passive form that cannot take the object 'the report'.",
+    "mistakes": [
+      "Checking only grammar and tense, and missing that the opening phrase describes the wrong subject."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0152",
+    "subtopic": "Sentence completion",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Fill in the blank: \"She was so tired ____ she fell asleep at her desk.\"",
+    "options": [
+      "that",
+      "than",
+      "as",
+      "so"
+    ],
+    "concept": "'So + adjective' is followed by 'that' to introduce the result.",
+    "why": "The pattern is 'so tired that she fell asleep'. 'Than' is used in comparisons, 'as' would need 'as tired as', and repeating 'so' makes no sense.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0153",
+    "subtopic": "Sentence completion",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Fill in the blank: \"He is ____ honest man that everyone trusts him.\"",
+    "options": [
+      "such an",
+      "so an",
+      "such",
+      "so"
+    ],
+    "concept": "Use 'such (a/an) + adjective + noun + that', but 'so + adjective + that' when there is no noun.",
+    "why": "There is a noun ('man') after the adjective, so the pattern is 'such an honest man that'; 'an' is needed because 'honest' begins with a vowel sound. 'So' works only without a noun ('He is so honest that...'), and 'such' alone leaves the singular noun without its article.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0154",
+    "subtopic": "Sentence completion",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Fill in the blank: \"The speech was so ____ that many listeners left the hall before it ended.\"",
+    "options": [
+      "tedious",
+      "inspiring",
+      "brief",
+      "lively"
+    ],
+    "concept": "In completion questions, a 'so ... that' clause tells you what kind of word fits the blank.",
+    "why": "People leaving early shows the speech was boring, so 'tedious' fits. An inspiring or lively speech would keep the audience, and a brief speech would end before they needed to leave.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0155",
+    "subtopic": "Sentence completion",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Choose the pair that best fills the blanks:\n\"Far from ____ the theory, the new data actually ____ it.\"",
+    "options": [
+      "undermining, strengthened",
+      "supporting, reinforced",
+      "weakening, contradicted",
+      "proving, confirmed"
+    ],
+    "concept": "'Far from X, actually Y' signals that Y is the opposite of X.",
+    "why": "The phrase 'Far from' rules out the first idea and 'actually' introduces its opposite: the data did not undermine the theory but strengthened it. In the other pairs the two words point the same way, so there is no contrast.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0156",
+    "subtopic": "Sentence completion",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Choose the pair that best fills the blanks:\n\"Although the evidence against him was largely ____, the jury found it ____ enough to convict him.\"",
+    "options": [
+      "circumstantial, convincing",
+      "conclusive, weak",
+      "direct, doubtful",
+      "fabricated, irrelevant"
+    ],
+    "concept": "'Although' sets up a contrast between the two clauses.",
+    "why": "Circumstantial evidence is indirect and usually weaker, yet the jury still found it convincing enough to convict: that is the contrast 'although' needs. 'Weak enough to convict' and 'doubtful enough to convict' make no sense, and 'irrelevant enough to convict' contradicts the conviction.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0157",
+    "subtopic": "Active & passive voice",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Change into passive voice: \"The cat chased the mouse.\"",
+    "options": [
+      "The mouse was chased by the cat.",
+      "The mouse is chased by the cat.",
+      "The mouse has been chased by the cat.",
+      "The cat was chased by the mouse."
+    ],
+    "concept": "In the passive, the object becomes the subject and the tense of the original verb is kept.",
+    "why": "'Chased' is simple past, so the passive uses 'was chased'. 'Is chased' is present and 'has been chased' is present perfect. The last option swaps who did the chasing and changes the meaning.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0158",
+    "subtopic": "Active & passive voice",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into passive voice: \"Did she complete the assignment?\"",
+    "options": [
+      "Was the assignment completed by her?",
+      "Did the assignment complete by her?",
+      "Has the assignment been completed by her?",
+      "Was the assignment being completed by her?"
+    ],
+    "concept": "A simple past question with 'did' becomes 'Was/Were + object + past participle + by ...?' in the passive.",
+    "why": "The active is simple past, so the passive question is 'Was the assignment completed by her?' 'Did ... complete' is still active in form. 'Has ... been completed' is present perfect, and 'was ... being completed' is past continuous.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0159",
+    "subtopic": "Active & passive voice",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Change into passive voice: \"Someone has stolen my bicycle.\"",
+    "options": [
+      "My bicycle has been stolen.",
+      "My bicycle had been stolen.",
+      "My bicycle was being stolen.",
+      "My bicycle has stolen by someone."
+    ],
+    "concept": "When the doer is unknown or unimportant (someone, people, they), the 'by' phrase is usually dropped in the passive.",
+    "why": "The active is present perfect, so the passive is 'has been stolen', and 'by someone' adds nothing. 'Had been stolen' is past perfect and 'was being stolen' is past continuous. 'Has stolen' is active and wrongly makes the bicycle the thief.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0160",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into indirect speech: He said to me, \"Have you finished your homework?\"",
+    "options": [
+      "He asked me if I had finished my homework.",
+      "He asked me if I have finished my homework.",
+      "He asked me had I finished my homework.",
+      "He said to me that had I finished my homework."
+    ],
+    "concept": "A yes/no question becomes 'asked + if/whether' with statement word order, and the tense moves one step back.",
+    "why": "'Said to' becomes 'asked', 'if' introduces the question, and the present perfect 'have finished' becomes past perfect 'had finished' in normal statement order. The second option keeps the present tense, the third keeps question word order, and the fourth keeps 'said to' with 'that'.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0161",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Change into indirect speech: The teacher said, \"The earth revolves around the sun.\"",
+    "options": [
+      "The teacher said that the earth revolves around the sun.",
+      "The teacher said that the earth revolved around the sun.",
+      "The teacher said that the earth had revolved around the sun.",
+      "The teacher said that the earth was revolving around the sun."
+    ],
+    "concept": "A universal truth or scientific fact keeps its present tense in indirect speech.",
+    "why": "Because the statement is always true, the tense does not shift back: 'revolves' stays. The other options apply the usual backshift, which would wrongly suggest the fact is no longer true.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0162",
+    "subtopic": "Direct & indirect speech",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Change into indirect speech: She said to him, \"Don't touch the wires.\"",
+    "options": [
+      "She told him not to touch the wires.",
+      "She told him that don't touch the wires.",
+      "She asked him that he did not touch the wires.",
+      "She said him not to touch the wires."
+    ],
+    "concept": "A negative command becomes 'told/ordered/warned + person + not to + verb'.",
+    "why": "Commands are reported with an infinitive: 'told him not to touch'. 'That don't touch' keeps the direct form after 'that'. 'Asked him that he did not touch' turns the command into a statement. 'Said him' is wrong because 'say' cannot take a person as its object directly.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0163",
+    "subtopic": "Para jumbles",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: So she started collecting old newspapers from her neighbours and selling them to a scrap dealer.\nQ: Now she reaches school in fifteen minutes and has time to revise before class.\nR: Anita's walk to school took nearly an hour every morning.\nS: Within two months, she had saved enough to buy a second-hand bicycle.",
+    "options": [
+      "RPSQ",
+      "RSPQ",
+      "PRSQ",
+      "RPQS"
+    ],
+    "concept": "A story moves from the problem to the action, then the result and finally the present situation.",
+    "why": "R states the problem, P ('So she started...') is her response, S tells what the savings bought, and Q ('Now...') gives the outcome of having a bicycle. RSPQ buys the bicycle before she earns the money, PRSQ starts with 'So', which needs a cause before it, and RPQS gives the result before the bicycle is bought.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0164",
+    "subtopic": "Para jumbles",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: The link in such an email leads to a fake website that looks almost exactly like the real one.\nQ: A typical phishing email warns that your bank account will be blocked unless you act at once.\nR: Anything you type there, including your password, goes straight to the attacker.\nS: Phishing is a trick in which attackers pretend to be a trusted organisation to steal personal details.",
+    "options": [
+      "SQPR",
+      "SPQR",
+      "QSPR",
+      "SQRP"
+    ],
+    "concept": "Look for a definition to open the paragraph, then follow the chain of references: 'such an email', 'there'.",
+    "why": "S defines phishing and must come first. Q describes a typical phishing email, P refers back to it as 'such an email', and R's 'there' points to the fake website in P. SPQR mentions 'such an email' before any email is described, QSPR uses the term before defining it, and SQRP uses 'there' before the website is mentioned.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0165",
+    "subtopic": "Para jumbles",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Arrange the sentences into a coherent paragraph.\nP: A new employee, for example, learns a great deal simply by overhearing how seniors handle difficult clients.\nQ: Many companies now let employees work from home on some days of the week.\nR: Critics, however, worry that young employees miss the informal learning that happens in an office.\nS: Supporters argue that this saves commuting time and lets people concentrate without interruptions.",
+    "options": [
+      "QSRP",
+      "QRSP",
+      "QSPR",
+      "SQRP"
+    ],
+    "concept": "In a for-and-against paragraph, the topic comes first, then one side, then 'however' and the other side, with examples after the point they support.",
+    "why": "Q introduces work from home, and S's 'this' refers to it. R ('Critics, however') contrasts with the supporters in S. P is an example of the informal learning R mentions, so it follows R. QSPR places the example before the point it illustrates, and SQRP starts with 'this' before anything has been introduced.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "verbal-ability-0166",
+    "subtopic": "Reading comprehension",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nThe town of Kollur holds a market every Thursday. Farmers from nearby villages bring vegetables, grain and milk, while traders from the city set up stalls selling clothes and utensils. The market opens at six in the morning, but most farmers arrive even earlier to get the best places near the main gate. By noon much of the fresh produce has been sold, and the farmers begin their journey home. The traders usually stay until evening, because office workers visit after work to buy household goods.\n\nAccording to the passage, why do most farmers arrive before the market opens?",
+    "options": [
+      "To get the best places near the gate",
+      "To sell their produce to the traders",
+      "To avoid the crowd of office workers",
+      "To reach home before it gets dark"
+    ],
+    "concept": "A detail question is answered by a specific sentence in the passage.",
+    "why": "The passage says farmers arrive early 'to get the best places near the main gate'. Nothing says they sell to traders. Office workers come in the evening, after the farmers have left, and reaching home before dark is never mentioned.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0167",
+    "subtopic": "Reading comprehension",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nMany students prepare for an exam by reading the same chapter again and again on a single day. This feels productive, because the material quickly becomes familiar. Research on memory, however, shows that familiarity is not the same as being able to recall something. A far more effective method is to spread practice over several days and to test oneself instead of simply rereading. Each time we struggle to bring back a fact after a gap, the memory grows stronger. Students who revise in this way often remember more weeks later, even though they spend no extra time studying.\n\nWhich statement best expresses the main idea of the passage?",
+    "options": [
+      "Spaced self-testing beats repeated rereading",
+      "Students should study for more hours each day",
+      "Rereading is the surest way to remember facts",
+      "Familiar material is easy to recall in exams"
+    ],
+    "concept": "The main idea is the central claim the whole passage supports, not a detail or the opposite view it argues against.",
+    "why": "The passage contrasts rereading with spacing practice and self-testing, and argues the second is more effective. It says the better method needs 'no extra time', so more hours is wrong. The last two options state the belief the passage argues against.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "verbal-ability-0168",
+    "subtopic": "Reading comprehension",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "Read the passage and answer the question.\n\nWhen the city installed sensors to time its traffic lights automatically, officials promised shorter journeys. For the first few months, travel times on the main roads did fall. But as word spread that these roads were moving faster, more people began to drive instead of taking the metro. By the end of the year, congestion was back where it had started, although the roads were now carrying more cars than before.\n\nWhich conclusion is best supported by the passage?",
+    "options": [
+      "Faster roads drew new drivers and cancelled the gains",
+      "The sensors stopped working after a few months",
+      "The scheme led to a rise in metro ridership",
+      "The roads carried fewer cars after the change"
+    ],
+    "concept": "An inference question asks what follows from the passage, without adding outside assumptions.",
+    "why": "Travel times fell, more people switched from the metro to cars, and congestion returned: faster roads attracted extra traffic that cancelled the improvement. Nothing suggests the sensors failed. Metro ridership, if anything, fell, and the passage says the roads carried more cars, not fewer.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  }
+]

@@ -1,0 +1,976 @@
+[
+  {
+    "id": "oop-0051",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Logger {\n    static { System.out.print(\"S \"); }\n    { System.out.print(\"I \"); }\n    Logger() { System.out.print(\"C \"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Logger();\n        new Logger();\n    }\n}\n```",
+    "options": [
+      "S I C I C",
+      "S I C S I C",
+      "I C I C S",
+      "S C I C I"
+    ],
+    "concept": "A static block runs once when the class is initialised; instance blocks run for every object, before the constructor body.",
+    "why": "The first `new Logger()` initialises the class (S), then runs the instance block (I) and constructor (C). The second object only repeats I and C because the class is already initialised.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0052",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass P {\n    static { System.out.print(\"Ps \"); }\n    { System.out.print(\"Pi \"); }\n    P() { System.out.print(\"Pc \"); }\n}\nclass C extends P {\n    static { System.out.print(\"Cs \"); }\n    { System.out.print(\"Ci \"); }\n    C() { System.out.print(\"Cc \"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new C();\n        new C();\n    }\n}\n```",
+    "options": [
+      "Ps Cs Pi Pc Ci Cc Pi Pc Ci Cc",
+      "Ps Pi Pc Cs Ci Cc Pi Pc Ci Cc",
+      "Cs Ps Ci Cc Pi Pc Ci Cc Pi Pc",
+      "Ps Cs Pi Ci Pc Cc Pi Ci Pc Cc"
+    ],
+    "concept": "Static initialisation happens once per class, parent before child; then each object runs parent instance blocks and constructor before the child's.",
+    "why": "Initialising C first initialises P, so Ps then Cs. For each object: P's instance block and constructor (Pi Pc), then C's (Ci Cc). The second object repeats only the instance part. Instance blocks of a class run right before that class's own constructor body, not all before all constructors.",
+    "mistakes": [
+      "Running all instance blocks before any constructor body.",
+      "Repeating static blocks for the second object."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0053",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Ticket {\n    Ticket() {\n        this(5);\n        System.out.print(\"A\");\n    }\n    Ticket(int n) {\n        System.out.print(\"B\" + n);\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Ticket();\n    }\n}\n```",
+    "options": [
+      "B5A",
+      "AB5",
+      "A",
+      "B5"
+    ],
+    "concept": "`this(...)` calls another constructor of the same class; it runs completely before the rest of the calling constructor.",
+    "why": "`new Ticket()` immediately delegates to `Ticket(5)`, which prints B5. Control then returns and the no-arg constructor prints A.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0054",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why does this code fail to compile?\n```java\nclass A { A() {} A(int x) {} }\nclass B extends A {\n    B() { }\n    B(int x) {\n        super();\n        this();\n    }\n}\n```",
+    "options": [
+      "`this()` must be the first statement, so it cannot follow `super()`",
+      "B cannot call a constructor of A without arguments",
+      "A class cannot declare two constructors",
+      "`super()` is only allowed in the no-arg constructor"
+    ],
+    "concept": "In Java 21 a constructor may start with either `this(...)` or `super(...)`, never both, because each must be the first statement.",
+    "why": "`this()` appears as the second statement, which javac rejects. Calling A's no-arg constructor is fine, overloaded constructors are legal, and `super(...)` can be used in any constructor.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0055",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\nclass Vehicle {\n    Vehicle(String type) { }\n}\nclass Bike extends Vehicle {\n    Bike() { System.out.println(\"bike\"); }\n}\n```",
+    "options": [
+      "Compile error: Vehicle has no no-arg constructor for the implicit super()",
+      "It compiles; Vehicle's constructor gets a null type",
+      "It compiles because Bike declares its own constructor",
+      "Compile error: Bike must be declared abstract"
+    ],
+    "concept": "If a constructor does not start with `this(...)` or `super(...)`, javac inserts `super()`.",
+    "why": "Bike() implicitly calls `super()`, but Vehicle only has `Vehicle(String)`, so the call does not resolve. The fix is `Bike() { super(\"bike\"); ... }`. Java never passes null implicitly.",
+    "mistakes": [
+      "Forgetting the implicit super() call."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0056",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Parent {\n    Parent() { show(); }\n    void show() { System.out.println(\"Parent\"); }\n}\nclass Child extends Parent {\n    int x = 7;\n    @Override void show() { System.out.println(\"Child \" + x); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Child();\n    }\n}\n```",
+    "options": [
+      "Child 0",
+      "Child 7",
+      "Parent",
+      "Parent then Child 7"
+    ],
+    "concept": "In Java, an overridden method called from a superclass constructor dispatches to the subclass, before the subclass's field initialisers have run.",
+    "why": "Parent() runs first and calls `show()`, which is dynamically dispatched to Child's version. Child's `x = 7` initialiser runs only after Parent() returns, so x is still its default 0.",
+    "mistakes": [
+      "Assuming the parent version runs, as it would in C++."
+    ],
+    "tip": "Mention this as the reason not to call overridable methods from constructors.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0057",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct Base {\n    Base() { who(); }\n    virtual void who() { std::cout << \"B\"; }\n    virtual ~Base() {}\n};\nstruct Derived : Base {\n    void who() override { std::cout << \"D\"; }\n};\nint main() {\n    Derived d;\n    d.who();\n    return 0;\n}\n```",
+    "options": [
+      "BD",
+      "DD",
+      "DB",
+      "BB"
+    ],
+    "concept": "During a C++ base constructor, the object is still a Base, so virtual calls resolve to Base's versions.",
+    "why": "Inside Base() the vptr points to Base's vtable, so `who()` prints B. After construction completes, `d.who()` calls Derived's override and prints D. Java behaves differently here and would dispatch to the derived method.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0058",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct A {\n    A() {}\n    A(const A&) { std::cout << \"copy \"; }\n    A& operator=(const A&) { std::cout << \"assign \"; return *this; }\n};\nint main() {\n    A a;\n    A b = a;\n    A c;\n    c = a;\n    return 0;\n}\n```",
+    "options": [
+      "copy assign",
+      "assign assign",
+      "copy copy",
+      "assign copy"
+    ],
+    "concept": "Initialising a new object from an existing one calls the copy constructor; assigning to an already existing object calls the copy assignment operator.",
+    "why": "`A b = a;` declares and initialises b, so it uses the copy constructor despite the `=` sign. `c = a;` assigns to an existing object, so it calls `operator=`.",
+    "mistakes": [
+      "Treating every `=` as assignment."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0059",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "A C++ class holds a raw pointer `char* buf` allocated with `new[]` in the constructor and freed in the destructor, and relies on the compiler-generated copy constructor. What goes wrong when an object is copied?",
+    "options": [
+      "Both objects share one buffer and it gets deleted twice",
+      "The copy gets its own deep copy of the buffer",
+      "The copy is impossible because the class won't compile",
+      "The copied object's pointer is automatically set to null"
+    ],
+    "concept": "The implicit copy constructor copies members one by one, so a pointer is copied, not the memory it points to (a shallow copy).",
+    "why": "Both objects end up pointing to the same buffer. When the second destructor runs it frees memory already freed, which is undefined behaviour. The fix is a user-defined copy constructor and assignment operator (rule of three) or a smart pointer or std::string.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0060",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct X {\n    char c;\n    X(char c) : c(c) { std::cout << c; }\n    ~X() { std::cout << c; }\n};\nint main() {\n    X a('a');\n    X b('b');\n    return 0;\n}\n```",
+    "options": [
+      "abba",
+      "abab",
+      "baab",
+      "ab"
+    ],
+    "concept": "Automatic (local) objects are destroyed in reverse order of construction when they leave scope.",
+    "why": "a is constructed then b (prints ab). At the end of main, b is destroyed first and then a (prints ba). Total: abba.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0061",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Java has no destructors. What is the recommended way to make sure a file or database connection is closed?",
+    "options": [
+      "Use try-with-resources with an AutoCloseable resource",
+      "Override finalize() to close it",
+      "Call System.gc() right after using it",
+      "Set the reference to null after use"
+    ],
+    "concept": "try-with-resources closes every declared AutoCloseable automatically, even when an exception occurs.",
+    "why": "`finalize()` is deprecated and its timing was never guaranteed. `System.gc()` is only a hint, and nulling a reference doesn't close anything. try-with-resources (Java 7+) calls close() deterministically.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0062",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Res implements AutoCloseable {\n    String n;\n    Res(String n) { this.n = n; System.out.print(\"open-\" + n + \" \"); }\n    public void close() { System.out.print(\"close-\" + n + \" \"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        try (Res a = new Res(\"a\"); Res b = new Res(\"b\")) {\n            System.out.print(\"body \");\n        }\n    }\n}\n```",
+    "options": [
+      "open-a open-b body close-b close-a",
+      "open-a open-b body close-a close-b",
+      "open-a body close-a open-b close-b",
+      "open-b open-a body close-a close-b"
+    ],
+    "concept": "try-with-resources opens resources in declaration order and closes them in reverse order.",
+    "why": "a then b are opened, the body runs, then b is closed before a, mirroring how nested resources depend on each other (like a stream wrapping another).",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0063",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which of these modifiers is allowed on a Java constructor?",
+    "options": [
+      "private",
+      "static",
+      "final",
+      "abstract"
+    ],
+    "concept": "Constructors accept only access modifiers (public, protected, private or none).",
+    "why": "A constructor is tied to creating an instance, so `static` makes no sense; it is not inherited, so `final` and `abstract` have no meaning. All three are compile errors. `private` is allowed.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0064",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Are constructors inherited by subclasses in Java?",
+    "options": [
+      "No; a subclass can only call them through super(...)",
+      "Yes, all public constructors are inherited",
+      "Yes, but only the no-argument constructor",
+      "Only if the subclass declares no constructors"
+    ],
+    "concept": "Constructors are not members and are never inherited.",
+    "why": "A subclass must declare its own constructors (or get a default one) and may call the parent's via `super(...)`. That is why `new Child(5)` fails if only Parent declares an int constructor.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0065",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when this Python code runs?\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Dog(Animal):\n    def __init__(self, breed):\n        self.breed = breed\n\nd = Dog(\"lab\")\nprint(d.name)\n```",
+    "options": [
+      "AttributeError, because Animal.__init__ never ran",
+      "It prints lab",
+      "It prints None",
+      "TypeError, because Dog() needs two arguments"
+    ],
+    "concept": "In Python, a subclass `__init__` replaces the parent's; the parent initialiser runs only if called explicitly with `super().__init__(...)`.",
+    "why": "Dog's `__init__` sets only `breed`. Animal's initialiser is never invoked, so `d.name` does not exist and raises AttributeError. Python does not chain constructors automatically the way Java does.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0066",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass P { P() { System.out.print(\"P \"); } }\nclass C extends P {\n    int x = init();\n    { System.out.print(\"I \"); }\n    C() { System.out.print(\"C \"); }\n    int init() { System.out.print(\"F \"); return 1; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new C();\n    }\n}\n```",
+    "options": [
+      "P F I C",
+      "F I P C",
+      "F I C P",
+      "P C F I"
+    ],
+    "concept": "Field initialisers and instance blocks of a class run in textual order, after the superclass constructor and before the class's own constructor body.",
+    "why": "The implicit super() prints P first. Then C's field initialiser calls init() (F), the instance block prints I, and finally the constructor body prints C.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0067",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass A {\n    { v = 30; }\n    int v = 10;\n    A() {\n        System.out.print(v + \" \");\n        v = 20;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new A().v);\n    }\n}\n```",
+    "options": [
+      "10 20",
+      "30 20",
+      "10 10",
+      "30 30"
+    ],
+    "concept": "Instance initialisers and field initialisers execute in the order they appear in the source, before the constructor body.",
+    "why": "The block runs first and sets v to 30, then the field initialiser `v = 10` runs and overwrites it. The constructor prints 10 and then sets v to 20, which main prints.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0068",
+    "subtopic": "Constructors and Destructors",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Which C++ data members must be initialised in the constructor's member initialiser list rather than assigned in the constructor body?",
+    "options": [
+      "const members and reference members",
+      "static members and pointer members",
+      "public members and protected members",
+      "Members of built-in types such as int"
+    ],
+    "concept": "Members are initialised before the constructor body runs; const and reference members cannot be assigned afterwards.",
+    "why": "A `const int` or `int&` member must be bound when it is created, which only the initialiser list can do (or a default member initialiser). Static members are defined outside the object, and pointers and ints can be assigned in the body.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0069",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Inside an instance method in Java, what does the keyword `this` refer to?",
+    "options": [
+      "The object on which the method was called",
+      "The class in which the method is declared",
+      "The parent class of the current class",
+      "The method that is currently executing"
+    ],
+    "concept": "`this` is a reference to the current object.",
+    "why": "`this` is an object reference, not the class. The parent part is reached through `super`, and Java has no keyword referring to the current method.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0070",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "Why does this code fail to compile?\n```java\npublic class Main {\n    int x = 5;\n    static void show() {\n        System.out.println(this.x);\n    }\n    public static void main(String[] args) { show(); }\n}\n```",
+    "options": [
+      "`this` cannot be used in a static method",
+      "x must be declared static final",
+      "show() must be declared public",
+      "main cannot call another static method"
+    ],
+    "concept": "Static methods belong to the class and run without any current object, so `this` does not exist there.",
+    "why": "javac reports 'non-static variable this cannot be referenced from a static context'. The other changes are not required; static methods can call other static methods freely.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0071",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass Student {\n    String name;\n    Student(String name) {\n        name = name;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Student(\"Asha\").name);\n    }\n}\n```",
+    "options": [
+      "null",
+      "Asha",
+      "Compile error: duplicate variable name",
+      "An empty string"
+    ],
+    "concept": "A parameter with the same name as a field shadows the field; `this.name` is needed to reach the field.",
+    "why": "`name = name;` assigns the parameter to itself. The field is never set and keeps its default value, null. The fix is `this.name = name;`.",
+    "mistakes": [
+      "Forgetting `this.` when parameter and field names match."
+    ],
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0072",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass S {\n    static int x = 0;\n    int y = 0;\n    S() { x++; y++; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        S a = new S();\n        S b = new S();\n        System.out.println(a.x + \" \" + a.y + \" \" + b.x);\n    }\n}\n```",
+    "options": [
+      "2 1 2",
+      "1 1 2",
+      "2 2 2",
+      "1 1 1"
+    ],
+    "concept": "A static field has one copy shared by all objects; an instance field has one copy per object.",
+    "why": "Both constructors increment the single shared x, so x is 2 whether read through a or b. Each object has its own y, incremented once, so a.y is 1.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0073",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this program print?\n```java\nclass P {\n    static String s() { return \"P\"; }\n    String i() { return \"P\"; }\n}\nclass C extends P {\n    static String s() { return \"C\"; }\n    String i() { return \"C\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        P ref = new C();\n        System.out.println(ref.s() + ref.i());\n    }\n}\n```",
+    "options": [
+      "PC",
+      "CC",
+      "PP",
+      "CP"
+    ],
+    "concept": "Static methods are hidden, not overridden: the declared type picks the static method, while the object's class picks the instance method.",
+    "why": "`ref.s()` is resolved at compile time from ref's type P, giving P. `ref.i()` is an overridden instance method, dispatched at runtime to C. Result: PC.",
+    "mistakes": [
+      "Expecting static methods to be polymorphic."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0074",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Util {\n    static void greet() { System.out.println(\"hello\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Util u = null;\n        u.greet();\n    }\n}\n```",
+    "options": [
+      "hello",
+      "It throws a NullPointerException",
+      "Compile error: u is null",
+      "Nothing is printed"
+    ],
+    "concept": "A static method called through a reference is resolved using the reference's declared type; the reference value is not used.",
+    "why": "The compiler turns `u.greet()` into `Util.greet()`, so the null value is never dereferenced and it prints hello. javac only warns that the static method should be accessed in a static way.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0075",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why does this code fail to compile?\n```java\npublic class Main {\n    int count = 0;\n    public static void main(String[] args) {\n        count++;\n        System.out.println(count);\n    }\n}\n```",
+    "options": [
+      "A static method cannot use an instance field without an object",
+      "count must be initialised inside main",
+      "The ++ operator cannot be used on fields",
+      "Instance fields must be declared private"
+    ],
+    "concept": "Instance fields belong to objects; a static method has no implicit object to read them from.",
+    "why": "javac reports 'non-static variable count cannot be referenced from a static context'. Either make count static or create an object: `new Main().count++`.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0076",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Why is Java's `main` method declared `static`?",
+    "options": [
+      "So the JVM can call it without creating an object first",
+      "So it can run faster than other methods",
+      "So it cannot be overridden by subclasses",
+      "So it can access every instance field"
+    ],
+    "concept": "A static method can be invoked on the class itself, before any instance exists.",
+    "why": "At startup there is no object of the main class, so the JVM needs a method it can call through the class. Speed and overriding are not the reason, and static methods cannot access instance fields directly.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0077",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Parent {\n    void show() { System.out.print(\"Parent \"); }\n}\nclass Child extends Parent {\n    void show() {\n        super.show();\n        System.out.print(\"Child\");\n    }\n}\npublic class Main {\n    public static void main(String[] args) { new Child().show(); }\n}\n```",
+    "options": [
+      "Parent Child",
+      "Child",
+      "Child Parent",
+      "Parent"
+    ],
+    "concept": "`super.method()` calls the parent's implementation from inside an override.",
+    "why": "Child's show() first calls Parent's show(), printing 'Parent ', then prints 'Child'. This is how an override extends rather than replaces behaviour.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0078",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass P { int x = 1; }\nclass C extends P {\n    int x = 2;\n    void print() {\n        System.out.println(x + \" \" + super.x + \" \" + ((P) this).x);\n    }\n}\npublic class Main {\n    public static void main(String[] args) { new C().print(); }\n}\n```",
+    "options": [
+      "2 1 1",
+      "2 1 2",
+      "2 2 2",
+      "1 1 1"
+    ],
+    "concept": "A field with the same name in a subclass hides the parent's field; field access is resolved by the static type of the expression.",
+    "why": "Plain `x` is C's field (2). `super.x` is P's field (1). Casting `this` to P changes the static type, so `((P) this).x` also reads P's field (1). Fields are never dispatched dynamically.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0079",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "C extends B and B extends A. Both B and C override `void m()`. How can code inside C call A's version of `m()` on the current object?",
+    "options": [
+      "It can't directly; Java does not allow super.super.m()",
+      "By writing super.super.m()",
+      "By writing ((A) this).m()",
+      "By writing A.this.m()"
+    ],
+    "concept": "`super` reaches only the immediate superclass; Java has no syntax to skip a level.",
+    "why": "`super.super.m()` is a syntax error. Casting `this` to A still dispatches dynamically to C's override. `A.this` is only for inner classes referring to an enclosing instance. B can expose a method that calls `super.m()` if needed.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0080",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "When does a Java static initialisation block run?",
+    "options": [
+      "Once, when the class is initialised",
+      "Every time an object is created",
+      "Every time a static method is called",
+      "Only when main is declared in that class"
+    ],
+    "concept": "Static blocks run once per class, as part of class initialisation, in textual order with static field initialisers.",
+    "why": "Instance blocks run per object, not static ones. Calling static methods triggers initialisation only the first time, and any class can have static blocks.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0081",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\npublic class Main {\n    static { System.out.print(\"S\"); }\n    public static void main(String[] args) {\n        System.out.print(\"M\");\n    }\n    static { System.out.print(\"T\"); }\n}\n```",
+    "options": [
+      "STM",
+      "MST",
+      "SMT",
+      "SM"
+    ],
+    "concept": "The class containing main is initialised before main runs, and its static blocks execute in source order.",
+    "why": "Before calling main, the JVM initialises Main, running both static blocks top to bottom (S then T). Then main prints M.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0082",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "Given `class Outer { class Inner {} static class Nested {} }`, which statement correctly creates an `Inner` object from a static method of another class?",
+    "options": [
+      "Outer.Inner in = new Outer().new Inner();",
+      "Outer.Inner in = new Outer.Inner();",
+      "Outer.Inner in = Outer.new Inner();",
+      "Outer.Inner in = new Inner(Outer);"
+    ],
+    "concept": "A non-static inner class instance is always tied to an enclosing instance of the outer class.",
+    "why": "You need an Outer object first, then `outer.new Inner()`. `new Outer.Inner()` works only for a static nested class like Nested. The other two forms are not valid syntax.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0083",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "What does this Python code print?\n```python\nclass C:\n    n = 0\n\na = C()\nb = C()\na.n = 5\nprint(C.n, a.n, b.n)\n```",
+    "options": [
+      "0 5 0",
+      "5 5 5",
+      "0 5 5",
+      "5 5 0"
+    ],
+    "concept": "Assigning to an attribute through an instance creates an instance attribute that shadows the class attribute for that instance only.",
+    "why": "`a.n = 5` adds `n` to a's own namespace. The class attribute `C.n` stays 0, and b has no instance attribute so it still sees the class value 0.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0084",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this Python code print?\n```python\nclass Bag:\n    items = []\n    def add(self, x):\n        self.items.append(x)\n\na = Bag()\nb = Bag()\na.add(1)\nb.add(2)\nprint(a.items, b.items)\n```",
+    "options": [
+      "[1, 2] [1, 2]",
+      "[1] [2]",
+      "[1] [1, 2]",
+      "[] []"
+    ],
+    "concept": "A mutable class attribute is shared by all instances; mutating it through any instance changes it for all.",
+    "why": "`self.items.append` does not assign, it mutates the single list stored on the class. Both a and b see the same list containing 1 and 2. Initialise `self.items = []` in `__init__` to give each object its own list.",
+    "mistakes": [
+      "Declaring per-object lists at class level."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0085",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "In Python, which decorator makes a method receive the class itself (conventionally `cls`) as its first argument?",
+    "options": [
+      "@classmethod",
+      "@staticmethod",
+      "@property",
+      "@abstractmethod"
+    ],
+    "concept": "A classmethod is bound to the class and receives it as the first argument.",
+    "why": "A staticmethod receives no implicit argument, a property turns a method into an attribute, and abstractmethod marks a method that subclasses must implement.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0086",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this Python code print?\n```python\nclass Shape:\n    @classmethod\n    def make(cls):\n        return cls()\n\nclass Circle(Shape):\n    pass\n\nprint(type(Circle.make()).__name__)\n```",
+    "options": [
+      "Circle",
+      "Shape",
+      "type",
+      "classmethod"
+    ],
+    "concept": "A classmethod receives the class it was called on, which makes it a natural alternative constructor that respects subclasses.",
+    "why": "`Circle.make()` passes `cls = Circle`, so `cls()` creates a Circle. A staticmethod that hard-coded `Shape()` would return a Shape instead.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0087",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "Why does this code fail to compile?\n```java\npublic class Main {\n    static int next() {\n        static int counter = 0;\n        return ++counter;\n    }\n    public static void main(String[] args) { System.out.println(next()); }\n}\n```",
+    "options": [
+      "Local variables cannot be declared static in Java",
+      "A static method cannot return an int",
+      "counter must be declared final",
+      "++counter is not allowed in a return statement"
+    ],
+    "concept": "Java has no static local variables (unlike C and C++); static applies to class members only.",
+    "why": "The fix is to move `counter` to a static field of the class. Static methods can return any type, and the other options are not real restrictions.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0088",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass T {\n    static T instance = new T();\n    static int count = 0;\n    T() { count++; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(T.count);\n    }\n}\n```",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "Compile error: illegal forward reference"
+    ],
+    "concept": "Static initialisers run in textual order, so a later static initialiser can overwrite a value set while an earlier one ran.",
+    "why": "Initialising `instance` calls the constructor, which increments count from its default 0 to 1. Then the next initialiser `count = 0` runs and resets it. Main prints 0. Using count inside a constructor is not a forward reference error.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0089",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "What does this program print?\n```java\nclass Calc {\n    int value;\n    Calc add(int n) { value += n; return this; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Calc().add(2).add(3).add(4).value);\n    }\n}\n```",
+    "options": [
+      "9",
+      "4",
+      "2",
+      "Compile error: add returns Calc"
+    ],
+    "concept": "Returning `this` from a method allows calls to be chained on the same object (a fluent interface).",
+    "why": "Each `add` updates the same Calc object and returns it, so value becomes 2, then 5, then 9. Builders and StringBuilder use the same technique.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0090",
+    "subtopic": "this, super and Static Members",
+    "difficulty": 2,
+    "important": false,
+    "prompt": "In C++, what is `this` inside a non-static member function of class `A`?",
+    "options": [
+      "A pointer to the object the function was called on",
+      "A reference to the object the function was called on",
+      "A copy of the object the function was called on",
+      "A pointer to the class's vtable"
+    ],
+    "concept": "In C++ `this` is a pointer, so members are accessed as `this->member` and the object as `*this`.",
+    "why": "Unlike Java's reference-like `this`, C++'s `this` has pointer type `A*`. It is not a reference or a copy, and it points to the object, not the vtable.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0091",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 1,
+    "important": true,
+    "prompt": "Which type of inheritance is not supported between classes in Java?",
+    "options": [
+      "Multiple inheritance",
+      "Multilevel inheritance",
+      "Hierarchical inheritance",
+      "Single inheritance"
+    ],
+    "concept": "A Java class can extend only one class, though it can implement many interfaces.",
+    "why": "Single (B extends A), multilevel (C extends B extends A) and hierarchical (B and C both extend A) are all allowed. `class C extends A, B` does not compile.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0092",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which keyword does a Java class use to inherit from another class?",
+    "options": [
+      "extends",
+      "implements",
+      "inherits",
+      "super"
+    ],
+    "concept": "`extends` is for class-to-class (and interface-to-interface) inheritance; `implements` is for classes implementing interfaces.",
+    "why": "`implements` is used only with interfaces, `inherits` is not a Java keyword, and `super` refers to the parent inside the class body.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0093",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "In C++, how is the diamond problem (D inherits from B and C, both of which inherit from A) solved so that D contains only one A subobject?",
+    "options": [
+      "The middle classes inherit A as a virtual base",
+      "D inherits from both parents privately",
+      "A declares all its member functions virtual",
+      "D declares its own copies of A's members"
+    ],
+    "concept": "Virtual base classes are shared: all paths to a virtual base lead to a single subobject.",
+    "why": "Writing `class B : virtual public A` and `class C : virtual public A` makes D hold one A. Virtual functions solve dispatch, not duplicate subobjects, and private inheritance or copying members does not remove the duplication.",
+    "mistakes": [
+      "Confusing virtual inheritance with virtual functions."
+    ],
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0094",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What does this Python code print?\n```python\nclass A:\n    def go(self): print(\"A\", end=\" \")\nclass B(A):\n    def go(self):\n        print(\"B\", end=\" \")\n        super().go()\nclass C(A):\n    def go(self):\n        print(\"C\", end=\" \")\n        super().go()\nclass D(B, C):\n    def go(self):\n        print(\"D\", end=\" \")\n        super().go()\n\nD().go()\n```",
+    "options": [
+      "D B C A",
+      "D B A C A",
+      "D B A",
+      "D C B A"
+    ],
+    "concept": "`super()` follows the method resolution order (MRO) of the actual object's class, not just the static parent.",
+    "why": "D's MRO is D, B, C, A, object. Inside B, `super()` therefore goes to C (the next class in D's MRO), not straight to A. Each class runs once: D B C A.",
+    "mistakes": [
+      "Thinking super() in B always means A."
+    ],
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0095",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 3,
+    "important": true,
+    "prompt": "What happens when you compile this code?\n```java\ninterface Walker { default String move() { return \"walk\"; } }\ninterface Swimmer { default String move() { return \"swim\"; } }\nclass Duck implements Walker, Swimmer { }\n```",
+    "options": [
+      "Compile error: Duck inherits unrelated defaults for move()",
+      "It compiles; Duck uses Walker's move() because it is listed first",
+      "It compiles; Duck uses Swimmer's move() because it is listed last",
+      "It compiles; calling move() throws an exception at runtime"
+    ],
+    "concept": "If a class inherits the same default method from two unrelated interfaces, it must override the method to resolve the conflict.",
+    "why": "Java does not pick by declaration order. javac reports that Duck inherits unrelated defaults for move() from Walker and Swimmer. Overriding move() in Duck fixes it.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0096",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What does this program print?\n```java\ninterface Walker { default String move() { return \"walk\"; } }\ninterface Swimmer { default String move() { return \"swim\"; } }\nclass Duck implements Walker, Swimmer {\n    public String move() {\n        return Swimmer.super.move() + \"+\" + Walker.super.move();\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Duck().move());\n    }\n}\n```",
+    "options": [
+      "swim+walk",
+      "walk+swim",
+      "walk+walk",
+      "Compile error: super cannot be qualified"
+    ],
+    "concept": "`InterfaceName.super.method()` calls a specific interface's default implementation from the implementing class.",
+    "why": "Duck overrides move() to resolve the conflict and explicitly calls Swimmer's default then Walker's, giving swim+walk. The qualified super syntax is valid for direct superinterfaces.",
+    "companies": [
+      "service",
+      "product"
+    ]
+  },
+  {
+    "id": "oop-0097",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 3,
+    "important": false,
+    "prompt": "What happens when you compile this C++ code?\n```cpp\n#include <iostream>\nstruct A { int id = 1; };\nstruct B : A {};\nstruct C : A {};\nstruct D : B, C {};\nint main() {\n    D d;\n    std::cout << d.id;\n    return 0;\n}\n```",
+    "options": [
+      "Compile error: request for member id is ambiguous",
+      "It prints 1",
+      "It prints 2",
+      "Compile error: A has no default constructor"
+    ],
+    "concept": "Without virtual inheritance, a diamond gives the derived class two separate base subobjects.",
+    "why": "D contains one A through B and another through C, so `d.id` could mean either and the compiler reports ambiguity. `d.B::id` would compile, or B and C could inherit A virtually.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0098",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 4,
+    "important": true,
+    "prompt": "What does this C++ program print?\n```cpp\n#include <iostream>\nstruct A { A() { std::cout << \"A\"; } };\nstruct B : virtual A { B() { std::cout << \"B\"; } };\nstruct C : virtual A { C() { std::cout << \"C\"; } };\nstruct D : B, C { D() { std::cout << \"D\"; } };\nint main() {\n    D d;\n    return 0;\n}\n```",
+    "options": [
+      "ABCD",
+      "ABACD",
+      "BCAD",
+      "AABCD"
+    ],
+    "concept": "A virtual base is constructed exactly once, by the most-derived class, before any non-virtual bases.",
+    "why": "D's construction first builds the shared virtual base A, then the direct bases B and C in declaration order, then D's own body. Without `virtual` the output would be ABACD.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  },
+  {
+    "id": "oop-0099",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 2,
+    "important": true,
+    "prompt": "A Java superclass has a `private int secret` field. Which statement about a subclass object is correct?",
+    "options": [
+      "It contains the field, but subclass code cannot access it directly",
+      "It does not contain the field at all",
+      "Subclass code can access it using super.secret",
+      "Subclass code can access it if both are in one package"
+    ],
+    "concept": "Private members are part of the object's state but are visible only inside the declaring class.",
+    "why": "The subclass object still holds `secret` (parent methods use it), but `super.secret` and package membership do not grant access. Access goes through the parent's non-private methods.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0100",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 1,
+    "important": false,
+    "prompt": "Which class does every Java class extend, directly or indirectly, when no `extends` clause is written?",
+    "options": [
+      "java.lang.Object",
+      "java.lang.Class",
+      "java.lang.Record",
+      "java.lang.Base"
+    ],
+    "concept": "Object is the root of the Java class hierarchy.",
+    "why": "A class without `extends` implicitly extends Object, which supplies equals, hashCode, toString and others. `Class` represents class metadata, `Record` is the base of records only, and `java.lang.Base` doesn't exist.",
+    "companies": [
+      "service"
+    ]
+  },
+  {
+    "id": "oop-0101",
+    "subtopic": "Inheritance and Diamond Problem",
+    "difficulty": 4,
+    "important": false,
+    "prompt": "What does this program print?\n```java\ninterface Greeter { default String hi() { return \"interface\"; } }\nclass Base { public String hi() { return \"class\"; } }\nclass Impl extends Base implements Greeter { }\npublic class Main {\n    public static void main(String[] args) {\n        Greeter g = new Impl();\n        System.out.println(g.hi());\n    }\n}\n```",
+    "options": [
+      "class",
+      "interface",
+      "Compile error: conflicting hi() methods",
+      "classinterface"
+    ],
+    "concept": "A method inherited from the superclass chain always takes priority over an interface default method ('class wins').",
+    "why": "Impl inherits a concrete public hi() from Base, which overrides Greeter's default. Even through a Greeter reference, dispatch picks Base's method. There is no conflict because the class method wins.",
+    "companies": [
+      "product",
+      "top-tier"
+    ]
+  }
+]
