@@ -1,7 +1,7 @@
 # Production image: API + built PWA on one origin.
 # The code runner launches sibling containers, so the host must provide Docker access
 # (see README → "Code runner in production" for the safer options).
-FROM node:24-bookworm-slim AS web
+FROM node:25-bookworm-slim AS web
 # URL path the web app is served under: "/" on its own origin, "/forge/" inside TalentPilot.
 ARG VITE_BASE=/
 ENV VITE_BASE=$VITE_BASE
@@ -11,7 +11,7 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-FROM node:24-bookworm-slim
+FROM node:25-bookworm-slim
 ENV NODE_ENV=production
 # The server-side code runner (RUNNER=docker) needs the Docker CLI. Build with WITH_DOCKER_CLI=0 when the runner is
 # disabled (as inside TalentPilot): the engine packages are large and carry most of the image's CVEs.
