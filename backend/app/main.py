@@ -10,13 +10,17 @@ from sqlalchemy import text
 from app.api.routes import admin, agency, auth, billing, connections, email, employer, extension, focus, jobs, learning, notifications, referrals, student
 from app.core.config import settings
 from app.core.db import engine
+from app.core.observability import init_sentry
 from app.core.deps import rate_limit
 from app.core.redis import get_redis
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("talentpilot.api")
 
-app = FastAPI(title="TalentPilot AI API", version="1.0.0",
+# Must run before the app is created so the SDK can instrument it.
+init_sentry("api")
+
+app = FastAPI(title="TalentPilot AI API", version=settings.app_version,
               docs_url=None if settings.is_production else "/api/docs", openapi_url=None if settings.is_production else "/api/openapi.json")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"], expose_headers=["Content-Disposition", "X-Request-ID"])

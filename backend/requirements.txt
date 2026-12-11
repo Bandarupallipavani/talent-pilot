@@ -20,3 +20,5 @@ python-docx>=1.1
 reportlab>=4.2
 anthropic>=0.60
 fastembed>=0.4
+# Error monitoring. Inert unless SENTRY_DSN is set.
+sentry-sdk[fastapi]>=2.20

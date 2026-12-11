@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     app_name: str = "TalentPilot AI"
     environment: str = "development"  # development | test | production
+    app_version: str = "1.0.0"  # reported to Sentry as the release
     debug: bool = False
 
     database_url: str = "postgresql+asyncpg://talentpilot:talentpilot_dev@127.0.0.1:55491/talentpilot"
@@ -34,6 +35,10 @@ class Settings(BaseSettings):
     # worker, under Postgres max_connections (100 by default).
     db_pool_size: int = 10
     db_max_overflow: int = 20
+
+    # Error monitoring. Unset -> Sentry stays off and nothing is sent anywhere.
+    sentry_dsn: str = ""
+    sentry_traces_sample_rate: float = 0.0  # 0 = errors only; raise for performance tracing
 
     # Storage
     storage_dir: str = str(Path(__file__).resolve().parents[2] / "storage")

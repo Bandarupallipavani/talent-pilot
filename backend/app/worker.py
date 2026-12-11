@@ -13,6 +13,7 @@ from app.core.db import SessionLocal
 from app.core.redis import get_redis
 from app.models import Interview, Notification, Student, User
 from app.services.events import notify
+from app.core.observability import init_sentry
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("talentpilot.worker")
@@ -96,6 +97,7 @@ async def main(concurrency: int = 3):
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(sig, _stop.set)
+    init_sentry("worker")
     log.info("worker %s starting (concurrency=%d)", orchestrator.WORKER_ID, concurrency)
     await asyncio.gather(scheduler_loop(), *[worker_loop(i) for i in range(concurrency)])
 
