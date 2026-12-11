@@ -14,19 +14,19 @@
     "content:check": "tsx src/scripts/validate-content.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.13.0",
+    "@anthropic-ai/sdk": "^1.18.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "csv-parse": "^7.0.3",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
-    "google-auth-library": "^11.3.4",
+    "google-auth-library": "^11.4.0",
     "helmet": "^8.3.0",
-    "ioredis": "^6.1.0",
+    "ioredis": "^6.1.1",
     "jsonwebtoken": "^9.0.3",
-    "mammoth": "^1.13.0",
+    "mammoth": "^1.13.1",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.1",
+    "nodemailer": "^10.6.4",
     "pdfkit": "^0.21.0",
     "pg": "^8.23.1",
     "tsx": "^4.23.15",
@@ -39,12 +39,12 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
     "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.23.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "optionalDependencies": {
     "@huggingface/transformers": "^4.3.2"
