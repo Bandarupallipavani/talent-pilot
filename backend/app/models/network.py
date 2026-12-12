@@ -38,7 +38,7 @@ class NetworkContact(UUIDPk, Timestamps, Base):
     __tablename__ = "network_contacts"
     __table_args__ = (UniqueConstraint("student_id", "dedupe_key"), Index("ix_contacts_company", "student_id", "company_norm"))
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
-    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     source: Mapped[str] = mapped_column(String(30), default="linkedin_export")  # linkedin_export | manual
     dedupe_key: Mapped[str] = mapped_column(String(400))
     full_name: Mapped[str] = mapped_column(String(200))
@@ -60,7 +60,7 @@ class ReferralRequest(UUIDPk, Timestamps, Base):
     __tablename__ = "referral_requests"
     __table_args__ = (UniqueConstraint("student_id", "contact_id", "job_id"),)
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
-    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     contact_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("network_contacts.id", ondelete="CASCADE"), index=True)
     job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
     channel: Mapped[str] = mapped_column(String(20), default="linkedin")  # linkedin | email
@@ -73,7 +73,7 @@ class ReferralRequest(UUIDPk, Timestamps, Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     follow_up_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     follow_ups: Mapped[int] = mapped_column(default=0)
-    email_draft_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_drafts.id", ondelete="SET NULL"))
+    email_draft_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_drafts.id", ondelete="SET NULL"), index=True)
     method: Mapped[str] = mapped_column(String(10), default="rules")  # rules | llm
     # Every message version and status change: [{at, event, message?}]
     history: Mapped[list] = mapped_column(JSONB, default=list)

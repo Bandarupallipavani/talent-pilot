@@ -114,6 +114,11 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: interviewforge/*/package-lock.json
+      # The server refuses to start without these. Generated per run so no secret value lives in the repo.
+      - name: Throwaway secrets for the test run
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "DATA_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Server
         working-directory: interviewforge/server
         run: |

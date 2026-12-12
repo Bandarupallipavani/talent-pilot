@@ -80,7 +80,7 @@ class Job(UUIDPk, Timestamps, Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     content_hash: Mapped[str] = mapped_column(String(64), index=True)  # cross-source duplicate detection
-    duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))
+    duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), index=True)
     tags: Mapped[list] = mapped_column(JSONB, default=list)
     analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     analyzer_version: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
@@ -139,8 +139,8 @@ class ATSAnalysis(UUIDPk, Timestamps, Base):
     __tablename__ = "ats_analyses"
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
     job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), index=True)
-    resume_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resumes.id", ondelete="SET NULL"))
-    resume_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resume_versions.id", ondelete="SET NULL"))
+    resume_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resumes.id", ondelete="SET NULL"), index=True)
+    resume_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resume_versions.id", ondelete="SET NULL"), index=True)
     before: Mapped[dict] = mapped_column(JSONB, default=dict)  # {overall, keyword, skills, education, experience, formatting}
     after: Mapped[dict] = mapped_column(JSONB, default=dict)
     keyword_report: Mapped[dict] = mapped_column(JSONB, default=dict)  # matched / missing_supported / missing_unsupported
@@ -153,7 +153,7 @@ class Application(UUIDPk, Timestamps, Base):
     __table_args__ = (UniqueConstraint("student_id", "job_id"), Index("ix_app_status", "student_id", "status"))
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
     job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
-    resume_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resume_versions.id", ondelete="SET NULL"))
+    resume_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resume_versions.id", ondelete="SET NULL"), index=True)
     # Stages: discovered, analyzed, resume_optimized, awaiting_approval, prepared, applied, under_review,
     # shortlisted, interview_scheduled, selected, rejected, offer_received, joined, withdrawn
     status: Mapped[str] = mapped_column(String(30), default="discovered")
@@ -179,7 +179,7 @@ class ApplicationHistory(UUIDPk, Base):
     application_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("applications.id", ondelete="CASCADE"), index=True)
     from_status: Mapped[str | None] = mapped_column(String(30))
     to_status: Mapped[str] = mapped_column(String(30))
-    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     actor_agent: Mapped[str | None] = mapped_column(String(60))
     note: Mapped[str | None] = mapped_column(Text)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -188,9 +188,9 @@ class ApplicationHistory(UUIDPk, Base):
 class Interview(UUIDPk, Timestamps, Base):
     __tablename__ = "interviews"
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
-    application_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("applications.id", ondelete="SET NULL"))
-    shortlist_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("candidate_shortlists.id", ondelete="SET NULL"))
-    company_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("companies.id", ondelete="SET NULL"))
+    application_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("applications.id", ondelete="SET NULL"), index=True)
+    shortlist_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("candidate_shortlists.id", ondelete="SET NULL"), index=True)
+    company_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("companies.id", ondelete="SET NULL"), index=True)
     # Tenant that coordinates this interview (agency/employer) — students always see their own.
     org_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(300))

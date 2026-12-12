@@ -16,4 +16,10 @@ paths = [
   '''^interviewforge/server/vitest\.config\.ts$''',
   '''^extension/tests/''',
   '''^interviewforge/server/src/content/bank/''',
+  # Prose about secrets, not a secret ("passwords, JWT/SSO/encryption keys" trips generic-api-key).
+  '''^SECURITY\.md$''',
+]
+regexes = [
+  # The RFC 6455 sample WebSocket handshake nonce ("the sample nonce"), used by deploy/smoke.sh. Public by design.
+  '''^dGhlIHNhbXBsZSBub25jZQ==$''',
 ]

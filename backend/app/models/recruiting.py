@@ -13,13 +13,13 @@ from app.models.base import Timestamps, UUIDPk
 class HiringRequirement(UUIDPk, Timestamps, Base):
     __tablename__ = "hiring_requirements"
     org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
-    company_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("companies.id", ondelete="SET NULL"))
-    hr_contact_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hr_contacts.id", ondelete="SET NULL"))
-    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))  # employer job posting
+    company_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("companies.id", ondelete="SET NULL"), index=True)
+    hr_contact_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hr_contacts.id", ondelete="SET NULL"), index=True)
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), index=True)  # employer job posting
     title: Mapped[str] = mapped_column(String(300))
     raw_text: Mapped[str] = mapped_column(Text, default="")
     source: Mapped[str] = mapped_column(String(20), default="manual")  # manual | email | employer_portal
-    source_email_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_messages.id", ondelete="SET NULL"))
+    source_email_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_messages.id", ondelete="SET NULL"), index=True)
     # Structured (extracted, then user-editable)
     required_skills: Mapped[list] = mapped_column(JSONB, default=list)
     preferred_skills: Mapped[list] = mapped_column(JSONB, default=list)
@@ -35,7 +35,7 @@ class HiringRequirement(UUIDPk, Timestamps, Base):
     other_criteria: Mapped[list] = mapped_column(JSONB, default=list)
     status: Mapped[str] = mapped_column(String(20), default="open")  # draft | open | on_hold | filled | closed
     deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     # Employer requirement shared with an agency for sourcing.
     shared_with_org_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("organizations.id", ondelete="SET NULL"), index=True)
 
@@ -55,7 +55,7 @@ class CandidateShortlist(UUIDPk, Timestamps, Base):
     # Pipeline: matched -> agency_review -> consent_requested -> consent_granted -> sent_to_employer
     #   -> employer_review -> interview -> selected | rejected | placed | withdrawn
     status: Mapped[str] = mapped_column(String(30), default="matched")
-    consent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("student_consents.id", ondelete="SET NULL"))
+    consent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("student_consents.id", ondelete="SET NULL"), index=True)
     employer_feedback: Mapped[str | None] = mapped_column(Text)
     placed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -98,8 +98,8 @@ class EmailMessage(UUIDPk, Timestamps, Base):
     summary: Mapped[str | None] = mapped_column(Text)
     extracted: Mapped[dict] = mapped_column(JSONB, default=dict)
     injection_flags: Mapped[list] = mapped_column(JSONB, default=list)
-    application_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("applications.id", ondelete="SET NULL"))
-    hr_contact_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hr_contacts.id", ondelete="SET NULL"))
+    application_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("applications.id", ondelete="SET NULL"), index=True)
+    hr_contact_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hr_contacts.id", ondelete="SET NULL"), index=True)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
@@ -109,21 +109,21 @@ class EmailDraft(UUIDPk, Timestamps, Base):
 
     __tablename__ = "email_drafts"
     org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
-    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
-    account_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_accounts.id", ondelete="SET NULL"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    account_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_accounts.id", ondelete="SET NULL"), index=True)
     kind: Mapped[str] = mapped_column(String(30))  # hr_outreach | hr_follow_up | student_notice | reply | follow_up
     to_addr: Mapped[str] = mapped_column(String(1000))
     cc_addr: Mapped[str | None] = mapped_column(String(1000))
     subject: Mapped[str] = mapped_column(String(500))
     body: Mapped[str] = mapped_column(Text)
-    in_reply_to_message_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_messages.id", ondelete="SET NULL"))
-    requirement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hiring_requirements.id", ondelete="SET NULL"))
-    hr_contact_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hr_contacts.id", ondelete="SET NULL"))
+    in_reply_to_message_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_messages.id", ondelete="SET NULL"), index=True)
+    requirement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hiring_requirements.id", ondelete="SET NULL"), index=True)
+    hr_contact_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hr_contacts.id", ondelete="SET NULL"), index=True)
     student_ids: Mapped[list] = mapped_column(JSONB, default=list)  # candidates whose data is included
     attachments: Mapped[list] = mapped_column(JSONB, default=list)  # [{resume_version_id, filename}]
     # draft | pending_approval | approved | sending | sent | failed | not_configured | cancelled
     status: Mapped[str] = mapped_column(String(20), default="draft")
-    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     send_via: Mapped[str | None] = mapped_column(String(20))  # smtp | gmail

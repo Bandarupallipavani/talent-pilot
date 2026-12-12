@@ -50,7 +50,7 @@ class CandidateProfile(UUIDPk, Timestamps, Base):
     __table_args__ = (Index("ix_profiles_embedding_hnsw", "embedding", postgresql_using="hnsw",
                             postgresql_ops={"embedding": "vector_cosine_ops"}),)
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), unique=True)
-    source_resume_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resumes.id", ondelete="SET NULL"))
+    source_resume_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resumes.id", ondelete="SET NULL"), index=True)
     full_name: Mapped[str | None] = mapped_column(String(200))
     email: Mapped[str | None] = mapped_column(String(320))
     phone: Mapped[str | None] = mapped_column(String(40))
@@ -153,8 +153,8 @@ class ResumeVersion(UUIDPk, Timestamps, Base):
     __tablename__ = "resume_versions"
     __table_args__ = (Index("ix_resume_versions_student_job", "student_id", "job_id"),)
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
-    resume_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resumes.id", ondelete="SET NULL"))
-    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))
+    resume_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("resumes.id", ondelete="SET NULL"), index=True)
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), index=True)
     version_no: Mapped[int] = mapped_column(Integer, default=1)
     title: Mapped[str] = mapped_column(String(300))
     content: Mapped[dict] = mapped_column(JSONB, default=dict)  # structured resume document
@@ -172,14 +172,14 @@ class StudentConsent(UUIDPk, Timestamps, Base):
     __tablename__ = "student_consents"
     __table_args__ = (Index("ix_consent_lookup", "student_id", "scope", "grantee_org_id"),)
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
-    grantee_org_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    grantee_org_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     # scope: agency_management | share_with_employer | email_send | gmail_read | auto_monitoring
     scope: Mapped[str] = mapped_column(String(40))
-    company_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("companies.id", ondelete="SET NULL"))
-    requirement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hiring_requirements.id", ondelete="SET NULL"))
+    company_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("companies.id", ondelete="SET NULL"), index=True)
+    requirement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("hiring_requirements.id", ondelete="SET NULL"), index=True)
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | granted | denied | revoked
     purpose: Mapped[str] = mapped_column(Text)
-    requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

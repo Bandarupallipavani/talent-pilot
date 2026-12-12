@@ -17,6 +17,7 @@ beautifulsoup4>=4.12
 lxml>=5.3
 pypdf>=5.1
 python-docx>=1.1
+tzdata>=2024.1  # IANA time zones for zoneinfo (e.g. Asia/Kolkata); Windows and slim images ship none
 reportlab>=4.2
 anthropic>=0.60
 fastembed>=0.4

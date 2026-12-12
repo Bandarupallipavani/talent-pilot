@@ -14,7 +14,8 @@ FORGE="$ROOT/interviewforge"
 FORGE_PORT="${FORGE_PORT:-4600}"
 WEB_ORIGIN="${WEB_ORIGIN:-http://localhost:3491}"
 
-forge_secret() { [[ -f "$BACK/.env" ]] && sed -n 's/^FORGE_SSO_SECRET=//p' "$BACK/.env" | tail -1; }
+# Must succeed when backend/.env is absent (e.g. CI): under `set -e` a failing $(forge_secret) aborts the script.
+forge_secret() { [[ -f "$BACK/.env" ]] || return 0; sed -n 's/^FORGE_SSO_SECRET=//p' "$BACK/.env" | tail -1; }
 
 start_forge() {
   [[ -d "$FORGE/server" ]] || return 0
