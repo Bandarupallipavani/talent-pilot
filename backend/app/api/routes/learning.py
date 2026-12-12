@@ -87,4 +87,11 @@ async def forge_job_context(job_id: uuid.UUID, st: Student = Depends(current_stu
     j = await db.get(Job, job_id)
     if not j or (j.owner_org_id and not j.is_active):
         raise HTTPException(404, "Job not found")
-    return {"company": j.company_name[:100], "title": j.title, "jd_text": (j.description_text or "")[:80_000]}
+    jd = (j.description_text or "")[:78_000]
+    # Topics other students were asked at this company (from shared interview experiences), so the mock covers them.
+    from app.services import playbook
+
+    topics = await playbook.common_topics(db, j.company_name)
+    if topics:
+        jd += "\n\nTopics candidates were commonly asked in interviews at this company: " + ", ".join(topics) + "."
+    return {"company": j.company_name[:100], "title": j.title, "jd_text": jd, "playbook_topics": topics}

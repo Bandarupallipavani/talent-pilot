@@ -66,6 +66,11 @@ async def housekeeping():
                 year, week, weekday = local.isocalendar()
                 if weekday == 1 and local.hour >= 8 and await get_redis().set(f"radar:weekly:{year}-{week}", "1", nx=True, ex=8 * 86400):
                     await radar.send_weekly_digest(db, now)
+                # Invite students to share interviews that just happened (feeds the company playbooks).
+                if await get_redis().set(f"playbook:ask:{now:%Y%m%d%H}", "1", nx=True, ex=7200):
+                    from app.services import playbook
+
+                    await playbook.ask_for_reports(db, now)
         except Exception:
             log.exception("deadline radar reminders failed")
         # Email copies of recent high-priority notifications (agent decides per user preference)

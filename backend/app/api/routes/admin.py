@@ -447,3 +447,30 @@ async def audit_logs(action: str | None = None, page: int = 1, size: int = 50, p
     if action:
         qy = qy.where(AuditLog.action.ilike(f"%{action}%"))
     return await paginate(db, qy.order_by(AuditLog.at.desc()), page, size)
+
+
+# ------------------------------------------------------------------ interview report moderation
+@router.get("/interview-reports")
+async def flagged_reports(status: Literal["flagged", "hidden", "published"] = "flagged", p: Principal = Admin,
+                          db: AsyncSession = Depends(get_db)):
+    from app.models import InterviewReport
+
+    rs = (await db.execute(select(InterviewReport).where(InterviewReport.status == status)
+                           .order_by(InterviewReport.created_at.desc()).limit(200))).scalars().all()
+    return [row(r, exclude={"student_id"}) for r in rs]
+
+
+class ReportModeration(BaseModel):
+    action: Literal["publish", "remove"]
+
+
+@router.post("/interview-reports/{rid}")
+async def moderate_report(rid: uuid.UUID, body: ReportModeration, p: Principal = Admin, db: AsyncSession = Depends(get_db)):
+    from app.models import InterviewReport
+
+    r = await db.get(InterviewReport, rid)
+    if not r:
+        raise HTTPException(404, "Report not found")
+    r.status = "published" if body.action == "publish" else "hidden"
+    await audit(db, f"interview_report.{body.action}", actor_user_id=p.id, target_type="interview_report", target_id=rid)
+    return {"ok": True, "status": r.status}

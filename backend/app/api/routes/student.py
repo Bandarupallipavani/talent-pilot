@@ -563,7 +563,13 @@ async def add_interview(aid: uuid.UUID, body: InterviewIn, st: Student = Depends
 @router.get("/interviews")
 async def my_interviews(st: Student = Depends(current_student), db: AsyncSession = Depends(get_db)):
     ivs = (await db.execute(select(Interview).where(Interview.student_id == st.id).order_by(Interview.scheduled_at.desc()))).scalars().all()
-    return rows(ivs)
+    app_ids = {iv.application_id for iv in ivs if iv.application_id}
+    apps = {a.id: a for a in (await db.execute(select(Application).where(Application.id.in_(app_ids)))).scalars()} if app_ids else {}
+    out = []
+    for iv in ivs:
+        a = apps.get(iv.application_id)
+        out.append({**row(iv), "job_title": a.job.title if a else None, "company_name": a.job.company_name if a else None})
+    return out
 
 
 # ------------------------------------------------------------------ monitoring & consent

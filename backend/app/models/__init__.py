@@ -24,6 +24,7 @@ from app.models.identity import (
     Role,
     User,
 )
+from app.models.insights import InterviewReport, RejectionDebrief
 from app.models.jobs import (
     Application,
     ApplicationHistory,

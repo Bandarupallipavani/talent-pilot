@@ -28,7 +28,7 @@ async function signOn(consent: boolean) {
   return forge<{ user?: { email: string }; code?: string; error?: string }>("/auth/talentpilot", { token, consent });
 }
 
-export function PracticeArea({ path = "/app" }: { path?: string }) {
+export function PracticeArea({ path = "/app", initialJob }: { path?: string; initialJob?: string | null }) {
   const status = useApi<{ configured: boolean }>("/forge/status");
   const [phase, setPhase] = useState<Phase>("checking");
   const [message, setMessage] = useState<string | null>(null);
@@ -37,6 +37,11 @@ export function PracticeArea({ path = "/app" }: { path?: string }) {
   const [src, setSrc] = useState(`/forge${path}`);
   const [jobOpen, setJobOpen] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    // Arriving from a playbook, debrief or job page: open "practise for a job" with that job chosen.
+    if (phase === "ready" && initialJob && !opened.current) { opened.current = true; setJobOpen(true); }
+  }, [phase, initialJob]);
 
   const connect = useCallback(async (consent: boolean) => {
     setBusy(true);
@@ -112,21 +117,22 @@ export function PracticeArea({ path = "/app" }: { path?: string }) {
         allow="microphone; clipboard-write"
         className="h-[calc(100vh-15rem)] min-h-[36rem] w-full rounded-lg border border-line bg-surface"
       />
-      <JobPractice open={jobOpen} onClose={() => setJobOpen(false)} onReady={(id) => { setSrc(`/forge/jd/${id}`); setJobOpen(false); }} />
+      <JobPractice initialJob={initialJob} open={jobOpen} onClose={() => setJobOpen(false)} onReady={(id) => { setSrc(`/forge/jd/${id}`); setJobOpen(false); }} />
     </div>
   );
 }
 
 /** Send one TalentPilot job's description to the practice area's job-description mode. Nothing else is sent. */
-function JobPractice({ open, onClose, onReady }: { open: boolean; onClose: () => void; onReady: (jdId: string) => void }) {
+function JobPractice({ open, onClose, onReady, initialJob }: { open: boolean; onClose: () => void; onReady: (jdId: string) => void; initialJob?: string | null }) {
   const apps = useApi<any[]>(open ? "/student/applications" : null);
   const matches = useApi<any>(open ? "/student/matches" : null, { size: 20 });
-  const [jobId, setJobId] = useState("");
+  const [jobId, setJobId] = useState(initialJob ?? "");
   const [hours, setHours] = useState("2");
   const [busy, setBusy] = useState(false);
   const options = new Map<string, string>();
   (apps.data ?? []).forEach((a) => options.set(a.job_id, `${a.job.title} · ${a.job.company_name} (applied)`));
   (matches.data?.items ?? []).forEach((m: any) => { const j = m.job ?? m; if (j?.id && !options.has(j.id)) options.set(j.id, `${j.title} · ${j.company_name} (match)`); });
+  if (initialJob && !options.has(initialJob)) options.set(initialJob, "The job you came from");
 
   async function go() {
     setBusy(true);
@@ -151,7 +157,7 @@ function JobPractice({ open, onClose, onReady }: { open: boolean; onClose: () =>
         <Field label="Hours a day you can practise">
           <Select value={hours} onChange={(e) => setHours(e.target.value)} options={["1", "2", "3", "4", "6"]} />
         </Field>
-        <p className="text-xs text-ink-3">Only this job&apos;s title, company and description are sent to the practice area. It reads the description for the skills and interview rounds to prepare, and this becomes your active practice plan there.</p>
+        <p className="text-xs text-ink-3">Only this job&apos;s title, company and description are sent to the practice area. It reads the description for the skills and interview rounds to prepare, and this becomes your active practice plan there. Topics other students were asked at this company (from its playbook) are included too.</p>
       </div>
     </Modal>
   );

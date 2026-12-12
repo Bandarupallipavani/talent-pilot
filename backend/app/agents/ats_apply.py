@@ -166,6 +166,18 @@ async def set_status(db: AsyncSession, app: Application, to: str, *, user_id=Non
     db.add(ApplicationHistory(application_id=app.id, from_status=app.status, to_status=to, actor_user_id=user_id,
                               actor_agent=agent, note=note, at=datetime.now(UTC)))
     app.status = to
+    if to == "rejected":
+        # Work out what probably happened while the details are fresh. A failure here must never block the status change.
+        import logging
+
+        from app.services import debrief
+
+        await db.flush()  # outside the savepoint, so a rollback below can't undo the status change
+        try:
+            async with db.begin_nested():
+                await debrief.generate(db, app)
+        except Exception:
+            logging.getLogger("talentpilot.debrief").exception("debrief failed for application %s", app.id)
 
 
 def cover_letter(pd: dict, job: Job, m: dict) -> str:

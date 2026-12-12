@@ -24,7 +24,7 @@ function PrepInner() {
       />
       <Tabs<Tab> value={tab} onChange={(t) => router.replace(`/student/interview-prep?tab=${t}`, { scroll: false })}
         tabs={[{ id: "practice", label: "Practice area (InterviewForge)" }, { id: "sessions", label: "Quick question sets" }]} />
-      {tab === "practice" ? <PracticeArea /> : <PrepList />}
+      {tab === "practice" ? <PracticeArea initialJob={sp.get("job")} /> : <PrepList />}
     </>
   );
 }

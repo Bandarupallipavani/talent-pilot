@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { VersionDownloads } from "@/components/ats";
 import { useExtensionPresence } from "@/components/extension";
+import { DebriefPanel } from "@/components/insights";
 import { JobMeta } from "@/components/jobs";
 import { Badge, Button, Field, Input, KV, Modal, Notice, PageHeader, Panel, Query, Select, StatusBadge, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -113,6 +114,7 @@ export default function ApplicationDetail() {
 
             <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
               <div className="min-w-0 space-y-6">
+                {a.status === "rejected" && <DebriefPanel applicationId={a.id} />}
                 <Panel title="Cover letter" description="Written only from facts in your profile" actions={editable && <Button size="sm" loading={saveDraft.isPending} onClick={() => saveDraft.mutate()}>Save edits</Button>}>
                   <Textarea className="min-h-64" value={cover} readOnly={!editable} onChange={(e) => setCover(e.target.value)} aria-label="Cover letter" />
                 </Panel>
