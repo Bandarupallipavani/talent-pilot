@@ -15,11 +15,12 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"  # reported to Sentry as the release
     debug: bool = False
 
-    database_url: str = "postgresql+asyncpg://talentpilot:talentpilot_dev@127.0.0.1:55491/talentpilot"
+    # Required. No credentials live in code: set DATABASE_URL in backend/.env (see .env.example).
+    database_url: str = ""
     redis_url: str = "redis://127.0.0.1:63891/0"
 
-    # Security
-    jwt_secret: str = Field(default="dev-only-change-me-0123456789abcdef0123456789abcdef")
+    # Security. Empty outside production => a random per-process secret (sessions reset on restart); see get_settings.
+    jwt_secret: str = Field(default="")
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 30
     refresh_token_days: int = 14
@@ -135,9 +136,18 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
+    if not s.database_url:
+        raise RuntimeError("DATABASE_URL is not set. Add it to backend/.env (see .env.example)")
+    if not s.jwt_secret and not s.is_production:
+        import logging
+        import secrets
+
+        logging.getLogger("talentpilot.config").warning(
+            "JWT_SECRET is not set: using a random per-process secret (logins reset on restart). Set it in backend/.env.")
+        s.jwt_secret = secrets.token_urlsafe(48)
     if s.is_production:
         # Fail at startup, not on the first upload: resumes and OAuth tokens are encrypted with ENCRYPTION_KEY.
-        if s.jwt_secret.startswith("dev-only") or len(s.jwt_secret) < 32:
+        if len(s.jwt_secret) < 32:
             raise RuntimeError("JWT_SECRET must be set to a random value of at least 32 characters in production")
         try:
             from cryptography.fernet import Fernet

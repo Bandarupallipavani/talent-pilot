@@ -16,9 +16,12 @@ from pathlib import Path
 import pytest
 
 BACKEND = Path(__file__).resolve().parents[1]
-TEST_DB_URL = os.environ.get("TEST_DATABASE_URL",
-                             "postgresql+asyncpg://talentpilot:talentpilot_dev@127.0.0.1:55491/talentpilot_test")
+TEST_DB_URL = os.environ.get("TEST_DATABASE_URL", "")
+if not TEST_DB_URL:
+    pytest.exit("Set TEST_DATABASE_URL, e.g. postgresql+asyncpg://talentpilot:<password>@127.0.0.1:55491/talentpilot_test",
+                returncode=4)
 os.environ.update({
+    "JWT_SECRET": secrets.token_urlsafe(48),
     "DATABASE_URL": TEST_DB_URL,
     "REDIS_URL": os.environ.get("TEST_REDIS_URL", "redis://127.0.0.1:63891/15"),
     "STORAGE_DIR": tempfile.mkdtemp(prefix="tp-test-storage-"),

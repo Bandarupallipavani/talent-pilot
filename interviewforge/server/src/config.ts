@@ -27,7 +27,7 @@ export const config = {
   port: int("PORT", 4600),
   isProd: env("NODE_ENV", "development") === "production",
   appOrigin: env("APP_ORIGIN", "http://localhost:5600"),
-  databaseUrl: env("DATABASE_URL", "postgres://interviewforge:interviewforge_dev@127.0.0.1:55440/interviewforge"),
+  databaseUrl: env("DATABASE_URL"),
   redisUrl: env("REDIS_URL", "redis://127.0.0.1:63800"),
   jwtSecret: env("JWT_SECRET"),
   dataKeyHex: env("DATA_ENCRYPTION_KEY"),
