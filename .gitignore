@@ -30,5 +30,6 @@ frontend/tsconfig.tsbuildinfo
 deploy/backups/
 deploy/.previous-tag
 design/_backup/
-# Question-bank JSON content is kept out of GitHub (distributed via the database dump)
+# Question-bank and lesson JSON content is kept out of GitHub (distributed via the database dump)
 interviewforge/server/src/content/bank/**/*.json
+interviewforge/server/src/content/lessons/*.json
