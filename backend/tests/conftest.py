@@ -6,6 +6,7 @@ migrations, then seeded with the standard roles/plans/agent configs.
 """
 import asyncio
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -28,10 +29,11 @@ os.environ.update({
     "AUTH_RATE_LIMIT_PER_MINUTE": "10000",
     "RATE_LIMIT_PER_MINUTE": "10000",
     "SUPERADMIN_EMAIL": "admin@talentpilot.test",
-    "SUPERADMIN_PASSWORD": "Admin#Test!2026x",
+    # Generated per run so no credential-like literal lives in the repo; "Aa1" satisfies the password-strength rule.
+    "SUPERADMIN_PASSWORD": "Aa1" + secrets.token_urlsafe(16),
 })
 
-PASSWORD = "Str0ng#Pass!2026"
+PASSWORD = "Aa1" + secrets.token_urlsafe(16)
 
 
 def _db_ready() -> bool:

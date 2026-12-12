@@ -1,4 +1,10 @@
 .env
+# Restored backup output (contains real secrets and data) — never commit
+/env/
+/db/
+/storage.tgz
+/SHA256SUMS
+/RESTORE.md
 node_modules/
 .next/
 backend/.venv/
