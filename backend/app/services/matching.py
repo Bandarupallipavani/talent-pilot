@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from app.services import eligibility
 from app.services import skills_taxonomy as tax
 from app.services.text import DEGREE_LEVELS, FUNCTION_LABELS, functions_compatible
 
@@ -34,6 +35,8 @@ class CandidateFacts:
     preferences: dict = field(default_factory=dict)
     # Job-function families the candidate targets (text.candidate_functions); empty = unknown.
     functions: set[str] = field(default_factory=set)
+    # CGPA, percentages, backlogs, graduation year, branch, gap (services.eligibility.effective_academics).
+    academics: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -57,6 +60,8 @@ class RequirementFacts:
     seniority: str | None = None
     # Job-function family of the role (text.job_function), e.g. engineering | recruiting | sales
     function: str | None = None
+    # Academic cut-offs from the posting (services.eligibility.parse_criteria); empty = none stated.
+    academic: dict = field(default_factory=dict)
 
 
 def cosine(a, b) -> float | None:
@@ -207,6 +212,10 @@ def match(c: CandidateFacts, r: RequirementFacts) -> dict:
         missing_certs = [x for x in r.certifications if x.lower() not in have]
         if missing_certs:
             gaps.append("Missing required certifications: " + ", ".join(missing_certs))
+    # Academic cut-offs: a definite miss is a mandatory gap; an unknown (detail not given) is only a note.
+    academic_checks = eligibility.evaluate(r.academic, c.academics)
+    gaps.extend(eligibility.gap_text(x) for x in academic_checks if x["met"] is False)
+    unknown_academic = [x for x in academic_checks if x["met"] is None]
     eligible = not gaps
 
     unrelated = function_mismatch or (unverifiable and (semantic is None or semantic < UNRELATED_SEMANTIC))
@@ -239,6 +248,9 @@ def match(c: CandidateFacts, r: RequirementFacts) -> dict:
     if semantic is not None:
         expl.append(f"Profile/description similarity: {semantic:.0f}/100.")
     expl.extend(pref_notes)
+    if unknown_academic:
+        expl.append("Academic criteria we couldn't check: " + "; ".join(f"{x['label']} {x['required']}" for x in unknown_academic)
+                    + ". Add your academic details to your profile.")
 
     return {
         "overall": overall, "skills_score": skills_score if skills_score is not None else 0.0,

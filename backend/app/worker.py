@@ -54,6 +54,20 @@ async def housekeeping():
         from app.agents.referral import due_follow_ups
 
         await due_follow_ups(db)
+        # Deadline radar: 3-day and 1-day reminders every 15 minutes, and a Monday-morning summary (India time).
+        # Redis keys keep several workers from doing the same scan; notification dedupe keys make each one send once.
+        from app.services import radar
+
+        try:
+            async with db.begin_nested():  # a failure here must not lose the reminders above
+                if await get_redis().set(f"radar:scan:{now:%Y%m%d%H}:{now.minute // 15}", "1", nx=True, ex=1800):
+                    await radar.send_reminders(db, now)
+                local = now.astimezone(radar.TZ)
+                year, week, weekday = local.isocalendar()
+                if weekday == 1 and local.hour >= 8 and await get_redis().set(f"radar:weekly:{year}-{week}", "1", nx=True, ex=8 * 86400):
+                    await radar.send_weekly_digest(db, now)
+        except Exception:
+            log.exception("deadline radar reminders failed")
         # Email copies of recent high-priority notifications (agent decides per user preference)
         recent = (await db.execute(select(Notification.id).where(Notification.created_at >= now - timedelta(minutes=30),
                                                                  Notification.emailed_at.is_(None),

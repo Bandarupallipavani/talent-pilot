@@ -33,7 +33,7 @@ from app.models import (
     StudentSkill,
     WorkflowRun,
 )
-from app.services import apply_forms, documents, scam, storage
+from app.services import apply_forms, documents, eligibility, radar, scam, storage
 from app.services import skills_taxonomy as tax
 from app.services.ats import DISCLAIMER
 from app.services.events import audit
@@ -235,9 +235,18 @@ async def dashboard(st: Student = Depends(current_student), db: AsyncSession = D
     }
 
 
-def match_out(m: JobMatch) -> dict:
+def academic_check(j: Job, acad: dict) -> dict:
+    checks = eligibility.evaluate(j.requirement.academic_criteria if j.requirement else None, acad)
+    return {**eligibility.summarize(checks), "checks": checks}
+
+
+def match_out(m: JobMatch, acad: dict | None = None) -> dict:
     j = m.job
-    return {**row(m), "recommendation_text": RECOMMENDATION_TEXT.get(m.recommendation),
+    extra = {}
+    if acad is not None:
+        s = academic_check(j, acad)
+        extra["academic"] = {"status": s["status"], "unknown": s["unknown"], "failed": s["failed"]}
+    return {**row(m), **extra, "recommendation_text": RECOMMENDATION_TEXT.get(m.recommendation),
             "job": {"id": str(j.id), "title": j.title, "company_name": j.company_name, "location": j.location,
                     "work_mode": j.work_mode, "employment_type": j.employment_type, "experience_level": j.experience_level,
                     "posted_at": j.posted_at.isoformat() if j.posted_at else None, "url": j.url, "source_kind": j.source_kind,
@@ -263,7 +272,8 @@ async def list_matches(page: int = 1, size: int = 20, min_score: float = 0, elig
         conds.append(Job.employment_type == employment_type)
     order = JobMatch.overall.desc() if sort == "score" else Job.first_seen_at.desc()
     qy = select(JobMatch).join(Job).where(and_(*conds)).order_by(order)
-    return await paginate(db, qy, page, size, mapper=match_out)
+    acad = eligibility.effective_academics(st.academics, profile_to_dict(await get_profile(db, st.id)))
+    return await paginate(db, qy, page, size, mapper=lambda m: match_out(m, acad))
 
 
 @router.post("/matches/refresh")
@@ -302,8 +312,17 @@ async def job_detail(job_id: uuid.UUID, st: Student = Depends(current_student), 
     app = (await db.execute(select(Application).where(Application.student_id == st.id, Application.job_id == job_id))).scalar_one_or_none()
     versions = (await db.execute(select(ResumeVersion).where(ResumeVersion.student_id == st.id, ResumeVersion.job_id == job_id)
                                  .order_by(ResumeVersion.created_at.desc()))).scalars().all()
+    acad = eligibility.effective_academics(st.academics, profile_to_dict(await get_profile(db, st.id)))
     return {"job": job_out(j), "match": match_out(m) if m else None, "ats": row(ats_rec) if ats_rec else None,
-            "application": row(app) if app else None, "versions": rows(versions, exclude={"content"}), "ats_disclaimer": DISCLAIMER}
+            "application": row(app) if app else None, "versions": rows(versions, exclude={"content"}), "ats_disclaimer": DISCLAIMER,
+            "academic_eligibility": academic_check(j, acad), "closing_date": _closing(j)}
+
+
+def _closing(j: Job) -> dict | None:
+    if j.expires_at:
+        return {"at": j.expires_at.isoformat(), "all_day": False, "source": "posting"}
+    d = radar.find_deadline(j.description_text)
+    return {"at": radar.end_of_day(d).isoformat(), "all_day": True, "source": "description"} if d else None
 
 
 def job_out(j: Job) -> dict:

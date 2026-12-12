@@ -57,6 +57,6 @@ from app.models.recruiting import (
     HiringRequirement,
     Notification,
 )
-from app.models.trust import Offer, SkillEvidence
+from app.models.trust import Offer, SkillEvidence, StudentDeadline
 
 __all__ = [n for n in dir() if not n.startswith("_")]

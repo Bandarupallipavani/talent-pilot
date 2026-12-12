@@ -38,6 +38,9 @@ class Student(UUIDPk, Timestamps, Base):
     # Job preferences: titles, locations, work_modes, employment_types, industries, company_types,
     # min_salary, currency, experience_level (fresher|experienced), posted_within_days.
     preferences: Mapped[dict] = mapped_column(JSONB, default=dict)
+    # Academic details used for eligibility cut-offs: cgpa, percentage_10, percentage_12, ug_percentage,
+    # active_backlogs, backlog_history, graduation_year, branch, gap_years. Entered by the student.
+    academics: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
     auto_prepare_applications: Mapped[bool] = mapped_column(Boolean, default=False)
     placement_status: Mapped[str] = mapped_column(String(30), default="searching")  # searching|placed|paused
 

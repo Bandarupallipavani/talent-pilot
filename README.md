@@ -6,6 +6,8 @@ Agentic recruitment and career platform with four portals:
   - **Scam check:** job posts and recruiter emails are checked for fake-offer patterns (fees, UPI requests, lookalike or free-mail domains, no-interview offers), each warning explained.
   - **Offer analyzer:** splits an offer letter's CTC into what's actually paid monthly, estimates in-hand pay, and flags bonds, withheld certificates, long notice periods and bonus clawbacks.
   - **Skill evidence:** signed, publicly verifiable badges from completed InterviewForge assessments, shown to employers only when the student chooses and their consent is live.
+  - **Eligibility checker:** reads campus-style cut-offs from postings (CGPA or percentage, 10th/12th marks, backlogs, batch, branch, education gap) and checks them against the student's academic details, filling gaps from the resume. Failed cut-offs count as mandatory gaps in matching.
+  - **Deadline radar:** one timeline of application closing dates (including "last date to apply" read from postings), tests, interviews and inbox invites, offer accept-by and joining dates, and the student's own dates. Reminders go out 3 days and 1 day before, with a Monday summary and an .ics calendar export.
 - **Placement agencies:** candidate matching, HR outreach and a consent-gated pipeline.
 - **Employers:** requirements and candidates shared by agencies.
 - **Super admin:** tenants, agents, workflows, sources, billing and audit.

@@ -99,6 +99,8 @@ class JobRequirement(UUIDPk, Timestamps, Base):
     certifications: Mapped[list] = mapped_column(JSONB, default=list)
     eligibility: Mapped[list] = mapped_column(JSONB, default=list)
     keywords: Mapped[list] = mapped_column(JSONB, default=list)  # ATS keywords ranked by weight
+    # Parsed CGPA / percentage / backlog / batch / branch / gap cut-offs (services.eligibility.parse_criteria).
+    academic_criteria: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
     method: Mapped[str] = mapped_column(String(20), default="rules")
 
 

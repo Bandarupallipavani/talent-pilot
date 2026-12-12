@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AcademicsPanel } from "@/components/eligibility";
 import { Badge, Button, EmptyState, Field, Input, Notice, PageHeader, Panel, Query, Select, TagInput, Textarea, Toggle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { humanize, years } from "@/lib/format";
@@ -140,6 +141,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-6">
+                  <AcademicsPanel />
                   <Panel title="Job preferences" description="Discovery and matching use these" actions={<Button size="sm" variant="primary" loading={saveMe.isPending} onClick={() => saveMe.mutate()}>Save</Button>}>
                     <div className="grid gap-4">
                       <Field group label="Job titles"><TagInput value={pref.titles ?? []} onChange={(v) => setPref({ ...pref, titles: v })} placeholder="Software Engineer" aria-label="Job titles" /></Field>

@@ -1,14 +1,16 @@
 "use client";
 
-import { Bookmark, EyeOff, RefreshCw } from "lucide-react";
+import { Bookmark, EyeOff, GraduationCap, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { AcademicBadge, AcademicsModal } from "@/components/eligibility";
 import { JobMeta, REC_LABEL } from "@/components/jobs";
 import { Badge, Button, Checkbox, EmptyState, Input, PageHeader, Pagination, Panel, Query, ScoreLegend, ScoreMeter, Select, StatusBadge } from "@/components/ui";
 import { api, type Paged } from "@/lib/api";
 import { useAction, useApi } from "@/lib/hooks";
 
 export default function MatchesPage() {
+  const [acadOpen, setAcadOpen] = useState(false);
   const [f, setF] = useState({ q: "", min_score: "0", eligible_only: false, status: "", work_mode: "", employment_type: "", sort: "score" });
   const [page, setPage] = useState(1);
   const params = { ...f, eligible_only: f.eligible_only || undefined, page, size: 20 };
@@ -30,8 +32,12 @@ export default function MatchesPage() {
       <PageHeader
         title="Matched jobs"
         description="Every job is scored against your profile with the reasons shown. A mandatory gap means you don't meet an essential requirement — such roles are never marked eligible."
-        actions={<Button icon={<RefreshCw className="size-4" />} loading={refresh.isPending} onClick={() => refresh.mutate()}>Re-match now</Button>}
+        actions={<>
+          <Button icon={<GraduationCap className="size-4" />} onClick={() => setAcadOpen(true)}>Academic details</Button>
+          <Button icon={<RefreshCw className="size-4" />} loading={refresh.isPending} onClick={() => refresh.mutate()}>Re-match now</Button>
+        </>}
       />
+      <AcademicsModal open={acadOpen} onClose={() => setAcadOpen(false)} />
       <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_repeat(5,auto)] lg:items-center">
         <Input placeholder="Search title or company" value={f.q} onChange={upd("q")} aria-label="Search matches" />
         <Select aria-label="Minimum score" value={f.min_score} onChange={upd("min_score")} options={[{ value: "0", label: "Any score" }, { value: "50", label: "50+" }, { value: "65", label: "65+" }, { value: "80", label: "80+" }]} />
@@ -56,6 +62,7 @@ export default function MatchesPage() {
                         <Link href={`/student/jobs/${m.job.id}`} className="font-medium text-ink hover:text-accent hover:underline">{m.job.title}</Link>
                         <StatusBadge status={m.recommendation} label={REC_LABEL[m.recommendation]} />
                         {!m.eligible && <Badge tone="bad">Mandatory gap</Badge>}
+                        {m.academic?.status !== "not_eligible" && <AcademicBadge a={m.academic} />}
                         {m.status === "saved" && <Badge tone="accent">Saved</Badge>}
                       </div>
                       <div className="mt-1"><JobMeta job={m.job} /></div>

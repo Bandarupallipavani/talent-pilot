@@ -106,7 +106,8 @@ async def upsert_profile(db: AsyncSession, student: Student, data: dict, *, resu
     return prof
 
 
-def candidate_facts(prof_dict: dict, preferences: dict | None = None, embedding=None):
+def candidate_facts(prof_dict: dict, preferences: dict | None = None, embedding=None, academics: dict | None = None):
+    from app.services.eligibility import effective_academics
     from app.services.matching import CandidateFacts
 
     fields = []
@@ -119,6 +120,7 @@ def candidate_facts(prof_dict: dict, preferences: dict | None = None, embedding=
         internship_months=min(intern, prof_dict.get("total_experience_months") or 0),
         certifications=[c["name"] for c in prof_dict.get("certifications", [])],
         location=prof_dict.get("location"), embedding=embedding, preferences=preferences or {},
+        academics=effective_academics(academics, prof_dict),
         functions=candidate_functions(
             [*((preferences or {}).get("titles") or []), *prof_dict.get("preferred_titles", []),
              *(e.get("title") for e in prof_dict.get("experience", []) if e.get("kind") != "internship")],

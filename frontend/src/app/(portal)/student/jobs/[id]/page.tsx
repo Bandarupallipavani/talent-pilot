@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowLeft, ExternalLink, FileCheck2, Gauge, Handshake, Send } from "lucide-react";
+import { ArrowLeft, CalendarPlus, ExternalLink, FileCheck2, Gauge, GraduationCap, Handshake, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AtsReport, ChangeLog, VersionDownloads } from "@/components/ats";
 import { JobMeta, REC_LABEL } from "@/components/jobs";
+import { AcademicsModal, EligibilityChecks, STATUS } from "@/components/eligibility";
 import { ScamNotice } from "@/components/trust";
 import { Button, KV, Notice, PageHeader, Panel, Query, ScoreMeter, SkillList, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
-import { humanize } from "@/lib/format";
+import { fmtDate, humanize } from "@/lib/format";
 import { useAction, useApi, useWorkflow } from "@/lib/hooks";
 
 export default function JobDetail() {
@@ -31,6 +32,8 @@ export default function JobDetail() {
     success: (r: any) => (r.queued ? "The Application agent is preparing everything. You'll review it before anything is submitted." : "Already being prepared."),
     onSuccess: (r: any) => r.workflow_run_id && setRunId(r.workflow_run_id),
   });
+  const [acadOpen, setAcadOpen] = useState(false);
+  const track = useAction(() => api.post(`/student/radar/track-job/${id}`), { invalidate: ["/student/radar"], success: "Added to your deadline radar." });
   const save = useAction((status: string) => api.patch(`/student/matches/${q.data?.match?.id}`, { status }), { invalidate: [`/student/jobs/${id}`, "/student/matches"] });
 
   const wfStatus = wf.data?.status;
@@ -103,6 +106,17 @@ export default function JobDetail() {
                   <Panel title="How you match"><p className="text-sm text-ink-3">This posting hasn&apos;t been analyzed against your profile yet.</p></Panel>
                 )}
 
+                {d.academic_eligibility?.status !== "no_criteria" && d.academic_eligibility && (
+                  <Panel
+                    title="Academic eligibility"
+                    description={STATUS[d.academic_eligibility.status as keyof typeof STATUS]?.label}
+                    actions={<Button size="sm" icon={<GraduationCap className="size-3.5" />} onClick={() => setAcadOpen(true)}>Edit my details</Button>}
+                  >
+                    <EligibilityChecks checks={d.academic_eligibility.checks} />
+                    <p className="mt-2 text-xs text-ink-3">Cut-offs are read from the posting text. Confirm them on the employer&apos;s site before applying.</p>
+                  </Panel>
+                )}
+
                 <Panel title="What the role asks for" description={req.method === "hybrid" ? "Extracted by rules + AI, verified against the posting text" : "Extracted from the posting text"}>
                   <KV rows={[
                     ["Required skills", <SkillList key="r" skills={j.required_skills} max={30} />],
@@ -135,6 +149,12 @@ export default function JobDetail() {
               </div>
 
               <div className="space-y-6">
+                {d.closing_date && (
+                  <Panel title="Closing date" actions={<Button size="sm" icon={<CalendarPlus className="size-3.5" />} loading={track.isPending} onClick={() => track.mutate()}>Add to radar</Button>}>
+                    <p className="num text-lg font-semibold text-ink">{fmtDate(d.closing_date.at, !d.closing_date.all_day)}</p>
+                    <p className="text-xs text-ink-3">{d.closing_date.source === "posting" ? "From the job board" : "Read from the posting text"}. You&apos;ll get reminders 3 days and 1 day before.</p>
+                  </Panel>
+                )}
                 <Panel
                   title="ATS estimate"
                   actions={
@@ -153,6 +173,7 @@ export default function JobDetail() {
                 {m && !m.eligible && <Notice tone="bad" title="Not eligible yet">You can still prepare an application, but you don&apos;t meet every mandatory requirement, so we won&apos;t mark it as a recommended fit.</Notice>}
               </div>
             </div>
+            <AcademicsModal open={acadOpen} onClose={() => setAcadOpen(false)} invalidate={[`/student/jobs/${id}`]} />
           </>
         );
       }}

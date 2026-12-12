@@ -22,6 +22,7 @@ from app.api.routes import (
     jobs,
     learning,
     notifications,
+    radar,
     referrals,
     safety,
     student,
@@ -73,7 +74,7 @@ async def security_and_logging(request: Request, call_next):
 
 
 for r in (auth.router, student.router, extension.router, focus.router, connections.router, referrals.router, learning.router, jobs.router, notifications.router, agency.router, employer.router, email.router,
-          admin.router, billing.router, safety.router, evidence.router):
+          admin.router, billing.router, safety.router, evidence.router, radar.router):
     app.include_router(r, prefix="/api", dependencies=[Depends(rate_limit)] if r is not notifications.router else [])
 
 

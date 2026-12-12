@@ -1,6 +1,6 @@
 import {
   Activity, Award, BadgeCheck, Bell, BookOpenCheck, Bot, Briefcase, Building2, CalendarClock, ClipboardList, Compass, CreditCard, FileText, GitBranch,
-  GraduationCap, Handshake, Hourglass, Inbox, KanbanSquare, LayoutDashboard, Mail, MessagesSquare, Radio, Scale, ScrollText, Search, Settings, ShieldAlert, ShieldCheck,
+  GraduationCap, Handshake, Hourglass, Inbox, KanbanSquare, LayoutDashboard, Mail, MessagesSquare, Radar, Radio, Scale, ScrollText, Search, Settings, ShieldAlert, ShieldCheck,
   Sparkles, UserCircle, Users, type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/api";
@@ -27,6 +27,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { href: "/student/search", label: "Search all jobs", icon: Search },
         { href: "/student/applications", label: "Applications", icon: KanbanSquare },
         { href: "/student/interviews", label: "Interviews", icon: CalendarClock },
+        { href: "/student/radar", label: "Deadline radar", icon: Radar },
         { href: "/student/referrals", label: "Referrals", icon: Handshake },
         { href: "/student/offers", label: "Offer analyzer", icon: Scale },
         { href: "/student/scam-check", label: "Scam check", icon: ShieldAlert },

@@ -184,6 +184,7 @@ async def analyze_jobs(ctx: RunContext, job_ids: list, use_llm: bool = False) ->
         req.education, req.experience = a["education"], a["experience"]
         req.responsibilities, req.certifications = a["responsibilities"], a["certifications"]
         req.eligibility, req.keywords, req.method = a["eligibility"], a["keywords"], method
+        req.academic_criteria = a["academic_criteria"]
         if j.requirement is None:
             db.add(req)
         await db.execute(JobSkill.__table__.delete().where(JobSkill.job_id == j.id))
@@ -213,6 +214,7 @@ def requirement_from_job(j: Job) -> RequirementFacts:
         min_years=j.experience_min_years, max_years=j.experience_max_years, location=j.location,
         work_mode=j.work_mode, employment_type=j.employment_type, embedding=j.embedding,
         seniority=seniority_from_title(j.title), function=job_function(j.title),
+        academic=(req.academic_criteria or {}) if req else {},
     )
 
 
@@ -243,7 +245,7 @@ async def match_student(ctx: RunContext, student_id, job_ids: list | None = None
         return {"matched": 0, "reason": "no profile"}
     pd = profile_to_dict(prof)
     prefs = student.preferences or {}
-    cf = candidate_facts(pd, prefs, prof.embedding)
+    cf = candidate_facts(pd, prefs, prof.embedding, academics=student.academics)
     q = select(Job)
     if job_ids:
         q = q.where(Job.id.in_(job_ids), Job.analyzed_at.is_not(None))

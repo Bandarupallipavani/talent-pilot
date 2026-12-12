@@ -4,6 +4,7 @@ import re
 from collections import Counter
 
 from app.services import skills_taxonomy as tax
+from app.services.eligibility import parse_criteria as parse_academic_criteria
 from app.services.text import (
     DEGREE_LEVELS,
     STOPWORDS,
@@ -14,7 +15,7 @@ from app.services.text import (
 )
 
 # Bump when the analysis output changes; stored jobs with an older version are re-analyzed in the background.
-ANALYZER_VERSION = 2
+ANALYZER_VERSION = 3  # 3: academic eligibility criteria (CGPA, %, backlogs, batch, branch, gap)
 
 REQ_HEADS = r"(requirements?|qualifications?|minimum qualifications|basic qualifications|what you('ll)? need|" \
             r"must[\s-]haves?|you have|who you are|what we('re| are) looking for|skills required|required skills|" \
@@ -136,6 +137,7 @@ def analyze_job(title: str, description: str) -> dict:
         "responsibilities": resp,
         "certifications": certs,
         "eligibility": elig,
+        "academic_criteria": parse_academic_criteria(description),
         "keywords": keywords,
         "structured": has_sections,
         "requirement_text_chars": len(req_text),
