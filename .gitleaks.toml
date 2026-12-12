@@ -1,0 +1,19 @@
+# Secret scanning rules (gitleaks). Runs in CI (.github/workflows/security.yml) and as a pre-commit hook
+# (.pre-commit-config.yaml). Uses gitleaks' built-in rules; the allowlist below covers only files that are meant to
+# contain placeholder or throwaway values. Never allowlist a real credential: rotate it and remove it instead.
+title = "TalentPilot gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders, local-dev defaults and test fixtures (no real credentials)"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)\.env\.production\.example$''',
+  '''^backend/tests/''',
+  '''^interviewforge/server/test/''',
+  '''^interviewforge/server/vitest\.config\.ts$''',
+  '''^extension/tests/''',
+  '''^interviewforge/server/src/content/bank/''',
+]

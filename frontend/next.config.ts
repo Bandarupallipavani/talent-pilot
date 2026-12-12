@@ -26,6 +26,8 @@ const config: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        // Browsers ignore HSTS over plain http, so this is inert in local development and enforced behind TLS.
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
       ],
     }, {
       // The embedded practice area offers spoken answers (speech recognition), so this page may delegate the microphone

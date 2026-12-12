@@ -145,6 +145,17 @@ def get_settings() -> Settings:
             Fernet(s.encryption_key)
         except Exception:
             raise RuntimeError("ENCRYPTION_KEY must be set to a Fernet key in production (see .env.example)") from None
+        if s.debug:
+            raise RuntimeError("DEBUG must be false in production")
+        if any(dev in s.database_url for dev in (":talentpilot_dev@", ":postgres@", ":password@")):
+            raise RuntimeError("DATABASE_URL uses a development/default password; set a strong POSTGRES_PASSWORD in production")
+        # Credentialed CORS: never a wildcard, and never plain http for a public host (localhost is allowed for the
+        # production-mode smoke test in CI).
+        local = ("http://localhost", "http://127.0.0.1")
+        bad_origins = [o for o in s.cors_origin_list
+                       if o == "*" or not (o.startswith("https://") or o.startswith(local))]
+        if bad_origins:
+            raise RuntimeError(f"CORS_ORIGINS must list explicit https:// origins in production (got {bad_origins})")
     return s
 
 

@@ -17,6 +17,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  secrets:
+    name: Secret scan (gitleaks, full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # scan every commit, not just the tip: a secret removed later is still in history
+      - name: gitleaks
+        # Rules and allowlist live in .gitleaks.toml. Findings are redacted in the log.
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 \
+            git /repo --config /repo/.gitleaks.toml --redact --no-banner --verbose
+
   dependencies:
     name: Dependency audit (pip-audit, npm audit)
     runs-on: ubuntu-latest

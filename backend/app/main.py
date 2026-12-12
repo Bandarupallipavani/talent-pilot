@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 import uuid
 
@@ -23,12 +24,19 @@ init_sentry("api")
 app = FastAPI(title="TalentPilot AI API", version=settings.app_version,
               docs_url=None if settings.is_production else "/api/docs", openapi_url=None if settings.is_production else "/api/openapi.json")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=True,
-                   allow_methods=["*"], allow_headers=["*"], expose_headers=["Content-Disposition", "X-Request-ID"])
+                   allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+                   allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+                   expose_headers=["Content-Disposition", "X-Request-ID"])
+
+# Client-supplied request IDs are echoed and logged, so only accept short opaque tokens (no CR/LF log injection).
+_RID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 @app.middleware("http")
 async def security_and_logging(request: Request, call_next):
-    rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+    rid = request.headers.get("x-request-id") or ""
+    if not _RID.match(rid):
+        rid = uuid.uuid4().hex[:16]
     t0 = time.perf_counter()
     try:
         response = await call_next(request)
