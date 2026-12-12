@@ -96,7 +96,10 @@ async def worker_loop(n: int):
 async def main(concurrency: int = 3):
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, _stop.set)
+        try:
+            loop.add_signal_handler(sig, _stop.set)
+        except NotImplementedError:  # Windows event loops have no add_signal_handler
+            signal.signal(sig, lambda *_: loop.call_soon_threadsafe(_stop.set))
     init_sentry("worker")
     log.info("worker %s starting (concurrency=%d)", orchestrator.WORKER_ID, concurrency)
     await asyncio.gather(scheduler_loop(), *[worker_loop(i) for i in range(concurrency)])
