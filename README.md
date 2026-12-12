@@ -2,7 +2,10 @@
 
 Agentic recruitment and career platform with four portals:
 
-- **Students:** resume intelligence, job matching, ATS optimisation, approved applications, career planning, referrals through their own LinkedIn network, a GitHub-aware learning path (architectures and engineering practices), and interview prep with the embedded InterviewForge practice area (mock interviews, study plan, DSA).
+- **Students:** resume intelligence, job matching, ATS optimisation, approved applications, career planning, referrals through their own LinkedIn network, a GitHub-aware learning path (architectures and engineering practices), and interview prep with the embedded InterviewForge practice area (mock interviews, study plan, DSA). Students are also protected and helped at the offer stage:
+  - **Scam check:** job posts and recruiter emails are checked for fake-offer patterns (fees, UPI requests, lookalike or free-mail domains, no-interview offers), each warning explained.
+  - **Offer analyzer:** splits an offer letter's CTC into what's actually paid monthly, estimates in-hand pay, and flags bonds, withheld certificates, long notice periods and bonus clawbacks.
+  - **Skill evidence:** signed, publicly verifiable badges from completed InterviewForge assessments, shown to employers only when the student chooses and their consent is live.
 - **Placement agencies:** candidate matching, HR outreach and a consent-gated pipeline.
 - **Employers:** requirements and candidates shared by agencies.
 - **Super admin:** tenants, agents, workflows, sources, billing and audit.

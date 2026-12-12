@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarPlus, Pencil, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { EvidenceCard, type Evidence } from "@/components/trust";
 import { Badge, Button, EmptyState, Field, Input, KV, Modal, PageHeader, Panel, Query, ScoreMeter, Select, SkillList, StatusBadge, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
 import { humanize } from "@/lib/format";
@@ -30,6 +31,12 @@ function Candidate({ c, onSchedule, inv }: { c: any; onSchedule: () => void; inv
           {p.experience?.length > 0 && <div><div className="mb-1 text-xs text-ink-3">Experience</div>{p.experience.map((e: any, i: number) => <div key={i} className="text-ink">{e.title}{e.company ? ` · ${e.company}` : ""} <span className="num text-ink-3">{e.months ? `${e.months} mo` : ""}</span></div>)}</div>}
           {p.projects?.length > 0 && <div><div className="mb-1 text-xs text-ink-3">Projects</div>{p.projects.map((x: any, i: number) => <div key={i} className="text-ink">{x.name} <span className="text-xs text-ink-3">{x.technologies?.join(" · ")}</span></div>)}</div>}
           {p.certifications?.length > 0 && <div><div className="mb-1 text-xs text-ink-3">Certifications</div><SkillList skills={p.certifications.map((x: any) => x.name)} /></div>}
+          {c.skill_evidence?.length > 0 && (
+            <div>
+              <div className="mb-1 text-xs text-ink-3">Verified skill evidence <span className="text-ink-3">(signed InterviewForge results the candidate chose to share)</span></div>
+              <div className="space-y-2">{c.skill_evidence.map((e: Evidence) => <EvidenceCard key={e.id} e={e} actions={<a href={`/verify/${e.id}`} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline">Open verification page</a>} />)}</div>
+            </div>
+          )}
         </div>
         <div className="space-y-3 text-sm">
           <div><div className="mb-1 text-xs text-ink-3">Why this candidate</div><ul className="list-disc space-y-0.5 pl-4 text-ink-2">{c.explanation?.map((e: string, i: number) => <li key={i}>{e}</li>)}</ul></div>

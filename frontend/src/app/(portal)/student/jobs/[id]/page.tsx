@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AtsReport, ChangeLog, VersionDownloads } from "@/components/ats";
 import { JobMeta, REC_LABEL } from "@/components/jobs";
+import { ScamNotice } from "@/components/trust";
 import { Button, KV, Notice, PageHeader, Panel, Query, ScoreMeter, SkillList, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { humanize } from "@/lib/format";
@@ -71,6 +72,7 @@ export default function JobDetail() {
                 </>
               }
             />
+            {j.scam_check && j.scam_check.level !== "low" && <div className="mb-4"><ScamNotice check={j.scam_check} /></div>}
             {wfStatus === "failed" && <div className="mb-4"><Notice tone="bad" title="Preparing the application failed">{wf.data?.error}</Notice></div>}
             {d.application && (
               <div className="mb-4">

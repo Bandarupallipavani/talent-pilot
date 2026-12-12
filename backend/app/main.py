@@ -8,7 +8,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.routes import admin, agency, auth, billing, connections, email, employer, extension, focus, jobs, learning, notifications, referrals, student
+from app.api.routes import (
+    admin,
+    agency,
+    auth,
+    billing,
+    connections,
+    email,
+    employer,
+    evidence,
+    extension,
+    focus,
+    jobs,
+    learning,
+    notifications,
+    referrals,
+    safety,
+    student,
+)
 from app.core.config import settings
 from app.core.db import engine
 from app.core.observability import init_sentry
@@ -56,7 +73,7 @@ async def security_and_logging(request: Request, call_next):
 
 
 for r in (auth.router, student.router, extension.router, focus.router, connections.router, referrals.router, learning.router, jobs.router, notifications.router, agency.router, employer.router, email.router,
-          admin.router, billing.router):
+          admin.router, billing.router, safety.router, evidence.router):
     app.include_router(r, prefix="/api", dependencies=[Depends(rate_limit)] if r is not notifications.router else [])
 
 

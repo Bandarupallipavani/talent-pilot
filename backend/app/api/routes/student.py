@@ -33,7 +33,7 @@ from app.models import (
     StudentSkill,
     WorkflowRun,
 )
-from app.services import apply_forms, documents, storage
+from app.services import apply_forms, documents, scam, storage
 from app.services import skills_taxonomy as tax
 from app.services.ats import DISCLAIMER
 from app.services.events import audit
@@ -311,7 +311,9 @@ def job_out(j: Job) -> dict:
     return {**row(j), "required_skills": [s.skill for s in j.skills if s.importance == "required"],
             "preferred_skills": [s.skill for s in j.skills if s.importance == "preferred"],
             "requirement": row(req) if req else None,
-            "source_attribution": "Remotive" if j.source_kind == "remotive" else ("Arbeitnow" if j.source_kind == "arbeitnow" else None)}
+            "source_attribution": "Remotive" if j.source_kind == "remotive" else ("Arbeitnow" if j.source_kind == "arbeitnow" else None),
+            # Computed on read (cheap regexes) so every job, old or new, is checked with the current rules.
+            "scam_check": scam.assess_job(j)}
 
 
 async def _run_agent(coro):

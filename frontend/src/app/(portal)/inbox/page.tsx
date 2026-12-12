@@ -4,6 +4,7 @@ import { ClipboardPaste, Mail, PenLine, RefreshCw, Send, ShieldAlert } from "luc
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ScamBadge, ScamNotice } from "@/components/trust";
 import { Badge, Button, EmptyState, Field, Input, KV, Modal, Notice, PageHeader, Pagination, Panel, Query, Select, StatusBadge, Tabs, Textarea, Toggle } from "@/components/ui";
 import { api, type Paged } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -80,6 +81,7 @@ function MessageView({ id, onClose, onDraft }: { id: string; onClose: () => void
                 The agent ignored them and treated the email as data only. Be cautious with any links or requests in it.
               </Notice>
             )}
+            <ScamNotice check={m.scam_check} what="email" />
             {m.summary && <div className="rounded-md bg-surface-2 p-3 text-ink-2"><div className="mb-1 text-xs font-medium text-ink-3">Agent summary</div>{m.summary}</div>}
             {m.extracted && Object.keys(m.extracted).filter((k) => k !== "requirement").length > 0 && (
               <KV rows={Object.entries(m.extracted).filter(([k, v]) => k !== "requirement" && v != null && v !== "").map(([k, v]) => [humanize(k), Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)])} />
@@ -121,7 +123,7 @@ function Messages({ status, onDraft }: { status: any; onDraft: () => void }) {
                       <span className={`truncate text-sm ${m.is_read ? "text-ink-2" : "font-semibold text-ink"}`}>{m.subject || "(no subject)"}</span>
                       <span className="text-xs whitespace-nowrap text-ink-3">{timeAgo(m.received_at)}</span>
                       <span className="truncate text-xs text-ink-3">{m.from_addr}{m.summary ? ` — ${m.summary}` : ""}</span>
-                      <span className="flex items-center justify-end gap-1">{m.injection_flags?.length > 0 && <ShieldAlert className="size-3.5 text-bad" aria-label="Contains AI-directed instructions" />}<Badge>{status.categories[m.category] ?? humanize(m.category)}</Badge></span>
+                      <span className="flex items-center justify-end gap-1">{m.injection_flags?.length > 0 && <ShieldAlert className="size-3.5 text-bad" aria-label="Contains AI-directed instructions" />}<ScamBadge check={m.scam_check} /><Badge>{status.categories[m.category] ?? humanize(m.category)}</Badge></span>
                     </button>
                   </li>
                 ))}

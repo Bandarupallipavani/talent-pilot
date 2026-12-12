@@ -18,7 +18,7 @@ from app.core.redis import get_redis
 from app.core.security import encrypt, random_token
 from app.models import EmailAccount, EmailDraft, EmailMessage, EmailTemplate, HiringRequirement, User
 from app.services import email_classifier as ec
-from app.services import gmail, mailer
+from app.services import gmail, mailer, scam
 from app.services.events import audit
 
 router = APIRouter(prefix="/email", tags=["email"])
@@ -124,7 +124,8 @@ async def messages(category: str | None = None, recruitment_only: bool = True, q
         qy = qy.where(EmailMessage.category == category)
     if q:
         qy = qy.where(EmailMessage.subject.ilike(f"%{q}%") | EmailMessage.from_addr.ilike(f"%{q}%"))
-    res = await paginate(db, qy.order_by(EmailMessage.received_at.desc()), page, size, mapper=lambda m: row(m, exclude={"body_text"}))
+    res = await paginate(db, qy.order_by(EmailMessage.received_at.desc()), page, size,
+                         mapper=lambda m: row(m, exclude={"body_text"}, include={"scam_check": _scam(m)}))
     res["counts"] = dict((await db.execute(select(EmailMessage.category, func.count()).where(_msg_scope(p)).group_by(EmailMessage.category))).all())
     return res
 
@@ -137,7 +138,14 @@ async def message(mid: uuid.UUID, p: Principal = Depends(get_principal), db: Asy
     m.is_read = True
     thread = (await db.execute(select(EmailMessage).where(EmailMessage.thread_id == m.thread_id, EmailMessage.account_id == m.account_id)
                                .order_by(EmailMessage.received_at))).scalars().all() if m.thread_id else [m]
-    return {**row(m), "thread": rows(thread, exclude={"body_text"})}
+    return {**row(m), "scam_check": _scam(m), "thread": rows(thread, exclude={"body_text"})}
+
+
+def _scam(m: EmailMessage) -> dict | None:
+    """Scam-risk check for recruitment mail (computed on read, so it always uses the current rules)."""
+    if not m.is_recruitment:
+        return None
+    return scam.assess(m.body_text or m.snippet or "", sender=m.from_addr or "", title=m.subject or "")
 
 
 class ManualEmailIn(BaseModel):

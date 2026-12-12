@@ -1,6 +1,6 @@
 import {
-  Activity, BadgeCheck, Bell, BookOpenCheck, Bot, Briefcase, Building2, CalendarClock, ClipboardList, Compass, CreditCard, FileText, GitBranch,
-  GraduationCap, Handshake, Hourglass, Inbox, KanbanSquare, LayoutDashboard, Mail, MessagesSquare, Radio, ScrollText, Search, Settings, ShieldCheck,
+  Activity, Award, BadgeCheck, Bell, BookOpenCheck, Bot, Briefcase, Building2, CalendarClock, ClipboardList, Compass, CreditCard, FileText, GitBranch,
+  GraduationCap, Handshake, Hourglass, Inbox, KanbanSquare, LayoutDashboard, Mail, MessagesSquare, Radio, Scale, ScrollText, Search, Settings, ShieldAlert, ShieldCheck,
   Sparkles, UserCircle, Users, type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/api";
@@ -28,6 +28,8 @@ export const NAV: Record<string, NavGroup[]> = {
         { href: "/student/applications", label: "Applications", icon: KanbanSquare },
         { href: "/student/interviews", label: "Interviews", icon: CalendarClock },
         { href: "/student/referrals", label: "Referrals", icon: Handshake },
+        { href: "/student/offers", label: "Offer analyzer", icon: Scale },
+        { href: "/student/scam-check", label: "Scam check", icon: ShieldAlert },
       ],
     },
     {
@@ -37,6 +39,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { href: "/student/profile", label: "Profile & preferences", icon: UserCircle },
         { href: "/student/career", label: "Career report", icon: Compass },
         { href: "/student/interview-prep", label: "Interview prep", icon: MessagesSquare },
+        { href: "/student/evidence", label: "Skill evidence", icon: Award },
         { href: "/student/learning", label: "Learning", icon: BookOpenCheck },
         { href: "/student/focus", label: "Focus mode", icon: Hourglass },
         { href: "/inbox", label: "Email inbox", icon: Inbox },

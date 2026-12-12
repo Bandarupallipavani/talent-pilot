@@ -14,6 +14,7 @@ import { subjects } from "./routes/subjects";
 import { me } from "./routes/me";
 import { admin } from "./routes/admin";
 import { focus } from "./routes/focus";
+import { integration } from "./routes/integration";
 import { learn } from "./routes/learn";
 import { pool } from "./db";
 import { kv } from "./redis";
@@ -78,6 +79,7 @@ export function createApp() {
   api.use("/auth", auth);
   // Before the routers that apply requireAuth router-wide (sessions, subjects, me): its service-token endpoint has no session.
   api.use(focus);
+  api.use(integration);
   api.use(goals);
   api.use(sessions);
   api.use(subjects);

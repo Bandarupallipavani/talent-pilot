@@ -98,6 +98,10 @@ class Settings(BaseSettings):
     forge_path: str = "/forge"
     # Where the API can reach InterviewForge directly, for the admin health check (compose: http://forge:4600).
     forge_url: str = "http://127.0.0.1:4600"
+    # Ed25519 key that signs skill evidence (verified badges), as a base64url 32-byte seed:
+    #   python -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
+    # Empty => derived from ENCRYPTION_KEY (or JWT_SECRET in development). Changing it invalidates issued badges.
+    evidence_signing_key: str = ""
 
     # Payments (Razorpay)
     razorpay_key_id: str = ""

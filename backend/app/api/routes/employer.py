@@ -12,6 +12,7 @@ from app.agents.jobs import analyze_jobs
 from app.agents.profile_io import get_profile, profile_to_dict
 from app.agents.recruiting import candidate_brief, consent_granted, extract_requirement
 from app.api.common import get_or_404, row, rows
+from app.api.routes.evidence import shared_for_employer
 from app.api.routes.student import job_out
 from app.core.db import get_db
 from app.core.deps import Principal, require_role
@@ -286,7 +287,9 @@ async def candidates(rid: uuid.UUID, p: Principal = Emp, db: AsyncSession = Depe
                     "profile": {"full_name": pd.get("full_name"), "headline": pd.get("headline"), "skills": [s["skill"] for s in pd["skills"]],
                                 "education": pd["education"], "experience": [{k: e[k] for k in ("title", "company", "kind", "start", "end", "months")} for e in pd["experience"]],
                                 "projects": [{"name": x["name"], "technologies": x["technologies"]} for x in pd["projects"]],
-                                "certifications": pd["certifications"]}})
+                                "certifications": pd["certifications"]},
+                    # Signed InterviewForge results the student chose to share (consent checked above).
+                    "skill_evidence": await shared_for_employer(db, sl.student_id)})
     return out
 
 
