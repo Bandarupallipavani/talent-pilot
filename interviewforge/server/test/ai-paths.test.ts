@@ -50,6 +50,7 @@ vi.mock("../src/ai/client", async (orig) => {
 const { createApp } = await import("../src/app");
 const { migrate, one, pool, q } = await import("../src/db");
 const { generateAndStore } = await import("../src/bank/generator");
+const { runnerAvailable } = await import("../src/runner/sandbox");
 await migrate();
 
 let server: Server;
@@ -129,7 +130,8 @@ describe("AI-enabled interview paths (stubbed model)", () => {
     expect(ev?.user).toContain("Probe how they learn unfamiliar topics.");
   });
 
-  it("generator: rejects a coding question whose reference solution fails, saves a valid one, dedupes the repeat", async () => {
+  // Validating a generated coding question runs its reference solution, which needs the Docker code runner.
+  it.runIf(runnerAvailable())("generator: rejects a coding question whose reference solution fails, saves a valid one, dedupes the repeat", async () => {
     const mk = (prompt: string, ref: string) => ({
       questions: [
         {
