@@ -241,13 +241,16 @@ def _pattern(alias: str) -> str:
 
 
 @lru_cache
-def _compiled() -> list[tuple[str, str, re.Pattern, bool]]:
+def _compiled() -> list[tuple[str, str, re.Pattern, bool, tuple[str, ...]]]:
+    """(canonical, category, pattern, ambiguous, needles). `needles` are the alias's words, each of which must appear
+    literally in the text for the pattern to match, so a cheap substring test can skip most of the regexes."""
     out = []
     for canon, (cat, aliases) in _T.items():
         names = {canon.lower(), *[a.lower() for a in aliases]}
         for n in sorted(names, key=len, reverse=True):
             ambiguous = n in _AMBIGUOUS or (n == canon.lower() and canon in _AMBIGUOUS_CANON)
-            out.append((canon, cat, re.compile(_pattern(n)), ambiguous))
+            words = sorted((w for w in n.split(" ") if w), key=len, reverse=True)  # longest (rarest) word first
+            out.append((canon, cat, re.compile(_pattern(n)), ambiguous, tuple(words) or (n,)))
     return out
 
 
@@ -263,12 +266,17 @@ def _soft_compiled() -> list[tuple[str, re.Pattern]]:
 def canonical(name: str) -> str | None:
     """Map a free-text skill name to its canonical form, or None if unknown."""
     n = name.strip().lower()
-    if not n:
-        return None
+    return _alias_index().get(n) if n else None
+
+
+@lru_cache
+def _alias_index() -> dict[str, str]:
+    """lower-cased name or alias -> canonical. The first skill in taxonomy order wins, as a linear scan would."""
+    idx: dict[str, str] = {}
     for canon, (_, aliases) in _T.items():
-        if n == canon.lower() or n in (a.lower() for a in aliases):
-            return canon
-    return None
+        for n in (canon.lower(), *(a.lower() for a in aliases)):
+            idx.setdefault(n, canon)
+    return idx
 
 
 def normalize_skill(name: str) -> str:
@@ -280,13 +288,26 @@ def category(name: str) -> str:
     return _T.get(name, ("other", []))[0]
 
 
-def extract_skills(text: str, skill_list_context: bool = False) -> dict[str, int]:
-    """Return {canonical_skill: mention_count}. Ambiguous aliases only count in skill-list context."""
+Candidates = list[tuple[str, str, re.Pattern, bool, tuple[str, ...]]]
+
+
+def candidates(text: str) -> Candidates:
+    """The taxonomy patterns that could match somewhere in `text`. Analysing a long document line by line, pass this
+    (computed once for the whole document) to extract_skills so each line is only tested against these few."""
+    low = text.lower()
+    return [e for e in _compiled() if e[4][0] in low and all(w in low for w in e[4][1:])]
+
+
+def extract_skills(text: str, skill_list_context: bool = False, cands: Candidates | None = None) -> dict[str, int]:
+    """Return {canonical_skill: mention_count}. Ambiguous aliases only count in skill-list context.
+    `cands` (from candidates() on a text containing this one) narrows the patterns tried; results are identical."""
     low = text.lower()
     found: dict[str, int] = {}
-    for canon, _cat, pat, ambiguous in _compiled():
+    for canon, _cat, pat, ambiguous, needles in (_compiled() if cands is None else cands):
         if ambiguous and not skill_list_context:
             continue
+        if needles[0] not in low or (len(needles) > 1 and not all(w in low for w in needles[1:])):
+            continue  # a word of this alias is absent, so the regex can't match
         hits = len(pat.findall(low))
         if hits:
             found[canon] = max(found.get(canon, 0), hits)

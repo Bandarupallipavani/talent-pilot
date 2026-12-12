@@ -6,6 +6,7 @@
 * Failures retry with exponential backoff up to max_attempts; completed steps are never re-run.
 * Idempotency keys prevent duplicate runs for the same subject (e.g. the same resume upload).
 """
+import asyncio
 import logging
 import socket
 import uuid
@@ -95,7 +96,9 @@ async def s_rematch_all(ctx: RunContext, c: dict):
     sids = (await ctx.db.execute(select(CandidateProfile.student_id))).scalars().all()
     queued = 0
     for sid in sids:
-        if await enqueue(ctx.db, "job_rematch", {"student_id": sid}, idempotency_key=f"rematch-all:{c.get('tag')}:{sid}"):
+        # Background lane: a system-wide rematch must never queue ahead of a student who is waiting on their own.
+        if await enqueue(ctx.db, "job_rematch", {"student_id": sid}, idempotency_key=f"rematch-all:{c.get('tag')}:{sid}",
+                         priority=BACKGROUND_PRIORITY):
             queued += 1
     return {"rematches_queued": queued}
 
@@ -199,7 +202,10 @@ def priority_of(workflow: str) -> int:
 
 
 async def enqueue(db: AsyncSession, workflow: str, context: dict, *, org_id=None, user_id=None, subject_type: str | None = None,
-                  subject_id=None, idempotency_key: str | None = None, max_attempts: int = 3) -> uuid.UUID | None:
+                  subject_id=None, idempotency_key: str | None = None, max_attempts: int = 3,
+                  priority: int | None = None) -> uuid.UUID | None:
+    """`priority` overrides the workflow's default, e.g. a system-wide rematch runs in the background lane even
+    though a rematch a student asked for is interactive."""
     if workflow not in WORKFLOWS:
         raise ValueError(f"unknown workflow {workflow}")
     steps = [{"name": s.name, "agent": s.agent, "status": "pending"} for s in WORKFLOWS[workflow]]
@@ -209,15 +215,59 @@ async def enqueue(db: AsyncSession, workflow: str, context: dict, *, org_id=None
         subject_id=str(subject_id) if subject_id else None, idempotency_key=idempotency_key, status="queued",
         current_step=0, steps=steps, context={k: (str(v) if isinstance(v, uuid.UUID) else v) for k, v in context.items()},
         attempts=0, max_attempts=max_attempts, next_attempt_at=now, created_at=now, updated_at=now, approval_request={},
-        priority=priority_of(workflow))
+        priority=priority_of(workflow) if priority is None else priority)
     if idempotency_key:
         stmt = stmt.on_conflict_do_nothing(index_elements=["idempotency_key"])
-    return (await db.execute(stmt.returning(WorkflowRun.id))).scalar_one_or_none()
+    rid = (await db.execute(stmt.returning(WorkflowRun.id))).scalar_one_or_none()
+    if rid:
+        _wake_after_commit(db)
+    return rid
+
+
+def _wake_after_commit(db: AsyncSession) -> None:
+    """Tell idle workers to look at the queue as soon as this transaction commits, instead of on their next poll."""
+    from sqlalchemy import event
+
+    sync = db.sync_session
+    sync.info["_wf_wake"] = True
+    if not sync.info.get("_wf_hooks"):  # hooks are registered once per session and act only when a wake is pending
+        sync.info["_wf_hooks"] = True
+        event.listen(sync, "after_commit", _hook_commit)
+        event.listen(sync, "after_soft_rollback", _hook_rollback)
+
+
+def _hook_commit(session) -> None:
+    if not session.info.pop("_wf_wake", None):
+        return
+    try:
+        t = asyncio.get_running_loop().create_task(_publish_wake())
+    except RuntimeError:  # no event loop (sync use): workers will pick it up on their next poll
+        return
+    _pending.add(t)
+    t.add_done_callback(_pending.discard)
+
+
+def _hook_rollback(session, _previous_transaction) -> None:
+    session.info.pop("_wf_wake", None)  # nothing was queued, so nobody to wake
+
+
+WAKE_CHANNEL = "workflows:wake"
+_pending: set = set()  # keeps wake-up tasks referenced until they finish
+
+
+async def _publish_wake() -> None:
+    try:
+        from app.core.redis import get_redis
+
+        await get_redis().publish(WAKE_CHANNEL, "1")
+    except Exception:  # best effort: workers still poll
+        pass
 
 
 async def resume_after_approval(db: AsyncSession, run_id: uuid.UUID) -> None:
     await db.execute(update(WorkflowRun).where(WorkflowRun.id == run_id, WorkflowRun.status == "waiting_approval")
                      .values(status="queued", next_attempt_at=datetime.now(UTC), approval_request={}))
+    _wake_after_commit(db)
 
 
 async def claim(db: AsyncSession, interactive_only: bool = False) -> WorkflowRun | None:

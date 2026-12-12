@@ -93,6 +93,36 @@ async def housekeeping():
         await db.commit()
 
 
+_wake = asyncio.Event()
+
+
+async def _idle() -> None:
+    """Wait until new work is announced, the worker stops, or the poll interval passes (the fallback)."""
+    waits = [asyncio.ensure_future(_stop.wait()), asyncio.ensure_future(_wake.wait())]
+    try:
+        await asyncio.wait(waits, timeout=settings.worker_poll_seconds, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for w in waits:
+            w.cancel()
+
+
+async def wake_listener():
+    """Redis pub/sub: enqueue() announces new runs after commit, so idle lanes claim them right away."""
+    while not _stop.is_set():
+        try:
+            pubsub = get_redis().pubsub()
+            await pubsub.subscribe(orchestrator.WAKE_CHANNEL)
+            while not _stop.is_set():
+                msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=5.0)
+                if msg:
+                    _wake.set()
+                    await asyncio.sleep(0)  # let every idle lane see it
+                    _wake.clear()
+        except Exception:
+            log.warning("wake listener lost its Redis connection; relying on polling for 5s")
+            await asyncio.sleep(5)
+
+
 async def worker_loop(n: int):
     while not _stop.is_set():
         try:
@@ -100,10 +130,7 @@ async def worker_loop(n: int):
                 # Lane 0 is reserved for interactive workflows so users never wait behind batch syncs.
                 run = await orchestrator.claim(db, interactive_only=(n == 0))
             if run is None:
-                try:
-                    await asyncio.wait_for(_stop.wait(), timeout=settings.worker_poll_seconds)
-                except TimeoutError:
-                    pass
+                await _idle()
                 continue
             status = await orchestrator.execute(run.id)
             log.info("[%d] workflow %s %s -> %s", n, run.workflow, run.id, status)
@@ -121,7 +148,7 @@ async def main(concurrency: int = 3):
             signal.signal(sig, lambda *_: loop.call_soon_threadsafe(_stop.set))
     init_sentry("worker")
     log.info("worker %s starting (concurrency=%d)", orchestrator.WORKER_ID, concurrency)
-    await asyncio.gather(scheduler_loop(), *[worker_loop(i) for i in range(concurrency)])
+    await asyncio.gather(scheduler_loop(), wake_listener(), *[worker_loop(i) for i in range(concurrency)])
 
 
 if __name__ == "__main__":

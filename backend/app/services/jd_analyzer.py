@@ -80,10 +80,12 @@ def analyze_job(title: str, description: str) -> dict:
 
     required: Counter = Counter()
     preferred: Counter = Counter()
+    # Narrow the taxonomy once for this posting; every line below is part of this text, so results are unchanged.
+    cands = tax.candidates("\n".join(ln for lines in b.values() for ln in lines))
 
     def add(lines: list[str], target: Counter, inline_pref: bool = True):
         for ln in lines:
-            found = tax.extract_skills(ln, skill_list_context=False)
+            found = tax.extract_skills(ln, skill_list_context=False, cands=cands)
             dest = preferred if (inline_pref and PREF_INLINE.search(ln)) else target
             for s, n in found.items():
                 dest[s] += n

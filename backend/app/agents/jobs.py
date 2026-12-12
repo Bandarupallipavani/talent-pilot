@@ -4,9 +4,11 @@ import re
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy import and_, func, inspect, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import defer
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.agents.base import AgentSpec, RunContext, action, llm_allowed, register
 from app.agents.profile_io import candidate_facts, get_profile, profile_to_dict
@@ -153,6 +155,10 @@ async def analyze_jobs(ctx: RunContext, job_ids: list, use_llm: bool = False) ->
     to_embed = [j for j in jobs if j.embedding is None or j.analyzed_at is None]
     vecs = await embeddings.embed([embeddings.job_text(j.title, j.description_text) for j in to_embed]) if to_embed else []
     vec_by_id = {j.id: v for j, v in zip(to_embed, vecs or [], strict=False)}
+    # Replace every analyzed job's skills in two statements, not a delete and inserts per job.
+    if jobs:
+        await db.execute(JobSkill.__table__.delete().where(JobSkill.job_id.in_([j.id for j in jobs])))
+    skill_rows: list[dict] = []
     for j in jobs:
         await asyncio.sleep(0)  # rule-based analysis is CPU-bound; yield so other workflows on this loop progress
         a = analyze_job(j.title, j.description_text)
@@ -187,19 +193,29 @@ async def analyze_jobs(ctx: RunContext, job_ids: list, use_llm: bool = False) ->
         req.academic_criteria = a["academic_criteria"]
         if j.requirement is None:
             db.add(req)
-        await db.execute(JobSkill.__table__.delete().where(JobSkill.job_id == j.id))
-        for s in a["required_skills"]:
-            db.add(JobSkill(job_id=j.id, skill=s[:100], importance="required", mentions=a["skill_mentions"].get(s, 1)))
-        for s in a["preferred_skills"]:
-            if s not in a["required_skills"]:
-                db.add(JobSkill(job_id=j.id, skill=s[:100], importance="preferred", mentions=a["skill_mentions"].get(s, 1)))
+        seen: set[str] = set()
+        for s, imp in [(s, "required") for s in a["required_skills"]] + [(s, "preferred") for s in a["preferred_skills"]]:
+            if s[:100] not in seen:  # (job_id, skill) is unique
+                seen.add(s[:100])
+                skill_rows.append({"id": uuid.uuid4(), "job_id": j.id, "skill": s[:100], "importance": imp,
+                                   "mentions": a["skill_mentions"].get(s, 1)})
         j.experience_min_years, j.experience_max_years = a["experience"]["min_years"], a["experience"]["max_years"]
         j.experience_level = a["experience_level"] or j.experience_level
         if j.id in vec_by_id:
             j.embedding = vec_by_id[j.id]
         j.analyzed_at = datetime.now(UTC)
         j.analyzer_version = ANALYZER_VERSION
+    for k in range(0, len(skill_rows), 3000):
+        await db.execute(pg_insert(JobSkill).values(skill_rows[k:k + 3000]))
     await db.flush()
+    # The jobs' `skills` collections were loaded before the rewrite: point them at the new rows (one query), so code
+    # that matches right after analysis in this session sees current skills without a lazy load.
+    if jobs:
+        fresh: dict = {j.id: [] for j in jobs}
+        for s in (await db.execute(select(JobSkill).where(JobSkill.job_id.in_(list(fresh))))).scalars():
+            fresh[s.job_id].append(s)
+        for j in jobs:
+            set_committed_value(j, "skills", fresh[j.id])
     return {"analyzed": len(jobs)}
 
 
@@ -262,21 +278,36 @@ async def match_student(ctx: RunContext, student_id, job_ids: list | None = None
             q = select(Job).where(Job.id.in_(list(dict.fromkeys([*title_ids, *sem_ids]))))
         else:
             q = q.limit(limit)
-    jobs = (await db.execute(q)).scalars().unique().all()
-    out = 0
+    # Matching never reads the posting text (often tens of KB each), so don't fetch it. Jobs this query brings into the
+    # session are detached again below, so later code in the same session (e.g. the monitor building alerts) loads
+    # complete rows instead of tripping over the deferred column; jobs the caller already had are left as they were.
+    known = set(db.identity_map.keys())
+    jobs = (await db.execute(q.options(defer(Job.description_text), defer(Job.tags)))).scalars().unique().all()
     now = datetime.now(UTC)
-    for j in jobs:
+    rows = []
+    for i, j in enumerate(jobs):
+        if i % 50 == 49:
+            await asyncio.sleep(0)  # scoring is CPU-bound; let other workflows on this loop progress
         m = match(cf, requirement_from_job(j))
-        vals = {k: m[k] for k in ("overall", "skills_score", "education_score", "experience_score", "semantic_score",
-                                   "preference_score", "matched_skills", "missing_required", "missing_preferred",
-                                   "mandatory_gaps", "eligible", "recommendation", "explanation")}
-        stmt = pg_insert(JobMatch).values(id=uuid.uuid4(), student_id=student_id, job_id=j.id, created_at=now,
-                                          updated_at=now, **vals)
-        stmt = stmt.on_conflict_do_update(index_elements=["student_id", "job_id"], set_={**vals, "updated_at": now})
-        await db.execute(stmt)
-        out += 1
-    await db.flush()
-    return {"matched": out}
+        rows.append({"id": uuid.uuid4(), "student_id": student_id, "job_id": j.id, "created_at": now, "updated_at": now,
+                     **{k: m[k] for k in MATCH_FIELDS}})
+    for j in jobs:
+        if inspect(j).identity_key not in known:
+            db.expunge(j)
+    # One batched upsert (Core executemany, which the driver pipelines) instead of a statement per job.
+    if rows:
+        await db.flush()
+        await db.execute(_MATCH_UPSERT, rows)
+    return {"matched": len(rows)}
+
+
+MATCH_FIELDS = ("overall", "skills_score", "education_score", "experience_score", "semantic_score", "preference_score",
+                "matched_skills", "missing_required", "missing_preferred", "mandatory_gaps", "eligible", "recommendation",
+                "explanation")
+_ins = pg_insert(JobMatch.__table__)
+_MATCH_UPSERT = _ins.on_conflict_do_update(
+    index_elements=["student_id", "job_id"],
+    set_={**{f: _ins.excluded[f] for f in MATCH_FIELDS}, "updated_at": _ins.excluded.updated_at})
 
 
 async def jobs_needing_analysis(db: AsyncSession, limit: int = 500) -> list[uuid.UUID]:
