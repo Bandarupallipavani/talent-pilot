@@ -247,8 +247,11 @@ def _hook_commit(session) -> None:
     t.add_done_callback(_pending.discard)
 
 
-def _hook_rollback(session, _previous_transaction) -> None:
-    session.info.pop("_wf_wake", None)  # nothing was queued, so nobody to wake
+def _hook_rollback(session, previous_transaction) -> None:
+    # Only the outermost rollback discards the queued runs. A failed savepoint (begin_nested) inside a transaction
+    # that later commits must not cancel the wake-up.
+    if previous_transaction.parent is None:
+        session.info.pop("_wf_wake", None)
 
 
 WAKE_CHANNEL = "workflows:wake"

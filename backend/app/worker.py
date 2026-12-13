@@ -1,6 +1,7 @@
 """Background worker: executes queued workflows, runs the scheduler, sends reminders/digests.
 Run with:  python -m app.worker   (scale horizontally; claiming is lock-safe)."""
 import asyncio
+import contextlib
 import logging
 import signal
 from datetime import UTC, datetime, timedelta
@@ -96,8 +97,14 @@ async def housekeeping():
 _wake = asyncio.Event()
 
 
-async def _idle() -> None:
-    """Wait until new work is announced, the worker stops, or the poll interval passes (the fallback)."""
+_wake_gen = 0  # bumped on every wake-up, so a lane that was busy in claim() when one arrived does not sleep through it
+
+
+async def _idle(seen_gen: int | None = None) -> None:
+    """Wait until new work is announced, the worker stops, or the poll interval passes (the fallback).
+    `seen_gen` is the wake generation read before the lane's last claim(); if a wake-up came since, return at once."""
+    if seen_gen is not None and seen_gen != _wake_gen:
+        return
     waits = [asyncio.ensure_future(_stop.wait()), asyncio.ensure_future(_wake.wait())]
     try:
         await asyncio.wait(waits, timeout=settings.worker_poll_seconds, return_when=asyncio.FIRST_COMPLETED)
@@ -108,29 +115,39 @@ async def _idle() -> None:
 
 async def wake_listener():
     """Redis pub/sub: enqueue() announces new runs after commit, so idle lanes claim them right away."""
+    global _wake_gen
     while not _stop.is_set():
+        pubsub = None
         try:
             pubsub = get_redis().pubsub()
             await pubsub.subscribe(orchestrator.WAKE_CHANNEL)
             while not _stop.is_set():
                 msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=5.0)
                 if msg:
+                    _wake_gen += 1
                     _wake.set()
                     await asyncio.sleep(0)  # let every idle lane see it
                     _wake.clear()
         except Exception:
             log.warning("wake listener lost its Redis connection; relying on polling for 5s")
-            await asyncio.sleep(5)
+            # Wait out the outage, but exit at once if the worker is shutting down.
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(_stop.wait(), 5)
+        finally:
+            if pubsub is not None:  # release the connection before reconnecting, or a flapping Redis leaks one per retry
+                with contextlib.suppress(Exception):
+                    await pubsub.aclose()
 
 
 async def worker_loop(n: int):
     while not _stop.is_set():
         try:
+            gen = _wake_gen
             async with SessionLocal() as db:
                 # Lane 0 is reserved for interactive workflows so users never wait behind batch syncs.
                 run = await orchestrator.claim(db, interactive_only=(n == 0))
             if run is None:
-                await _idle()
+                await _idle(gen)
                 continue
             status = await orchestrator.execute(run.id)
             log.info("[%d] workflow %s %s -> %s", n, run.workflow, run.id, status)

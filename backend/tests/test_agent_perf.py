@@ -152,6 +152,12 @@ async def test_enqueue_wakes_workers_only_after_commit(app_client):
             await orchestrator.enqueue(db, "career_report", {"student_id": s["user"]["id"]})
             await db.commit()
         assert (await next_wake())["data"] == "1"
+        async with SessionLocal() as db:  # a failed savepoint after the enqueue must not cancel the wake-up
+            await orchestrator.enqueue(db, "career_report", {"student_id": s["user"]["id"]}, idempotency_key="sp-wake")
+            sp = await db.begin_nested()
+            await sp.rollback()
+            await db.commit()
+        assert (await next_wake())["data"] == "1"
     finally:
         await pubsub.unsubscribe(orchestrator.WAKE_CHANNEL)
         await pubsub.aclose()
@@ -163,3 +169,108 @@ async def test_enqueue_wakes_workers_only_after_commit(app_client):
             await db.execute(delete(WorkflowRun).where(WorkflowRun.workflow == "career_report",
                                                        WorkflowRun.context["student_id"].astext == s["user"]["id"]))
             await db.commit()
+
+
+class _DownPubSub:
+    async def subscribe(self, *_):
+        raise ConnectionError("redis is down")
+
+
+class _DownRedis:
+    def pubsub(self):
+        return _DownPubSub()
+
+
+async def test_worker_falls_back_to_polling_when_redis_is_down(monkeypatch, caplog):
+    """No Redis: the wake listener logs and keeps going, and idle lanes still return on the poll interval."""
+    import asyncio
+
+    from app import worker
+
+    monkeypatch.setattr(worker, "get_redis", lambda: _DownRedis())
+    monkeypatch.setattr(worker.settings, "worker_poll_seconds", 0.2)
+    worker._stop.clear()
+    worker._wake.clear()
+    listener = asyncio.create_task(worker.wake_listener())
+    try:
+        with caplog.at_level("WARNING", logger="talentpilot.worker"):
+            await asyncio.sleep(0.05)
+            assert not listener.done(), "wake listener must survive a Redis failure"
+            assert "relying on polling" in caplog.text
+        loop = asyncio.get_running_loop()
+        t0 = loop.time()
+        await asyncio.wait_for(worker._idle(), timeout=2)  # returns on the poll interval, never hangs
+        assert 0.15 <= loop.time() - t0 < 1.0
+        assert not listener.done()
+    finally:
+        listener.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await listener
+        worker._wake.clear()
+
+
+async def test_idle_returns_early_on_wake_or_stop(monkeypatch):
+    import asyncio
+
+    from app import worker
+
+    monkeypatch.setattr(worker.settings, "worker_poll_seconds", 5.0)
+    loop = asyncio.get_running_loop()
+    for ev in (worker._wake, worker._stop):
+        worker._wake.clear()
+        worker._stop.clear()
+        loop.call_later(0.05, ev.set)
+        t0 = loop.time()
+        await asyncio.wait_for(worker._idle(), timeout=2)
+        assert loop.time() - t0 < 1.0
+    worker._wake.clear()
+    worker._stop.clear()
+
+
+async def test_idle_returns_at_once_for_a_wake_missed_during_claim(monkeypatch):
+    """A wake-up that arrives while a lane is busy in claim() (so not waiting on the event) is not slept through."""
+    import asyncio
+
+    from app import worker
+
+    monkeypatch.setattr(worker.settings, "worker_poll_seconds", 5.0)
+    worker._stop.clear()
+    worker._wake.clear()
+    gen = worker._wake_gen  # read before claim()
+    monkeypatch.setattr(worker, "_wake_gen", gen + 1)  # the listener saw a publish meanwhile, and the event is clear again
+    loop = asyncio.get_running_loop()
+    t0 = loop.time()
+    await asyncio.wait_for(worker._idle(gen), timeout=2)
+    assert loop.time() - t0 < 0.5
+
+
+@pytest.mark.integration
+async def test_wake_listener_wakes_idle_lanes_through_redis(monkeypatch):
+    """A publish on the wake channel ends an idle wait long before the poll interval."""
+    import asyncio
+
+    from app import worker
+    from app.agents import orchestrator
+    from app.core.redis import get_redis
+
+    monkeypatch.setattr(worker.settings, "worker_poll_seconds", 10.0)
+    worker._stop.clear()
+    worker._wake.clear()
+    listener = asyncio.create_task(worker.wake_listener())
+    try:
+        r = get_redis()
+        for _ in range(50):  # wait until the listener has subscribed
+            if (await r.pubsub_numsub(orchestrator.WAKE_CHANNEL))[0][1] > 0:
+                break
+            await asyncio.sleep(0.05)
+        idle = asyncio.create_task(worker._idle())
+        await asyncio.sleep(0.05)
+        await r.publish(orchestrator.WAKE_CHANNEL, "1")
+        await asyncio.wait_for(idle, timeout=3)
+    finally:
+        worker._stop.set()
+        listener.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await listener
+        worker._stop.clear()
+        worker._wake.clear()
