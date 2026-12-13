@@ -33,3 +33,6 @@ design/_backup/
 # Question-bank and lesson JSON content is kept out of GitHub (distributed via the database dump)
 interviewforge/server/src/content/bank/**/*.json
 interviewforge/server/src/content/lessons/*.json
+
+# Personal Claude Code settings (the shared agents and skills in .claude/ are committed)
+.claude/settings.local.json
