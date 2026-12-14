@@ -20,12 +20,12 @@
     "@lezer/highlight": "1.2.5",
     "codemirror": "6.0.2",
     "pyodide": "314.0.7",
-    "react": "^18.3.1",
+    "react": "^19.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "@types/react": "^18.3.31",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "5.8",
