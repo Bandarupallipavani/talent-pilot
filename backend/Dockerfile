@@ -1,5 +1,5 @@
 # TalentPilot API + worker image (the same image runs both; compose picks the command).
-FROM python:3.13-slim AS base
+FROM python:3.15-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
